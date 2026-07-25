@@ -1,30 +1,28 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:pos_app/main.dart';
+import 'package:pos_app/services/printer/printer_service.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('PrinterDevice Unit Tests', () {
+    test('should create PrinterDevice with correct properties', () {
+      final device = PrinterDevice(
+        name: 'Test Bluetooth Printer',
+        address: '00:11:22:33:44:55',
+        type: PrinterConnectionType.bluetooth,
+      );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      expect(device.name, 'Test Bluetooth Printer');
+      expect(device.address, '00:11:22:33:44:55');
+      expect(device.type, PrinterConnectionType.bluetooth);
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    test('should output correct toString representation', () {
+      final device = PrinterDevice(
+        name: 'Test Network Printer',
+        address: '192.168.1.100:9100',
+        type: PrinterConnectionType.network,
+      );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+      expect(device.toString(), 'Test Network Printer (192.168.1.100:9100)');
+    });
   });
 }
