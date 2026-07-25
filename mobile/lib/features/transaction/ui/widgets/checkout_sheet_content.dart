@@ -221,8 +221,10 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                   ? null
                   : () async {
                       if (state.paymentType == 'cash') {
+                        final sessionNotifier = ref.read(cashSessionProvider.notifier);
+                        await sessionNotifier.checkActiveSession();
                         final sessionState = ref.read(cashSessionProvider);
-                        if (!sessionState.isOpen) {
+                        if (!sessionState.isOpen && context.mounted) {
                           _showOpenSessionDialog(context);
                           return;
                         }

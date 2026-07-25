@@ -3,6 +3,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:dio/dio.dart';
 import '../../../core/network/dio_client.dart';
+import '../../cash_session/providers/cash_session_provider.dart';
 
 class AuthState {
   final String? token;
@@ -60,6 +61,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
           userId: (payload['user_id'] as num?)?.toInt(),
           isLoading: false,
         );
+        ref.read(cashSessionProvider.notifier).checkActiveSession();
       } else {
         state = AuthState(isLoading: false);
       }
@@ -99,6 +101,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         userId: (payload['user_id'] as num?)?.toInt(),
         isLoading: false,
       );
+      ref.read(cashSessionProvider.notifier).checkActiveSession();
       return true;
     } catch (e) {
       if (e is DioException &&
@@ -124,6 +127,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
               userId: cachedId,
               isLoading: false,
             );
+            ref.read(cashSessionProvider.notifier).checkActiveSession();
             return true;
           } else {
             state = state.copyWith(

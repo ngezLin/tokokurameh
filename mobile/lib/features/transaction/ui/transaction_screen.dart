@@ -6,6 +6,7 @@ import '../providers/transaction_provider.dart';
 import '../../item/providers/item_provider.dart';
 import '../../../services/sync/offline_sync_service.dart';
 import '../../../core/theme/notification_helper.dart';
+import '../../cash_session/providers/cash_session_provider.dart';
 import 'widgets/item_card.dart';
 import 'widgets/cart_panel.dart';
 import 'widgets/drafts_dialog.dart';
@@ -32,6 +33,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _searchFocusNode.requestFocus();
+      ref.read(cashSessionProvider.notifier).checkActiveSession();
     });
   }
 
