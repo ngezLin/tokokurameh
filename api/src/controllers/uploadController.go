@@ -18,7 +18,6 @@ type Base64UploadRequest struct {
 	Image string `json:"image"`
 }
 
-// UploadImage handles image uploads (multipart/form-data or base64 JSON) and saves to DB
 func UploadImage(c *gin.Context) {
 	contentTypeHeader := c.GetHeader("Content-Type")
 

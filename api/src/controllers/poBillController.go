@@ -10,7 +10,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// CreatePOBill handles POST /po-bills
 func CreatePOBill(c *gin.Context) {
 	var input dtos.CreatePOBillInput
 	if err := c.ShouldBindJSON(&input); err != nil {
@@ -28,7 +27,6 @@ func CreatePOBill(c *gin.Context) {
 	c.JSON(http.StatusCreated, bill)
 }
 
-// GetPOBills handles GET /po-bills
 func GetPOBills(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "10"))
@@ -51,7 +49,6 @@ func GetPOBills(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
-// GetPOBillByID handles GET /po-bills/:id
 func GetPOBillByID(c *gin.Context) {
 	idStr := c.Param("id")
 	id, err := strconv.ParseUint(idStr, 10, 32)
@@ -70,7 +67,6 @@ func GetPOBillByID(c *gin.Context) {
 	c.JSON(http.StatusOK, bill)
 }
 
-// UpdatePOBill handles PUT /po-bills/:id
 func UpdatePOBill(c *gin.Context) {
 	idStr := c.Param("id")
 	id, err := strconv.ParseUint(idStr, 10, 32)
@@ -95,7 +91,6 @@ func UpdatePOBill(c *gin.Context) {
 	c.JSON(http.StatusOK, bill)
 }
 
-// MarkAsPaid handles PUT /po-bills/:id/pay
 func MarkAsPaid(c *gin.Context) {
 	idStr := c.Param("id")
 	id, err := strconv.ParseUint(idStr, 10, 32)
@@ -114,7 +109,6 @@ func MarkAsPaid(c *gin.Context) {
 	c.JSON(http.StatusOK, bill)
 }
 
-// DeletePOBill handles DELETE /po-bills/:id
 func DeletePOBill(c *gin.Context) {
 	idStr := c.Param("id")
 	id, err := strconv.ParseUint(idStr, 10, 32)

@@ -38,10 +38,10 @@ func ConnectDatabase() {
 	}
 
 	// SetMaxIdleConns sets the maximum number of connections in the idle connection pool.
-	sqlDB.SetMaxIdleConns(3)
+	sqlDB.SetMaxIdleConns(5)
 
 	// SetMaxOpenConns sets the maximum number of open connections to the database.
-	sqlDB.SetMaxOpenConns(10)
+	sqlDB.SetMaxOpenConns(25)
 
 	// SetConnMaxLifetime sets the maximum amount of time a connection may be reused.
 	sqlDB.SetConnMaxLifetime(30 * time.Minute)
@@ -50,6 +50,7 @@ func ConnectDatabase() {
 	sqlDB.SetConnMaxIdleTime(5 * time.Minute)
 
 	err = db.AutoMigrate(
+		&models.Category{},
 		&models.Item{},
 		&models.Transaction{},
 		&models.TransactionItem{},

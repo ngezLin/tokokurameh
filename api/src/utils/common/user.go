@@ -7,35 +7,32 @@ import (
 )
 
 func GetUserRole(c *gin.Context) string {
-	role, _ := c.Get("role")
-	if role == nil {
-		return ""
+	if role, exists := c.Get("role"); exists {
+		if r, ok := role.(string); ok {
+			return r
+		}
 	}
-	return role.(string)
+	return ""
 }
 
 func GetUserID(c *gin.Context) *uint {
-	keys := []string{"user_id", "userID", "id", "uid", "userId"} // hardcoded
-	
-	for _, key := range keys {
-		if value, exists := c.Get(key); exists {
-			switch val := value.(type) {
-			case uint:
-				id := val
-				return &id
-			case int:
-				id := uint(val)
-				return &id
-			case int64:
-				id := uint(val)
-				return &id
-			case uint64:
-				id := uint(val)
-				return &id
-			case float64:
-				id := uint(val)
-				return &id
-			}
+	if value, exists := c.Get("userID"); exists {
+		switch val := value.(type) {
+		case uint:
+			id := val
+			return &id
+		case int:
+			id := uint(val)
+			return &id
+		case int64:
+			id := uint(val)
+			return &id
+		case uint64:
+			id := uint(val)
+			return &id
+		case float64:
+			id := uint(val)
+			return &id
 		}
 	}
 	return nil

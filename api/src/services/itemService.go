@@ -2,7 +2,6 @@ package services
 
 import (
 	"encoding/csv"
-	"errors"
 	"fmt"
 	"io"
 	"kd-api/src/config"
@@ -20,11 +19,11 @@ import (
 type ItemService interface {
 	GetItems(filter dtos.ItemFilter, role string) (*dtos.ItemListResponse, error)
 	SearchItems(filter dtos.ItemFilter, role string) (*dtos.ItemListResponse, error)
-	GetItemByID(id string, role string) (interface{}, error)
-	CreateItem(input dtos.CreateItemInput, userID *uint, clientIP string, role string) (interface{}, error)
-	UpdateItem(id string, input dtos.UpdateItemInput, userID *uint, clientIP string, role string) (interface{}, error)
+	GetItemByID(id string, role string) (any, error)
+	CreateItem(input dtos.CreateItemInput, userID *uint, clientIP string, role string) (any, error)
+	UpdateItem(id string, input dtos.UpdateItemInput, userID *uint, clientIP string, role string) (any, error)
 	DeleteItem(id string, userID *uint, clientIP string) error
-	BulkCreateItems(inputs dtos.BulkCreateItemInput, userID *uint, clientIP string, role string) (interface{}, error)
+	BulkCreateItems(inputs dtos.BulkCreateItemInput, userID *uint, clientIP string, role string) (any, error)
 	ExportItems(writer io.Writer, role string) error
 }
 
@@ -54,6 +53,7 @@ func (s *itemService) GetItems(filter dtos.ItemFilter, role string) (*dtos.ItemL
 	}
 
 	if err := query.
+		Preload("Categories").
 		Offset(p.Offset).
 		Limit(p.PageSize).
 		Find(&items).Error; err != nil {
@@ -101,6 +101,7 @@ func (s *itemService) SearchItems(filter dtos.ItemFilter, role string) (*dtos.It
 	}
 
 	if err := query.
+		Preload("Categories").
 		Offset(p.Offset).
 		Limit(p.PageSize).
 		Find(&items).Error; err != nil {
@@ -130,21 +131,20 @@ func (s *itemService) SearchItems(filter dtos.ItemFilter, role string) (*dtos.It
 	}, nil
 }
 
-func (s *itemService) GetItemByID(id string, role string) (interface{}, error) {
+func (s *itemService) GetItemByID(id string, role string) (any, error) {
 	var item models.Item
-	if err := config.DB.First(&item, id).Error; err != nil {
-		return nil, errors.New("Item not found")
+	if err := config.DB.Preload("Categories").First(&item, id).Error; err != nil {
+		return nil, ErrItemNotFound
 	}
 	return response.FilterItemForRole(item, role), nil
 }
 
-func (s *itemService) CreateItem(input dtos.CreateItemInput, userID *uint, clientIP string, role string) (interface{}, error) {
+func (s *itemService) CreateItem(input dtos.CreateItemInput, userID *uint, clientIP string, role string) (any, error) {
 	var existing models.Item
 	if err := config.DB.Where("name = ?", input.Name).First(&existing).Error; err == nil {
-		return nil, errors.New("Item dengan nama ini sudah ada")
+		return nil, ErrItemAlreadyExists
 	}
 
-	// DB default is true, but to be sure we can set a pointer
 	defaultStockManaged := true
 	item := models.Item{
 		Name:           input.Name,
@@ -165,18 +165,15 @@ func (s *itemService) CreateItem(input dtos.CreateItemInput, userID *uint, clien
 			return err
 		}
 
-		description := fmt.Sprintf("Item '%s' created", item.Name)
-		if err := log.CreateItemAuditLog(
-			tx,
-			"create",
-			item.ID,
-			nil,
-			&item,
-			userID,
-			clientIP,
-			description,
-		); err != nil {
-			return err
+		if len(input.CategoryIDs) > 0 {
+			var categories []models.Category
+			if err := tx.Where("id IN ?", input.CategoryIDs).Find(&categories).Error; err != nil {
+				return err
+			}
+			if err := tx.Model(&item).Association("Categories").Replace(categories); err != nil {
+				return err
+			}
+			item.Categories = categories
 		}
 
 		// Inventory Log (Initial Stock)
@@ -197,33 +194,56 @@ func (s *itemService) CreateItem(input dtos.CreateItemInput, userID *uint, clien
 	return response.FilterItemForRole(item, role), nil
 }
 
-func (s *itemService) UpdateItem(id string, input dtos.UpdateItemInput, userID *uint, clientIP string, role string) (interface{}, error) {
+func (s *itemService) UpdateItem(id string, input dtos.UpdateItemInput, userID *uint, clientIP string, role string) (any, error) {
 	var oldItem models.Item
-	if err := config.DB.First(&oldItem, id).Error; err != nil {
-		return nil, errors.New("Item not found")
+	if err := config.DB.Preload("Categories").First(&oldItem, id).Error; err != nil {
+		return nil, ErrItemNotFound
 	}
 
-	var existing models.Item
-	if err := config.DB.Where("name = ? AND id != ?", input.Name, oldItem.ID).
-		First(&existing).Error; err == nil {
-		return nil, errors.New("Item dengan nama ini sudah ada")
+	if input.Name != "" && input.Name != oldItem.Name {
+		var existing models.Item
+		if err := config.DB.Where("name = ? AND id != ?", input.Name, oldItem.ID).
+			First(&existing).Error; err == nil {
+			return nil, ErrItemAlreadyExists
+		}
+		oldItem.Name = input.Name
 	}
 
 	oldCopy := oldItem
 
 	err := config.DB.Transaction(func(tx *gorm.DB) error {
-		oldItem.Name = input.Name
-		oldItem.Description = input.Description
+		if input.Description != nil {
+			oldItem.Description = input.Description
+		}
 		oldItem.Stock = input.Stock
 		if input.IsStockManaged != nil {
 			oldItem.IsStockManaged = input.IsStockManaged
 		}
-		oldItem.BuyPrice = input.BuyPrice
-		oldItem.Price = input.Price
-		oldItem.ImageURL = input.ImageURL
+		if input.BuyPrice > 0 {
+			oldItem.BuyPrice = input.BuyPrice
+		}
+		if input.Price > 0 {
+			oldItem.Price = input.Price
+		}
+		if input.ImageURL != nil {
+			oldItem.ImageURL = input.ImageURL
+		}
 
 		if err := tx.Save(&oldItem).Error; err != nil {
 			return err
+		}
+
+		if input.CategoryIDs != nil {
+			var categories []models.Category
+			if len(input.CategoryIDs) > 0 {
+				if err := tx.Where("id IN ?", input.CategoryIDs).Find(&categories).Error; err != nil {
+					return err
+				}
+			}
+			if err := tx.Model(&oldItem).Association("Categories").Replace(categories); err != nil {
+				return err
+			}
+			oldItem.Categories = categories
 		}
 
 		description := fmt.Sprintf("Item '%s' updated", oldItem.Name)
@@ -262,31 +282,15 @@ func (s *itemService) UpdateItem(id string, input dtos.UpdateItemInput, userID *
 func (s *itemService) DeleteItem(id string, userID *uint, clientIP string) error {
 	var item models.Item
 	if err := config.DB.First(&item, id).Error; err != nil {
-		return errors.New("Item not found")
+		return ErrItemNotFound
 	}
 
-	itemCopy := item
-
 	return config.DB.Transaction(func(tx *gorm.DB) error {
-		if err := tx.Delete(&item).Error; err != nil {
-			return err
-		}
-
-		description := fmt.Sprintf("Item '%s' deleted", itemCopy.Name)
-		return log.CreateItemAuditLog(
-			tx,
-			"delete",
-			itemCopy.ID,
-			&itemCopy,
-			nil,
-			userID,
-			clientIP,
-			description,
-		)
+		return tx.Delete(&item).Error
 	})
 }
 
-func (s *itemService) BulkCreateItems(inputs dtos.BulkCreateItemInput, userID *uint, clientIP string, role string) (interface{}, error) {
+func (s *itemService) BulkCreateItems(inputs dtos.BulkCreateItemInput, userID *uint, clientIP string, role string) (any, error) {
 	items := []models.Item(inputs)
 
 	for i := range items {
@@ -304,20 +308,6 @@ func (s *itemService) BulkCreateItems(inputs dtos.BulkCreateItemInput, userID *u
 		}
 
 		for _, item := range items {
-			description := fmt.Sprintf("Item '%s' created via bulk import", item.Name)
-			if err := log.CreateItemAuditLog(
-				tx,
-				"create",
-				item.ID,
-				nil,
-				&item,
-				userID,
-				clientIP,
-				description,
-			); err != nil {
-				return err
-			}
-
 			// Inventory Log
 			if item.Stock > 0 && item.IsStockManaged != nil && *item.IsStockManaged {
 				invService := NewInventoryService()
@@ -354,8 +344,6 @@ func (s *itemService) ExportItems(writer io.Writer, role string) error {
 	return result.Error
 }
 
-
-// Helper functions for CSV (internal to service)
 func formatItemCSVRow(item models.Item, role string) []string {
 	desc := common.GetStringValue(item.Description)
 	img := common.GetStringValue(item.ImageURL)

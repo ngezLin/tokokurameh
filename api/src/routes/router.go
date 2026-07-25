@@ -30,14 +30,26 @@ func RegisterRoutes(r *gin.Engine) {
 		health.POST("/restart", controllers.RestartAPI)
 		health.POST("/reboot", controllers.RebootServer)
 		health.POST("/restart-mysql", controllers.RestartMySQL)
+		health.POST("/restart-mysql", controllers.RestartMySQL)
 		health.GET("/logs", controllers.GetSystemLogs)
 	}
 	// Inventory
 	inventory := r.Group("/inventory")
 	inventory.Use(middlewares.AuthMiddleware(), middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("owner", "admin"))
 	{
-	inventory.GET("/history", controllers.GetInventoryHistory)
-	}	
+		inventory.GET("/history", controllers.GetInventoryHistory)
+	}
+
+	// Categories
+	categories := r.Group("/categories")
+	categories.Use(middlewares.AuthMiddleware(), middlewares.GeneralRateLimiter())
+	{
+		categories.GET("/", controllers.GetCategories)
+		categories.GET("/:id", controllers.GetCategoryByID)
+		categories.POST("/", middlewares.RoleMiddleware("owner", "admin"), controllers.CreateCategory)
+		categories.PUT("/:id", middlewares.RoleMiddleware("owner", "admin"), controllers.UpdateCategory)
+		categories.DELETE("/:id", middlewares.RoleMiddleware("owner", "admin"), controllers.DeleteCategory)
+	}
 
 	// Items 
 	items := r.Group("/items")

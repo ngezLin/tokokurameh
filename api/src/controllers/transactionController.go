@@ -120,7 +120,6 @@ func GetTransactionByID(c *gin.Context) {
 	c.JSON(http.StatusOK, transaction)
 }
 
-// Get all transactions
 func GetTransactions(c *gin.Context) {
     page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
     limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
@@ -141,7 +140,6 @@ func GetTransactions(c *gin.Context) {
     c.JSON(http.StatusOK, response)
 }
 
-// Get only completed + refunded transactions (history)
 func GetTransactionHistory(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
@@ -162,7 +160,6 @@ func GetTransactionHistory(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
-// Refund transaction (completed -> refunded, restore stock)
 func RefundTransaction(c *gin.Context) {
 	id := c.Param("id")
 	service := services.NewTransactionService()
