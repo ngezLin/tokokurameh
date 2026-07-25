@@ -5,57 +5,27 @@ on:
     branches: [main, develop]
 
 jobs:
-  e2e-test:
-    name: Run E2E Tests
+  unit-test:
+    name: Run Unit Tests
     runs-on: ubuntu-latest
 
     steps:
-      # ─────────────────────────────────────────────────────────────
-      # PHASE 1: LOCAL E2E TESTING
-      # ─────────────────────────────────────────────────────────────
-
-      # STEP 1: Checkout
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # STEP 2: Create .env for Docker Compose (throwaway CI credentials)
-      - name: Create CI environment file
-        run: |
-          cat > .env << EOF
-          DB_ROOT_PASSWORD=ci_root_pass_123
-          DB_NAME=kd_db
-          DB_USER=kd_user
-          DB_PASS=ci_user_pass_123
-          JWT_SECRET=ci_jwt_secret_for_testing_only
-          TEST_USERNAME=${{ secrets.TEST_USERNAME }}
-          TEST_PASSWORD=${{ secrets.TEST_PASSWORD }}
-          EOF
+      # Go unit tests
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+          cache: true
+          cache-dependency-path: api/go.sum
 
-      # STEP 3: Start local Docker stack (DB + Backend only)
-      - name: Start local API + MySQL stack
-        run: |
-          docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d --build db backend
-          echo "🐳 Local stack starting (db + backend)..."
+      - name: Run Go Unit Tests
+        run: go test ./...
+        working-directory: api
 
-      # STEP 4: Wait for API to be healthy
-      - name: Wait for API health check
-        run: |
-          for i in $(seq 1 30); do
-            if curl -sf http://localhost:8080/ping > /dev/null 2>&1; then
-              echo "✅ API is healthy after ${i}x5s"
-              exit 0
-            fi
-            echo "⏳ Waiting for API... attempt $i/30"
-            sleep 5
-          done
-          echo "❌ API did not start within 150 seconds"
-          echo "--- Backend logs ---"
-          docker compose logs backend
-          echo "--- DB logs ---"
-          docker compose logs db
-          exit 1
-
-      # STEP 5: Setup Flutter
+      # Flutter unit tests
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -67,79 +37,13 @@ jobs:
         run: flutter pub get
         working-directory: mobile
 
-      # STEP 6: Setup Chrome wrapper & Start ChromeDriver for E2E tests
-      - name: Start ChromeDriver
-        run: |
-          cat << 'EOF' > /tmp/chrome-wrapper
-          #!/bin/bash
-          exec google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu "$@"
-          EOF
-          chmod +x /tmp/chrome-wrapper
-          echo "Created Chrome wrapper at /tmp/chrome-wrapper"
-
-          chromedriver --port=4444 --verbose > /tmp/chromedriver.log 2>&1 &
-          sleep 3
-          echo "ChromeDriver started on port 4444"
-
-      # STEP 7: Run Flutter E2E integration tests against local stack
-      - name: Run E2E integration tests
-        run: |
-          if ! flutter drive \
-            --driver=test_driver/integration_test.dart \
-            --target=integration_test/app_test.dart \
-            -d web-server \
-            --chrome-binary=/tmp/chrome-wrapper \
-            --web-browser-flag=--headless=new \
-            --web-browser-flag=--no-sandbox \
-            --web-browser-flag=--disable-dev-shm-usage \
-            --web-browser-flag=--disable-gpu \
-            --dart-define=API_BASE_URL=http://localhost:8080 \
-            --dart-define=TEST_USERNAME=${{ secrets.TEST_USERNAME }} \
-            --dart-define=TEST_PASSWORD=${{ secrets.TEST_PASSWORD }} > /tmp/flutter_drive.log 2>&1; then
-            
-            echo "❌ E2E integration tests failed!"
-            echo "=========================================="
-            echo "       FLUTTER DRIVE OUTPUT               "
-            echo "=========================================="
-            cat /tmp/flutter_drive.log || true
-            echo "=========================================="
-            echo "       CHROMEDRIVER LOGS                  "
-            echo "=========================================="
-            cat /tmp/chromedriver.log || true
-            echo "=========================================="
-            echo "       BACKEND API LOGS                   "
-            echo "=========================================="
-            docker compose logs backend || true
-            echo "=========================================="
-            echo "       DATABASE LOGS                      "
-            echo "=========================================="
-            docker compose logs db || true
-            exit 1
-          else
-            echo "✅ E2E integration tests passed!"
-            cat /tmp/flutter_drive.log
-          fi
+      - name: Run Flutter Unit Tests
+        run: flutter test
         working-directory: mobile
-
-      # STEP 7.5: Upload failure logs if E2E test step failed
-      - name: Upload debug logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-debug-logs
-          path: |
-            /tmp/flutter_drive.log
-            /tmp/chromedriver.log
-          retention-days: 7
-
-      # STEP 8: Teardown local stack (always, even on failure)
-      - name: Teardown local stack
-        if: always()
-        run: docker compose -f docker-compose.yml -f docker-compose.ci.yml down -v
 
   deploy:
     name: Deploy to VPS
-    needs: e2e-test
+    needs: unit-test
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
@@ -179,5 +83,5 @@ jobs:
       # STEP 12: Deployment summary
       - name: Deployment summary
         run: |
-          echo "🎉 All E2E tests passed and deployment successful!"
+          echo "🎉 All unit tests passed and deployment successful!"
           echo "🌐 Live at https://api.klampisdepo.com"

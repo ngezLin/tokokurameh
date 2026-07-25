@@ -426,31 +426,30 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
               Consumer(
                 builder: (context, ref, _) {
                   final printer = ref.watch(printerServiceProvider);
-                  final printerName = printer.connectedPrinter?.name ?? printer.receiptPrinter?.name ?? 'Tidak Terhubung';
-                  final isConnected = printer.status == PrinterStatus.connected;
-                  final isConnecting = printer.status == PrinterStatus.connecting;
-                  final isError = printer.status == PrinterStatus.error;
-
-                  Color statusColor = Colors.grey;
-                  IconData statusIcon = Icons.print_disabled;
-                  String statusText = 'Tidak Terhubung';
-
-                  if (isConnected) {
-                    statusColor = Colors.green;
-                    statusIcon = Icons.print;
+                  final isConnected = printer.status == PrinterStatus.connected && printer.connectedPrinter != null;
+                  String statusText = 'Terputus';
+                  Color? statusBg = Colors.grey[100];
+                  Color? statusColor = Colors.grey[700];
+                  
+                  if (printer.status == PrinterStatus.connected) {
                     statusText = 'Terhubung';
-                  } else if (isConnecting) {
-                    statusColor = Colors.orange;
-                    statusIcon = Icons.sync;
-                    statusText = 'Menghubungkan...';
-                  } else if (isError) {
-                    statusColor = Colors.red;
-                    statusIcon = Icons.error_outline;
-                    statusText = 'Gagal: ${printer.lastError ?? "Koneksi Bermasalah"}';
+                    statusBg = Colors.green[50];
+                    statusColor = Colors.green[700];
+                  } else if (printer.status == PrinterStatus.connecting) {
+                    statusText = 'Menghubungkan';
+                    statusBg = Colors.blue[50];
+                    statusColor = Colors.blue[700];
+                  } else if (printer.status == PrinterStatus.printing) {
+                    statusText = 'Mencetak';
+                    statusBg = Colors.purple[50];
+                    statusColor = Colors.purple[700];
+                  } else if (printer.status == PrinterStatus.error) {
+                    statusText = 'Error';
+                    statusBg = Colors.red[50];
+                    statusColor = Colors.red[700];
                   }
 
                   return Container(
-                    width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                     decoration: BoxDecoration(
                       color: Colors.grey[50],
@@ -459,29 +458,39 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                     ),
                     child: Row(
                       children: [
-                        Icon(statusIcon, color: statusColor, size: 24),
+                        Icon(
+                          Icons.print,
+                          color: isConnected ? Colors.green : Colors.grey,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                'Printer Receipt',
-                                style: TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold),
+                                'Printer Transaksi:',
+                                style: TextStyle(fontSize: 12, color: Colors.grey),
                               ),
-                              const SizedBox(height: 2),
                               Text(
-                                printerName,
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                statusText,
-                                style: TextStyle(color: statusColor, fontSize: 11, fontWeight: FontWeight.bold),
+                                printer.connectedPrinter?.name ?? printer.receiptPrinter?.name ?? 'Belum Terhubung',
+                                style: const TextStyle(fontWeight: FontWeight.bold),
                               ),
                             ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: statusBg,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            statusText,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: statusColor,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],

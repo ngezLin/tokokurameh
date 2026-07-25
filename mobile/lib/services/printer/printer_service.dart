@@ -574,7 +574,7 @@ class PrinterService extends ChangeNotifier {
     _status = PrinterStatus.printing;
     notifyListeners();
 
-    try {
+    Future<bool> doPrint() async {
       final items = _parseItems(transaction['items']);
       final DateTime date = _parseDateTime(transaction['created_at']);
 
@@ -618,14 +618,38 @@ class PrinterService extends ChangeNotifier {
 
         await _manager!.printBytes([...openDrawer, ...bytes, ...qrBytes, ...cutCommand]);
       }
-
-      _status = PrinterStatus.connected;
-      notifyListeners();
-      
-      // Successfully printed, remove from queue if it exists there
-      _removeFromQueue((transaction['id'] as num?)?.toInt() ?? 0, role);
       return true;
+    }
+
+    try {
+      final success = await doPrint();
+      if (success) {
+        _status = PrinterStatus.connected;
+        notifyListeners();
+        // Successfully printed, remove from queue if it exists there
+        _removeFromQueue((transaction['id'] as num?)?.toInt() ?? 0, role);
+        return true;
+      }
+      return false;
     } catch (e) {
+      debugPrint('Print failed: $e. Reconnecting and retrying...');
+      try {
+        final reconnectSuccess = await connectToPrinter(targetPrinter);
+        if (reconnectSuccess) {
+          _status = PrinterStatus.printing;
+          notifyListeners();
+          final success = await doPrint();
+          if (success) {
+            _status = PrinterStatus.connected;
+            notifyListeners();
+            _removeFromQueue((transaction['id'] as num?)?.toInt() ?? 0, role);
+            return true;
+          }
+        }
+      } catch (retryError) {
+        debugPrint('Retry print failed: $retryError');
+      }
+
       _lastError = e.toString();
       _status = PrinterStatus.error;
       notifyListeners();
