@@ -50,21 +50,19 @@ func RegisterRoutes(r *gin.Engine) {
 		categories.DELETE("/:id", middlewares.RoleMiddleware("owner", "admin"), controllers.DeleteCategory)
 	}
 
-	// Items 
+	// Items
 	items := r.Group("/items")
 	items.Use(middlewares.AuthMiddleware(), middlewares.GeneralRateLimiter())
 	{
 		items.GET("/", controllers.GetItems)
 		items.GET("/search", controllers.SearchItems)
-		items.GET("/:id", controllers.GetItemByID)     
+		items.GET("/export/csv", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.ExportItems)
+		items.POST("/bulk", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.BulkCreateItems)
 		items.POST("/", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.CreateItem)
+		items.GET("/:id", controllers.GetItemByID)
+		items.GET("/:id/manual-changes", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.GetManualStockChanges)
 		items.PUT("/:id", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.UpdateItem)
 		items.DELETE("/:id", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.DeleteItem)
-		items.POST("/bulk", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.BulkCreateItems)
-		items.GET("/export/csv", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.ExportItems)
-
-		// manual stock adjustments for a given item
-		items.GET("/:id/manual-changes", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.GetManualStockChanges)
 	}
 
 	// Static route to serve uploaded image files
