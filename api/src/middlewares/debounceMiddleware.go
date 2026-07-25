@@ -26,6 +26,12 @@ var (
 // 4. SHA-256 Hash of the Request Body
 func DebounceMiddleware(window time.Duration) gin.HandlerFunc {
 	return func(c *gin.Context) {
+		// Skip public routes like login or health ping
+		if c.Request.URL.Path == "/login" || c.Request.URL.Path == "/ping" {
+			c.Next()
+			return
+		}
+
 		// Only apply to modifying HTTP methods
 		method := c.Request.Method
 		if method != http.MethodPost && method != http.MethodPut && method != http.MethodPatch && method != http.MethodDelete {

@@ -15,9 +15,9 @@ func RegisterRoutes(r *gin.Engine) {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
 
-	r.Use(middlewares.DebounceMiddleware(1 * time.Second))
-
 	r.POST("/login", middlewares.LoginRateLimiter(), controllers.Login)
+
+	r.Use(middlewares.DebounceMiddleware(1 * time.Second))
 
 	// Serve Images from DB
 	r.GET("/images/:filename", controllers.ServeImage)
