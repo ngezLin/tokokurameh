@@ -372,86 +372,86 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
-        final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
-        final paymentType = txData['payment_type'] ?? 'cash';
-        final total = (txData['total'] as num?)?.toDouble() ?? 0.0;
-        final payment = (txData['payment'] as num?)?.toDouble() ?? 0.0;
-        final change = (txData['change'] as num?)?.toDouble() ?? 0.0;
+        return Consumer(
+          builder: (dialogContext, ref, _) {
+            final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+            final paymentType = txData['payment_type'] ?? 'cash';
+            final total = (txData['total'] as num?)?.toDouble() ?? 0.0;
+            final payment = (txData['payment'] as num?)?.toDouble() ?? 0.0;
+            final change = (txData['change'] as num?)?.toDouble() ?? 0.0;
 
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Row(
-            children: [
-              Icon(Icons.check_circle_outline, color: Colors.green, size: 28),
-              SizedBox(width: 8),
-              Text('Transaksi Berhasil', style: TextStyle(fontWeight: FontWeight.bold)),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(result.wasOffline 
-                ? 'Transaksi disimpan offline dan akan otomatis disinkronisasi saat koneksi kembali.' 
-                : 'Transaksi berhasil disimpan.'),
-              const SizedBox(height: 16),
-              const Divider(),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            final printer = ref.watch(printerServiceProvider);
+            final isConnected = printer.status == PrinterStatus.connected && printer.connectedPrinter != null;
+            String statusText = 'Terputus';
+            Color? statusBg = Colors.grey[100];
+            Color? statusColor = Colors.grey[700];
+            
+            if (printer.status == PrinterStatus.connected) {
+              statusText = 'Terhubung';
+              statusBg = Colors.green[50];
+              statusColor = Colors.green[700];
+            } else if (printer.status == PrinterStatus.connecting) {
+              statusText = 'Menghubungkan';
+              statusBg = Colors.blue[50];
+              statusColor = Colors.blue[700];
+            } else if (printer.status == PrinterStatus.printing) {
+              statusText = 'Mencetak';
+              statusBg = Colors.purple[50];
+              statusColor = Colors.purple[700];
+            } else if (printer.status == PrinterStatus.error) {
+              statusText = 'Error';
+              statusBg = Colors.red[50];
+              statusColor = Colors.red[700];
+            }
+
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              title: const Row(
                 children: [
-                  const Text('Total Belanja:'),
-                  Text(currencyFormat.format(total), style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Icon(Icons.check_circle_outline, color: Colors.green, size: 28),
+                  SizedBox(width: 8),
+                  Text('Transaksi Berhasil', style: TextStyle(fontWeight: FontWeight.bold)),
                 ],
               ),
-              if (paymentType == 'cash') ...[
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Uang Diterima:'),
-                    Text(currencyFormat.format(payment)),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(result.wasOffline 
+                    ? 'Transaksi disimpan offline dan akan otomatis disinkronisasi saat koneksi kembali.' 
+                    : 'Transaksi berhasil disimpan.'),
+                  const SizedBox(height: 16),
+                  const Divider(),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Total Belanja:'),
+                      Text(currencyFormat.format(total), style: const TextStyle(fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  if (paymentType == 'cash') ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Uang Diterima:'),
+                        Text(currencyFormat.format(payment)),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Kembalian:'),
+                        Text(currencyFormat.format(change), style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
+                      ],
+                    ),
                   ],
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Kembalian:'),
-                    Text(currencyFormat.format(change), style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
-                  ],
-                ),
-              ],
-              const SizedBox(height: 8),
-              const Divider(),
-              const SizedBox(height: 8),
-              Consumer(
-                builder: (context, ref, _) {
-                  final printer = ref.watch(printerServiceProvider);
-                  final isConnected = printer.status == PrinterStatus.connected && printer.connectedPrinter != null;
-                  String statusText = 'Terputus';
-                  Color? statusBg = Colors.grey[100];
-                  Color? statusColor = Colors.grey[700];
-                  
-                  if (printer.status == PrinterStatus.connected) {
-                    statusText = 'Terhubung';
-                    statusBg = Colors.green[50];
-                    statusColor = Colors.green[700];
-                  } else if (printer.status == PrinterStatus.connecting) {
-                    statusText = 'Menghubungkan';
-                    statusBg = Colors.blue[50];
-                    statusColor = Colors.blue[700];
-                  } else if (printer.status == PrinterStatus.printing) {
-                    statusText = 'Mencetak';
-                    statusBg = Colors.purple[50];
-                    statusColor = Colors.purple[700];
-                  } else if (printer.status == PrinterStatus.error) {
-                    statusText = 'Error';
-                    statusBg = Colors.red[50];
-                    statusColor = Colors.red[700];
-                  }
-
-                  return Container(
+                  const SizedBox(height: 8),
+                  const Divider(),
+                  const SizedBox(height: 8),
+                  Container(
                     padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                     decoration: BoxDecoration(
                       color: Colors.grey[50],
@@ -497,76 +497,76 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                         ),
                       ],
                     ),
-                  );
-                },
-              ),
-            ],
-          ),
-          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          actions: [
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
-                    icon: const Icon(Icons.share, size: 18),
-                    label: const Text('Bagikan'),
-                    onPressed: () async {
-                      await ref.read(printerServiceProvider).shareReceipt(txData);
-                    },
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      backgroundColor: Theme.of(context).primaryColor,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ],
+              ),
+              actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              actions: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        icon: const Icon(Icons.share, size: 18),
+                        label: const Text('Bagikan'),
+                        onPressed: () async {
+                          await ref.read(printerServiceProvider).shareReceipt(txData);
+                        },
+                      ),
                     ),
-                    icon: const Icon(Icons.print, size: 18),
-                    label: const Text('Cetak'),
-                    onPressed: () async {
-                      final printer = ref.read(printerServiceProvider);
-                      if (printer.connectedPrinter != null || printer.receiptPrinter != null) {
-                        final success = await printer.printReceipt(txData);
-                        if (dialogContext.mounted) {
-                          showTopSnackBar(
-                            dialogContext,
-                            success ? 'Struk berhasil dicetak!' : 'Gagal mencetak: ${printer.lastError}',
-                            backgroundColor: success ? null : Colors.red[700],
-                          );
-                        }
-                      } else {
-                        showTopSnackBar(
-                          dialogContext,
-                          '⚠️ Printer belum terhubung! Silakan hubungkan printer di menu Transaksi.',
-                          backgroundColor: Colors.amber[800],
-                        );
-                      }
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          backgroundColor: Theme.of(context).primaryColor,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        icon: const Icon(Icons.print, size: 18),
+                        label: const Text('Cetak'),
+                        onPressed: () async {
+                          final printer = ref.read(printerServiceProvider);
+                          if (printer.connectedPrinter != null || printer.receiptPrinter != null) {
+                            final success = await printer.printReceipt(txData);
+                            if (dialogContext.mounted) {
+                              showTopSnackBar(
+                                dialogContext,
+                                success ? 'Struk berhasil dicetak!' : 'Gagal mencetak: ${printer.lastError}',
+                                backgroundColor: success ? null : Colors.red[700],
+                              );
+                            }
+                          } else {
+                            showTopSnackBar(
+                              dialogContext,
+                              '⚠️ Printer belum terhubung! Silakan hubungkan printer di menu Transaksi.',
+                              backgroundColor: Colors.amber[800],
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(dialogContext); // Close dialog
                     },
+                    child: const Text('Tutup / Transaksi Baru', style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: TextButton(
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-                onPressed: () {
-                  Navigator.pop(dialogContext); // Close dialog
-                },
-                child: const Text('Tutup / Transaksi Baru', style: TextStyle(fontWeight: FontWeight.bold)),
-              ),
-            ),
-          ],
+            );
+          },
         );
       },
     );
