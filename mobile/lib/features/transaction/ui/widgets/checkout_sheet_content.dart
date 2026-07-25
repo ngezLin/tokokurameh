@@ -423,28 +423,71 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
               const SizedBox(height: 8),
               const Divider(),
               const SizedBox(height: 8),
-              const Text('Pratinjau Struk:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.grey)),
-              const SizedBox(height: 8),
-              Container(
-                width: double.infinity,
-                constraints: const BoxConstraints(maxHeight: 200),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFAF8F5),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.grey[300]!),
-                ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(
-                    ref.read(printerServiceProvider).getReceiptPreview(txData),
-                    style: const TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 12,
-                      color: Colors.black87,
-                      height: 1.2,
+              Consumer(
+                builder: (context, ref, _) {
+                  final printer = ref.watch(printerServiceProvider);
+                  final printerName = printer.connectedPrinter?.name ?? printer.receiptPrinter?.name ?? 'Tidak Terhubung';
+                  final isConnected = printer.status == PrinterStatus.connected;
+                  final isConnecting = printer.status == PrinterStatus.connecting;
+                  final isError = printer.status == PrinterStatus.error;
+
+                  Color statusColor = Colors.grey;
+                  IconData statusIcon = Icons.print_disabled;
+                  String statusText = 'Tidak Terhubung';
+
+                  if (isConnected) {
+                    statusColor = Colors.green;
+                    statusIcon = Icons.print;
+                    statusText = 'Terhubung';
+                  } else if (isConnecting) {
+                    statusColor = Colors.orange;
+                    statusIcon = Icons.sync;
+                    statusText = 'Menghubungkan...';
+                  } else if (isError) {
+                    statusColor = Colors.red;
+                    statusIcon = Icons.error_outline;
+                    statusText = 'Gagal: ${printer.lastError ?? "Koneksi Bermasalah"}';
+                  }
+
+                  return Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[50],
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey[200]!),
                     ),
-                  ),
-                ),
+                    child: Row(
+                      children: [
+                        Icon(statusIcon, color: statusColor, size: 24),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Printer Receipt',
+                                style: TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                printerName,
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                statusText,
+                                style: TextStyle(color: statusColor, fontSize: 11, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ],
           ),
