@@ -611,12 +611,7 @@ class PrinterService extends ChangeNotifier {
             ? [0x1B, 0x70, 0x00, 0x19, 0x78, 0x1B, 0x70, 0x01, 0x19, 0x78]
             : [];
 
-        // 2. WhatsApp QR code feedback URL (Receipt printer only)
-        final List<int> qrBytes = role == 'receipt'
-            ? _getQrCodeBytes((transaction['id'] as num?)?.toInt() ?? 0)
-            : [];
-
-        await _manager!.printBytes([...openDrawer, ...bytes, ...qrBytes, ...cutCommand]);
+        await _manager!.printBytes([...openDrawer, ...bytes, ...cutCommand]);
       }
       return true;
     }
@@ -698,37 +693,7 @@ class PrinterService extends ChangeNotifier {
     }
   }
 
-  /// Generate ESC/POS bytes for WhatsApp Feedback QR Code
-  List<int> _getQrCodeBytes(int transactionId) {
-    final cleanPhone = storePhone?.replaceAll(RegExp(r'\D'), '') ?? '628123456789';
-    final url = 'https://wa.me/$cleanPhone?text=Feedback%20KlampisDepo%20No%20%23$transactionId';
-    final List<int> dataBytes = utf8.encode(url);
-    final int len = dataBytes.length + 3;
-    final int pL = len % 256;
-    final int pH = len ~/ 256;
 
-    return [
-      0x0A, 0x0A,
-      // Center align
-      0x1B, 0x61, 0x01,
-      // Model 2 QR
-      0x1D, 0x28, 0x6B, 0x04, 0x00, 0x31, 0x41, 0x32, 0x00,
-      // Size 5
-      0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x43, 0x05,
-      // EC Level M
-      0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x44, 0x31,
-      // Store data
-      0x1D, 0x28, 0x6B, pL, pH, 0x31, 0x50, 0x30, ...dataBytes,
-      // Print QR code
-      0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x51, 0x30,
-      0x0A,
-      ...utf8.encode('PINDAI UNTUK FEEDBACK WA'),
-      0x0A,
-      // Left align (default)
-      0x1B, 0x61, 0x00,
-      0x0A, 0x0A,
-    ];
-  }
 
   /// Share digital receipt via WhatsApp/Telegram
   Future<void> shareReceipt(Map<String, dynamic> transaction) async {
