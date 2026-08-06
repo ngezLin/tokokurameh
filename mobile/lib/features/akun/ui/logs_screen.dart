@@ -84,7 +84,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
               children: [
                 Expanded(
                   child: ChoiceChip(
-                    label: const Center(child: Text('API Logs (Systemd)')),
+                    label: const Center(child: Text('API Logs')),
                     selected: _selectedLogType == 'api',
                     selectedColor: const Color(0xFFE5F7EE),
                     backgroundColor: const Color(0xFFF3F4F6),

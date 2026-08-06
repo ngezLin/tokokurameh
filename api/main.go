@@ -17,6 +17,7 @@ import (
 	"kd-api/src/config"
 	"kd-api/src/middlewares"
 	"kd-api/src/routes"
+	"kd-api/src/utils"
 )
 
 func main() {
@@ -25,6 +26,10 @@ func main() {
 
 	// Connect DB
 	config.ConnectDatabase()
+
+	// Direct logs to global log buffer (which also outputs to stdout)
+	log.SetOutput(utils.GlobalLogBuffer)
+	gin.DefaultWriter = utils.GlobalLogBuffer
 
 	r := gin.Default()
 	r.MaxMultipartMemory = 8 << 20 // 8 MB max memory for multipart uploads

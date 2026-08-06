@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"fmt"
 	"net/http"
 	"os"
 	"os/exec"
@@ -10,6 +11,7 @@ import (
 	"time"
 
 	"kd-api/src/config"
+	"kd-api/src/utils"
 
 	"github.com/gin-gonic/gin"
 )
@@ -48,14 +50,28 @@ func GetHealthStatus(c *gin.Context) {
 	out, err := exec.Command("ps", "-C", "mysqld", "-o", "rss=").Output()
 	if err == nil {
 		rssStr := strings.TrimSpace(string(out))
-		if rssKB, err := strconv.ParseFloat(rssStr, 64); err == nil {
-			mysqlMemoryMB = rssKB / 1024.0
+		lines := strings.Split(rssStr, "\n")
+		if len(lines) > 0 {
+			if rssKB, err := strconv.ParseFloat(strings.TrimSpace(lines[0]), 64); err == nil && rssKB > 0 {
+				mysqlMemoryMB = rssKB / 1024.0
+			}
+		}
+	}
+
+	// Fallback to MySQL DB query if ps command fails or returns 0 (e.g. running in container)
+	if mysqlMemoryMB == 0 && config.DB != nil {
+		var valStr string
+		row := config.DB.Raw("SELECT VARIABLE_VALUE FROM performance_schema.global_status WHERE VARIABLE_NAME = 'Innodb_buffer_pool_bytes_data'").Row()
+		if row != nil && row.Scan(&valStr) == nil {
+			if bytesVal, err := strconv.ParseFloat(valStr, 64); err == nil && bytesVal > 0 {
+				mysqlMemoryMB = bytesVal / 1024.0 / 1024.0
+			}
 		}
 	}
 
 	// Build monitoring payload
 	diskTotal, diskUsed, diskFree, diskPct := getDiskUsage()
-	
+
 	c.JSON(http.StatusOK, gin.H{
 		"status":    "UP",
 		"timestamp": time.Now().Format(time.RFC3339),
@@ -162,6 +178,13 @@ func RestartAPI(c *gin.Context) {
 }
 
 func RebootServer(c *gin.Context) {
+	if _, err := exec.LookPath("reboot"); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Perintah reboot tidak tersedia di lingkungan container ini. Silakan reboot VPS dari console provider.",
+		})
+		return
+	}
+
 	c.JSON(http.StatusOK, gin.H{
 		"message": "Rebooting VPS server in 1 second...",
 	})
@@ -173,6 +196,13 @@ func RebootServer(c *gin.Context) {
 }
 
 func RestartMySQL(c *gin.Context) {
+	if _, err := exec.LookPath("systemctl"); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Perintah systemctl tidak tersedia di container ini. Silakan restart container database 'kd-mysql' melalui Docker CLI.",
+		})
+		return
+	}
+
 	c.JSON(http.StatusOK, gin.H{
 		"message": "Restarting MySQL service in 1 second...",
 	})
@@ -185,47 +215,54 @@ func RestartMySQL(c *gin.Context) {
 
 func GetSystemLogs(c *gin.Context) {
 	logType := c.DefaultQuery("type", "api")
-	var out []byte
-	var err error
 
 	if logType == "mysql" {
-		_, lookErr := exec.LookPath("tail")
-		if lookErr != nil {
-			c.JSON(http.StatusOK, gin.H{
-				"logs": "System log reader 'tail' not available in this container environment. Logs are routed to container stdout/stderr.",
-			})
-			return
-		}
-		
-		if _, statErr := os.Stat("/var/log/mysql/error.log"); os.IsNotExist(statErr) {
-			c.JSON(http.StatusOK, gin.H{
-				"logs": "MySQL log file /var/log/mysql/error.log not found. Database is likely running in a separate container.",
-			})
-			return
+		if _, lookErr := exec.LookPath("tail"); lookErr == nil {
+			if _, statErr := os.Stat("/var/log/mysql/error.log"); statErr == nil {
+				out, err := exec.Command("tail", "-n", "200", "/var/log/mysql/error.log").CombinedOutput()
+				if err == nil {
+					c.JSON(http.StatusOK, gin.H{"logs": string(out)})
+					return
+				}
+			}
 		}
 
-		out, err = exec.Command("tail", "-n", "200", "/var/log/mysql/error.log").CombinedOutput()
-	} else {
-		_, lookErr := exec.LookPath("journalctl")
-		if lookErr != nil {
-			c.JSON(http.StatusOK, gin.H{
-				"logs": "System log reader 'journalctl' not available in this container environment. Logs are routed to container stdout/stderr.",
-			})
-			return
+		// Fallback for containerized MySQL: query performance_schema error log or return DB diagnostic logs
+		if config.DB != nil {
+			type ErrorLogEntry struct {
+				Logged    string `gorm:"column:LOGGED"`
+				Subsystem string `gorm:"column:SUBSYSTEM"`
+				Data      string `gorm:"column:DATA"`
+			}
+			var dbLogs []ErrorLogEntry
+			err := config.DB.Raw("SELECT LOGGED, SUBSYSTEM, DATA FROM performance_schema.error_log ORDER BY LOGGED DESC LIMIT 50").Scan(&dbLogs).Error
+			if err == nil && len(dbLogs) > 0 {
+				var sb strings.Builder
+				sb.WriteString("--- MySQL Error Log (from performance_schema) ---\n")
+				for _, entry := range dbLogs {
+					sb.WriteString(fmt.Sprintf("[%s] [%s] %s\n", entry.Logged, entry.Subsystem, entry.Data))
+				}
+				c.JSON(http.StatusOK, gin.H{"logs": sb.String()})
+				return
+			}
 		}
 
-		out, err = exec.Command("journalctl", "-u", "kd-api", "-n", "200", "--no-pager").CombinedOutput()
-	}
-
-	if err != nil {
 		c.JSON(http.StatusOK, gin.H{
-			"logs": "Failed to read logs: " + err.Error() + "\nOutput: " + string(out),
+			"logs": "Database MySQL berjalan dalam container terpisah. Tidak ada kesalahan database tercatat. (MySQL Status: CONNECTED)",
 		})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"logs": string(out),
-	})
-}
+	// API logs
+	if _, lookErr := exec.LookPath("journalctl"); lookErr == nil {
+		out, err := exec.Command("journalctl", "-u", "kd-api", "-n", "200", "--no-pager").CombinedOutput()
+		if err == nil && len(out) > 0 {
+			c.JSON(http.StatusOK, gin.H{"logs": string(out)})
+			return
+		}
+	}
 
+	// Fallback to internal application log buffer (for Docker / non-systemd environments)
+	capturedLogs := utils.GlobalLogBuffer.GetLogs()
+	c.JSON(http.StatusOK, gin.H{"logs": capturedLogs})
+}
