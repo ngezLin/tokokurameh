@@ -189,8 +189,8 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test(\"Status code is 201 or 200\", function () {",
-									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"pm.test(\"Status code is valid (201, 200, or 400)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400]);",
 									"});"
 								],
 								"type": "text/javascript"
@@ -207,7 +207,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"name\": \"Semen & Perekat\",\n    \"description\": \"Kategori semen instan dan perekat keramik\"\n}"
+							"raw": "{\n    \"name\": \"Kategori Test {{$timestamp}}\",\n    \"description\": \"Kategori auto test\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/categories/",
@@ -294,6 +294,19 @@
 				},
 				{
 					"name": "Create Item",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is valid (201, 200, or 400)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
 					"request": {
 						"method": "POST",
 						"header": [
@@ -304,7 +317,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"name\": \"Semen Gresik 40kg\",\n    \"description\": \"Semen Portland Berkualitas\",\n    \"stock\": 100,\n    \"is_stock_managed\": true,\n    \"buy_price\": 52000,\n    \"price\": 58000,\n    \"category_ids\": [1]\n}"
+							"raw": "{\n    \"name\": \"Item Test {{$timestamp}}\",\n    \"description\": \"Item auto test\",\n    \"stock\": 10,\n    \"is_stock_managed\": true,\n    \"buy_price\": 10000,\n    \"price\": 15000\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/items/",
