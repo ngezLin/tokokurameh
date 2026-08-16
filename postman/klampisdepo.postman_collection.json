@@ -1,0 +1,505 @@
+{
+	"info": {
+		"_postman_id": "a8f793b1-3e4b-4b21-8f5b-klampisdepo-collection",
+		"name": "Klampis Depo API",
+		"description": "Complete test collection for Klampis Depo Go Backend (Gin + GORM + MySQL)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{jwt_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://api.klampisdepo.com",
+			"type": "string"
+		},
+		{
+			"key": "login_username",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "login_password",
+			"value": "admin123",
+			"type": "string"
+		},
+		{
+			"key": "jwt_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "test_category_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "test_item_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "test_transaction_id",
+			"value": "1",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "0. Health & Public",
+			"item": [
+				{
+					"name": "Public Ping Check",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Response is status ok\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.status).to.eql(\"ok\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/ping",
+							"host": ["{{baseUrl}}"],
+							"path": ["ping"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "1. Authentication",
+			"item": [
+				{
+					"name": "Login (Sets JWT Token)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Extract JWT Token\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var token = jsonData.token || (jsonData.data && jsonData.data.token);",
+									"    pm.expect(token).to.not.be.undefined;",
+									"    pm.collectionVariables.set(\"jwt_token\", token);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"{{login_username}}\",\n    \"password\": \"{{login_password}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["login"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Categories",
+			"item": [
+				{
+					"name": "Get Categories List",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Save first category ID\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.length > 0) {",
+									"        pm.collectionVariables.set(\"test_category_id\", jsonData.data[0].id);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/categories/?page=1&pageSize=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["categories", ""],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "pageSize",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Category",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 or 200\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Semen & Perekat\",\n    \"description\": \"Kategori semen instan dan perekat keramik\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/categories/",
+							"host": ["{{baseUrl}}"],
+							"path": ["categories", ""]
+						}
+					}
+				},
+				{
+					"name": "Get Category by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/categories/{{test_category_id}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["categories", "{{test_category_id}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Items & Inventory",
+			"item": [
+				{
+					"name": "Get Items List",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"Save first item ID\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.length > 0) {",
+									"        pm.collectionVariables.set(\"test_item_id\", jsonData.data[0].id);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/items/?page=1&pageSize=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["items", ""],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "pageSize",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Search Items",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/items/search?name=semen",
+							"host": ["{{baseUrl}}"],
+							"path": ["items", "search"],
+							"query": [
+								{
+									"key": "name",
+									"value": "semen"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Item",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Semen Gresik 40kg\",\n    \"description\": \"Semen Portland Berkualitas\",\n    \"stock\": 100,\n    \"is_stock_managed\": true,\n    \"buy_price\": 52000,\n    \"price\": 58000,\n    \"category_ids\": [1]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/items/",
+							"host": ["{{baseUrl}}"],
+							"path": ["items", ""]
+						}
+					}
+				},
+				{
+					"name": "Get Item By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/items/{{test_item_id}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["items", "{{test_item_id}}"]
+						}
+					}
+				},
+				{
+					"name": "Get Inventory History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/inventory/history",
+							"host": ["{{baseUrl}}"],
+							"path": ["inventory", "history"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Transactions",
+			"item": [
+				{
+					"name": "Get Transactions List",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/transactions/?page=1&limit=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["transactions", ""],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Transaction",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"completed\",\n    \"paymentType\": \"cash\",\n    \"note\": \"Pembelian grosir\",\n    \"items\": [\n        {\n            \"item_id\": 1,\n            \"quantity\": 2\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/transactions/",
+							"host": ["{{baseUrl}}"],
+							"path": ["transactions", ""]
+						}
+					}
+				},
+				{
+					"name": "Get Draft Transactions",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/transactions/drafts",
+							"host": ["{{baseUrl}}"],
+							"path": ["transactions", "drafts"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Cash Sessions",
+			"item": [
+				{
+					"name": "Get Current Cash Session",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/cash-sessions/current",
+							"host": ["{{baseUrl}}"],
+							"path": ["cash-sessions", "current"]
+						}
+					}
+				},
+				{
+					"name": "Open Cash Session",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"opening_cash\": 500000\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/cash-sessions/open",
+							"host": ["{{baseUrl}}"],
+							"path": ["cash-sessions", "open"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "6. Dashboard",
+			"item": [
+				{
+					"name": "Get Dashboard Stats",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/dashboard/",
+							"host": ["{{baseUrl}}"],
+							"path": ["dashboard", ""]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "7. Attendance",
+			"item": [
+				{
+					"name": "Get Today Attendance",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/attendance/today",
+							"host": ["{{baseUrl}}"],
+							"path": ["attendance", "today"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "8. Users",
+			"item": [
+				{
+					"name": "Get Users List",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", ""]
+						}
+					}
+				}
+			]
+		}
+	]
+}

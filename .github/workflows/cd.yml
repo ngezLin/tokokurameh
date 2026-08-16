@@ -6,6 +6,7 @@ on:
     paths:
       - 'api/**'
       - 'docker-compose.yml'
+      - 'postman/**'
       - '.github/workflows/cd.yml'
 
 concurrency:
@@ -124,3 +125,9 @@ jobs:
 
             echo "🎉 Backend successfully deployed and verified healthy!"
           EOF
+
+      - name: Run Postman Collection End-to-End Tests
+        run: |
+          npx -y newman run postman/klampisdepo.postman_collection.json \
+            --env-var "baseUrl=https://api.klampisdepo.com" \
+            --reporters cli
