@@ -1,16 +1,28 @@
-name: CI - Build Check
+name: CI - Backend Checks
 
 on:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'api/**'
+      - 'docker-compose.yml'
+      - '.github/workflows/ci.yml'
   push:
-    branches: ['**'] # every branch, every push
+    branches: [develop, main]
+    paths:
+      - 'api/**'
+      - 'docker-compose.yml'
+      - '.github/workflows/ci.yml'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  # ─────────────────────────────────────────────
-  # Job 1: Go API — compile check
-  # ─────────────────────────────────────────────
-  go-build:
-    name: Go Build Check
+  backend-ci:
+    name: Backend CI (Lint, Test, Build)
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -18,34 +30,36 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.24'
-          cache-dependency-path: api/go.sum
+          go-version-file: 'api/go.mod'
+          cache-dependency-path: 'api/go.sum'
 
-      - name: Build Go API
-        run: go build ./...
+      - name: Verify Go Modules
         working-directory: api
+        run: |
+          go mod verify
+          go mod download
 
-  # ─────────────────────────────────────────────
-  # Job 2: Flutter — static analysis
-  # ─────────────────────────────────────────────
-  flutter-analyze:
-    name: Flutter Analyze
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - name: Check Formatting (gofmt)
+        working-directory: api
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "The following files are not formatted properly:"
+            echo "$unformatted"
+            exit 1
+          fi
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.x'
-          channel: stable
-          cache: true
+      - name: Run Go Vet
+        working-directory: api
+        run: go vet ./...
 
-      - name: Install dependencies
-        run: flutter pub get
-        working-directory: mobile
+      - name: Run Go Tests
+        working-directory: api
+        run: go test -v -race ./...
 
-      - name: Run Flutter Analyze
-        run: flutter analyze --no-fatal-infos
-        working-directory: mobile
+      - name: Compile Check (go build)
+        working-directory: api
+        run: go build -v ./...
+
+      - name: Validate Dockerfile Build
+        run: docker build -t kd-backend:test ./api

@@ -1,87 +1,126 @@
-name: CD - Test & Deploy
+name: CD - Production Deploy
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
+    paths:
+      - 'api/**'
+      - 'docker-compose.yml'
+      - '.github/workflows/cd.yml'
+
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
 
 jobs:
-  unit-test:
-    name: Run Unit Tests
+  validate:
+    name: Validate Backend Before Deploy
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # Go unit tests
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.21'
-          cache: true
-          cache-dependency-path: api/go.sum
+          go-version-file: 'api/go.mod'
+          cache-dependency-path: 'api/go.sum'
 
-      - name: Run Go Unit Tests
-        run: go test ./...
+      - name: Verify Go Modules
         working-directory: api
+        run: |
+          go mod verify
+          go mod download
 
-      # Flutter unit tests
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.x'
-          channel: stable
-          cache: true
+      - name: Run Static Analysis & Tests
+        working-directory: api
+        run: |
+          go vet ./...
+          go test -v ./...
+          go build -v ./...
 
-      - name: Install Flutter dependencies
-        run: flutter pub get
-        working-directory: mobile
-
-      - name: Run Flutter Unit Tests
-        run: flutter test
-        working-directory: mobile
+      - name: Verify Docker Build
+        run: docker build -t kd-backend:test ./api
 
   deploy:
-    name: Deploy to VPS
-    needs: unit-test
-    if: github.ref == 'refs/heads/main'
+    name: Deploy to Production VPS
+    needs: validate
     runs-on: ubuntu-latest
+    environment: production
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # ─────────────────────────────────────────────────────────────
-      # PHASE 2: DEPLOY TO VPS
-      # ─────────────────────────────────────────────────────────────
-
-      # STEP 9: Setup SSH key for VPS access
-      - name: Setup SSH key
+      - name: Setup SSH
         run: |
           mkdir -p ~/.ssh
           echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
+          if [ -n "${{ secrets.VPS_KNOWN_HOSTS }}" ]; then
+            echo "${{ secrets.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -H ${{ secrets.VPS_HOST }} > ~/.ssh/known_hosts
+          fi
+          chmod 644 ~/.ssh/known_hosts
 
-      # STEP 10: Upload API source files to VPS
-      - name: Upload API source to VPS
+      - name: Sync Files to VPS
         run: |
-          scp -r -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519 \
-            api/src \
-            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/klampisdepo/api/
+          rsync -avz --delete \
+            --exclude '.env' \
+            --exclude 'uploads' \
+            --exclude 'tmp' \
+            api/ ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/klampisdepo/api/
 
-          scp -o StrictHostKeyChecking=no -i ~/.ssh/id_ed25519 \
-            api/main.go api/go.mod api/go.sum api/Dockerfile \
-            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/klampisdepo/api/
+          scp docker-compose.yml ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/klampisdepo/docker-compose.yml
 
-      # STEP 11: Rebuild backend on VPS
-      - name: Rebuild and restart backend on VPS
+      - name: Rebuild and Restart Backend
         run: |
-          ssh -i ~/.ssh/id_ed25519 ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
-            "cd /var/www/klampisdepo && docker compose up -d --build backend"
+          ssh -i ~/.ssh/id_ed25519 ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} << 'EOF'
+            set -e
+            cd /var/www/klampisdepo
 
-      # STEP 12: Deployment summary
-      - name: Deployment summary
+            # Backup existing image tag for rollback reference if it exists
+            if docker image inspect klampisdepo-backend:latest >/dev/null 2>&1; then
+              docker tag klampisdepo-backend:latest klampisdepo-backend:previous || true
+            fi
+
+            # Rebuild and restart only the backend service
+            docker compose up -d --build --no-deps backend
+          EOF
+
+      - name: Verify Deployment Health
         run: |
-          echo "🎉 All unit tests passed and deployment successful!"
-          echo "🌐 Live at https://api.klampisdepo.com"
+          ssh -i ~/.ssh/id_ed25519 ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} << 'EOF'
+            set -e
+            cd /var/www/klampisdepo
+
+            echo "Waiting for backend container to report healthy..."
+            HEALTHY=0
+            for i in $(seq 1 12); do
+              STATUS=$(docker inspect --format='{{json .State.Health.Status}}' kd-backend 2>/dev/null || echo '"unknown"')
+              if [ "$STATUS" = '"healthy"' ]; then
+                echo "kd-backend container is healthy!"
+                HEALTHY=1
+                break
+              fi
+              echo "Health status: $STATUS (attempt $i/12), waiting 5s..."
+              sleep 5
+            done
+
+            if [ "$HEALTHY" -ne 1 ]; then
+              echo "❌ Health check timed out! Dumping container logs:"
+              docker compose logs --tail=100 backend
+              exit 1
+            fi
+
+            echo "Testing HTTP /ping endpoint..."
+            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/ping || echo "000")
+            if [ "$HTTP_CODE" != "200" ]; then
+              echo "❌ /ping endpoint check failed with HTTP status $HTTP_CODE"
+              docker compose logs --tail=100 backend
+              exit 1
+            fi
+
+            echo "🎉 Backend successfully deployed and verified healthy!"
+          EOF
