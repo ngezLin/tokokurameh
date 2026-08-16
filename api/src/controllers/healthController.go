@@ -84,10 +84,10 @@ func GetHealthStatus(c *gin.Context) {
 			"mysql_memory_mb":    mysqlMemoryMB,
 		},
 		"system": gin.H{
-			"alloc_memory_mb":      float64(memStats.Alloc) / 1024 / 1024,
+			"alloc_memory_mb":       float64(memStats.Alloc) / 1024 / 1024,
 			"total_alloc_memory_mb": float64(memStats.TotalAlloc) / 1024 / 1024,
-			"sys_memory_mb":        float64(memStats.Sys) / 1024 / 1024,
-			"num_goroutines":       runtime.NumGoroutine(),
+			"sys_memory_mb":         float64(memStats.Sys) / 1024 / 1024,
+			"num_goroutines":        runtime.NumGoroutine(),
 		},
 		"disk": gin.H{
 			"total_gb":   diskTotal,

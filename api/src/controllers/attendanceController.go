@@ -35,53 +35,52 @@ func CreateAttendance(c *gin.Context) {
 	service := services.NewAttendanceService()
 	attendance, err := service.CreateAttendance(input)
 
-    if err != nil {
-        if err.Error() == "cashier has already clocked in today" {
-             c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-             return
-        }
-        c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-        return
-    }
+	if err != nil {
+		if err.Error() == "cashier has already clocked in today" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
 
-    c.JSON(http.StatusCreated, attendance)
+	c.JSON(http.StatusCreated, attendance)
 }
-
 
 // Get all attendances today
 func GetTodayAttendance(c *gin.Context) {
-    service := services.NewAttendanceService()
-    attendances, err := service.GetTodayAttendance()
-    
-    if err != nil {
-        c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-        return
-    }
+	service := services.NewAttendanceService()
+	attendances, err := service.GetTodayAttendance()
 
-    c.JSON(http.StatusOK, attendances)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, attendances)
 }
 
 // Employee attendance history
 func GetAttendanceHistory(c *gin.Context) {
-    service := services.NewAttendanceService()
-    attendances, err := service.GetAttendanceHistory()
-    
-    if err != nil {
-        c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-        return
-    }
+	service := services.NewAttendanceService()
+	attendances, err := service.GetAttendanceHistory()
 
-    c.JSON(http.StatusOK, attendances)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, attendances)
 }
 
 func GetAttendances(c *gin.Context) {
-    service := services.NewAttendanceService()
-    attendances, err := service.GetAllAttendances()
+	service := services.NewAttendanceService()
+	attendances, err := service.GetAllAttendances()
 
-    if err != nil {
-         c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-         return
-    }
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
 
-    c.JSON(http.StatusOK, attendances)
+	c.JSON(http.StatusOK, attendances)
 }

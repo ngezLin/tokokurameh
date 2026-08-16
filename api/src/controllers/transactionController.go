@@ -11,7 +11,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-
 func CreateTransaction(c *gin.Context) {
 	var input dtos.CreateTransactionInput
 
@@ -68,7 +67,7 @@ func GetDraftTransactions(c *gin.Context) {
 	service := services.NewTransactionService()
 	response, err := service.GetTransactions(dtos.TransactionFilter{
 		Status: status,
-		Page:   1, // Default or query param
+		Page:   1,   // Default or query param
 		Limit:  100, // Or query param, assuming fetch all drafts usually
 	})
 
@@ -84,7 +83,7 @@ func GetDraftTransactions(c *gin.Context) {
 func DeleteTransaction(c *gin.Context) {
 	id := c.Param("id")
 	service := services.NewTransactionService()
-	
+
 	err := service.DeleteDraft(id, common.GetUserID(c), c.ClientIP())
 	if err != nil {
 		if err.Error() == "transaction not found" {
@@ -121,23 +120,23 @@ func GetTransactionByID(c *gin.Context) {
 }
 
 func GetTransactions(c *gin.Context) {
-    page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
-    limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
-    filterDate := c.Query("date")
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
+	filterDate := c.Query("date")
 
-    service := services.NewTransactionService()
-    response, err := service.GetTransactions(dtos.TransactionFilter{
-        Page:  page,
-        Limit: limit,
-        Date:  filterDate,
-    })
+	service := services.NewTransactionService()
+	response, err := service.GetTransactions(dtos.TransactionFilter{
+		Page:  page,
+		Limit: limit,
+		Date:  filterDate,
+	})
 
-    if err != nil {
-        c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-        return
-    }
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
 
-    c.JSON(http.StatusOK, response)
+	c.JSON(http.StatusOK, response)
 }
 
 func GetTransactionHistory(c *gin.Context) {
@@ -163,7 +162,7 @@ func GetTransactionHistory(c *gin.Context) {
 func RefundTransaction(c *gin.Context) {
 	id := c.Param("id")
 	service := services.NewTransactionService()
-	
+
 	transaction, err := service.RefundTransaction(id, common.GetUserID(c), c.ClientIP())
 	if err != nil {
 		if err.Error() == "transaction not found" {

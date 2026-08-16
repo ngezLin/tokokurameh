@@ -13,7 +13,7 @@ type CashSession struct {
 	TotalChange     float64 `gorm:"default:0"`
 	TotalRefundCash float64 `gorm:"default:0"`
 
-	ExpectedCash float64  `gorm:"default:0"`
+	ExpectedCash float64 `gorm:"default:0"`
 	ClosingCash  *float64
 	Difference   *float64
 

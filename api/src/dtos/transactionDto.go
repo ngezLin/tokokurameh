@@ -34,8 +34,6 @@ type TransactionFilter struct {
 	Status    string
 }
 
-
-
 type TransactionListResponse struct {
 	Data       []models.Transaction `json:"data"`
 	Page       int                  `json:"page"`

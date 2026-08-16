@@ -89,7 +89,7 @@ func (s *transactionService) CreateTransaction(input dtos.CreateTransactionInput
 				Price:    price,
 				Subtotal: subtotal,
 			})
-			
+
 			loadedItems[item.ID] = item // Save to locked items map cache
 		}
 
@@ -413,7 +413,7 @@ func (s *transactionService) DeleteDraft(id string, userID *uint, clientIP strin
 
 func (s *transactionService) RefundTransaction(id string, userID *uint, clientIP string) (*models.Transaction, error) {
 	var transaction models.Transaction
-	
+
 	err := config.DB.Transaction(func(tx *gorm.DB) error {
 		if err := tx.Preload("Items.Item").First(&transaction, id).Error; err != nil {
 			return errors.New("transaction not found")

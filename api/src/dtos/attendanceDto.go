@@ -12,12 +12,12 @@ type CreateAttendanceInput struct {
 }
 
 type AttendanceResponse struct {
-	ID        uint           `json:"id"`
-	UserID    uint           `json:"user_id"`
-	Date      time.Time      `json:"date"`
-	Status    string         `json:"status"`
-	Note      *string        `json:"note"`
-	CreatedAt time.Time      `json:"created_at"`
-	UpdatedAt time.Time      `json:"updated_at"`
-	User      models.User    `json:"user"`
+	ID        uint        `json:"id"`
+	UserID    uint        `json:"user_id"`
+	Date      time.Time   `json:"date"`
+	Status    string      `json:"status"`
+	Note      *string     `json:"note"`
+	CreatedAt time.Time   `json:"created_at"`
+	UpdatedAt time.Time   `json:"updated_at"`
+	User      models.User `json:"user"`
 }

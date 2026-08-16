@@ -33,7 +33,7 @@ func (s *inventoryService) GetInventoryHistory(filter dtos.InventoryFilter) (*dt
 		db = db.Where("created_at >= ?", filter.StartDate)
 	}
 	if filter.EndDate != "" {
-		// assuming end date is inclusive for the day, might need time parsing but string compare works for YYYY-MM-DD if time is 00:00:00 usually. 
+		// assuming end date is inclusive for the day, might need time parsing but string compare works for YYYY-MM-DD if time is 00:00:00 usually.
 		// Ideally pass +1 day logic. Using string compare for now like other services.
 		// Actually transactionService used time.Parse. Let's stick to simple string if possible or replicate standard pattern.
 		// TransactionService used:

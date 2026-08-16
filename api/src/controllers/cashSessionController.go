@@ -11,7 +11,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-//Open Cash Session
+// Open Cash Session
 func OpenCashSession(c *gin.Context) {
 	userIDPtr := common.GetUserID(c)
 	if userIDPtr == nil {
