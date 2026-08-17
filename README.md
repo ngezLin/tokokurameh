@@ -30,19 +30,21 @@ This repository contains the Go API backend, React frontend, and mobile Flutter 
 
 ## 🌿 Branch & Deployment Strategy
 
-| Branch / Environment | Purpose | CI/CD Behavior |
-| :--- | :--- | :--- |
-| **Local Machine** | Daily development and fast feedback | Run locally with local `.env` and Docker MySQL. |
-| **`develop`** | Shared integration branch | Triggers backend CI checks (`ci.yml`) on push & PR. Does **not** deploy. |
-| **`main`** | Production release branch | Accepts changes only via passing PR. Automatically deploys backend to VPS via `cd.yml`. |
-| **Production VPS** | Live backend & web stack | Runs Docker Compose with production secrets and persistent volumes. |
+| Branch / Environment | Purpose                             | CI/CD Behavior                                                                          |
+| :------------------- | :---------------------------------- | :-------------------------------------------------------------------------------------- |
+| **Local Machine**    | Daily development and fast feedback | Run locally with local `.env` and Docker MySQL.                                         |
+| **`develop`**        | Shared integration branch           | Triggers backend CI checks (`ci.yml`) on push & PR. Does **not** deploy.                |
+| **`main`**           | Production release branch           | Accepts changes only via passing PR. Automatically deploys backend to VPS via `cd.yml`. |
+| **Production VPS**   | Live backend & web stack            | Runs Docker Compose with production secrets and persistent volumes.                     |
 
 ---
 
 ## ⚙️ GitHub Actions CI/CD Architecture
 
 ### 1. CI Workflow (`.github/workflows/ci.yml`)
+
 Runs on all pull requests targeting `develop` or `main`, and pushes to `develop`/`main`:
+
 1. Sets up Go version matching `api/go.mod` (with dependency caching from `api/go.sum`).
 2. Verifies Go modules (`go mod verify`).
 3. Verifies code formatting (`gofmt -l`).
@@ -52,7 +54,9 @@ Runs on all pull requests targeting `develop` or `main`, and pushes to `develop`
 7. Tests Docker image build (`docker build ./api`).
 
 ### 2. CD Workflow (`.github/workflows/cd.yml`)
+
 Runs on push to `main` (after pull request approval and passing CI):
+
 1. Re-validates backend build and Docker build.
 2. Authenticates to VPS securely using `VPS_SSH_KEY` and host fingerprint verification via `VPS_KNOWN_HOSTS`.
 3. Synchronizes API source code and `docker-compose.yml` via `rsync -avz --delete` (preserving VPS `.env` and upload directories).
@@ -67,11 +71,11 @@ Runs on push to `main` (after pull request approval and passing CI):
 
 Configure these secrets in GitHub (`Settings` -> `Secrets and variables` -> `Actions` under the `production` environment):
 
-| Secret Name | Description | Example |
-| :--- | :--- | :--- |
-| `VPS_HOST` | Production VPS IP or hostname | `202.10.40.209` |
-| `VPS_USER` | Deployment SSH user | `root` |
-| `VPS_SSH_KEY` | Private SSH Key (ED25519 or RSA) | `-----BEGIN OPENSSH PRIVATE KEY----- ...` |
+| Secret Name       | Description                         | Example                                   |
+| :---------------- | :---------------------------------- | :---------------------------------------- |
+| `VPS_HOST`        | Production VPS IP or hostname       | `202.10.40.209`                           |
+| `VPS_USER`        | Deployment SSH user                 | `root`                                    |
+| `VPS_SSH_KEY`     | Private SSH Key (ED25519 or RSA)    | `-----BEGIN OPENSSH PRIVATE KEY----- ...` |
 | `VPS_KNOWN_HOSTS` | VPS SSH Host Key fingerprint string | Generated via `ssh-keyscan -H <VPS_HOST>` |
 
 ---
