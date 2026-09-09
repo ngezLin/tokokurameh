@@ -17,14 +17,14 @@ import (
 )
 
 type ItemService interface {
-	GetItems(filter dtos.ItemFilter, role string) (*dtos.ItemListResponse, error)
-	SearchItems(filter dtos.ItemFilter, role string) (*dtos.ItemListResponse, error)
-	GetItemByID(id string, role string) (any, error)
-	CreateItem(input dtos.CreateItemInput, userID *uint, clientIP string, role string) (any, error)
-	UpdateItem(id string, input dtos.UpdateItemInput, userID *uint, clientIP string, role string) (any, error)
-	DeleteItem(id string, userID *uint, clientIP string) error
-	BulkCreateItems(inputs dtos.BulkCreateItemInput, userID *uint, clientIP string, role string) (any, error)
-	ExportItems(writer io.Writer, role string) error
+	GetItems(storeID uint, filter dtos.ItemFilter, role string) (*dtos.ItemListResponse, error)
+	SearchItems(storeID uint, filter dtos.ItemFilter, role string) (*dtos.ItemListResponse, error)
+	GetItemByID(storeID uint, id string, role string) (any, error)
+	CreateItem(storeID uint, input dtos.CreateItemInput, userID *uint, clientIP string, role string) (any, error)
+	UpdateItem(storeID uint, id string, input dtos.UpdateItemInput, userID *uint, clientIP string, role string) (any, error)
+	DeleteItem(storeID uint, id string, userID *uint, clientIP string) error
+	BulkCreateItems(storeID uint, inputs dtos.BulkCreateItemInput, userID *uint, clientIP string, role string) (any, error)
+	ExportItems(storeID uint, writer io.Writer, role string) error
 }
 
 type itemService struct{}
@@ -33,7 +33,7 @@ func NewItemService() ItemService {
 	return &itemService{}
 }
 
-func (s *itemService) GetItems(filter dtos.ItemFilter, role string) (*dtos.ItemListResponse, error) {
+func (s *itemService) GetItems(storeID uint, filter dtos.ItemFilter, role string) (*dtos.ItemListResponse, error) {
 	if filter.Page < 1 {
 		filter.Page = 1
 	}
@@ -47,6 +47,9 @@ func (s *itemService) GetItems(filter dtos.ItemFilter, role string) (*dtos.ItemL
 	var total int64
 
 	query := config.DB.Model(&models.Item{})
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
 
 	if err := query.Count(&total).Error; err != nil {
 		return nil, err
@@ -73,7 +76,7 @@ func (s *itemService) GetItems(filter dtos.ItemFilter, role string) (*dtos.ItemL
 	}, nil
 }
 
-func (s *itemService) SearchItems(filter dtos.ItemFilter, role string) (*dtos.ItemListResponse, error) {
+func (s *itemService) SearchItems(storeID uint, filter dtos.ItemFilter, role string) (*dtos.ItemListResponse, error) {
 	if filter.Page < 1 {
 		filter.Page = 1
 	}
@@ -87,6 +90,9 @@ func (s *itemService) SearchItems(filter dtos.ItemFilter, role string) (*dtos.It
 	var total int64 = 0
 
 	query := config.DB.Model(&models.Item{})
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
 
 	if filter.Name != "" {
 		for _, term := range strings.Fields(strings.ToLower(strings.TrimSpace(filter.Name))) {
@@ -131,22 +137,31 @@ func (s *itemService) SearchItems(filter dtos.ItemFilter, role string) (*dtos.It
 	}, nil
 }
 
-func (s *itemService) GetItemByID(id string, role string) (any, error) {
+func (s *itemService) GetItemByID(storeID uint, id string, role string) (any, error) {
 	var item models.Item
-	if err := config.DB.Preload("Categories").First(&item, id).Error; err != nil {
+	query := config.DB.Preload("Categories")
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&item, id).Error; err != nil {
 		return nil, ErrItemNotFound
 	}
 	return response.FilterItemForRole(item, role), nil
 }
 
-func (s *itemService) CreateItem(input dtos.CreateItemInput, userID *uint, clientIP string, role string) (any, error) {
+func (s *itemService) CreateItem(storeID uint, input dtos.CreateItemInput, userID *uint, clientIP string, role string) (any, error) {
 	var existing models.Item
-	if err := config.DB.Where("name = ?", input.Name).First(&existing).Error; err == nil {
+	query := config.DB.Where("name = ?", input.Name)
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&existing).Error; err == nil {
 		return nil, ErrItemAlreadyExists
 	}
 
 	defaultStockManaged := true
 	item := models.Item{
+		StoreID:        storeID,
 		Name:           input.Name,
 		Description:    input.Description,
 		Stock:          input.Stock,
@@ -167,7 +182,11 @@ func (s *itemService) CreateItem(input dtos.CreateItemInput, userID *uint, clien
 
 		if len(input.CategoryIDs) > 0 {
 			var categories []models.Category
-			if err := tx.Where("id IN ?", input.CategoryIDs).Find(&categories).Error; err != nil {
+			catQuery := tx.Where("id IN ?", input.CategoryIDs)
+			if storeID > 0 {
+				catQuery = catQuery.Where("store_id = ?", storeID)
+			}
+			if err := catQuery.Find(&categories).Error; err != nil {
 				return err
 			}
 			if err := tx.Model(&item).Association("Categories").Replace(categories); err != nil {
@@ -179,7 +198,7 @@ func (s *itemService) CreateItem(input dtos.CreateItemInput, userID *uint, clien
 		// Inventory Log (Initial Stock)
 		if item.Stock > 0 && item.IsStockManaged != nil && *item.IsStockManaged {
 			invService := NewInventoryService()
-			if err := invService.LogStockChange(tx, item.ID, item.Stock, "restock", "INITIAL", userID, "Initial stock"); err != nil {
+			if err := invService.LogStockChange(tx, storeID, item.ID, item.Stock, "restock", "INITIAL", userID, "Initial stock"); err != nil {
 				return err
 			}
 		}
@@ -194,16 +213,23 @@ func (s *itemService) CreateItem(input dtos.CreateItemInput, userID *uint, clien
 	return response.FilterItemForRole(item, role), nil
 }
 
-func (s *itemService) UpdateItem(id string, input dtos.UpdateItemInput, userID *uint, clientIP string, role string) (any, error) {
+func (s *itemService) UpdateItem(storeID uint, id string, input dtos.UpdateItemInput, userID *uint, clientIP string, role string) (any, error) {
 	var oldItem models.Item
-	if err := config.DB.Preload("Categories").First(&oldItem, id).Error; err != nil {
+	query := config.DB.Preload("Categories")
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&oldItem, id).Error; err != nil {
 		return nil, ErrItemNotFound
 	}
 
 	if input.Name != "" && input.Name != oldItem.Name {
 		var existing models.Item
-		if err := config.DB.Where("name = ? AND id != ?", input.Name, oldItem.ID).
-			First(&existing).Error; err == nil {
+		q := config.DB.Where("name = ? AND id != ?", input.Name, oldItem.ID)
+		if storeID > 0 {
+			q = q.Where("store_id = ?", storeID)
+		}
+		if err := q.First(&existing).Error; err == nil {
 			return nil, ErrItemAlreadyExists
 		}
 		oldItem.Name = input.Name
@@ -236,7 +262,11 @@ func (s *itemService) UpdateItem(id string, input dtos.UpdateItemInput, userID *
 		if input.CategoryIDs != nil {
 			var categories []models.Category
 			if len(input.CategoryIDs) > 0 {
-				if err := tx.Where("id IN ?", input.CategoryIDs).Find(&categories).Error; err != nil {
+				catQuery := tx.Where("id IN ?", input.CategoryIDs)
+				if storeID > 0 {
+					catQuery = catQuery.Where("store_id = ?", storeID)
+				}
+				if err := catQuery.Find(&categories).Error; err != nil {
 					return err
 				}
 			}
@@ -264,7 +294,7 @@ func (s *itemService) UpdateItem(id string, input dtos.UpdateItemInput, userID *
 		stockChange := oldItem.Stock - oldCopy.Stock
 		if stockChange != 0 && oldItem.IsStockManaged != nil && *oldItem.IsStockManaged {
 			invService := NewInventoryService()
-			if err := invService.LogStockChange(tx, oldItem.ID, stockChange, "adjustment", "MANUAL", userID, "Manual stock update"); err != nil {
+			if err := invService.LogStockChange(tx, storeID, oldItem.ID, stockChange, "adjustment", "MANUAL", userID, "Manual stock update"); err != nil {
 				return err
 			}
 		}
@@ -279,9 +309,13 @@ func (s *itemService) UpdateItem(id string, input dtos.UpdateItemInput, userID *
 	return response.FilterItemForRole(oldItem, role), nil
 }
 
-func (s *itemService) DeleteItem(id string, userID *uint, clientIP string) error {
+func (s *itemService) DeleteItem(storeID uint, id string, userID *uint, clientIP string) error {
 	var item models.Item
-	if err := config.DB.First(&item, id).Error; err != nil {
+	query := config.DB
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&item, id).Error; err != nil {
 		return ErrItemNotFound
 	}
 
@@ -290,10 +324,11 @@ func (s *itemService) DeleteItem(id string, userID *uint, clientIP string) error
 	})
 }
 
-func (s *itemService) BulkCreateItems(inputs dtos.BulkCreateItemInput, userID *uint, clientIP string, role string) (any, error) {
+func (s *itemService) BulkCreateItems(storeID uint, inputs dtos.BulkCreateItemInput, userID *uint, clientIP string, role string) (any, error) {
 	items := []models.Item(inputs)
 
 	for i := range items {
+		items[i].StoreID = storeID
 		if items[i].Description != nil && *items[i].Description == "" {
 			items[i].Description = nil
 		}
@@ -311,7 +346,7 @@ func (s *itemService) BulkCreateItems(inputs dtos.BulkCreateItemInput, userID *u
 			// Inventory Log
 			if item.Stock > 0 && item.IsStockManaged != nil && *item.IsStockManaged {
 				invService := NewInventoryService()
-				if err := invService.LogStockChange(tx, item.ID, item.Stock, "restock", "BULK_IMPORT", userID, "Bulk import initial stock"); err != nil {
+				if err := invService.LogStockChange(tx, storeID, item.ID, item.Stock, "restock", "BULK_IMPORT", userID, "Bulk import initial stock"); err != nil {
 					return err
 				}
 			}
@@ -326,14 +361,19 @@ func (s *itemService) BulkCreateItems(inputs dtos.BulkCreateItemInput, userID *u
 	return response.FilterItemsForRole(items, role), nil
 }
 
-func (s *itemService) ExportItems(writer io.Writer, role string) error {
+func (s *itemService) ExportItems(storeID uint, writer io.Writer, role string) error {
 	csvWriter := csv.NewWriter(writer)
 	defer csvWriter.Flush()
 
 	csvWriter.Write(getCSVHeaders(role))
 
 	var items []models.Item
-	result := config.DB.FindInBatches(&items, 100, func(tx *gorm.DB, batch int) error {
+	query := config.DB
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+
+	result := query.FindInBatches(&items, 100, func(tx *gorm.DB, batch int) error {
 		for _, item := range items {
 			csvWriter.Write(formatItemCSVRow(item, role))
 		}

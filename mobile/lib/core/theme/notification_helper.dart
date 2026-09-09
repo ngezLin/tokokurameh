@@ -78,7 +78,8 @@ class _TopToastWidget extends StatefulWidget {
   State<_TopToastWidget> createState() => _TopToastWidgetState();
 }
 
-class _TopToastWidgetState extends State<_TopToastWidget> with SingleTickerProviderStateMixin {
+class _TopToastWidgetState extends State<_TopToastWidget>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _slideAnimation;
   late final Animation<double> _opacityAnimation;
@@ -92,13 +93,15 @@ class _TopToastWidgetState extends State<_TopToastWidget> with SingleTickerProvi
       duration: const Duration(milliseconds: 300),
     );
 
-    _slideAnimation = Tween<double>(begin: -50, end: 0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-    );
+    _slideAnimation = Tween<double>(
+      begin: -50,
+      end: 0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
 
-    _opacityAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
+    _opacityAnimation = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
 
     _controller.forward();
 
@@ -119,9 +122,10 @@ class _TopToastWidgetState extends State<_TopToastWidget> with SingleTickerProvi
 
   @override
   Widget build(BuildContext context) {
-    final isError = widget.backgroundColor == Colors.red || 
-                    widget.backgroundColor == Colors.red[700] || 
-                    widget.backgroundColor == Colors.redAccent;
+    final isError =
+        widget.backgroundColor == Colors.red ||
+        widget.backgroundColor == Colors.red[700] ||
+        widget.backgroundColor == Colors.redAccent;
     return Positioned(
       top: widget.topPadding + 16,
       left: 16,
@@ -133,10 +137,7 @@ class _TopToastWidgetState extends State<_TopToastWidget> with SingleTickerProvi
           builder: (context, child) {
             return Transform.translate(
               offset: Offset(0, _slideAnimation.value),
-              child: Opacity(
-                opacity: _opacityAnimation.value,
-                child: child,
-              ),
+              child: Opacity(opacity: _opacityAnimation.value, child: child),
             );
           },
           child: Container(

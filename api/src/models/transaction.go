@@ -8,6 +8,7 @@ import (
 
 type Transaction struct {
 	ID              uint              `gorm:"primaryKey" json:"id"`
+	StoreID         uint              `gorm:"not null;index" json:"store_id"`
 	Status          string            `gorm:"type:enum('draft','completed','refunded');default:'draft'" json:"status"`
 	Total           float64           `gorm:"not null;default:0" json:"total"`
 	Discount        float64           `gorm:"default:0" json:"discount"`

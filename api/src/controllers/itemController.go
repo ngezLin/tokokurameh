@@ -1,4 +1,4 @@
-package controllers
+﻿package controllers
 
 import (
 	"errors"
@@ -21,8 +21,9 @@ func GetItems(c *gin.Context) {
 		pageSize = 100 // Hard cap to prevent memory exhaustion
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewItemService()
-	response, err := service.GetItems(dtos.ItemFilter{
+	response, err := service.GetItems(storeID, dtos.ItemFilter{
 		Page:     page,
 		PageSize: pageSize,
 	}, common.GetUserRole(c))
@@ -48,8 +49,9 @@ func SearchItems(c *gin.Context) {
 		pageSize = 100 // Hard cap to prevent memory exhaustion
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewItemService()
-	response, err := service.SearchItems(dtos.ItemFilter{
+	response, err := service.SearchItems(storeID, dtos.ItemFilter{
 		Page:      page,
 		PageSize:  pageSize,
 		Name:      name,
@@ -68,8 +70,9 @@ func SearchItems(c *gin.Context) {
 }
 
 func GetItemByID(c *gin.Context) {
+	storeID := common.ResolveStoreID(c)
 	service := services.NewItemService()
-	item, err := service.GetItemByID(c.Param("id"), common.GetUserRole(c))
+	item, err := service.GetItemByID(storeID, c.Param("id"), common.GetUserRole(c))
 	if err != nil {
 		if errors.Is(err, services.ErrItemNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
@@ -88,8 +91,9 @@ func CreateItem(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewItemService()
-	item, err := service.CreateItem(input, common.GetUserID(c), c.ClientIP(), common.GetUserRole(c))
+	item, err := service.CreateItem(storeID, input, common.GetUserID(c), c.ClientIP(), common.GetUserRole(c))
 
 	if err != nil {
 		if errors.Is(err, services.ErrItemAlreadyExists) {
@@ -110,8 +114,9 @@ func UpdateItem(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewItemService()
-	item, err := service.UpdateItem(c.Param("id"), input, common.GetUserID(c), c.ClientIP(), common.GetUserRole(c))
+	item, err := service.UpdateItem(storeID, c.Param("id"), input, common.GetUserID(c), c.ClientIP(), common.GetUserRole(c))
 
 	if err != nil {
 		if errors.Is(err, services.ErrItemNotFound) {
@@ -130,8 +135,9 @@ func UpdateItem(c *gin.Context) {
 }
 
 func DeleteItem(c *gin.Context) {
+	storeID := common.ResolveStoreID(c)
 	service := services.NewItemService()
-	err := service.DeleteItem(c.Param("id"), common.GetUserID(c), c.ClientIP())
+	err := service.DeleteItem(storeID, c.Param("id"), common.GetUserID(c), c.ClientIP())
 
 	if err != nil {
 		if errors.Is(err, services.ErrItemNotFound) {
@@ -152,8 +158,9 @@ func BulkCreateItems(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewItemService()
-	items, err := service.BulkCreateItems(inputs, common.GetUserID(c), c.ClientIP(), common.GetUserRole(c))
+	items, err := service.BulkCreateItems(storeID, inputs, common.GetUserID(c), c.ClientIP(), common.GetUserRole(c))
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -169,8 +176,9 @@ func ExportItems(c *gin.Context) {
 	c.Header("Content-Type", "text/csv")
 	c.Header("Transfer-Encoding", "chunked")
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewItemService()
-	if err := service.ExportItems(c.Writer, common.GetUserRole(c)); err != nil {
+	if err := service.ExportItems(storeID, c.Writer, common.GetUserRole(c)); err != nil {
 		c.AbortWithError(http.StatusInternalServerError, err)
 		return
 	}
@@ -201,8 +209,9 @@ func GetManualStockChanges(c *gin.Context) {
 	// force type to adjustment so only manual changes are returned
 	filter.Type = "adjustment"
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewInventoryService()
-	response, err := service.GetInventoryHistory(filter)
+	response, err := service.GetInventoryHistory(storeID, filter)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

@@ -49,7 +49,18 @@ func ConnectDatabase() {
 	// SetConnMaxIdleTime sets the maximum amount of time a connection may be idle before being closed.
 	sqlDB.SetConnMaxIdleTime(5 * time.Minute)
 
+	// Drop legacy single-column unique indexes that conflict with new composite indexes.
+	// GORM AutoMigrate never drops existing indexes, so these would block same-name
+	// items/categories/attendances across different stores.
+	db.Exec("ALTER TABLE items DROP INDEX IF EXISTS idx_items_name")
+	db.Exec("ALTER TABLE items DROP INDEX IF EXISTS uni_items_name")
+	db.Exec("ALTER TABLE categories DROP INDEX IF EXISTS idx_categories_name")
+	db.Exec("ALTER TABLE categories DROP INDEX IF EXISTS uni_categories_name")
+	db.Exec("ALTER TABLE attendances DROP INDEX IF EXISTS unique_user_date")
+	db.Exec("ALTER TABLE attendances DROP INDEX IF EXISTS idx_attendances_user_date")
+
 	err = db.AutoMigrate(
+		&models.Store{},
 		&models.Category{},
 		&models.Item{},
 		&models.Transaction{},
@@ -68,8 +79,32 @@ func ConnectDatabase() {
 	// Forcibly update users role ENUM to include 'dev' because GORM AutoMigrate doesn't modify existing ENUMs
 	db.Exec("ALTER TABLE users MODIFY COLUMN role ENUM('admin','cashier','owner','dev') DEFAULT 'cashier';")
 
+	// Multi-store migration: ensure default store exists and assign orphaned data
+	var defaultStore models.Store
+	if err := db.First(&defaultStore).Error; err != nil {
+		// No stores exist yet — create the default
+		defaultStore = models.Store{Name: "Klampis Depo"}
+		db.Create(&defaultStore)
+		fmt.Println("🏪 Default store 'Klampis Depo' created")
+	}
+
+	// Always backfill unscoped records to the default store (safe to re-run)
+	db.Exec("UPDATE users SET store_id = ? WHERE store_id IS NULL", defaultStore.ID)
+	db.Exec("UPDATE items SET store_id = ? WHERE store_id = 0", defaultStore.ID)
+	db.Exec("UPDATE categories SET store_id = ? WHERE store_id = 0", defaultStore.ID)
+	db.Exec("UPDATE transactions SET store_id = ? WHERE store_id = 0", defaultStore.ID)
+	db.Exec("UPDATE cash_sessions SET store_id = ? WHERE store_id = 0", defaultStore.ID)
+	db.Exec("UPDATE attendances SET store_id = ? WHERE store_id = 0", defaultStore.ID)
+	db.Exec("UPDATE inventory_logs SET store_id = ? WHERE store_id = 0", defaultStore.ID)
+	db.Exec("UPDATE po_bills SET store_id = ? WHERE store_id = 0", defaultStore.ID)
+
 	// CI-only: seed test user (only when SEED_TEST_USER=true)
 	SeedTestUser(db)
+
+	// Seed multi-store demo data (only when SEED_DEMO=true)
+	if os.Getenv("SEED_DEMO") == "true" {
+		SeedDemoData(db)
+	}
 
 	DB = db
 	fmt.Println("✅ Database connected & migrated successfully")

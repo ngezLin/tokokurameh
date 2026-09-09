@@ -6,10 +6,12 @@ import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import '../../features/auth/providers/auth_provider.dart';
 
-const String apiBaseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: 'https://api.klampisdepo.com',
-);
+const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
+String get apiBaseUrl {
+  if (_envBaseUrl.isNotEmpty) return _envBaseUrl;
+  if (kDebugMode) return 'http://localhost:8080';
+  return 'https://api.klampisdepo.com';
+}
 
 final secureStorageProvider = Provider<FlutterSecureStorage>((ref) {
   return const FlutterSecureStorage(
@@ -29,13 +31,16 @@ class RetryInterceptor extends Interceptor {
   });
 
   @override
-  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     final requestOptions = err.requestOptions;
     final retryCount = requestOptions.extra['retry_count'] as int? ?? 0;
 
     if (_shouldRetry(err) && retryCount < maxRetries) {
       requestOptions.extra['retry_count'] = retryCount + 1;
-      
+
       final backoffDelay = delay * pow(2, retryCount).toInt();
       await Future.delayed(backoffDelay);
 
@@ -105,13 +110,15 @@ final dioProvider = Provider<Dio>((ref) {
   dio.interceptors.add(RetryInterceptor(dio: dio));
 
   if (kDebugMode) {
-    dio.interceptors.add(PrettyDioLogger(
-      requestHeader: true,
-      requestBody: true,
-      responseBody: true,
-      responseHeader: false,
-      compact: false,
-    ));
+    dio.interceptors.add(
+      PrettyDioLogger(
+        requestHeader: true,
+        requestBody: true,
+        responseBody: true,
+        responseHeader: false,
+        compact: false,
+      ),
+    );
   }
 
   return dio;

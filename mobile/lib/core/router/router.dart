@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../features/auth/ui/login_screen.dart';
 import '../../features/home/ui/main_layout.dart';
 import '../../features/transaction/ui/transaction_screen.dart';
@@ -14,12 +14,9 @@ import '../../features/akun/ui/users_screen.dart';
 import '../../features/akun/ui/health_screen.dart';
 import '../../features/akun/ui/logs_screen.dart';
 
-part 'router.g.dart';
-
-@Riverpod(keepAlive: true)
-GoRouter router(RouterRef ref) {
+final routerProvider = Provider<GoRouter>((ref) {
   final authNotifier = ValueNotifier<AuthState>(ref.read(authProvider));
-  
+
   ref.listen<AuthState>(authProvider, (_, next) {
     authNotifier.value = next;
   });
@@ -63,10 +60,7 @@ GoRouter router(RouterRef ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       ShellRoute(
         builder: (context, state, child) => MainLayout(child: child),
         routes: [
@@ -107,10 +101,8 @@ GoRouter router(RouterRef ref) {
           ),
           GoRoute(
             path: '/akun',
-            pageBuilder: (context, state) => NoTransitionPage(
-              key: state.pageKey,
-              child: const AkunScreen(),
-            ),
+            pageBuilder: (context, state) =>
+                NoTransitionPage(key: state.pageKey, child: const AkunScreen()),
           ),
           GoRoute(
             path: '/users',
@@ -128,13 +120,11 @@ GoRouter router(RouterRef ref) {
           ),
           GoRoute(
             path: '/logs',
-            pageBuilder: (context, state) => NoTransitionPage(
-              key: state.pageKey,
-              child: const LogsScreen(),
-            ),
+            pageBuilder: (context, state) =>
+                NoTransitionPage(key: state.pageKey, child: const LogsScreen()),
           ),
         ],
       ),
     ],
   );
-}
+});

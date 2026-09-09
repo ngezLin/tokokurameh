@@ -21,21 +21,31 @@ class UsersScreen extends ConsumerWidget {
       body: state.isLoading && state.users.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : state.error != null
-              ? Center(child: Text(state.error!, style: const TextStyle(color: Colors.red)))
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: state.users.length,
-                  itemBuilder: (context, index) {
-                    final user = state.users[index];
-                    final role = user['role'] as String? ?? 'unknown';
-                    return _UserCard(
-                      user: user,
-                      roleColor: _roleColor(role),
-                      onEdit: () => _showUserForm(context, ref, user: user),
-                      onDelete: () => _confirmDelete(context, ref, user['id'], user['username']),
-                    );
-                  },
-                ),
+          ? Center(
+              child: Text(
+                state.error!,
+                style: const TextStyle(color: Colors.red),
+              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: state.users.length,
+              itemBuilder: (context, index) {
+                final user = state.users[index];
+                final role = user['role'] as String? ?? 'unknown';
+                return _UserCard(
+                  user: user,
+                  roleColor: _roleColor(role),
+                  onEdit: () => _showUserForm(context, ref, user: user),
+                  onDelete: () => _confirmDelete(
+                    context,
+                    ref,
+                    user['id'],
+                    user['username'],
+                  ),
+                );
+              },
+            ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showUserForm(context, ref),
         backgroundColor: const Color(0xFF00AA5B),
@@ -59,7 +69,11 @@ class UsersScreen extends ConsumerWidget {
     }
   }
 
-  void _showUserForm(BuildContext context, WidgetRef ref, {Map<String, dynamic>? user}) {
+  void _showUserForm(
+    BuildContext context,
+    WidgetRef ref, {
+    Map<String, dynamic>? user,
+  }) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -68,12 +82,19 @@ class UsersScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context, WidgetRef ref, int id, String username) async {
+  Future<void> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    int id,
+    String username,
+  ) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Hapus Pengguna?'),
-        content: Text('Apakah Anda yakin ingin menghapus pengguna "$username"?'),
+        content: Text(
+          'Apakah Anda yakin ingin menghapus pengguna "$username"?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -81,7 +102,10 @@ class UsersScreen extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Hapus', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Hapus',
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -94,7 +118,11 @@ class UsersScreen extends ConsumerWidget {
         if (success) {
           showTopSnackBar(context, 'Pengguna berhasil dihapus');
         } else {
-          showTopSnackBar(context, 'Gagal menghapus pengguna', backgroundColor: Colors.red[700]);
+          showTopSnackBar(
+            context,
+            'Gagal menghapus pengguna',
+            backgroundColor: Colors.red[700],
+          );
         }
       }
     }
@@ -117,7 +145,7 @@ class _UserCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final role = user['role'] as String? ?? 'unknown';
-    
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -133,8 +161,18 @@ class _UserCard extends StatelessWidget {
             style: TextStyle(fontWeight: FontWeight.bold, color: roleColor),
           ),
         ),
-        title: Text(user['username'] as String? ?? '-', style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text(role.toUpperCase(), style: TextStyle(fontSize: 12, color: roleColor, fontWeight: FontWeight.bold)),
+        title: Text(
+          user['username'] as String? ?? '-',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(
+          role.toUpperCase(),
+          style: TextStyle(
+            fontSize: 12,
+            color: roleColor,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         trailing: PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert, color: Colors.grey),
           onSelected: (val) {
@@ -212,24 +250,35 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
 
     bool success;
     if (widget.user != null) {
-      success = await ref.read(usersProvider.notifier).updateUser(
-        widget.user!['id'],
-        username,
-        password.isEmpty ? null : password,
-        role,
-      );
+      success = await ref
+          .read(usersProvider.notifier)
+          .updateUser(
+            widget.user!['id'],
+            username,
+            password.isEmpty ? null : password,
+            role,
+          );
     } else {
-      success = await ref.read(usersProvider.notifier).createUser(username, password, role);
+      success = await ref
+          .read(usersProvider.notifier)
+          .createUser(username, password, role);
     }
 
     setState(() => _isLoading = false);
 
     if (mounted) {
       if (success) {
-        showTopSnackBar(context, widget.user != null ? 'Pengguna diperbarui' : 'Pengguna dibuat');
+        showTopSnackBar(
+          context,
+          widget.user != null ? 'Pengguna diperbarui' : 'Pengguna dibuat',
+        );
         Navigator.pop(context);
       } else {
-        showTopSnackBar(context, 'Gagal menyimpan pengguna', backgroundColor: Colors.red[700]);
+        showTopSnackBar(
+          context,
+          'Gagal menyimpan pengguna',
+          backgroundColor: Colors.red[700],
+        );
       }
     }
   }
@@ -237,11 +286,13 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
-    
+
     return Container(
       padding: EdgeInsets.only(
         bottom: mediaQuery.viewInsets.bottom,
-        left: 20, right: 20, top: 16,
+        left: 20,
+        right: 20,
+        top: 16,
       ),
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -255,8 +306,12 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
           children: [
             Center(
               child: Container(
-                width: 48, height: 5,
-                decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10)),
+                width: 48,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -270,27 +325,43 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
               validator: (v) => v!.isEmpty ? 'Wajib diisi' : null,
               decoration: InputDecoration(
                 labelText: 'Username',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _passwordCtrl,
               obscureText: true,
-              validator: (v) => widget.user == null && v!.isEmpty ? 'Wajib diisi' : null,
+              validator: (v) =>
+                  widget.user == null && v!.isEmpty ? 'Wajib diisi' : null,
               decoration: InputDecoration(
-                labelText: widget.user != null ? 'Password (kosongkan jika tidak diubah)' : 'Password',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                labelText: widget.user != null
+                    ? 'Password (kosongkan jika tidak diubah)'
+                    : 'Password',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               value: _selectedRole,
-              items: _roles.map((r) => DropdownMenuItem(value: r, child: Text(r.toUpperCase()))).toList(),
+              items: _roles
+                  .map(
+                    (r) => DropdownMenuItem(
+                      value: r,
+                      child: Text(r.toUpperCase()),
+                    ),
+                  )
+                  .toList(),
               onChanged: (v) => setState(() => _selectedRole = v!),
               decoration: InputDecoration(
                 labelText: 'Role',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
             const SizedBox(height: 24),
@@ -301,11 +372,28 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
                 onPressed: _isLoading ? null : _submit,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF00AA5B),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 child: _isLoading
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                    : Text(widget.user != null ? 'Simpan Perubahan' : 'Buat Pengguna', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : Text(
+                        widget.user != null
+                            ? 'Simpan Perubahan'
+                            : 'Buat Pengguna',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
               ),
             ),
             const SizedBox(height: 24),

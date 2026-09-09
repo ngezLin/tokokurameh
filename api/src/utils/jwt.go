@@ -12,6 +12,7 @@ type Claims struct {
 	UserID   uint   `json:"user_id"`
 	Username string `json:"username"`
 	Role     string `json:"role"`
+	StoreID  *uint  `json:"store_id,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -23,7 +24,7 @@ func getJWTKey() ([]byte, error) {
 	return []byte(secret), nil
 }
 
-func GenerateToken(userID uint, username string, role string) (string, error) {
+func GenerateToken(userID uint, username string, role string, storeID *uint) (string, error) {
 	jwtKey, err := getJWTKey()
 	if err != nil {
 		return "", err
@@ -35,6 +36,7 @@ func GenerateToken(userID uint, username string, role string) (string, error) {
 		UserID:   userID,
 		Username: username,
 		Role:     role,
+		StoreID:  storeID,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(expirationTime),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),

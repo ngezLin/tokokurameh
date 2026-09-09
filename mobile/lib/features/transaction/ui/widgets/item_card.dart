@@ -12,10 +12,20 @@ class ItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+    final currencyFormat = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    );
     final isOutOfStock = item.isStockManaged && (item.stock <= 0);
 
     return Card(
+      elevation: 0,
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: Colors.grey.shade200),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
@@ -29,74 +39,157 @@ class ItemCard extends StatelessWidget {
             onTap();
           }
         },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Stack(
-                fit: StackFit.expand,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              // Image Thumbnail with Stock Badge
+              Stack(
                 children: [
-                  ItemImage(
-                    imageUrl: item.imageUrl,
-                    fit: BoxFit.cover,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox(
+                      width: 52,
+                      height: 52,
+                      child: ItemImage(
+                        imageUrl: item.imageUrl,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
                   ),
-                  if (item.isStockManaged)
-                    Positioned(
-                      top: 8,
-                      left: 8,
+                  if (isOutOfStock)
+                    Positioned.fill(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: isOutOfStock 
-                              ? Colors.red.withValues(alpha: 0.9)
-                              : (item.stock < 5 ? Colors.amber[700] : const Color(0xFF00AA5B)),
-                          borderRadius: BorderRadius.circular(6),
+                          color: Colors.black54,
+                          borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text(
-                          isOutOfStock 
-                              ? 'Habis' 
-                              : (item.stock < 5 ? '${item.stock} Tipis' : '${item.stock} Stok'),
-                          style: const TextStyle(
+                        alignment: Alignment.center,
+                        child: const Text(
+                          'HABIS',
+                          style: TextStyle(
                             color: Colors.white,
-                            fontSize: 10,
+                            fontSize: 9,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                     ),
-                  if (isOutOfStock)
-                    Container(
-                      color: Colors.black45,
-                      child: const Center(
-                        child: Text(
-                          'HABIS',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                        ),
+                ],
+              ),
+              const SizedBox(width: 12),
+              // Item Name and Details
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      item.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
                       ),
                     ),
-                ],
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Text(
+                          currencyFormat.format(item.price),
+                          style: const TextStyle(
+                            color: Color(0xFF00AA5B),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                        if (item.isStockManaged) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isOutOfStock
+                                  ? Colors.red.withValues(alpha: 0.1)
+                                  : (item.stock < 5
+                                        ? Colors.amber.withValues(alpha: 0.15)
+                                        : const Color(
+                                            0xFF00AA5B,
+                                          ).withValues(alpha: 0.1)),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              isOutOfStock
+                                  ? 'Habis'
+                                  : (item.stock < 5
+                                        ? 'Stok: ${item.stock} (Tipis)'
+                                        : 'Stok: ${item.stock}'),
+                              style: TextStyle(
+                                color: isOutOfStock
+                                    ? Colors.red[700]
+                                    : (item.stock < 5
+                                          ? Colors.amber[900]
+                                          : const Color(0xFF00AA5B)),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                        if (item.description != null &&
+                            item.description!.trim().isNotEmpty) ...[
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              item.description!.trim(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+              const SizedBox(width: 8),
+              // Action Button (+)
+              IconButton.filledTonal(
+                icon: const Icon(Icons.add, size: 20),
+                style: IconButton.styleFrom(
+                  backgroundColor: isOutOfStock
+                      ? Colors.grey.shade100
+                      : const Color(0xFFE8F5E9),
+                  foregroundColor: isOutOfStock
+                      ? Colors.grey
+                      : const Color(0xFF00AA5B),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    currencyFormat.format(item.price),
-                    style: TextStyle(color: Theme.of(context).primaryColor, fontWeight: FontWeight.w600),
-                  ),
-                ],
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(36, 36),
+                ),
+                onPressed: () {
+                  if (isOutOfStock) {
+                    showTopSnackBar(
+                      context,
+                      '⚠️ Stok "${item.name}" sedang habis! Silakan restock terlebih dahulu.',
+                      backgroundColor: Colors.red[700],
+                    );
+                  } else {
+                    onTap();
+                  }
+                },
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

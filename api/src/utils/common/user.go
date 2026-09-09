@@ -2,6 +2,7 @@ package common
 
 import (
 	"encoding/json"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -36,6 +37,46 @@ func GetUserID(c *gin.Context) *uint {
 		}
 	}
 	return nil
+}
+
+func GetStoreID(c *gin.Context) *uint {
+	if value, exists := c.Get("storeID"); exists {
+		switch val := value.(type) {
+		case uint:
+			id := val
+			return &id
+		case int:
+			id := uint(val)
+			return &id
+		case int64:
+			id := uint(val)
+			return &id
+		case uint64:
+			id := uint(val)
+			return &id
+		case float64:
+			id := uint(val)
+			return &id
+		}
+	}
+	return nil
+}
+
+func ResolveStoreID(c *gin.Context) uint {
+	if sid := GetStoreID(c); sid != nil && *sid > 0 {
+		return *sid
+	}
+	if q := c.Query("store_id"); q != "" {
+		if val, err := strconv.ParseUint(q, 10, 32); err == nil && val > 0 {
+			return uint(val)
+		}
+	}
+	if h := c.GetHeader("X-Store-ID"); h != "" {
+		if val, err := strconv.ParseUint(h, 10, 32); err == nil && val > 0 {
+			return uint(val)
+		}
+	}
+	return 1
 }
 
 func ToJSONString(v interface{}) *string {

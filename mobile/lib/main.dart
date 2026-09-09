@@ -3,17 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'core/router/router.dart';
 import 'core/theme/app_theme.dart';
-import 'services/sync/offline_sync_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('id_ID', null);
-  
-  runApp(
-    const ProviderScope(
-      child: MyApp(),
-    ),
-  );
+
+  runApp(const ProviderScope(child: MyApp()));
 }
 
 class MyApp extends ConsumerWidget {
@@ -22,10 +17,7 @@ class MyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
-    
-    // Initialize offline sync service reactively so it starts monitoring connectivity
-    ref.watch(offlineSyncServiceProvider);
-    
+
     return MaterialApp.router(
       title: 'KlampisDepo POS',
       debugShowCheckedModeBanner: false,

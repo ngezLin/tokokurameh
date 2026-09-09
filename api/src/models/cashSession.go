@@ -6,6 +6,7 @@ type CashSession struct {
 	ID uint `gorm:"primaryKey"`
 
 	UserID uint `gorm:"not null"`
+	StoreID uint `gorm:"not null;index"`
 
 	OpeningCash float64 `gorm:"not null"`
 

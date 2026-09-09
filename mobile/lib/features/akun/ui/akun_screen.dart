@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../../services/printer/printer_service.dart';
-import '../../../services/sync/offline_sync_service.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/notification_helper.dart';
 import 'package:intl/intl.dart';
@@ -17,18 +16,15 @@ class AkunScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
-    
+
     if (auth.role == 'dev') {
       return _buildDevLayout(context, ref, auth);
     }
-    
-    final pendingSync = ref.watch(pendingSyncCountProvider);
+
     final printer = ref.watch(printerServiceProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Akun'),
-      ),
+      appBar: AppBar(title: const Text('Akun')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -68,7 +64,10 @@ class AkunScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 4),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: _roleColor(auth.role).withOpacity(0.1),
                           borderRadius: BorderRadius.circular(4),
@@ -91,46 +90,6 @@ class AkunScreen extends ConsumerWidget {
 
           const SizedBox(height: 24),
 
-          // ─── Sinkronisasi Section ───────────────
-          _SectionHeader(title: 'Sinkronisasi'),
-          const SizedBox(height: 8),
-          _SettingsTile(
-            icon: Icons.cloud_sync_outlined,
-            title: 'Status Sinkronisasi',
-            subtitle: pendingSync.when(
-              data: (count) => count == 0
-                  ? 'Semua transaksi tersinkronisasi'
-                  : '$count transaksi menunggu sync',
-              loading: () => 'Memeriksa...',
-              error: (_, __) => 'Gagal memeriksa status',
-            ),
-            trailing: pendingSync.when(
-              data: (count) => count > 0
-                  ? Badge(
-                      label: Text('$count'),
-                      backgroundColor: Colors.orange,
-                      child: const Icon(Icons.cloud_off, color: Colors.orange),
-                    )
-                  : const Icon(Icons.cloud_done, color: Color(0xFF00AA5B)),
-              loading: () => const SizedBox(
-                width: 20, height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-              error: (_, __) => const Icon(Icons.error_outline, color: Colors.red),
-            ),
-            onTap: () async {
-              final result = await ref.read(offlineSyncServiceProvider).syncPendingTransactions();
-              if (context.mounted) {
-                showTopSnackBar(
-                  context,
-                  'Sync: ${result.synced} berhasil, ${result.failed} gagal',
-                );
-              }
-            },
-          ),
-
-          const SizedBox(height: 24),
-
           // ─── Printer Section ────────────────────
           _SectionHeader(title: 'Printer'),
           const SizedBox(height: 8),
@@ -142,7 +101,9 @@ class AkunScreen extends ConsumerWidget {
                 : 'Belum terhubung',
             trailing: Icon(
               printer.isConnected ? Icons.check_circle : Icons.circle_outlined,
-              color: printer.isConnected ? const Color(0xFF00AA5B) : Colors.grey,
+              color: printer.isConnected
+                  ? const Color(0xFF00AA5B)
+                  : Colors.grey,
             ),
             onTap: () {
               _showPrinterSettings(context, ref);
@@ -162,13 +123,46 @@ class AkunScreen extends ConsumerWidget {
           // ─── Shift Kasir Section ────────────────
           _SectionHeader(title: 'Shift Kasir'),
           const SizedBox(height: 8),
-          _buildShiftTile(context, ref),
-          _SettingsTile(
-            icon: Icons.history_outlined,
-            title: 'Riwayat Laci Kas',
-            subtitle: 'Lihat rekonsiliasi kas dan selisih shift',
-            onTap: () {
-              _showCashSessionHistoryDialog(context, ref);
+          Consumer(
+            builder: (context, ref, _) {
+              final sessionState = ref.watch(cashSessionProvider);
+              final isEnabled = sessionState.isCashSessionEnabled;
+              return Column(
+                children: [
+                  _SettingsTile(
+                    icon: Icons.point_of_sale_outlined,
+                    title: 'Wajibkan Shift Kasir',
+                    subtitle: isEnabled
+                        ? 'Wajib buka shift modal awal sebelum transaksi tunai'
+                        : 'Dinonaktifkan: Langsung transaksi tanpa buka shift',
+                    trailing: Switch(
+                      value: isEnabled,
+                      activeColor: const Color(0xFF00AA5B),
+                      onChanged: (val) {
+                        ref
+                            .read(cashSessionProvider.notifier)
+                            .setCashSessionEnabled(val);
+                      },
+                    ),
+                    onTap: () {
+                      ref
+                          .read(cashSessionProvider.notifier)
+                          .setCashSessionEnabled(!isEnabled);
+                    },
+                  ),
+                  if (isEnabled) ...[
+                    _buildShiftTile(context, ref),
+                    _SettingsTile(
+                      icon: Icons.history_outlined,
+                      title: 'Riwayat Laci Kas',
+                      subtitle: 'Lihat rekonsiliasi kas dan selisih shift',
+                      onTap: () {
+                        _showCashSessionHistoryDialog(context, ref);
+                      },
+                    ),
+                  ],
+                ],
+              );
             },
           ),
           const SizedBox(height: 24),
@@ -299,13 +293,18 @@ class AkunScreen extends ConsumerWidget {
                 ),
               ),
               icon: const Icon(Icons.logout),
-              label: const Text('Keluar', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text(
+                'Keluar',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               onPressed: () async {
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (context) => AlertDialog(
                     title: const Text('Keluar?'),
-                    content: const Text('Apakah Anda yakin ingin keluar dari akun ini?'),
+                    content: const Text(
+                      'Apakah Anda yakin ingin keluar dari akun ini?',
+                    ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
@@ -313,7 +312,9 @@ class AkunScreen extends ConsumerWidget {
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(context, true),
-                        style: TextButton.styleFrom(foregroundColor: Colors.red),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.red,
+                        ),
                         child: const Text('Keluar'),
                       ),
                     ],
@@ -387,11 +388,16 @@ class AkunScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 6),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.blueAccent.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: Colors.blueAccent.withValues(alpha: 0.4)),
+                          border: Border.all(
+                            color: Colors.blueAccent.withValues(alpha: 0.4),
+                          ),
                         ),
                         child: const Text(
                           'DEVELOPER MODE',
@@ -465,13 +471,18 @@ class AkunScreen extends ConsumerWidget {
                 ),
               ),
               icon: const Icon(Icons.logout),
-              label: const Text('Keluar Akun Dev', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text(
+                'Keluar Akun Dev',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               onPressed: () async {
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (context) => AlertDialog(
                     title: const Text('Keluar Dev Mode?'),
-                    content: const Text('Apakah Anda yakin ingin keluar dari sesi developer?'),
+                    content: const Text(
+                      'Apakah Anda yakin ingin keluar dari sesi developer?',
+                    ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
@@ -479,7 +490,9 @@ class AkunScreen extends ConsumerWidget {
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(context, true),
-                        style: TextButton.styleFrom(foregroundColor: Colors.red),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.red,
+                        ),
                         child: const Text('Keluar'),
                       ),
                     ],
@@ -636,7 +649,9 @@ class AkunScreen extends ConsumerWidget {
           maxChildSize: 0.95,
           expand: false,
           builder: (context, scrollController) {
-            return _ReceiptFormatSettingsSheet(scrollController: scrollController);
+            return _ReceiptFormatSettingsSheet(
+              scrollController: scrollController,
+            );
           },
         );
       },
@@ -656,25 +671,38 @@ class AkunScreen extends ConsumerWidget {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nama Toko')),
+            TextField(
+              controller: nameCtrl,
+              decoration: const InputDecoration(labelText: 'Nama Toko'),
+            ),
             const SizedBox(height: 8),
-            TextField(controller: addressCtrl, decoration: const InputDecoration(labelText: 'Alamat')),
+            TextField(
+              controller: addressCtrl,
+              decoration: const InputDecoration(labelText: 'Alamat'),
+            ),
             const SizedBox(height: 8),
-            TextField(controller: phoneCtrl, decoration: const InputDecoration(labelText: 'Telepon')),
+            TextField(
+              controller: phoneCtrl,
+              decoration: const InputDecoration(labelText: 'Telepon'),
+            ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Batal'),
+          ),
           ElevatedButton(
             onPressed: () {
               printer.storeName = nameCtrl.text.trim();
-              printer.storeAddress = addressCtrl.text.trim().isEmpty ? null : addressCtrl.text.trim();
-              printer.storePhone = phoneCtrl.text.trim().isEmpty ? null : phoneCtrl.text.trim();
+              printer.storeAddress = addressCtrl.text.trim().isEmpty
+                  ? null
+                  : addressCtrl.text.trim();
+              printer.storePhone = phoneCtrl.text.trim().isEmpty
+                  ? null
+                  : phoneCtrl.text.trim();
               Navigator.pop(context);
-              showTopSnackBar(
-                context,
-                'Informasi toko berhasil disimpan!',
-              );
+              showTopSnackBar(context, 'Informasi toko berhasil disimpan!');
             },
             child: const Text('Simpan'),
           ),
@@ -693,7 +721,11 @@ class AkunScreen extends ConsumerWidget {
   Widget _buildShiftTile(BuildContext context, WidgetRef ref) {
     final sessionState = ref.watch(cashSessionProvider);
     final activeSession = sessionState.activeSession;
-    final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+    final currencyFormat = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    );
 
     if (sessionState.isLoading) {
       return const _SettingsTile(
@@ -701,14 +733,16 @@ class AkunScreen extends ConsumerWidget {
         title: 'Memeriksa Shift Kasir...',
         subtitle: 'Harap tunggu...',
         trailing: SizedBox(
-          width: 20, height: 20,
+          width: 20,
+          height: 20,
           child: CircularProgressIndicator(strokeWidth: 2),
         ),
       );
     }
 
     if (activeSession != null) {
-      final double openingCash = (activeSession['opening_cash'] as num?)?.toDouble() ?? 0.0;
+      final double openingCash =
+          (activeSession['opening_cash'] as num?)?.toDouble() ?? 0.0;
       return _SettingsTile(
         icon: Icons.lock_open_outlined,
         title: 'Shift Kasir Aktif',
@@ -722,7 +756,11 @@ class AkunScreen extends ConsumerWidget {
           ),
           child: const Text(
             'TUTUP SHIFT',
-            style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 11),
+            style: TextStyle(
+              color: Colors.red,
+              fontWeight: FontWeight.bold,
+              fontSize: 11,
+            ),
           ),
         ),
         onTap: () {
@@ -762,7 +800,10 @@ class AkunScreen extends ConsumerWidget {
                 children: [
                   Icon(Icons.lock_open, color: Color(0xFF00AA5B)),
                   SizedBox(width: 8),
-                  Text('Buka Shift Kasir', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    'Buka Shift Kasir',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ],
               ),
               content: Form(
@@ -771,7 +812,9 @@ class AkunScreen extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Masukkan jumlah modal awal di laci kasir untuk memulai shift baru.'),
+                    const Text(
+                      'Masukkan jumlah modal awal di laci kasir untuk memulai shift baru.',
+                    ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: cashController,
@@ -802,7 +845,9 @@ class AkunScreen extends ConsumerWidget {
               ),
               actions: [
                 TextButton(
-                  onPressed: isSubmitting ? null : () => Navigator.pop(dialogContext),
+                  onPressed: isSubmitting
+                      ? null
+                      : () => Navigator.pop(dialogContext),
                   child: const Text('Batal'),
                 ),
                 ElevatedButton(
@@ -811,19 +856,36 @@ class AkunScreen extends ConsumerWidget {
                       : () async {
                           if (!formKey.currentState!.validate()) return;
                           setState(() => isSubmitting = true);
-                          final startingCash = double.parse(cashController.text.trim());
-                          final success = await ref.read(cashSessionProvider.notifier).openSession(startingCash);
+                          final startingCash = double.parse(
+                            cashController.text.trim(),
+                          );
+                          final success = await ref
+                              .read(cashSessionProvider.notifier)
+                              .openSession(startingCash);
                           setState(() => isSubmitting = false);
                           if (success && statefulContext.mounted) {
                             Navigator.pop(dialogContext);
-                            showTopSnackBar(parentContext, 'Shift Kasir Berhasil Dibuka!');
+                            showTopSnackBar(
+                              parentContext,
+                              'Shift Kasir Berhasil Dibuka!',
+                            );
                           } else if (statefulContext.mounted) {
-                            final err = ref.read(cashSessionProvider).error ?? 'Gagal membuka shift.';
-                            showTopSnackBar(statefulContext, err, backgroundColor: Colors.red[700]);
+                            final err =
+                                ref.read(cashSessionProvider).error ??
+                                'Gagal membuka shift.';
+                            showTopSnackBar(
+                              statefulContext,
+                              err,
+                              backgroundColor: Colors.red[700],
+                            );
                           }
                         },
                   child: isSubmitting
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Text('Buka Shift'),
                 ),
               ],
@@ -850,7 +912,8 @@ class AkunScreen extends ConsumerWidget {
         title: 'Memeriksa Status Absensi...',
         subtitle: 'Harap tunggu...',
         trailing: SizedBox(
-          width: 20, height: 20,
+          width: 20,
+          height: 20,
           child: CircularProgressIndicator(strokeWidth: 2),
         ),
       );
@@ -894,7 +957,10 @@ class AkunScreen extends ConsumerWidget {
                 children: [
                   Icon(Icons.assignment_turned_in, color: Color(0xFF00AA5B)),
                   SizedBox(width: 8),
-                  Text('Absen Hari Ini', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    'Absen Hari Ini',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ],
               ),
               content: Form(
@@ -911,9 +977,18 @@ class AkunScreen extends ConsumerWidget {
                         border: OutlineInputBorder(),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'present', child: Text('Hadir (Present)')),
-                        DropdownMenuItem(value: 'absent', child: Text('Absen (Absent)')),
-                        DropdownMenuItem(value: 'off', child: Text('Libur (Off)')),
+                        DropdownMenuItem(
+                          value: 'present',
+                          child: Text('Hadir (Present)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'absent',
+                          child: Text('Absen (Absent)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'off',
+                          child: Text('Libur (Off)'),
+                        ),
                       ],
                       onChanged: (val) {
                         if (val != null) {
@@ -944,21 +1019,36 @@ class AkunScreen extends ConsumerWidget {
                       ? null
                       : () async {
                           setState(() => isSubmitting = true);
-                          final success = await ref.read(attendanceProvider.notifier).clockIn(
+                          final success = await ref
+                              .read(attendanceProvider.notifier)
+                              .clockIn(
                                 status: selectedStatus,
                                 note: noteController.text.trim(),
                               );
                           setState(() => isSubmitting = false);
                           if (success && context.mounted) {
                             Navigator.pop(context);
-                            showTopSnackBar(context, 'Absensi Anda berhasil disimpan!');
+                            showTopSnackBar(
+                              context,
+                              'Absensi Anda berhasil disimpan!',
+                            );
                           } else if (context.mounted) {
-                            final err = ref.read(attendanceProvider).error ?? 'Gagal absensi.';
-                            showTopSnackBar(context, err, backgroundColor: Colors.red[700]);
+                            final err =
+                                ref.read(attendanceProvider).error ??
+                                'Gagal absensi.';
+                            showTopSnackBar(
+                              context,
+                              err,
+                              backgroundColor: Colors.red[700],
+                            );
                           }
                         },
                   child: isSubmitting
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Text('Kirim Absen'),
                 ),
               ],
@@ -1017,23 +1107,37 @@ class _SettingsTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 2),
       decoration: BoxDecoration(
-        color: Colors.white,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: const Color(0xFFE5E7EB)),
       ),
-      child: ListTile(
-        leading: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF3F4F5),
-            borderRadius: BorderRadius.circular(8),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          leading: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3F4F5),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, color: const Color(0xFF212121), size: 20),
           ),
-          child: Icon(icon, color: const Color(0xFF212121), size: 20),
+          title: Text(
+            title,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+          ),
+          subtitle: Text(
+            subtitle,
+            style: TextStyle(color: Colors.grey[600], fontSize: 12),
+          ),
+          trailing:
+              trailing ??
+              (onTap != null
+                  ? const Icon(Icons.chevron_right, color: Colors.grey)
+                  : null),
+          onTap: onTap,
         ),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-        subtitle: Text(subtitle, style: TextStyle(color: Colors.grey[600], fontSize: 12)),
-        trailing: trailing ?? (onTap != null ? const Icon(Icons.chevron_right, color: Colors.grey) : null),
-        onTap: onTap,
       ),
     );
   }
@@ -1044,7 +1148,11 @@ class _CashSessionHistoryDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+    final currencyFormat = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    );
     final dateFormat = DateFormat('dd/MM HH:mm');
     final historyAsync = ref.watch(cashSessionHistoryProvider);
 
@@ -1063,37 +1171,63 @@ class _CashSessionHistoryDialog extends ConsumerWidget {
               separatorBuilder: (_, __) => const Divider(),
               itemBuilder: (context, index) {
                 final sess = Map<String, dynamic>.from(sessions[index] as Map);
-                final double opening = (sess['OpeningCash'] as num?)?.toDouble() ?? 0.0;
-                final double closing = sess['ClosingCash'] != null ? (sess['ClosingCash'] as num).toDouble() : 0.0;
-                final double diff = sess['Difference'] != null ? (sess['Difference'] as num).toDouble() : 0.0;
+                final double opening =
+                    (sess['OpeningCash'] as num?)?.toDouble() ?? 0.0;
+                final double closing = sess['ClosingCash'] != null
+                    ? (sess['ClosingCash'] as num).toDouble()
+                    : 0.0;
+                final double diff = sess['Difference'] != null
+                    ? (sess['Difference'] as num).toDouble()
+                    : 0.0;
                 final String openedAtStr = sess['OpenedAt'] ?? '';
                 final String closedAtStr = sess['ClosedAt'] ?? '';
-                
-                final openTime = openedAtStr.isNotEmpty ? dateFormat.format(_parseDateTime(openedAtStr)) : '-';
-                final closeTime = closedAtStr.isNotEmpty ? dateFormat.format(_parseDateTime(closedAtStr)) : 'Aktif';
+
+                final openTime = openedAtStr.isNotEmpty
+                    ? dateFormat.format(_parseDateTime(openedAtStr))
+                    : '-';
+                final closeTime = closedAtStr.isNotEmpty
+                    ? dateFormat.format(_parseDateTime(closedAtStr))
+                    : 'Aktif';
 
                 return ListTile(
                   title: Text(
                     'Shift #${sess['ID']} (${sess['Status'].toUpperCase()})',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                   ),
                   subtitle: Text(
                     'Buka: $openTime | Tutup: $closeTime\nModal: ${currencyFormat.format(opening)} | Fisik: ${currencyFormat.format(closing)}',
                     style: const TextStyle(fontSize: 11),
                   ),
                   trailing: sess['Status'] == 'open'
-                      ? const Chip(label: Text('AKTIF', style: TextStyle(fontSize: 9, color: Colors.green)), backgroundColor: Color(0xFFE5F7EE))
+                      ? const Chip(
+                          label: Text(
+                            'AKTIF',
+                            style: TextStyle(fontSize: 9, color: Colors.green),
+                          ),
+                          backgroundColor: Color(0xFFE5F7EE),
+                        )
                       : Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            const Text('Selisih', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                            const Text(
+                              'Selisih',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Colors.grey,
+                              ),
+                            ),
                             Text(
                               currencyFormat.format(diff),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: diff == 0 ? Colors.green : (diff > 0 ? Colors.blue : Colors.red),
+                                color: diff == 0
+                                    ? Colors.green
+                                    : (diff > 0 ? Colors.blue : Colors.red),
                               ),
                             ),
                           ],
@@ -1139,12 +1273,15 @@ class _AttendanceHistoryDialog extends ConsumerWidget {
               separatorBuilder: (_, __) => const Divider(),
               itemBuilder: (context, index) {
                 final log = Map<String, dynamic>.from(logs[index] as Map);
-                final userObj = log['user'] != null ? Map<String, dynamic>.from(log['user'] as Map) : {};
-                final String username = userObj['username'] as String? ?? 'Staff';
+                final userObj = log['user'] != null
+                    ? Map<String, dynamic>.from(log['user'] as Map)
+                    : {};
+                final String username =
+                    userObj['username'] as String? ?? 'Staff';
                 final String status = log['status'] ?? 'unknown';
                 final String? note = log['note'];
                 final String dateStr = log['date'] ?? '';
-                final String formattedDate = dateStr.isNotEmpty 
+                final String formattedDate = dateStr.isNotEmpty
                     ? dateFormat.format(_parseDateTime(dateStr))
                     : '-';
 
@@ -1157,17 +1294,25 @@ class _AttendanceHistoryDialog extends ConsumerWidget {
                   leading: CircleAvatar(
                     backgroundColor: statusColor.withOpacity(0.15),
                     child: Icon(
-                      status == 'present' ? Icons.check_rounded : Icons.close_rounded,
+                      status == 'present'
+                          ? Icons.check_rounded
+                          : Icons.close_rounded,
                       color: statusColor,
                     ),
                   ),
-                  title: Text(username, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  title: Text(
+                    username,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   subtitle: Text(
                     '$formattedDate\nCatatan: ${note ?? "-"}',
                     style: const TextStyle(fontSize: 11),
                   ),
                   trailing: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: statusColor.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(4),
@@ -1212,7 +1357,9 @@ DateTime _parseDateTime(dynamic raw) {
     return DateTime.fromMillisecondsSinceEpoch(parsedInt * 1000).toLocal();
   }
   try {
-    if (!str.contains('Z') && !str.contains('+') && !RegExp(r'-\d{2}:\d{2}$').hasMatch(str)) {
+    if (!str.contains('Z') &&
+        !str.contains('+') &&
+        !RegExp(r'-\d{2}:\d{2}$').hasMatch(str)) {
       final formatted = str.replaceAll(' ', 'T') + 'Z';
       return DateTime.parse(formatted).toLocal();
     }
@@ -1231,7 +1378,8 @@ class _PrinterSettingsSheet extends ConsumerStatefulWidget {
   const _PrinterSettingsSheet({required this.scrollController});
 
   @override
-  ConsumerState<_PrinterSettingsSheet> createState() => _PrinterSettingsSheetState();
+  ConsumerState<_PrinterSettingsSheet> createState() =>
+      _PrinterSettingsSheetState();
 }
 
 class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
@@ -1282,7 +1430,11 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
             children: [
               const Text(
                 'Pengaturan Printer',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF212121)),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF212121),
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.close),
@@ -1298,11 +1450,17 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
               decoration: BoxDecoration(
                 color: const Color(0xFFE5F7EE),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF00AA5B).withOpacity(0.3)),
+                border: Border.all(
+                  color: const Color(0xFF00AA5B).withOpacity(0.3),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.check_circle, color: Color(0xFF00AA5B), size: 24),
+                  const Icon(
+                    Icons.check_circle,
+                    color: Color(0xFF00AA5B),
+                    size: 24,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -1310,18 +1468,32 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                       children: [
                         Text(
                           'Terhubung ke: ${printer.connectedPrinter?.name}',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF212121)),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: Color(0xFF212121),
+                          ),
                         ),
                         Text(
                           'Alamat: ${printer.connectedPrinter?.address} (${printer.connectedPrinter?.type.name.toUpperCase()})',
-                          style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey[600],
+                          ),
                         ),
                       ],
                     ),
                   ),
                   TextButton(
                     onPressed: () => printer.disconnect(),
-                    child: const Text('Putuskan', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 12)),
+                    child: const Text(
+                      'Putuskan',
+                      style: TextStyle(
+                        color: Colors.red,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -1333,7 +1505,11 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
             children: [
               const Text(
                 'Perangkat Tersedia',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.grey,
+                ),
               ),
               Row(
                 children: [
@@ -1357,8 +1533,14 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
             child: _devices.isEmpty
                 ? Center(
                     child: _isScanning
-                        ? const Text('Mencari printer...', style: TextStyle(color: Colors.grey))
-                        : const Text('Tidak ada printer ditemukan. Hubungkan manual di bawah.', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                        ? const Text(
+                            'Mencari printer...',
+                            style: TextStyle(color: Colors.grey),
+                          )
+                        : const Text(
+                            'Tidak ada printer ditemukan. Hubungkan manual di bawah.',
+                            style: TextStyle(color: Colors.grey, fontSize: 12),
+                          ),
                   )
                 : ListView.separated(
                     controller: widget.scrollController,
@@ -1366,25 +1548,48 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                     separatorBuilder: (_, __) => const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final dev = _devices[index];
-                      if (dev.address == 'manual') return const SizedBox.shrink();
-                      
-                      final isCurrent = printer.connectedPrinter?.address == dev.address;
-                      final isReceipt = printer.receiptPrinter?.address == dev.address;
-                      final isKitchen = printer.kitchenPrinter?.address == dev.address;
+                      if (dev.address == 'manual')
+                        return const SizedBox.shrink();
+
+                      final isCurrent =
+                          printer.connectedPrinter?.address == dev.address;
+                      final isReceipt =
+                          printer.receiptPrinter?.address == dev.address;
+                      final isKitchen =
+                          printer.kitchenPrinter?.address == dev.address;
 
                       IconData typeIcon = Icons.print;
-                      if (dev.type == PrinterConnectionType.bluetooth) typeIcon = Icons.bluetooth;
-                      if (dev.type == PrinterConnectionType.network) typeIcon = Icons.wifi;
-                      if (dev.type == PrinterConnectionType.usb) typeIcon = Icons.usb;
+                      if (dev.type == PrinterConnectionType.bluetooth)
+                        typeIcon = Icons.bluetooth;
+                      if (dev.type == PrinterConnectionType.network)
+                        typeIcon = Icons.wifi;
+                      if (dev.type == PrinterConnectionType.usb)
+                        typeIcon = Icons.usb;
 
                       return ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: CircleAvatar(
-                          backgroundColor: isCurrent ? const Color(0xFFE5F7EE) : const Color(0xFFF3F4F5),
-                          child: Icon(typeIcon, color: isCurrent ? const Color(0xFF00AA5B) : const Color(0xFF212121)),
+                          backgroundColor: isCurrent
+                              ? const Color(0xFFE5F7EE)
+                              : const Color(0xFFF3F4F5),
+                          child: Icon(
+                            typeIcon,
+                            color: isCurrent
+                                ? const Color(0xFF00AA5B)
+                                : const Color(0xFF212121),
+                          ),
                         ),
-                        title: Text(dev.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                        subtitle: Text('${dev.address} | ${dev.type.name.toUpperCase()}', style: const TextStyle(fontSize: 11)),
+                        title: Text(
+                          dev.name,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '${dev.address} | ${dev.type.name.toUpperCase()}',
+                          style: const TextStyle(fontSize: 11),
+                        ),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -1392,7 +1597,13 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                               const Padding(
                                 padding: EdgeInsets.only(right: 4),
                                 child: Chip(
-                                  label: Text('STRUK', style: TextStyle(fontSize: 8, color: Colors.blue)),
+                                  label: Text(
+                                    'STRUK',
+                                    style: TextStyle(
+                                      fontSize: 8,
+                                      color: Colors.blue,
+                                    ),
+                                  ),
                                   backgroundColor: Color(0xFFE0F2FE),
                                 ),
                               ),
@@ -1400,7 +1611,13 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                               const Padding(
                                 padding: EdgeInsets.only(right: 4),
                                 child: Chip(
-                                  label: Text('DAPUR', style: TextStyle(fontSize: 8, color: Colors.orange)),
+                                  label: Text(
+                                    'DAPUR',
+                                    style: TextStyle(
+                                      fontSize: 8,
+                                      color: Colors.orange,
+                                    ),
+                                  ),
                                   backgroundColor: Color(0xFFFEF3C7),
                                 ),
                               ),
@@ -1420,9 +1637,19 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                                   value: 'connect',
                                   child: Row(
                                     children: [
-                                      Icon(Icons.link, size: 16, color: isCurrent ? const Color(0xFF00AA5B) : null),
+                                      Icon(
+                                        Icons.link,
+                                        size: 16,
+                                        color: isCurrent
+                                            ? const Color(0xFF00AA5B)
+                                            : null,
+                                      ),
                                       const SizedBox(width: 8),
-                                      Text(isCurrent ? 'Hubungkan Ulang' : 'Hubungkan Utama'),
+                                      Text(
+                                        isCurrent
+                                            ? 'Hubungkan Ulang'
+                                            : 'Hubungkan Utama',
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -1430,7 +1657,11 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                                   value: 'receipt',
                                   child: Row(
                                     children: [
-                                      Icon(Icons.receipt_long, size: 16, color: Colors.blue),
+                                      Icon(
+                                        Icons.receipt_long,
+                                        size: 16,
+                                        color: Colors.blue,
+                                      ),
                                       const SizedBox(width: 8),
                                       Text('Jadikan Printer Struk'),
                                     ],
@@ -1440,7 +1671,11 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                                   value: 'kitchen',
                                   child: Row(
                                     children: [
-                                      Icon(Icons.restaurant_menu, size: 16, color: Colors.orange),
+                                      Icon(
+                                        Icons.restaurant_menu,
+                                        size: 16,
+                                        color: Colors.orange,
+                                      ),
                                       const SizedBox(width: 8),
                                       Text('Jadikan Printer Dapur'),
                                     ],
@@ -1458,7 +1693,11 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
           const SizedBox(height: 8),
           const Text(
             'Tambah Printer IP Manual',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: Colors.grey,
+            ),
           ),
           const SizedBox(height: 8),
           Row(
@@ -1469,7 +1708,10 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                   decoration: InputDecoration(
                     hintText: '192.168.1.100:9100',
                     hintStyle: const TextStyle(fontSize: 12),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -1481,11 +1723,19 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF00AA5B),
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                 ),
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text('Simpan', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                label: const Text(
+                  'Simpan',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
                 onPressed: () async {
                   final ip = _ipController.text.trim();
                   if (ip.isNotEmpty) {
@@ -1500,7 +1750,11 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                       _ipController.clear();
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Printer manual ditambahkan sebagai printer struk')),
+                          const SnackBar(
+                            content: Text(
+                              'Printer manual ditambahkan sebagai printer struk',
+                            ),
+                          ),
                         );
                       }
                     }
@@ -1520,10 +1774,12 @@ class _ReceiptFormatSettingsSheet extends ConsumerStatefulWidget {
   const _ReceiptFormatSettingsSheet({required this.scrollController});
 
   @override
-  ConsumerState<_ReceiptFormatSettingsSheet> createState() => _ReceiptFormatSettingsSheetState();
+  ConsumerState<_ReceiptFormatSettingsSheet> createState() =>
+      _ReceiptFormatSettingsSheetState();
 }
 
-class _ReceiptFormatSettingsSheetState extends ConsumerState<_ReceiptFormatSettingsSheet> {
+class _ReceiptFormatSettingsSheetState
+    extends ConsumerState<_ReceiptFormatSettingsSheet> {
   late TextEditingController _headerController;
   late TextEditingController _footerController;
   late int _paperWidth;
@@ -1569,7 +1825,11 @@ class _ReceiptFormatSettingsSheetState extends ConsumerState<_ReceiptFormatSetti
             children: [
               const Text(
                 'Kustomisasi Format Struk',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF212121)),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF212121),
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.close),
@@ -1585,18 +1845,31 @@ class _ReceiptFormatSettingsSheetState extends ConsumerState<_ReceiptFormatSetti
               children: [
                 const Text(
                   'Ukuran Kertas',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<int>(
                   value: _paperWidth,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
-                    contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                   ),
                   items: const [
-                    DropdownMenuItem(value: 32, child: Text('58mm (32 Karakter)')),
-                    DropdownMenuItem(value: 48, child: Text('80mm (48 Karakter)')),
+                    DropdownMenuItem(
+                      value: 32,
+                      child: Text('58mm (32 Karakter)'),
+                    ),
+                    DropdownMenuItem(
+                      value: 48,
+                      child: Text('80mm (48 Karakter)'),
+                    ),
                   ],
                   onChanged: (val) {
                     if (val != null) {
@@ -1607,35 +1880,54 @@ class _ReceiptFormatSettingsSheetState extends ConsumerState<_ReceiptFormatSetti
                 const SizedBox(height: 20),
                 const Text(
                   'Pengaturan Visibilitas',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 SwitchListTile(
-                  title: const Text('Tampilkan Logo Toko', style: TextStyle(fontSize: 14)),
+                  title: const Text(
+                    'Tampilkan Logo Toko',
+                    style: TextStyle(fontSize: 14),
+                  ),
                   value: _showLogo,
                   activeThumbColor: const Color(0xFF00AA5B),
                   onChanged: (val) => setState(() => _showLogo = val),
                 ),
                 SwitchListTile(
-                  title: const Text('Tampilkan Alamat Toko', style: TextStyle(fontSize: 14)),
+                  title: const Text(
+                    'Tampilkan Alamat Toko',
+                    style: TextStyle(fontSize: 14),
+                  ),
                   value: _showAddress,
                   activeThumbColor: const Color(0xFF00AA5B),
                   onChanged: (val) => setState(() => _showAddress = val),
                 ),
                 SwitchListTile(
-                  title: const Text('Tampilkan Telepon Toko', style: TextStyle(fontSize: 14)),
+                  title: const Text(
+                    'Tampilkan Telepon Toko',
+                    style: TextStyle(fontSize: 14),
+                  ),
                   value: _showPhone,
                   activeThumbColor: const Color(0xFF00AA5B),
                   onChanged: (val) => setState(() => _showPhone = val),
                 ),
                 SwitchListTile(
-                  title: const Text('Tampilkan Catatan Transaksi', style: TextStyle(fontSize: 14)),
+                  title: const Text(
+                    'Tampilkan Catatan Transaksi',
+                    style: TextStyle(fontSize: 14),
+                  ),
                   value: _showNotes,
                   activeThumbColor: const Color(0xFF00AA5B),
                   onChanged: (val) => setState(() => _showNotes = val),
                 ),
                 SwitchListTile(
-                  title: const Text('Tampilkan Pesan Footer', style: TextStyle(fontSize: 14)),
+                  title: const Text(
+                    'Tampilkan Pesan Footer',
+                    style: TextStyle(fontSize: 14),
+                  ),
                   value: _showFooter,
                   activeThumbColor: const Color(0xFF00AA5B),
                   onChanged: (val) => setState(() => _showFooter = val),
@@ -1643,7 +1935,11 @@ class _ReceiptFormatSettingsSheetState extends ConsumerState<_ReceiptFormatSetti
                 const SizedBox(height: 20),
                 const Text(
                   'Pesan Header Tambahan',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 TextField(
@@ -1657,7 +1953,11 @@ class _ReceiptFormatSettingsSheetState extends ConsumerState<_ReceiptFormatSetti
                 const SizedBox(height: 20),
                 const Text(
                   'Pesan Footer',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 TextField(
@@ -1675,7 +1975,9 @@ class _ReceiptFormatSettingsSheetState extends ConsumerState<_ReceiptFormatSetti
                     backgroundColor: const Color(0xFF00AA5B),
                     foregroundColor: Colors.white,
                     minimumSize: const Size(double.infinity, 48),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                   onPressed: () async {
                     final newConfig = ReceiptFormatConfig(
@@ -1692,11 +1994,16 @@ class _ReceiptFormatSettingsSheetState extends ConsumerState<_ReceiptFormatSetti
                     if (context.mounted) {
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Format struk berhasil disimpan!')),
+                        const SnackBar(
+                          content: Text('Format struk berhasil disimpan!'),
+                        ),
                       );
                     }
                   },
-                  child: const Text('Simpan Pengaturan', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'Simpan Pengaturan',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
                 const SizedBox(height: 20),
               ],
@@ -1718,7 +2025,10 @@ class _StoreLogsDialog extends StatelessWidget {
         children: [
           Icon(Icons.receipt_long_outlined, color: Color(0xFF00AA5B)),
           SizedBox(width: 8),
-          Text('Riwayat Inventori Toko', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(
+            'Riwayat Inventori Toko',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
         ],
       ),
       titlePadding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
@@ -1742,7 +2052,8 @@ class _GlobalInventoryView extends ConsumerStatefulWidget {
   const _GlobalInventoryView();
 
   @override
-  ConsumerState<_GlobalInventoryView> createState() => _GlobalInventoryViewState();
+  ConsumerState<_GlobalInventoryView> createState() =>
+      _GlobalInventoryViewState();
 }
 
 class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
@@ -1757,14 +2068,16 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
   String _selectedType = ''; // '' means all
   DateTimeRange? _selectedDateRange;
 
-  bool get _hasActiveFilters => _selectedType.isNotEmpty || _selectedDateRange != null;
+  bool get _hasActiveFilters =>
+      _selectedType.isNotEmpty || _selectedDateRange != null;
 
   @override
   void initState() {
     super.initState();
     _loadMore();
     _scrollController.addListener(() {
-      if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 100) {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 100) {
         _loadMore();
       }
     });
@@ -1782,10 +2095,7 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
 
     try {
       final dio = ref.read(dioProvider);
-      final Map<String, dynamic> params = {
-        'page': _page,
-        'limit': _limit,
-      };
+      final Map<String, dynamic> params = {'page': _page, 'limit': _limit};
 
       if (_selectedType.isNotEmpty) {
         params['type'] = _selectedType;
@@ -1797,7 +2107,10 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
         params['end_date'] = df.format(_selectedDateRange!.end);
       }
 
-      final response = await dio.get('/inventory/history', queryParameters: params);
+      final response = await dio.get(
+        '/inventory/history',
+        queryParameters: params,
+      );
 
       final dataMap = response.data as Map<String, dynamic>;
       final List<dynamic> newLogs = dataMap['data'] ?? [];
@@ -1811,7 +2124,11 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
     } catch (e) {
       setState(() => _isLoading = false);
       if (mounted) {
-        showTopSnackBar(context, 'Gagal memuat riwayat: $e', backgroundColor: Colors.red[700]);
+        showTopSnackBar(
+          context,
+          'Gagal memuat riwayat: $e',
+          backgroundColor: Colors.red[700],
+        );
       }
     }
   }
@@ -1860,13 +2177,28 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
                     child: DropdownButton<String>(
                       value: _selectedType,
                       isExpanded: true,
-                      style: const TextStyle(fontSize: 12, color: Colors.black87),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.black87,
+                      ),
                       items: const [
                         DropdownMenuItem(value: '', child: Text('Semua Tipe')),
-                        DropdownMenuItem(value: 'restock', child: Text('Restock')),
-                        DropdownMenuItem(value: 'sale', child: Text('Penjualan')),
-                        DropdownMenuItem(value: 'adjustment', child: Text('Adjustment')),
-                        DropdownMenuItem(value: 'refund', child: Text('Refund')),
+                        DropdownMenuItem(
+                          value: 'restock',
+                          child: Text('Restock'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'sale',
+                          child: Text('Penjualan'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'adjustment',
+                          child: Text('Adjustment'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'refund',
+                          child: Text('Refund'),
+                        ),
                       ],
                       onChanged: (val) {
                         if (val != null) {
@@ -1907,7 +2239,10 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
                     }
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: Colors.grey[300]!),
@@ -1921,12 +2256,19 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
                             _selectedDateRange == null
                                 ? 'Pilih Tanggal'
                                 : '${DateFormat('dd/MM').format(_selectedDateRange!.start)} - ${DateFormat('dd/MM').format(_selectedDateRange!.end)}',
-                            style: const TextStyle(fontSize: 12, color: Colors.black87),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.black87,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        Icon(Icons.calendar_today, size: 14, color: Colors.grey[600]),
+                        Icon(
+                          Icons.calendar_today,
+                          size: 14,
+                          color: Colors.grey[600],
+                        ),
                       ],
                     ),
                   ),
@@ -1935,7 +2277,11 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
               if (_hasActiveFilters) ...[
                 const SizedBox(width: 4),
                 IconButton(
-                  icon: const Icon(Icons.clear, color: Colors.redAccent, size: 20),
+                  icon: const Icon(
+                    Icons.clear,
+                    color: Colors.redAccent,
+                    size: 20,
+                  ),
                   tooltip: 'Reset Filter',
                   onPressed: _resetFilters,
                   constraints: const BoxConstraints(),
@@ -1951,123 +2297,154 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
           child: _logs.isEmpty && _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _logs.isEmpty
-                  ? const Center(child: Text('Tidak ada riwayat inventori.'))
-                  : ListView.separated(
-                      controller: _scrollController,
-                      itemCount: _logs.length + (_hasMore ? 1 : 0),
-                      separatorBuilder: (_, __) => const Divider(height: 1),
-                      itemBuilder: (context, index) {
-                        if (index >= _logs.length) {
-                          return const Center(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 12.0),
-                              child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-                            ),
-                          );
-                        }
+              ? const Center(child: Text('Tidak ada riwayat inventori.'))
+              : ListView.separated(
+                  controller: _scrollController,
+                  itemCount: _logs.length + (_hasMore ? 1 : 0),
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    if (index >= _logs.length) {
+                      return const Center(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12.0),
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                      );
+                    }
 
-                        final log = Map<String, dynamic>.from(_logs[index] as Map);
-                        final itemObj = log['item'] != null ? Map<String, dynamic>.from(log['item'] as Map) : {};
-                        final userObj = log['user'] != null ? Map<String, dynamic>.from(log['user'] as Map) : {};
+                    final log = Map<String, dynamic>.from(_logs[index] as Map);
+                    final itemObj = log['item'] != null
+                        ? Map<String, dynamic>.from(log['item'] as Map)
+                        : {};
+                    final userObj = log['user'] != null
+                        ? Map<String, dynamic>.from(log['user'] as Map)
+                        : {};
 
-                        final itemName = itemObj['name'] as String? ?? 'Item #${log['item_id']}';
-                        final change = (log['change'] as num?)?.toInt() ?? 0;
-                        final finalStock = (log['final_stock'] as num?)?.toInt() ?? 0;
-                        final String type = log['type'] ?? 'adjustment';
-                        final String refId = log['reference_id'] ?? '';
-                        final String note = log['note'] ?? '';
-                        final String username = userObj['username'] as String? ?? 'System';
-                        final String dateStr = log['created_at'] ?? '';
-                        final formattedDate = dateStr.isNotEmpty 
-                            ? dateFormat.format(_parseDateTime(dateStr)) 
-                            : '-';
+                    final itemName =
+                        itemObj['name'] as String? ?? 'Item #${log['item_id']}';
+                    final change = (log['change'] as num?)?.toInt() ?? 0;
+                    final finalStock =
+                        (log['final_stock'] as num?)?.toInt() ?? 0;
+                    final String type = log['type'] ?? 'adjustment';
+                    final String refId = log['reference_id'] ?? '';
+                    final String note = log['note'] ?? '';
+                    final String username =
+                        userObj['username'] as String? ?? 'System';
+                    final String dateStr = log['created_at'] ?? '';
+                    final formattedDate = dateStr.isNotEmpty
+                        ? dateFormat.format(_parseDateTime(dateStr))
+                        : '-';
 
-                        Color changeColor = Colors.grey;
-                        String changeSign = '';
-                        if (change > 0) {
-                          changeColor = const Color(0xFF00AA5B);
-                          changeSign = '+';
-                        } else if (change < 0) {
-                          changeColor = Colors.red;
-                        }
+                    Color changeColor = Colors.grey;
+                    String changeSign = '';
+                    if (change > 0) {
+                      changeColor = const Color(0xFF00AA5B);
+                      changeSign = '+';
+                    } else if (change < 0) {
+                      changeColor = Colors.red;
+                    }
 
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 10.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      itemName,
-                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                              Expanded(
+                                child: Text(
+                                  itemName,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
                                   ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: changeColor.withValues(alpha: 0.12),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: Text(
-                                      '$changeSign$change',
-                                      style: TextStyle(
-                                        color: changeColor,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    'Tipe: ${type.toUpperCase()}${refId.isNotEmpty ? " ($refId)" : ""}',
-                                    style: TextStyle(fontSize: 11, color: Colors.grey[600]),
-                                  ),
-                                  Text(
-                                    'Stok Akhir: $finalStock',
-                                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-                                  ),
-                                ],
-                              ),
-                              if (note.isNotEmpty) ...[
-                                const SizedBox(height: 4),
-                                Text(
-                                  'Catatan: $note',
-                                  style: const TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: Colors.black54),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                              ],
-                              const SizedBox(height: 4),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    'Oleh: $username',
-                                    style: const TextStyle(fontSize: 10, color: Colors.grey),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: changeColor.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  '$changeSign$change',
+                                  style: TextStyle(
+                                    color: changeColor,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
                                   ),
-                                  Text(
-                                    formattedDate,
-                                    style: const TextStyle(fontSize: 10, color: Colors.grey),
-                                  ),
-                                ],
+                                ),
                               ),
                             ],
                           ),
-                        );
-                      },
-                    ),
+                          const SizedBox(height: 6),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Tipe: ${type.toUpperCase()}${refId.isNotEmpty ? " ($refId)" : ""}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.grey[600],
+                                ),
+                              ),
+                              Text(
+                                'Stok Akhir: $finalStock',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (note.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              'Catatan: $note',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontStyle: FontStyle.italic,
+                                color: Colors.black54,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 4),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Oleh: $username',
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              Text(
+                                formattedDate,
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
         ),
       ],
     );
   }
 }
-
-

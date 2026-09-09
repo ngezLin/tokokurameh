@@ -4,7 +4,7 @@ part 'po_bill.freezed.dart';
 part 'po_bill.g.dart';
 
 @freezed
-class POBillModel with _$POBillModel {
+abstract class POBillModel with _$POBillModel {
   const factory POBillModel({
     int? id,
     @JsonKey(name: 'invoice_number') required String invoiceNumber,
@@ -20,5 +20,6 @@ class POBillModel with _$POBillModel {
     @JsonKey(name: 'updated_at') DateTime? updatedAt,
   }) = _POBillModel;
 
-  factory POBillModel.fromJson(Map<String, dynamic> json) => _$POBillModelFromJson(json);
+  factory POBillModel.fromJson(Map<String, dynamic> json) =>
+      _$POBillModelFromJson(json);
 }

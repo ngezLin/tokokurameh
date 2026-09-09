@@ -1,4 +1,4 @@
-package controllers
+﻿package controllers
 
 import (
 	"net/http"
@@ -6,6 +6,7 @@ import (
 
 	"kd-api/src/dtos"
 	"kd-api/src/services"
+	"kd-api/src/utils/common"
 
 	"github.com/gin-gonic/gin"
 )
@@ -17,8 +18,9 @@ func CreatePOBill(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewPOBillService()
-	bill, err := service.CreatePOBill(input)
+	bill, err := service.CreatePOBill(storeID, input)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -33,8 +35,9 @@ func GetPOBills(c *gin.Context) {
 	status := c.Query("status")
 	sortBy := c.Query("sort_by")
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewPOBillService()
-	response, err := service.GetPOBills(dtos.POBillFilter{
+	response, err := service.GetPOBills(storeID, dtos.POBillFilter{
 		Page:     page,
 		PageSize: pageSize,
 		Status:   status,
@@ -57,8 +60,9 @@ func GetPOBillByID(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewPOBillService()
-	bill, err := service.GetPOBillByID(uint(id))
+	bill, err := service.GetPOBillByID(storeID, uint(id))
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 		return
@@ -81,8 +85,9 @@ func UpdatePOBill(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewPOBillService()
-	bill, err := service.UpdatePOBill(uint(id), input)
+	bill, err := service.UpdatePOBill(storeID, uint(id), input)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -99,8 +104,9 @@ func MarkAsPaid(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewPOBillService()
-	bill, err := service.MarkAsPaid(uint(id))
+	bill, err := service.MarkAsPaid(storeID, uint(id))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -117,8 +123,9 @@ func DeletePOBill(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewPOBillService()
-	err = service.DeletePOBill(uint(id))
+	err = service.DeletePOBill(storeID, uint(id))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

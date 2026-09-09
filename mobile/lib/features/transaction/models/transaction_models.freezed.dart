@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,1020 +9,1130 @@ part of 'transaction_models.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-ItemModel _$ItemModelFromJson(Map<String, dynamic> json) {
-  return _ItemModel.fromJson(json);
-}
 
 /// @nodoc
 mixin _$ItemModel {
-  int get id => throw _privateConstructorUsedError;
-  String get name => throw _privateConstructorUsedError;
-  String? get description => throw _privateConstructorUsedError;
-  int get stock => throw _privateConstructorUsedError;
-  @JsonKey(name: 'is_stock_managed')
-  bool get isStockManaged => throw _privateConstructorUsedError;
-  @JsonKey(name: 'buy_price')
-  double? get buyPrice => throw _privateConstructorUsedError;
-  double get price => throw _privateConstructorUsedError;
-  @JsonKey(name: 'image_url')
-  String? get imageUrl => throw _privateConstructorUsedError;
+
+ int get id; String get name; String? get description; int get stock;@JsonKey(name: 'is_stock_managed') bool get isStockManaged;@JsonKey(name: 'buy_price') double? get buyPrice; double get price;@JsonKey(name: 'image_url') String? get imageUrl;
+/// Create a copy of ItemModel
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ItemModelCopyWith<ItemModel> get copyWith => _$ItemModelCopyWithImpl<ItemModel>(this as ItemModel, _$identity);
 
   /// Serializes this ItemModel to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of ItemModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $ItemModelCopyWith<ItemModel> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ItemModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.stock, stock) || other.stock == stock)&&(identical(other.isStockManaged, isStockManaged) || other.isStockManaged == isStockManaged)&&(identical(other.buyPrice, buyPrice) || other.buyPrice == buyPrice)&&(identical(other.price, price) || other.price == price)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,name,description,stock,isStockManaged,buyPrice,price,imageUrl);
+
+@override
+String toString() {
+  return 'ItemModel(id: $id, name: $name, description: $description, stock: $stock, isStockManaged: $isStockManaged, buyPrice: $buyPrice, price: $price, imageUrl: $imageUrl)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $ItemModelCopyWith<$Res> {
-  factory $ItemModelCopyWith(ItemModel value, $Res Function(ItemModel) then) =
-      _$ItemModelCopyWithImpl<$Res, ItemModel>;
-  @useResult
-  $Res call(
-      {int id,
-      String name,
-      String? description,
-      int stock,
-      @JsonKey(name: 'is_stock_managed') bool isStockManaged,
-      @JsonKey(name: 'buy_price') double? buyPrice,
-      double price,
-      @JsonKey(name: 'image_url') String? imageUrl});
-}
+abstract mixin class $ItemModelCopyWith<$Res>  {
+  factory $ItemModelCopyWith(ItemModel value, $Res Function(ItemModel) _then) = _$ItemModelCopyWithImpl;
+@useResult
+$Res call({
+ int id, String name, String? description, int stock,@JsonKey(name: 'is_stock_managed') bool isStockManaged,@JsonKey(name: 'buy_price') double? buyPrice, double price,@JsonKey(name: 'image_url') String? imageUrl
+});
 
+
+
+
+}
 /// @nodoc
-class _$ItemModelCopyWithImpl<$Res, $Val extends ItemModel>
+class _$ItemModelCopyWithImpl<$Res>
     implements $ItemModelCopyWith<$Res> {
-  _$ItemModelCopyWithImpl(this._value, this._then);
+  _$ItemModelCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final ItemModel _self;
+  final $Res Function(ItemModel) _then;
 
-  /// Create a copy of ItemModel
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? description = freezed,
-    Object? stock = null,
-    Object? isStockManaged = null,
-    Object? buyPrice = freezed,
-    Object? price = null,
-    Object? imageUrl = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as int,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      description: freezed == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String?,
-      stock: null == stock
-          ? _value.stock
-          : stock // ignore: cast_nullable_to_non_nullable
-              as int,
-      isStockManaged: null == isStockManaged
-          ? _value.isStockManaged
-          : isStockManaged // ignore: cast_nullable_to_non_nullable
-              as bool,
-      buyPrice: freezed == buyPrice
-          ? _value.buyPrice
-          : buyPrice // ignore: cast_nullable_to_non_nullable
-              as double?,
-      price: null == price
-          ? _value.price
-          : price // ignore: cast_nullable_to_non_nullable
-              as double,
-      imageUrl: freezed == imageUrl
-          ? _value.imageUrl
-          : imageUrl // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ) as $Val);
-  }
+/// Create a copy of ItemModel
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? stock = null,Object? isStockManaged = null,Object? buyPrice = freezed,Object? price = null,Object? imageUrl = freezed,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,stock: null == stock ? _self.stock : stock // ignore: cast_nullable_to_non_nullable
+as int,isStockManaged: null == isStockManaged ? _self.isStockManaged : isStockManaged // ignore: cast_nullable_to_non_nullable
+as bool,buyPrice: freezed == buyPrice ? _self.buyPrice : buyPrice // ignore: cast_nullable_to_non_nullable
+as double?,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as double,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
 }
 
-/// @nodoc
-abstract class _$$ItemModelImplCopyWith<$Res>
-    implements $ItemModelCopyWith<$Res> {
-  factory _$$ItemModelImplCopyWith(
-          _$ItemModelImpl value, $Res Function(_$ItemModelImpl) then) =
-      __$$ItemModelImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {int id,
-      String name,
-      String? description,
-      int stock,
-      @JsonKey(name: 'is_stock_managed') bool isStockManaged,
-      @JsonKey(name: 'buy_price') double? buyPrice,
-      double price,
-      @JsonKey(name: 'image_url') String? imageUrl});
 }
 
-/// @nodoc
-class __$$ItemModelImplCopyWithImpl<$Res>
-    extends _$ItemModelCopyWithImpl<$Res, _$ItemModelImpl>
-    implements _$$ItemModelImplCopyWith<$Res> {
-  __$$ItemModelImplCopyWithImpl(
-      _$ItemModelImpl _value, $Res Function(_$ItemModelImpl) _then)
-      : super(_value, _then);
 
-  /// Create a copy of ItemModel
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? description = freezed,
-    Object? stock = null,
-    Object? isStockManaged = null,
-    Object? buyPrice = freezed,
-    Object? price = null,
-    Object? imageUrl = freezed,
-  }) {
-    return _then(_$ItemModelImpl(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as int,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      description: freezed == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String?,
-      stock: null == stock
-          ? _value.stock
-          : stock // ignore: cast_nullable_to_non_nullable
-              as int,
-      isStockManaged: null == isStockManaged
-          ? _value.isStockManaged
-          : isStockManaged // ignore: cast_nullable_to_non_nullable
-              as bool,
-      buyPrice: freezed == buyPrice
-          ? _value.buyPrice
-          : buyPrice // ignore: cast_nullable_to_non_nullable
-              as double?,
-      price: null == price
-          ? _value.price
-          : price // ignore: cast_nullable_to_non_nullable
-              as double,
-      imageUrl: freezed == imageUrl
-          ? _value.imageUrl
-          : imageUrl // ignore: cast_nullable_to_non_nullable
-              as String?,
-    ));
-  }
+/// Adds pattern-matching-related methods to [ItemModel].
+extension ItemModelPatterns on ItemModel {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ItemModel value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ItemModel() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ItemModel value)  $default,){
+final _that = this;
+switch (_that) {
+case _ItemModel():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ItemModel value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ItemModel() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  int stock, @JsonKey(name: 'is_stock_managed')  bool isStockManaged, @JsonKey(name: 'buy_price')  double? buyPrice,  double price, @JsonKey(name: 'image_url')  String? imageUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ItemModel() when $default != null:
+return $default(_that.id,_that.name,_that.description,_that.stock,_that.isStockManaged,_that.buyPrice,_that.price,_that.imageUrl);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  int stock, @JsonKey(name: 'is_stock_managed')  bool isStockManaged, @JsonKey(name: 'buy_price')  double? buyPrice,  double price, @JsonKey(name: 'image_url')  String? imageUrl)  $default,) {final _that = this;
+switch (_that) {
+case _ItemModel():
+return $default(_that.id,_that.name,_that.description,_that.stock,_that.isStockManaged,_that.buyPrice,_that.price,_that.imageUrl);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String? description,  int stock, @JsonKey(name: 'is_stock_managed')  bool isStockManaged, @JsonKey(name: 'buy_price')  double? buyPrice,  double price, @JsonKey(name: 'image_url')  String? imageUrl)?  $default,) {final _that = this;
+switch (_that) {
+case _ItemModel() when $default != null:
+return $default(_that.id,_that.name,_that.description,_that.stock,_that.isStockManaged,_that.buyPrice,_that.price,_that.imageUrl);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$ItemModelImpl implements _ItemModel {
-  const _$ItemModelImpl(
-      {required this.id,
-      required this.name,
-      this.description,
-      this.stock = 0,
-      @JsonKey(name: 'is_stock_managed') this.isStockManaged = true,
-      @JsonKey(name: 'buy_price') this.buyPrice,
-      required this.price,
-      @JsonKey(name: 'image_url') this.imageUrl});
 
-  factory _$ItemModelImpl.fromJson(Map<String, dynamic> json) =>
-      _$$ItemModelImplFromJson(json);
+class _ItemModel implements ItemModel {
+  const _ItemModel({required this.id, required this.name, this.description, this.stock = 0, @JsonKey(name: 'is_stock_managed') this.isStockManaged = true, @JsonKey(name: 'buy_price') this.buyPrice, required this.price, @JsonKey(name: 'image_url') this.imageUrl});
+  factory _ItemModel.fromJson(Map<String, dynamic> json) => _$ItemModelFromJson(json);
 
-  @override
-  final int id;
-  @override
-  final String name;
-  @override
-  final String? description;
-  @override
-  @JsonKey()
-  final int stock;
-  @override
-  @JsonKey(name: 'is_stock_managed')
-  final bool isStockManaged;
-  @override
-  @JsonKey(name: 'buy_price')
-  final double? buyPrice;
-  @override
-  final double price;
-  @override
-  @JsonKey(name: 'image_url')
-  final String? imageUrl;
+@override final  int id;
+@override final  String name;
+@override final  String? description;
+@override@JsonKey() final  int stock;
+@override@JsonKey(name: 'is_stock_managed') final  bool isStockManaged;
+@override@JsonKey(name: 'buy_price') final  double? buyPrice;
+@override final  double price;
+@override@JsonKey(name: 'image_url') final  String? imageUrl;
 
-  @override
-  String toString() {
-    return 'ItemModel(id: $id, name: $name, description: $description, stock: $stock, isStockManaged: $isStockManaged, buyPrice: $buyPrice, price: $price, imageUrl: $imageUrl)';
-  }
+/// Create a copy of ItemModel
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ItemModelCopyWith<_ItemModel> get copyWith => __$ItemModelCopyWithImpl<_ItemModel>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$ItemModelImpl &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.name, name) || other.name == name) &&
-            (identical(other.description, description) ||
-                other.description == description) &&
-            (identical(other.stock, stock) || other.stock == stock) &&
-            (identical(other.isStockManaged, isStockManaged) ||
-                other.isStockManaged == isStockManaged) &&
-            (identical(other.buyPrice, buyPrice) ||
-                other.buyPrice == buyPrice) &&
-            (identical(other.price, price) || other.price == price) &&
-            (identical(other.imageUrl, imageUrl) ||
-                other.imageUrl == imageUrl));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, id, name, description, stock,
-      isStockManaged, buyPrice, price, imageUrl);
-
-  /// Create a copy of ItemModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ItemModelImplCopyWith<_$ItemModelImpl> get copyWith =>
-      __$$ItemModelImplCopyWithImpl<_$ItemModelImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$ItemModelImplToJson(
-      this,
-    );
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$ItemModelToJson(this, );
 }
 
-abstract class _ItemModel implements ItemModel {
-  const factory _ItemModel(
-      {required final int id,
-      required final String name,
-      final String? description,
-      final int stock,
-      @JsonKey(name: 'is_stock_managed') final bool isStockManaged,
-      @JsonKey(name: 'buy_price') final double? buyPrice,
-      required final double price,
-      @JsonKey(name: 'image_url') final String? imageUrl}) = _$ItemModelImpl;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ItemModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.stock, stock) || other.stock == stock)&&(identical(other.isStockManaged, isStockManaged) || other.isStockManaged == isStockManaged)&&(identical(other.buyPrice, buyPrice) || other.buyPrice == buyPrice)&&(identical(other.price, price) || other.price == price)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl));
+}
 
-  factory _ItemModel.fromJson(Map<String, dynamic> json) =
-      _$ItemModelImpl.fromJson;
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,name,description,stock,isStockManaged,buyPrice,price,imageUrl);
 
-  @override
-  int get id;
-  @override
-  String get name;
-  @override
-  String? get description;
-  @override
-  int get stock;
-  @override
-  @JsonKey(name: 'is_stock_managed')
-  bool get isStockManaged;
-  @override
-  @JsonKey(name: 'buy_price')
-  double? get buyPrice;
-  @override
-  double get price;
-  @override
-  @JsonKey(name: 'image_url')
-  String? get imageUrl;
+@override
+String toString() {
+  return 'ItemModel(id: $id, name: $name, description: $description, stock: $stock, isStockManaged: $isStockManaged, buyPrice: $buyPrice, price: $price, imageUrl: $imageUrl)';
+}
 
-  /// Create a copy of ItemModel
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$ItemModelImplCopyWith<_$ItemModelImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+
+}
+
+/// @nodoc
+abstract mixin class _$ItemModelCopyWith<$Res> implements $ItemModelCopyWith<$Res> {
+  factory _$ItemModelCopyWith(_ItemModel value, $Res Function(_ItemModel) _then) = __$ItemModelCopyWithImpl;
+@override @useResult
+$Res call({
+ int id, String name, String? description, int stock,@JsonKey(name: 'is_stock_managed') bool isStockManaged,@JsonKey(name: 'buy_price') double? buyPrice, double price,@JsonKey(name: 'image_url') String? imageUrl
+});
+
+
+
+
+}
+/// @nodoc
+class __$ItemModelCopyWithImpl<$Res>
+    implements _$ItemModelCopyWith<$Res> {
+  __$ItemModelCopyWithImpl(this._self, this._then);
+
+  final _ItemModel _self;
+  final $Res Function(_ItemModel) _then;
+
+/// Create a copy of ItemModel
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? stock = null,Object? isStockManaged = null,Object? buyPrice = freezed,Object? price = null,Object? imageUrl = freezed,}) {
+  return _then(_ItemModel(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,stock: null == stock ? _self.stock : stock // ignore: cast_nullable_to_non_nullable
+as int,isStockManaged: null == isStockManaged ? _self.isStockManaged : isStockManaged // ignore: cast_nullable_to_non_nullable
+as bool,buyPrice: freezed == buyPrice ? _self.buyPrice : buyPrice // ignore: cast_nullable_to_non_nullable
+as double?,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as double,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
 }
 
 /// @nodoc
 mixin _$CartItem {
-  ItemModel get item => throw _privateConstructorUsedError;
-  int get quantity => throw _privateConstructorUsedError;
-  double? get customPrice => throw _privateConstructorUsedError;
 
-  /// Create a copy of CartItem
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $CartItemCopyWith<CartItem> get copyWith =>
-      throw _privateConstructorUsedError;
+ ItemModel get item; int get quantity; double? get customPrice;
+/// Create a copy of CartItem
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CartItemCopyWith<CartItem> get copyWith => _$CartItemCopyWithImpl<CartItem>(this as CartItem, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CartItem&&(identical(other.item, item) || other.item == item)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.customPrice, customPrice) || other.customPrice == customPrice));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,item,quantity,customPrice);
+
+@override
+String toString() {
+  return 'CartItem(item: $item, quantity: $quantity, customPrice: $customPrice)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $CartItemCopyWith<$Res> {
-  factory $CartItemCopyWith(CartItem value, $Res Function(CartItem) then) =
-      _$CartItemCopyWithImpl<$Res, CartItem>;
-  @useResult
-  $Res call({ItemModel item, int quantity, double? customPrice});
+abstract mixin class $CartItemCopyWith<$Res>  {
+  factory $CartItemCopyWith(CartItem value, $Res Function(CartItem) _then) = _$CartItemCopyWithImpl;
+@useResult
+$Res call({
+ ItemModel item, int quantity, double? customPrice
+});
 
-  $ItemModelCopyWith<$Res> get item;
+
+$ItemModelCopyWith<$Res> get item;
+
 }
-
 /// @nodoc
-class _$CartItemCopyWithImpl<$Res, $Val extends CartItem>
+class _$CartItemCopyWithImpl<$Res>
     implements $CartItemCopyWith<$Res> {
-  _$CartItemCopyWithImpl(this._value, this._then);
+  _$CartItemCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final CartItem _self;
+  final $Res Function(CartItem) _then;
 
-  /// Create a copy of CartItem
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? item = null,
-    Object? quantity = null,
-    Object? customPrice = freezed,
-  }) {
-    return _then(_value.copyWith(
-      item: null == item
-          ? _value.item
-          : item // ignore: cast_nullable_to_non_nullable
-              as ItemModel,
-      quantity: null == quantity
-          ? _value.quantity
-          : quantity // ignore: cast_nullable_to_non_nullable
-              as int,
-      customPrice: freezed == customPrice
-          ? _value.customPrice
-          : customPrice // ignore: cast_nullable_to_non_nullable
-              as double?,
-    ) as $Val);
-  }
+/// Create a copy of CartItem
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? item = null,Object? quantity = null,Object? customPrice = freezed,}) {
+  return _then(_self.copyWith(
+item: null == item ? _self.item : item // ignore: cast_nullable_to_non_nullable
+as ItemModel,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as int,customPrice: freezed == customPrice ? _self.customPrice : customPrice // ignore: cast_nullable_to_non_nullable
+as double?,
+  ));
+}
+/// Create a copy of CartItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ItemModelCopyWith<$Res> get item {
+  
+  return $ItemModelCopyWith<$Res>(_self.item, (value) {
+    return _then(_self.copyWith(item: value));
+  });
+}
+}
 
-  /// Create a copy of CartItem
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @pragma('vm:prefer-inline')
-  $ItemModelCopyWith<$Res> get item {
-    return $ItemModelCopyWith<$Res>(_value.item, (value) {
-      return _then(_value.copyWith(item: value) as $Val);
-    });
-  }
+
+/// Adds pattern-matching-related methods to [CartItem].
+extension CartItemPatterns on CartItem {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CartItem value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CartItem() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CartItem value)  $default,){
+final _that = this;
+switch (_that) {
+case _CartItem():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CartItem value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CartItem() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ItemModel item,  int quantity,  double? customPrice)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CartItem() when $default != null:
+return $default(_that.item,_that.quantity,_that.customPrice);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ItemModel item,  int quantity,  double? customPrice)  $default,) {final _that = this;
+switch (_that) {
+case _CartItem():
+return $default(_that.item,_that.quantity,_that.customPrice);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ItemModel item,  int quantity,  double? customPrice)?  $default,) {final _that = this;
+switch (_that) {
+case _CartItem() when $default != null:
+return $default(_that.item,_that.quantity,_that.customPrice);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
-abstract class _$$CartItemImplCopyWith<$Res>
-    implements $CartItemCopyWith<$Res> {
-  factory _$$CartItemImplCopyWith(
-          _$CartItemImpl value, $Res Function(_$CartItemImpl) then) =
-      __$$CartItemImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({ItemModel item, int quantity, double? customPrice});
 
-  @override
-  $ItemModelCopyWith<$Res> get item;
+
+class _CartItem extends CartItem {
+  const _CartItem({required this.item, this.quantity = 1, this.customPrice}): super._();
+  
+
+@override final  ItemModel item;
+@override@JsonKey() final  int quantity;
+@override final  double? customPrice;
+
+/// Create a copy of CartItem
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CartItemCopyWith<_CartItem> get copyWith => __$CartItemCopyWithImpl<_CartItem>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CartItem&&(identical(other.item, item) || other.item == item)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.customPrice, customPrice) || other.customPrice == customPrice));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,item,quantity,customPrice);
+
+@override
+String toString() {
+  return 'CartItem(item: $item, quantity: $quantity, customPrice: $customPrice)';
+}
+
+
 }
 
 /// @nodoc
-class __$$CartItemImplCopyWithImpl<$Res>
-    extends _$CartItemCopyWithImpl<$Res, _$CartItemImpl>
-    implements _$$CartItemImplCopyWith<$Res> {
-  __$$CartItemImplCopyWithImpl(
-      _$CartItemImpl _value, $Res Function(_$CartItemImpl) _then)
-      : super(_value, _then);
+abstract mixin class _$CartItemCopyWith<$Res> implements $CartItemCopyWith<$Res> {
+  factory _$CartItemCopyWith(_CartItem value, $Res Function(_CartItem) _then) = __$CartItemCopyWithImpl;
+@override @useResult
+$Res call({
+ ItemModel item, int quantity, double? customPrice
+});
 
-  /// Create a copy of CartItem
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? item = null,
-    Object? quantity = null,
-    Object? customPrice = freezed,
-  }) {
-    return _then(_$CartItemImpl(
-      item: null == item
-          ? _value.item
-          : item // ignore: cast_nullable_to_non_nullable
-              as ItemModel,
-      quantity: null == quantity
-          ? _value.quantity
-          : quantity // ignore: cast_nullable_to_non_nullable
-              as int,
-      customPrice: freezed == customPrice
-          ? _value.customPrice
-          : customPrice // ignore: cast_nullable_to_non_nullable
-              as double?,
-    ));
-  }
+
+@override $ItemModelCopyWith<$Res> get item;
+
 }
-
 /// @nodoc
+class __$CartItemCopyWithImpl<$Res>
+    implements _$CartItemCopyWith<$Res> {
+  __$CartItemCopyWithImpl(this._self, this._then);
 
-class _$CartItemImpl extends _CartItem {
-  const _$CartItemImpl(
-      {required this.item, this.quantity = 1, this.customPrice})
-      : super._();
+  final _CartItem _self;
+  final $Res Function(_CartItem) _then;
 
-  @override
-  final ItemModel item;
-  @override
-  @JsonKey()
-  final int quantity;
-  @override
-  final double? customPrice;
-
-  @override
-  String toString() {
-    return 'CartItem(item: $item, quantity: $quantity, customPrice: $customPrice)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$CartItemImpl &&
-            (identical(other.item, item) || other.item == item) &&
-            (identical(other.quantity, quantity) ||
-                other.quantity == quantity) &&
-            (identical(other.customPrice, customPrice) ||
-                other.customPrice == customPrice));
-  }
-
-  @override
-  int get hashCode => Object.hash(runtimeType, item, quantity, customPrice);
-
-  /// Create a copy of CartItem
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$CartItemImplCopyWith<_$CartItemImpl> get copyWith =>
-      __$$CartItemImplCopyWithImpl<_$CartItemImpl>(this, _$identity);
+/// Create a copy of CartItem
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? item = null,Object? quantity = null,Object? customPrice = freezed,}) {
+  return _then(_CartItem(
+item: null == item ? _self.item : item // ignore: cast_nullable_to_non_nullable
+as ItemModel,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as int,customPrice: freezed == customPrice ? _self.customPrice : customPrice // ignore: cast_nullable_to_non_nullable
+as double?,
+  ));
 }
 
-abstract class _CartItem extends CartItem {
-  const factory _CartItem(
-      {required final ItemModel item,
-      final int quantity,
-      final double? customPrice}) = _$CartItemImpl;
-  const _CartItem._() : super._();
-
-  @override
-  ItemModel get item;
-  @override
-  int get quantity;
-  @override
-  double? get customPrice;
-
-  /// Create a copy of CartItem
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$CartItemImplCopyWith<_$CartItemImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+/// Create a copy of CartItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ItemModelCopyWith<$Res> get item {
+  
+  return $ItemModelCopyWith<$Res>(_self.item, (value) {
+    return _then(_self.copyWith(item: value));
+  });
+}
 }
 
-TransactionItemInput _$TransactionItemInputFromJson(Map<String, dynamic> json) {
-  return _TransactionItemInput.fromJson(json);
-}
 
 /// @nodoc
 mixin _$TransactionItemInput {
-  @JsonKey(name: 'item_id')
-  int get itemId => throw _privateConstructorUsedError;
-  int get quantity => throw _privateConstructorUsedError;
-  double? get customPrice => throw _privateConstructorUsedError;
+
+@JsonKey(name: 'item_id') int get itemId; int get quantity; double? get customPrice;
+/// Create a copy of TransactionItemInput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TransactionItemInputCopyWith<TransactionItemInput> get copyWith => _$TransactionItemInputCopyWithImpl<TransactionItemInput>(this as TransactionItemInput, _$identity);
 
   /// Serializes this TransactionItemInput to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of TransactionItemInput
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $TransactionItemInputCopyWith<TransactionItemInput> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionItemInput&&(identical(other.itemId, itemId) || other.itemId == itemId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.customPrice, customPrice) || other.customPrice == customPrice));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,itemId,quantity,customPrice);
+
+@override
+String toString() {
+  return 'TransactionItemInput(itemId: $itemId, quantity: $quantity, customPrice: $customPrice)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $TransactionItemInputCopyWith<$Res> {
-  factory $TransactionItemInputCopyWith(TransactionItemInput value,
-          $Res Function(TransactionItemInput) then) =
-      _$TransactionItemInputCopyWithImpl<$Res, TransactionItemInput>;
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'item_id') int itemId,
-      int quantity,
-      double? customPrice});
-}
+abstract mixin class $TransactionItemInputCopyWith<$Res>  {
+  factory $TransactionItemInputCopyWith(TransactionItemInput value, $Res Function(TransactionItemInput) _then) = _$TransactionItemInputCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'item_id') int itemId, int quantity, double? customPrice
+});
 
+
+
+
+}
 /// @nodoc
-class _$TransactionItemInputCopyWithImpl<$Res,
-        $Val extends TransactionItemInput>
+class _$TransactionItemInputCopyWithImpl<$Res>
     implements $TransactionItemInputCopyWith<$Res> {
-  _$TransactionItemInputCopyWithImpl(this._value, this._then);
+  _$TransactionItemInputCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final TransactionItemInput _self;
+  final $Res Function(TransactionItemInput) _then;
 
-  /// Create a copy of TransactionItemInput
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? itemId = null,
-    Object? quantity = null,
-    Object? customPrice = freezed,
-  }) {
-    return _then(_value.copyWith(
-      itemId: null == itemId
-          ? _value.itemId
-          : itemId // ignore: cast_nullable_to_non_nullable
-              as int,
-      quantity: null == quantity
-          ? _value.quantity
-          : quantity // ignore: cast_nullable_to_non_nullable
-              as int,
-      customPrice: freezed == customPrice
-          ? _value.customPrice
-          : customPrice // ignore: cast_nullable_to_non_nullable
-              as double?,
-    ) as $Val);
-  }
+/// Create a copy of TransactionItemInput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? itemId = null,Object? quantity = null,Object? customPrice = freezed,}) {
+  return _then(_self.copyWith(
+itemId: null == itemId ? _self.itemId : itemId // ignore: cast_nullable_to_non_nullable
+as int,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as int,customPrice: freezed == customPrice ? _self.customPrice : customPrice // ignore: cast_nullable_to_non_nullable
+as double?,
+  ));
 }
 
-/// @nodoc
-abstract class _$$TransactionItemInputImplCopyWith<$Res>
-    implements $TransactionItemInputCopyWith<$Res> {
-  factory _$$TransactionItemInputImplCopyWith(_$TransactionItemInputImpl value,
-          $Res Function(_$TransactionItemInputImpl) then) =
-      __$$TransactionItemInputImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {@JsonKey(name: 'item_id') int itemId,
-      int quantity,
-      double? customPrice});
 }
 
-/// @nodoc
-class __$$TransactionItemInputImplCopyWithImpl<$Res>
-    extends _$TransactionItemInputCopyWithImpl<$Res, _$TransactionItemInputImpl>
-    implements _$$TransactionItemInputImplCopyWith<$Res> {
-  __$$TransactionItemInputImplCopyWithImpl(_$TransactionItemInputImpl _value,
-      $Res Function(_$TransactionItemInputImpl) _then)
-      : super(_value, _then);
 
-  /// Create a copy of TransactionItemInput
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? itemId = null,
-    Object? quantity = null,
-    Object? customPrice = freezed,
-  }) {
-    return _then(_$TransactionItemInputImpl(
-      itemId: null == itemId
-          ? _value.itemId
-          : itemId // ignore: cast_nullable_to_non_nullable
-              as int,
-      quantity: null == quantity
-          ? _value.quantity
-          : quantity // ignore: cast_nullable_to_non_nullable
-              as int,
-      customPrice: freezed == customPrice
-          ? _value.customPrice
-          : customPrice // ignore: cast_nullable_to_non_nullable
-              as double?,
-    ));
-  }
+/// Adds pattern-matching-related methods to [TransactionItemInput].
+extension TransactionItemInputPatterns on TransactionItemInput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TransactionItemInput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TransactionItemInput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TransactionItemInput value)  $default,){
+final _that = this;
+switch (_that) {
+case _TransactionItemInput():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TransactionItemInput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TransactionItemInput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'item_id')  int itemId,  int quantity,  double? customPrice)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TransactionItemInput() when $default != null:
+return $default(_that.itemId,_that.quantity,_that.customPrice);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'item_id')  int itemId,  int quantity,  double? customPrice)  $default,) {final _that = this;
+switch (_that) {
+case _TransactionItemInput():
+return $default(_that.itemId,_that.quantity,_that.customPrice);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'item_id')  int itemId,  int quantity,  double? customPrice)?  $default,) {final _that = this;
+switch (_that) {
+case _TransactionItemInput() when $default != null:
+return $default(_that.itemId,_that.quantity,_that.customPrice);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$TransactionItemInputImpl implements _TransactionItemInput {
-  const _$TransactionItemInputImpl(
-      {@JsonKey(name: 'item_id') required this.itemId,
-      required this.quantity,
-      this.customPrice});
 
-  factory _$TransactionItemInputImpl.fromJson(Map<String, dynamic> json) =>
-      _$$TransactionItemInputImplFromJson(json);
+class _TransactionItemInput implements TransactionItemInput {
+  const _TransactionItemInput({@JsonKey(name: 'item_id') required this.itemId, required this.quantity, this.customPrice});
+  factory _TransactionItemInput.fromJson(Map<String, dynamic> json) => _$TransactionItemInputFromJson(json);
 
-  @override
-  @JsonKey(name: 'item_id')
-  final int itemId;
-  @override
-  final int quantity;
-  @override
-  final double? customPrice;
+@override@JsonKey(name: 'item_id') final  int itemId;
+@override final  int quantity;
+@override final  double? customPrice;
 
-  @override
-  String toString() {
-    return 'TransactionItemInput(itemId: $itemId, quantity: $quantity, customPrice: $customPrice)';
-  }
+/// Create a copy of TransactionItemInput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TransactionItemInputCopyWith<_TransactionItemInput> get copyWith => __$TransactionItemInputCopyWithImpl<_TransactionItemInput>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$TransactionItemInputImpl &&
-            (identical(other.itemId, itemId) || other.itemId == itemId) &&
-            (identical(other.quantity, quantity) ||
-                other.quantity == quantity) &&
-            (identical(other.customPrice, customPrice) ||
-                other.customPrice == customPrice));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, itemId, quantity, customPrice);
-
-  /// Create a copy of TransactionItemInput
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$TransactionItemInputImplCopyWith<_$TransactionItemInputImpl>
-      get copyWith =>
-          __$$TransactionItemInputImplCopyWithImpl<_$TransactionItemInputImpl>(
-              this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$TransactionItemInputImplToJson(
-      this,
-    );
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$TransactionItemInputToJson(this, );
 }
 
-abstract class _TransactionItemInput implements TransactionItemInput {
-  const factory _TransactionItemInput(
-      {@JsonKey(name: 'item_id') required final int itemId,
-      required final int quantity,
-      final double? customPrice}) = _$TransactionItemInputImpl;
-
-  factory _TransactionItemInput.fromJson(Map<String, dynamic> json) =
-      _$TransactionItemInputImpl.fromJson;
-
-  @override
-  @JsonKey(name: 'item_id')
-  int get itemId;
-  @override
-  int get quantity;
-  @override
-  double? get customPrice;
-
-  /// Create a copy of TransactionItemInput
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$TransactionItemInputImplCopyWith<_$TransactionItemInputImpl>
-      get copyWith => throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransactionItemInput&&(identical(other.itemId, itemId) || other.itemId == itemId)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.customPrice, customPrice) || other.customPrice == customPrice));
 }
 
-CreateTransactionInput _$CreateTransactionInputFromJson(
-    Map<String, dynamic> json) {
-  return _CreateTransactionInput.fromJson(json);
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,itemId,quantity,customPrice);
+
+@override
+String toString() {
+  return 'TransactionItemInput(itemId: $itemId, quantity: $quantity, customPrice: $customPrice)';
 }
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TransactionItemInputCopyWith<$Res> implements $TransactionItemInputCopyWith<$Res> {
+  factory _$TransactionItemInputCopyWith(_TransactionItemInput value, $Res Function(_TransactionItemInput) _then) = __$TransactionItemInputCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'item_id') int itemId, int quantity, double? customPrice
+});
+
+
+
+
+}
+/// @nodoc
+class __$TransactionItemInputCopyWithImpl<$Res>
+    implements _$TransactionItemInputCopyWith<$Res> {
+  __$TransactionItemInputCopyWithImpl(this._self, this._then);
+
+  final _TransactionItemInput _self;
+  final $Res Function(_TransactionItemInput) _then;
+
+/// Create a copy of TransactionItemInput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? itemId = null,Object? quantity = null,Object? customPrice = freezed,}) {
+  return _then(_TransactionItemInput(
+itemId: null == itemId ? _self.itemId : itemId // ignore: cast_nullable_to_non_nullable
+as int,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as int,customPrice: freezed == customPrice ? _self.customPrice : customPrice // ignore: cast_nullable_to_non_nullable
+as double?,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$CreateTransactionInput {
-  int? get id => throw _privateConstructorUsedError;
-  String get status => throw _privateConstructorUsedError;
-  double? get paymentAmount => throw _privateConstructorUsedError;
-  String? get paymentType => throw _privateConstructorUsedError;
-  String? get note => throw _privateConstructorUsedError;
-  @JsonKey(name: 'transaction_type')
-  String? get transactionType => throw _privateConstructorUsedError;
-  double? get discount => throw _privateConstructorUsedError;
-  List<TransactionItemInput> get items => throw _privateConstructorUsedError;
+
+ int? get id; String get status; double? get paymentAmount; String? get paymentType; String? get note;@JsonKey(name: 'transaction_type') String? get transactionType; double? get discount; List<TransactionItemInput> get items;
+/// Create a copy of CreateTransactionInput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CreateTransactionInputCopyWith<CreateTransactionInput> get copyWith => _$CreateTransactionInputCopyWithImpl<CreateTransactionInput>(this as CreateTransactionInput, _$identity);
 
   /// Serializes this CreateTransactionInput to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of CreateTransactionInput
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $CreateTransactionInputCopyWith<CreateTransactionInput> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateTransactionInput&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.paymentAmount, paymentAmount) || other.paymentAmount == paymentAmount)&&(identical(other.paymentType, paymentType) || other.paymentType == paymentType)&&(identical(other.note, note) || other.note == note)&&(identical(other.transactionType, transactionType) || other.transactionType == transactionType)&&(identical(other.discount, discount) || other.discount == discount)&&const DeepCollectionEquality().equals(other.items, items));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,status,paymentAmount,paymentType,note,transactionType,discount,const DeepCollectionEquality().hash(items));
+
+@override
+String toString() {
+  return 'CreateTransactionInput(id: $id, status: $status, paymentAmount: $paymentAmount, paymentType: $paymentType, note: $note, transactionType: $transactionType, discount: $discount, items: $items)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $CreateTransactionInputCopyWith<$Res> {
-  factory $CreateTransactionInputCopyWith(CreateTransactionInput value,
-          $Res Function(CreateTransactionInput) then) =
-      _$CreateTransactionInputCopyWithImpl<$Res, CreateTransactionInput>;
-  @useResult
-  $Res call(
-      {int? id,
-      String status,
-      double? paymentAmount,
-      String? paymentType,
-      String? note,
-      @JsonKey(name: 'transaction_type') String? transactionType,
-      double? discount,
-      List<TransactionItemInput> items});
-}
+abstract mixin class $CreateTransactionInputCopyWith<$Res>  {
+  factory $CreateTransactionInputCopyWith(CreateTransactionInput value, $Res Function(CreateTransactionInput) _then) = _$CreateTransactionInputCopyWithImpl;
+@useResult
+$Res call({
+ int? id, String status, double? paymentAmount, String? paymentType, String? note,@JsonKey(name: 'transaction_type') String? transactionType, double? discount, List<TransactionItemInput> items
+});
 
+
+
+
+}
 /// @nodoc
-class _$CreateTransactionInputCopyWithImpl<$Res,
-        $Val extends CreateTransactionInput>
+class _$CreateTransactionInputCopyWithImpl<$Res>
     implements $CreateTransactionInputCopyWith<$Res> {
-  _$CreateTransactionInputCopyWithImpl(this._value, this._then);
+  _$CreateTransactionInputCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final CreateTransactionInput _self;
+  final $Res Function(CreateTransactionInput) _then;
 
-  /// Create a copy of CreateTransactionInput
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = freezed,
-    Object? status = null,
-    Object? paymentAmount = freezed,
-    Object? paymentType = freezed,
-    Object? note = freezed,
-    Object? transactionType = freezed,
-    Object? discount = freezed,
-    Object? items = null,
-  }) {
-    return _then(_value.copyWith(
-      id: freezed == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as int?,
-      status: null == status
-          ? _value.status
-          : status // ignore: cast_nullable_to_non_nullable
-              as String,
-      paymentAmount: freezed == paymentAmount
-          ? _value.paymentAmount
-          : paymentAmount // ignore: cast_nullable_to_non_nullable
-              as double?,
-      paymentType: freezed == paymentType
-          ? _value.paymentType
-          : paymentType // ignore: cast_nullable_to_non_nullable
-              as String?,
-      note: freezed == note
-          ? _value.note
-          : note // ignore: cast_nullable_to_non_nullable
-              as String?,
-      transactionType: freezed == transactionType
-          ? _value.transactionType
-          : transactionType // ignore: cast_nullable_to_non_nullable
-              as String?,
-      discount: freezed == discount
-          ? _value.discount
-          : discount // ignore: cast_nullable_to_non_nullable
-              as double?,
-      items: null == items
-          ? _value.items
-          : items // ignore: cast_nullable_to_non_nullable
-              as List<TransactionItemInput>,
-    ) as $Val);
-  }
+/// Create a copy of CreateTransactionInput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? status = null,Object? paymentAmount = freezed,Object? paymentType = freezed,Object? note = freezed,Object? transactionType = freezed,Object? discount = freezed,Object? items = null,}) {
+  return _then(_self.copyWith(
+id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,paymentAmount: freezed == paymentAmount ? _self.paymentAmount : paymentAmount // ignore: cast_nullable_to_non_nullable
+as double?,paymentType: freezed == paymentType ? _self.paymentType : paymentType // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,transactionType: freezed == transactionType ? _self.transactionType : transactionType // ignore: cast_nullable_to_non_nullable
+as String?,discount: freezed == discount ? _self.discount : discount // ignore: cast_nullable_to_non_nullable
+as double?,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
+as List<TransactionItemInput>,
+  ));
 }
 
-/// @nodoc
-abstract class _$$CreateTransactionInputImplCopyWith<$Res>
-    implements $CreateTransactionInputCopyWith<$Res> {
-  factory _$$CreateTransactionInputImplCopyWith(
-          _$CreateTransactionInputImpl value,
-          $Res Function(_$CreateTransactionInputImpl) then) =
-      __$$CreateTransactionInputImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {int? id,
-      String status,
-      double? paymentAmount,
-      String? paymentType,
-      String? note,
-      @JsonKey(name: 'transaction_type') String? transactionType,
-      double? discount,
-      List<TransactionItemInput> items});
 }
 
-/// @nodoc
-class __$$CreateTransactionInputImplCopyWithImpl<$Res>
-    extends _$CreateTransactionInputCopyWithImpl<$Res,
-        _$CreateTransactionInputImpl>
-    implements _$$CreateTransactionInputImplCopyWith<$Res> {
-  __$$CreateTransactionInputImplCopyWithImpl(
-      _$CreateTransactionInputImpl _value,
-      $Res Function(_$CreateTransactionInputImpl) _then)
-      : super(_value, _then);
 
-  /// Create a copy of CreateTransactionInput
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = freezed,
-    Object? status = null,
-    Object? paymentAmount = freezed,
-    Object? paymentType = freezed,
-    Object? note = freezed,
-    Object? transactionType = freezed,
-    Object? discount = freezed,
-    Object? items = null,
-  }) {
-    return _then(_$CreateTransactionInputImpl(
-      id: freezed == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as int?,
-      status: null == status
-          ? _value.status
-          : status // ignore: cast_nullable_to_non_nullable
-              as String,
-      paymentAmount: freezed == paymentAmount
-          ? _value.paymentAmount
-          : paymentAmount // ignore: cast_nullable_to_non_nullable
-              as double?,
-      paymentType: freezed == paymentType
-          ? _value.paymentType
-          : paymentType // ignore: cast_nullable_to_non_nullable
-              as String?,
-      note: freezed == note
-          ? _value.note
-          : note // ignore: cast_nullable_to_non_nullable
-              as String?,
-      transactionType: freezed == transactionType
-          ? _value.transactionType
-          : transactionType // ignore: cast_nullable_to_non_nullable
-              as String?,
-      discount: freezed == discount
-          ? _value.discount
-          : discount // ignore: cast_nullable_to_non_nullable
-              as double?,
-      items: null == items
-          ? _value._items
-          : items // ignore: cast_nullable_to_non_nullable
-              as List<TransactionItemInput>,
-    ));
-  }
+/// Adds pattern-matching-related methods to [CreateTransactionInput].
+extension CreateTransactionInputPatterns on CreateTransactionInput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CreateTransactionInput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CreateTransactionInput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CreateTransactionInput value)  $default,){
+final _that = this;
+switch (_that) {
+case _CreateTransactionInput():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CreateTransactionInput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CreateTransactionInput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String status,  double? paymentAmount,  String? paymentType,  String? note, @JsonKey(name: 'transaction_type')  String? transactionType,  double? discount,  List<TransactionItemInput> items)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CreateTransactionInput() when $default != null:
+return $default(_that.id,_that.status,_that.paymentAmount,_that.paymentType,_that.note,_that.transactionType,_that.discount,_that.items);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String status,  double? paymentAmount,  String? paymentType,  String? note, @JsonKey(name: 'transaction_type')  String? transactionType,  double? discount,  List<TransactionItemInput> items)  $default,) {final _that = this;
+switch (_that) {
+case _CreateTransactionInput():
+return $default(_that.id,_that.status,_that.paymentAmount,_that.paymentType,_that.note,_that.transactionType,_that.discount,_that.items);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String status,  double? paymentAmount,  String? paymentType,  String? note, @JsonKey(name: 'transaction_type')  String? transactionType,  double? discount,  List<TransactionItemInput> items)?  $default,) {final _that = this;
+switch (_that) {
+case _CreateTransactionInput() when $default != null:
+return $default(_that.id,_that.status,_that.paymentAmount,_that.paymentType,_that.note,_that.transactionType,_that.discount,_that.items);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$CreateTransactionInputImpl implements _CreateTransactionInput {
-  const _$CreateTransactionInputImpl(
-      {this.id,
-      required this.status,
-      this.paymentAmount,
-      this.paymentType,
-      this.note,
-      @JsonKey(name: 'transaction_type') this.transactionType,
-      this.discount,
-      required final List<TransactionItemInput> items})
-      : _items = items;
 
-  factory _$CreateTransactionInputImpl.fromJson(Map<String, dynamic> json) =>
-      _$$CreateTransactionInputImplFromJson(json);
+class _CreateTransactionInput implements CreateTransactionInput {
+  const _CreateTransactionInput({this.id, required this.status, this.paymentAmount, this.paymentType, this.note, @JsonKey(name: 'transaction_type') this.transactionType, this.discount, required final  List<TransactionItemInput> items}): _items = items;
+  factory _CreateTransactionInput.fromJson(Map<String, dynamic> json) => _$CreateTransactionInputFromJson(json);
 
-  @override
-  final int? id;
-  @override
-  final String status;
-  @override
-  final double? paymentAmount;
-  @override
-  final String? paymentType;
-  @override
-  final String? note;
-  @override
-  @JsonKey(name: 'transaction_type')
-  final String? transactionType;
-  @override
-  final double? discount;
-  final List<TransactionItemInput> _items;
-  @override
-  List<TransactionItemInput> get items {
-    if (_items is EqualUnmodifiableListView) return _items;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_items);
-  }
-
-  @override
-  String toString() {
-    return 'CreateTransactionInput(id: $id, status: $status, paymentAmount: $paymentAmount, paymentType: $paymentType, note: $note, transactionType: $transactionType, discount: $discount, items: $items)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$CreateTransactionInputImpl &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.status, status) || other.status == status) &&
-            (identical(other.paymentAmount, paymentAmount) ||
-                other.paymentAmount == paymentAmount) &&
-            (identical(other.paymentType, paymentType) ||
-                other.paymentType == paymentType) &&
-            (identical(other.note, note) || other.note == note) &&
-            (identical(other.transactionType, transactionType) ||
-                other.transactionType == transactionType) &&
-            (identical(other.discount, discount) ||
-                other.discount == discount) &&
-            const DeepCollectionEquality().equals(other._items, _items));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      id,
-      status,
-      paymentAmount,
-      paymentType,
-      note,
-      transactionType,
-      discount,
-      const DeepCollectionEquality().hash(_items));
-
-  /// Create a copy of CreateTransactionInput
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$CreateTransactionInputImplCopyWith<_$CreateTransactionInputImpl>
-      get copyWith => __$$CreateTransactionInputImplCopyWithImpl<
-          _$CreateTransactionInputImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$CreateTransactionInputImplToJson(
-      this,
-    );
-  }
+@override final  int? id;
+@override final  String status;
+@override final  double? paymentAmount;
+@override final  String? paymentType;
+@override final  String? note;
+@override@JsonKey(name: 'transaction_type') final  String? transactionType;
+@override final  double? discount;
+ final  List<TransactionItemInput> _items;
+@override List<TransactionItemInput> get items {
+  if (_items is EqualUnmodifiableListView) return _items;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_items);
 }
 
-abstract class _CreateTransactionInput implements CreateTransactionInput {
-  const factory _CreateTransactionInput(
-          {final int? id,
-          required final String status,
-          final double? paymentAmount,
-          final String? paymentType,
-          final String? note,
-          @JsonKey(name: 'transaction_type') final String? transactionType,
-          final double? discount,
-          required final List<TransactionItemInput> items}) =
-      _$CreateTransactionInputImpl;
 
-  factory _CreateTransactionInput.fromJson(Map<String, dynamic> json) =
-      _$CreateTransactionInputImpl.fromJson;
+/// Create a copy of CreateTransactionInput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CreateTransactionInputCopyWith<_CreateTransactionInput> get copyWith => __$CreateTransactionInputCopyWithImpl<_CreateTransactionInput>(this, _$identity);
 
-  @override
-  int? get id;
-  @override
-  String get status;
-  @override
-  double? get paymentAmount;
-  @override
-  String? get paymentType;
-  @override
-  String? get note;
-  @override
-  @JsonKey(name: 'transaction_type')
-  String? get transactionType;
-  @override
-  double? get discount;
-  @override
-  List<TransactionItemInput> get items;
-
-  /// Create a copy of CreateTransactionInput
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$CreateTransactionInputImplCopyWith<_$CreateTransactionInputImpl>
-      get copyWith => throw _privateConstructorUsedError;
+@override
+Map<String, dynamic> toJson() {
+  return _$CreateTransactionInputToJson(this, );
 }
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateTransactionInput&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.paymentAmount, paymentAmount) || other.paymentAmount == paymentAmount)&&(identical(other.paymentType, paymentType) || other.paymentType == paymentType)&&(identical(other.note, note) || other.note == note)&&(identical(other.transactionType, transactionType) || other.transactionType == transactionType)&&(identical(other.discount, discount) || other.discount == discount)&&const DeepCollectionEquality().equals(other._items, _items));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,status,paymentAmount,paymentType,note,transactionType,discount,const DeepCollectionEquality().hash(_items));
+
+@override
+String toString() {
+  return 'CreateTransactionInput(id: $id, status: $status, paymentAmount: $paymentAmount, paymentType: $paymentType, note: $note, transactionType: $transactionType, discount: $discount, items: $items)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$CreateTransactionInputCopyWith<$Res> implements $CreateTransactionInputCopyWith<$Res> {
+  factory _$CreateTransactionInputCopyWith(_CreateTransactionInput value, $Res Function(_CreateTransactionInput) _then) = __$CreateTransactionInputCopyWithImpl;
+@override @useResult
+$Res call({
+ int? id, String status, double? paymentAmount, String? paymentType, String? note,@JsonKey(name: 'transaction_type') String? transactionType, double? discount, List<TransactionItemInput> items
+});
+
+
+
+
+}
+/// @nodoc
+class __$CreateTransactionInputCopyWithImpl<$Res>
+    implements _$CreateTransactionInputCopyWith<$Res> {
+  __$CreateTransactionInputCopyWithImpl(this._self, this._then);
+
+  final _CreateTransactionInput _self;
+  final $Res Function(_CreateTransactionInput) _then;
+
+/// Create a copy of CreateTransactionInput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? status = null,Object? paymentAmount = freezed,Object? paymentType = freezed,Object? note = freezed,Object? transactionType = freezed,Object? discount = freezed,Object? items = null,}) {
+  return _then(_CreateTransactionInput(
+id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,paymentAmount: freezed == paymentAmount ? _self.paymentAmount : paymentAmount // ignore: cast_nullable_to_non_nullable
+as double?,paymentType: freezed == paymentType ? _self.paymentType : paymentType // ignore: cast_nullable_to_non_nullable
+as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,transactionType: freezed == transactionType ? _self.transactionType : transactionType // ignore: cast_nullable_to_non_nullable
+as String?,discount: freezed == discount ? _self.discount : discount // ignore: cast_nullable_to_non_nullable
+as double?,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
+as List<TransactionItemInput>,
+  ));
+}
+
+
+}
+
+// dart format on

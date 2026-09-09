@@ -68,16 +68,28 @@ We follow a classic **Model-Service-Controller** split:
 > Write all dialogs as custom private `ConsumerWidget` subclasses (e.g., `class _AttendanceHistoryDialog extends ConsumerWidget`) and return them from `showDialog(builder: (context) => const _AttendanceHistoryDialog())`.
 
 ### Build & Lint Verification
-Always run these checks from the `mobile` project directory before committing or releasing:
+Always run these checks from the `mobile` project directory before committing, pushing, or releasing:
+* **Code Generation (Drift / Freezed)**:
+  ```powershell
+  $env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
+  dart run build_runner build --delete-conflicting-outputs
+  ```
 * **Code Quality Scan**:
   ```powershell
-  C:\flutter\bin\flutter.bat analyze
+  flutter analyze
   ```
 * **Production Release Package Build**:
   ```powershell
-  C:\flutter\bin\flutter.bat build apk --release
+  $env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
+  flutter build apk --release
   ```
   The packaged binary output location is: `build\app\outputs\flutter-apk\app-release.apk`.
+* **Debug APK Build**:
+  ```powershell
+  $env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
+  flutter build apk --debug
+  ```
+  The debug binary output location is: `build\app\outputs\flutter-apk\app-debug.apk`.
 
 ### Locale & Formatting
 * Call `await initializeDateFormatting('id_ID', null);` during initialization.

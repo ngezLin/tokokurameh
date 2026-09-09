@@ -20,7 +20,11 @@ class HistoryScreen extends ConsumerStatefulWidget {
 
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   DateTime _selectedDate = DateTime.now();
-  final _currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+  final _currencyFormat = NumberFormat.currency(
+    locale: 'id_ID',
+    symbol: 'Rp ',
+    decimalDigits: 0,
+  );
   final _dateFormat = DateFormat('dd/MM/yyyy HH:mm');
   final _scrollController = ScrollController();
 
@@ -37,7 +41,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
       final historyDate = DateFormat('yyyy-MM-dd').format(_selectedDate);
       ref.read(paginatedHistoryProvider(historyDate).notifier).loadNextPage();
     }
@@ -55,7 +60,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () {
-              ref.read(paginatedHistoryProvider(historyDate).notifier).refresh();
+              ref
+                  .read(paginatedHistoryProvider(historyDate).notifier)
+                  .refresh();
             },
           ),
           IconButton(
@@ -88,77 +95,106 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async {
-                await ref.read(paginatedHistoryProvider(historyDate).notifier).refresh();
+                await ref
+                    .read(paginatedHistoryProvider(historyDate).notifier)
+                    .refresh();
               },
               child: paginatedState.history.isEmpty && paginatedState.isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : paginatedState.history.isEmpty
-                      ? ListView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          children: const [
-                            SizedBox(height: 100),
-                            Center(child: Text('Tidak ada transaksi di tanggal ini.')),
-                          ],
-                        )
-                      : ListView.builder(
-                          controller: _scrollController,
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.all(16),
-                          itemCount: paginatedState.history.length + (paginatedState.isLoading ? 1 : 0),
-                          itemBuilder: (context, index) {
-                            if (index >= paginatedState.history.length) {
-                              return const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 16),
-                                child: Center(child: CircularProgressIndicator()),
-                              );
-                            }
-                            final tx = paginatedState.history[index];
-                            final status = tx['status'];
-                            final isRefund = status == 'refunded';
-
-                            return Card(
-                              margin: const EdgeInsets.only(bottom: 12),
-                              child: ListTile(
-                                title: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text('#${tx['id']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: isRefund ? Colors.red[50] : Colors.green[50],
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Text(
-                                        status.toUpperCase(),
-                                        style: TextStyle(
-                                          color: isRefund ? Colors.red : Colors.green,
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                subtitle: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const SizedBox(height: 4),
-                                    Text(_currencyFormat.format(tx['total']), style: TextStyle(color: Theme.of(context).primaryColor, fontWeight: FontWeight.bold)),
-                                    Text(_dateFormat.format(_parseDateTime(tx['created_at']))),
-                                  ],
-                                ),
-                                trailing: const Icon(Icons.chevron_right),
-                                onTap: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) => _ReceiptDetailDialog(tx: tx),
-                                  );
-                                },
-                              ),
-                            );
-                          },
+                  ? ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: const [
+                        SizedBox(height: 100),
+                        Center(
+                          child: Text('Tidak ada transaksi di tanggal ini.'),
                         ),
+                      ],
+                    )
+                  : ListView.builder(
+                      controller: _scrollController,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(16),
+                      itemCount:
+                          paginatedState.history.length +
+                          (paginatedState.isLoading ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (index >= paginatedState.history.length) {
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        }
+                        final tx = paginatedState.history[index];
+                        final status = tx['status'];
+                        final isRefund = status == 'refunded';
+
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          child: ListTile(
+                            title: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  '#${tx['id']}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isRefund
+                                        ? Colors.red[50]
+                                        : Colors.green[50],
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    status.toUpperCase(),
+                                    style: TextStyle(
+                                      color: isRefund
+                                          ? Colors.red
+                                          : Colors.green,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 4),
+                                Text(
+                                  _currencyFormat.format(tx['total']),
+                                  style: TextStyle(
+                                    color: Theme.of(context).primaryColor,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  _dateFormat.format(
+                                    _parseDateTime(tx['created_at']),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (context) =>
+                                    _ReceiptDetailDialog(tx: tx),
+                              );
+                            },
+                          ),
+                        );
+                      },
+                    ),
             ),
           ),
         ],
@@ -200,7 +236,14 @@ class PaginatedHistoryNotifier extends StateNotifier<PaginatedHistoryState> {
   final String date;
 
   PaginatedHistoryNotifier(this.ref, this.date)
-      : super(PaginatedHistoryState(history: [], page: 1, hasMore: true, isLoading: false)) {
+    : super(
+        PaginatedHistoryState(
+          history: [],
+          page: 1,
+          hasMore: true,
+          isLoading: false,
+        ),
+      ) {
     loadNextPage();
   }
 
@@ -211,11 +254,10 @@ class PaginatedHistoryNotifier extends StateNotifier<PaginatedHistoryState> {
     final dio = ref.read(dioProvider);
 
     try {
-      final response = await dio.get('/transactions/history/by-date', queryParameters: {
-        'date': date,
-        'page': state.page,
-        'limit': 10,
-      });
+      final response = await dio.get(
+        '/transactions/history/by-date',
+        queryParameters: {'date': date, 'page': state.page, 'limit': 10},
+      );
 
       final List data = response.data['data'] ?? [];
       final List<dynamic> newHistory = data;
@@ -234,21 +276,34 @@ class PaginatedHistoryNotifier extends StateNotifier<PaginatedHistoryState> {
   }
 
   Future<void> refresh() async {
-    state = PaginatedHistoryState(history: [], page: 1, hasMore: true, isLoading: false);
+    state = PaginatedHistoryState(
+      history: [],
+      page: 1,
+      hasMore: true,
+      isLoading: false,
+    );
     await loadNextPage();
   }
 }
 
-final paginatedHistoryProvider = StateNotifierProvider.autoDispose.family<PaginatedHistoryNotifier, PaginatedHistoryState, String>((ref, date) {
-  return PaginatedHistoryNotifier(ref, date);
-});
+final paginatedHistoryProvider = StateNotifierProvider.autoDispose
+    .family<PaginatedHistoryNotifier, PaginatedHistoryState, String>((
+      ref,
+      date,
+    ) {
+      return PaginatedHistoryNotifier(ref, date);
+    });
 
-final historyProvider = FutureProvider.family<List<dynamic>, String>((ref, date) async {
+final historyProvider = FutureProvider.family<List<dynamic>, String>((
+  ref,
+  date,
+) async {
   final dio = ref.read(dioProvider);
   try {
-    final response = await dio.get('/transactions/history/by-date', queryParameters: {
-      'date': date,
-    });
+    final response = await dio.get(
+      '/transactions/history/by-date',
+      queryParameters: {'date': date},
+    );
     return response.data['data'];
   } catch (e) {
     return [];
@@ -261,9 +316,13 @@ class _ReceiptDetailDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+    final currencyFormat = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    );
     final dateFormat = DateFormat('dd/MM/yyyy HH:mm');
-    
+
     final int id = tx['id'];
     final String status = tx['status'];
     final double total = (tx['total'] as num).toDouble();
@@ -272,11 +331,20 @@ class _ReceiptDetailDialog extends ConsumerWidget {
     final String formattedDate = dateFormat.format(_parseDateTime(dateVal));
     final String? note = tx['note'];
     final String paymentType = tx['payment_type'] ?? 'CASH';
-    final double? paymentAmount = tx['payment'] != null ? (tx['payment'] as num).toDouble() : null;
-    final double? change = tx['change'] != null ? (tx['change'] as num).toDouble() : null;
+    final double? paymentAmount = tx['payment'] != null
+        ? (tx['payment'] as num).toDouble()
+        : null;
+    final double? change = tx['change'] != null
+        ? (tx['change'] as num).toDouble()
+        : null;
     final List items = tx['items'] ?? [];
 
-    final double itemsTotal = items.fold(0.0, (sum, it) => sum + ((it['price'] as num).toDouble() * (it['quantity'] as num).toInt()));
+    final double itemsTotal = items.fold(
+      0.0,
+      (sum, it) =>
+          sum +
+          ((it['price'] as num).toDouble() * (it['quantity'] as num).toInt()),
+    );
 
     final GlobalKey receiptKey = GlobalKey();
     final printer = ref.watch(printerServiceProvider);
@@ -287,7 +355,10 @@ class _ReceiptDetailDialog extends ConsumerWidget {
           title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Transaksi #$id', style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                'Transaksi #$id',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               IconButton(
                 icon: const Icon(Icons.close),
                 onPressed: () => Navigator.pop(context),
@@ -307,15 +378,22 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                     children: [
                       const Text('Status: '),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: status == 'refunded' ? Colors.red[50] : Colors.green[50],
+                          color: status == 'refunded'
+                              ? Colors.red[50]
+                              : Colors.green[50],
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           status.toUpperCase(),
                           style: TextStyle(
-                            color: status == 'refunded' ? Colors.red : Colors.green,
+                            color: status == 'refunded'
+                                ? Colors.red
+                                : Colors.green,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
@@ -324,7 +402,14 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                     ],
                   ),
                   const Divider(height: 24),
-                  const Text('DAFTAR ITEM', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.grey)),
+                  const Text(
+                    'DAFTAR ITEM',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                      color: Colors.grey,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   ...items.map((it) {
                     final itemObj = it['item'] ?? {};
@@ -342,8 +427,19 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(itemName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                                Text('$qty x ${currencyFormat.format(price)}', style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                                Text(
+                                  itemName,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  '$qty x ${currencyFormat.format(price)}',
+                                  style: const TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -365,8 +461,14 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Diskon', style: TextStyle(color: Colors.red)),
-                        Text('- ${currencyFormat.format(discount)}', style: const TextStyle(color: Colors.red)),
+                        const Text(
+                          'Diskon',
+                          style: TextStyle(color: Colors.red),
+                        ),
+                        Text(
+                          '- ${currencyFormat.format(discount)}',
+                          style: const TextStyle(color: Colors.red),
+                        ),
                       ],
                     ),
                   ],
@@ -374,15 +476,30 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('TOTAL', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                      Text(currencyFormat.format(total), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Theme.of(context).primaryColor)),
+                      const Text(
+                        'TOTAL',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      Text(
+                        currencyFormat.format(total),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          color: Theme.of(context).primaryColor,
+                        ),
+                      ),
                     ],
                   ),
                   const Divider(height: 24),
                   Text('Metode Pembayaran: ${paymentType.toUpperCase()}'),
                   if (paymentAmount != null) ...[
                     const SizedBox(height: 4),
-                    Text('Uang Diterima: ${currencyFormat.format(paymentAmount)}'),
+                    Text(
+                      'Uang Diterima: ${currencyFormat.format(paymentAmount)}',
+                    ),
                   ],
                   if (change != null && change > 0) ...[
                     const SizedBox(height: 4),
@@ -390,7 +507,13 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                   ],
                   if (note != null && note.isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    Text('Catatan: $note', style: const TextStyle(fontStyle: FontStyle.italic, color: Colors.grey)),
+                    Text(
+                      'Catatan: $note',
+                      style: const TextStyle(
+                        fontStyle: FontStyle.italic,
+                        color: Colors.grey,
+                      ),
+                    ),
                   ],
                   if (status == 'completed') ...[
                     const SizedBox(height: 24),
@@ -405,13 +528,18 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                         label: const Text('CETAK STRUK (REPRINT)'),
                         onPressed: () async {
                           final printer = ref.read(printerServiceProvider);
-                          if (printer.connectedPrinter != null || printer.receiptPrinter != null) {
+                          if (printer.connectedPrinter != null ||
+                              printer.receiptPrinter != null) {
                             final success = await printer.printReceipt(tx);
                             if (context.mounted) {
                               showTopSnackBar(
                                 context,
-                                success ? 'Struk berhasil dicetak!' : 'Gagal mencetak: ${printer.lastError}',
-                                backgroundColor: success ? null : Colors.red[700],
+                                success
+                                    ? 'Struk berhasil dicetak!'
+                                    : 'Gagal mencetak: ${printer.lastError}',
+                                backgroundColor: success
+                                    ? null
+                                    : Colors.red[700],
                               );
                             }
                           } else {
@@ -435,25 +563,45 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                             final ctx = receiptKey.currentContext;
                             if (ctx == null) {
                               if (context.mounted) {
-                                await ref.read(printerServiceProvider).shareReceipt(tx);
+                                await ref
+                                    .read(printerServiceProvider)
+                                    .shareReceipt(tx);
                               }
                               return;
                             }
-                            RenderRepaintBoundary boundary = ctx.findRenderObject() as RenderRepaintBoundary;
-                            ui.Image image = await boundary.toImage(pixelRatio: 3.0);
-                            ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-                            ui.PlatformDispatcher.instance.views.first; // Warm up ui metrics if needed
+                            RenderRepaintBoundary boundary =
+                                ctx.findRenderObject() as RenderRepaintBoundary;
+                            ui.Image image = await boundary.toImage(
+                              pixelRatio: 3.0,
+                            );
+                            ByteData? byteData = await image.toByteData(
+                              format: ui.ImageByteFormat.png,
+                            );
+                            ui
+                                .PlatformDispatcher
+                                .instance
+                                .views
+                                .first; // Warm up ui metrics if needed
                             Uint8List pngBytes = byteData!.buffer.asUint8List();
 
                             final tempDir = await getTemporaryDirectory();
-                            final file = await File('${tempDir.path}/struk_$id.png').create();
+                            final file = await File(
+                              '${tempDir.path}/struk_$id.png',
+                            ).create();
                             await file.writeAsBytes(pngBytes);
 
-                            await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: 'Struk Belanja #$id'));
+                            await SharePlus.instance.share(
+                              ShareParams(
+                                files: [XFile(file.path)],
+                                subject: 'Struk Belanja #$id',
+                              ),
+                            );
                           } catch (e) {
                             debugPrint('Error sharing receipt image: $e');
                             if (context.mounted) {
-                              await ref.read(printerServiceProvider).shareReceipt(tx);
+                              await ref
+                                  .read(printerServiceProvider)
+                                  .shareReceipt(tx);
                             }
                           }
                         },
@@ -474,12 +622,20 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                             context: context,
                             builder: (context) => AlertDialog(
                               title: const Text('Refund Transaksi?'),
-                              content: const Text('Apakah Anda yakin ingin melakukan refund transaksi ini? Aksi ini akan mengembalikan stok item dan tidak dapat dibatalkan.'),
+                              content: const Text(
+                                'Apakah Anda yakin ingin melakukan refund transaksi ini? Aksi ini akan mengembalikan stok item dan tidak dapat dibatalkan.',
+                              ),
                               actions: [
-                                TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.pop(context, false),
+                                  child: const Text('Batal'),
+                                ),
                                 TextButton(
                                   onPressed: () => Navigator.pop(context, true),
-                                  style: TextButton.styleFrom(foregroundColor: Colors.red),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: Colors.red,
+                                  ),
                                   child: const Text('Refund'),
                                 ),
                               ],
@@ -490,7 +646,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                             try {
                               final dio = ref.read(dioProvider);
                               await dio.post('/transactions/$id/refund');
-                              
+
                               if (context.mounted) {
                                 Navigator.pop(context); // Close receipt dialog
                                 showTopSnackBar(
@@ -544,41 +700,72 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    if (printer.formatConfig.showAddress && printer.storeAddress != null)
+                    if (printer.formatConfig.showAddress &&
+                        printer.storeAddress != null)
                       Center(
                         child: Text(
                           printer.storeAddress!,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.black,
+                            fontFamily: 'monospace',
+                          ),
                         ),
                       ),
-                    if (printer.formatConfig.showPhone && printer.storePhone != null)
+                    if (printer.formatConfig.showPhone &&
+                        printer.storePhone != null)
                       Center(
                         child: Text(
                           printer.storePhone!,
-                          style: const TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.black,
+                            fontFamily: 'monospace',
+                          ),
                         ),
                       ),
                     const SizedBox(height: 8),
                     const Text(
                       '================================',
-                      style: TextStyle(color: Colors.black, fontSize: 11, fontFamily: 'monospace'),
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                      ),
                     ),
                     Text(
                       'Waktu: $formattedDate',
-                      style: const TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Colors.black,
+                        fontFamily: 'monospace',
+                      ),
                     ),
                     Text(
                       'No. Transaksi: #$id',
-                      style: const TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Colors.black,
+                        fontFamily: 'monospace',
+                      ),
                     ),
                     const Text(
                       '--------------------------------',
-                      style: TextStyle(color: Colors.black, fontSize: 11, fontFamily: 'monospace'),
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                      ),
                     ),
                     const Text(
                       'DAFTAR ITEM',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11,
+                        color: Colors.black,
+                        fontFamily: 'monospace',
+                      ),
                     ),
                     const SizedBox(height: 4),
                     ...items.map((it) {
@@ -586,24 +773,37 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                       final String itemName = itemObj['name'] ?? '-';
                       final int qty = it['quantity'] ?? 1;
                       final double price = (it['price'] as num).toDouble();
-                      final double subtotal = (it['subtotal'] as num).toDouble();
+                      final double subtotal = (it['subtotal'] as num)
+                          .toDouble();
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             itemName,
-                            style: const TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.black,
+                              fontFamily: 'monospace',
+                            ),
                           ),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
                                 '  $qty x ${currencyFormat.format(price)}',
-                                style: const TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.black,
+                                  fontFamily: 'monospace',
+                                ),
                               ),
                               Text(
                                 currencyFormat.format(subtotal),
-                                style: const TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.black,
+                                  fontFamily: 'monospace',
+                                ),
                               ),
                             ],
                           ),
@@ -612,18 +812,30 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                     }),
                     const Text(
                       '--------------------------------',
-                      style: TextStyle(color: Colors.black, fontSize: 11, fontFamily: 'monospace'),
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                      ),
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
                           'Subtotal',
-                          style: TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.black,
+                            fontFamily: 'monospace',
+                          ),
                         ),
                         Text(
                           currencyFormat.format(itemsTotal),
-                          style: const TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.black,
+                            fontFamily: 'monospace',
+                          ),
                         ),
                       ],
                     ),
@@ -633,46 +845,80 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                         children: [
                           const Text(
                             'Diskon',
-                            style: TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.black,
+                              fontFamily: 'monospace',
+                            ),
                           ),
                           Text(
                             '- ${currencyFormat.format(discount)}',
-                            style: const TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.black,
+                              fontFamily: 'monospace',
+                            ),
                           ),
                         ],
                       ),
                     const Text(
                       '--------------------------------',
-                      style: TextStyle(color: Colors.black, fontSize: 11, fontFamily: 'monospace'),
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                      ),
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
                           'TOTAL',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black, fontFamily: 'monospace'),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: Colors.black,
+                            fontFamily: 'monospace',
+                          ),
                         ),
                         Text(
                           currencyFormat.format(total),
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black, fontFamily: 'monospace'),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: Colors.black,
+                            fontFamily: 'monospace',
+                          ),
                         ),
                       ],
                     ),
                     const Text(
                       '================================',
-                      style: TextStyle(color: Colors.black, fontSize: 11, fontFamily: 'monospace'),
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                      ),
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
                           'Bayar (${paymentType.toUpperCase()})',
-                          style: const TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.black,
+                            fontFamily: 'monospace',
+                          ),
                         ),
                         if (paymentAmount != null)
                           Text(
                             currencyFormat.format(paymentAmount),
-                            style: const TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.black,
+                              fontFamily: 'monospace',
+                            ),
                           ),
                       ],
                     ),
@@ -682,35 +928,64 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                         children: [
                           const Text(
                             'Kembalian',
-                            style: TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.black,
+                              fontFamily: 'monospace',
+                            ),
                           ),
                           Text(
                             currencyFormat.format(change),
-                            style: const TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.black,
+                              fontFamily: 'monospace',
+                            ),
                           ),
                         ],
                       ),
                     if (note != null && note.isNotEmpty) ...[
                       const Text(
                         '--------------------------------',
-                        style: TextStyle(color: Colors.black, fontSize: 11, fontFamily: 'monospace'),
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 11,
+                          fontFamily: 'monospace',
+                        ),
                       ),
                       Text(
                         'Catatan: $note',
-                        style: const TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.black,
+                          fontFamily: 'monospace',
+                        ),
                       ),
                     ],
                     const Text(
                       '================================',
-                      style: TextStyle(color: Colors.black, fontSize: 11, fontFamily: 'monospace'),
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                      ),
                     ),
-                    if (printer.formatConfig.showFooter && printer.formatConfig.customFooterMessage.isNotEmpty)
-                      ...printer.formatConfig.customFooterMessage.split('\n').map((line) => Center(
-                        child: Text(
-                          line,
-                          style: const TextStyle(fontSize: 11, color: Colors.black, fontFamily: 'monospace'),
-                        ),
-                      )),
+                    if (printer.formatConfig.showFooter &&
+                        printer.formatConfig.customFooterMessage.isNotEmpty)
+                      ...printer.formatConfig.customFooterMessage
+                          .split('\n')
+                          .map(
+                            (line) => Center(
+                              child: Text(
+                                line,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.black,
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                            ),
+                          ),
                   ],
                 ),
               ),
@@ -735,7 +1010,9 @@ DateTime _parseDateTime(dynamic raw) {
     return DateTime.fromMillisecondsSinceEpoch(parsedInt * 1000).toLocal();
   }
   try {
-    if (!str.contains('Z') && !str.contains('+') && !RegExp(r'-\d{2}:\d{2}$').hasMatch(str)) {
+    if (!str.contains('Z') &&
+        !str.contains('+') &&
+        !RegExp(r'-\d{2}:\d{2}$').hasMatch(str)) {
       final formatted = '${str.replaceAll(' ', 'T')}Z';
       return DateTime.parse(formatted).toLocal();
     }

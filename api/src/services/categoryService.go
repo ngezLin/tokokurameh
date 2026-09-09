@@ -9,11 +9,11 @@ import (
 )
 
 type CategoryService interface {
-	GetCategories(filter dtos.CategoryFilter) (*dtos.CategoryListResponse, error)
-	GetCategoryByID(id string) (*models.Category, error)
-	CreateCategory(input dtos.CreateCategoryInput) (*models.Category, error)
-	UpdateCategory(id string, input dtos.UpdateCategoryInput) (*models.Category, error)
-	DeleteCategory(id string) error
+	GetCategories(storeID uint, filter dtos.CategoryFilter) (*dtos.CategoryListResponse, error)
+	GetCategoryByID(storeID uint, id string) (*models.Category, error)
+	CreateCategory(storeID uint, input dtos.CreateCategoryInput) (*models.Category, error)
+	UpdateCategory(storeID uint, id string, input dtos.UpdateCategoryInput) (*models.Category, error)
+	DeleteCategory(storeID uint, id string) error
 }
 
 type categoryService struct{}
@@ -22,7 +22,7 @@ func NewCategoryService() CategoryService {
 	return &categoryService{}
 }
 
-func (s *categoryService) GetCategories(filter dtos.CategoryFilter) (*dtos.CategoryListResponse, error) {
+func (s *categoryService) GetCategories(storeID uint, filter dtos.CategoryFilter) (*dtos.CategoryListResponse, error) {
 	if filter.Page < 1 {
 		filter.Page = 1
 	}
@@ -36,6 +36,9 @@ func (s *categoryService) GetCategories(filter dtos.CategoryFilter) (*dtos.Categ
 	var total int64
 
 	query := config.DB.Model(&models.Category{})
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
 
 	if filter.Name != "" {
 		for _, term := range strings.Fields(strings.ToLower(strings.TrimSpace(filter.Name))) {
@@ -68,21 +71,30 @@ func (s *categoryService) GetCategories(filter dtos.CategoryFilter) (*dtos.Categ
 	}, nil
 }
 
-func (s *categoryService) GetCategoryByID(id string) (*models.Category, error) {
+func (s *categoryService) GetCategoryByID(storeID uint, id string) (*models.Category, error) {
 	var category models.Category
-	if err := config.DB.Preload("Items").First(&category, id).Error; err != nil {
+	query := config.DB.Preload("Items")
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&category, id).Error; err != nil {
 		return nil, ErrCategoryNotFound
 	}
 	return &category, nil
 }
 
-func (s *categoryService) CreateCategory(input dtos.CreateCategoryInput) (*models.Category, error) {
+func (s *categoryService) CreateCategory(storeID uint, input dtos.CreateCategoryInput) (*models.Category, error) {
 	var existing models.Category
-	if err := config.DB.Where("name = ?", input.Name).First(&existing).Error; err == nil {
+	query := config.DB.Where("name = ?", input.Name)
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&existing).Error; err == nil {
 		return nil, ErrCategoryAlreadyExists
 	}
 
 	category := models.Category{
+		StoreID:     storeID,
 		Name:        input.Name,
 		Description: input.Description,
 	}
@@ -94,15 +106,23 @@ func (s *categoryService) CreateCategory(input dtos.CreateCategoryInput) (*model
 	return &category, nil
 }
 
-func (s *categoryService) UpdateCategory(id string, input dtos.UpdateCategoryInput) (*models.Category, error) {
+func (s *categoryService) UpdateCategory(storeID uint, id string, input dtos.UpdateCategoryInput) (*models.Category, error) {
 	var category models.Category
-	if err := config.DB.First(&category, id).Error; err != nil {
+	query := config.DB
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&category, id).Error; err != nil {
 		return nil, ErrCategoryNotFound
 	}
 
 	if input.Name != "" && input.Name != category.Name {
 		var existing models.Category
-		if err := config.DB.Where("name = ? AND id != ?", input.Name, category.ID).First(&existing).Error; err == nil {
+		q := config.DB.Where("name = ? AND id != ?", input.Name, category.ID)
+		if storeID > 0 {
+			q = q.Where("store_id = ?", storeID)
+		}
+		if err := q.First(&existing).Error; err == nil {
 			return nil, ErrCategoryAlreadyExists
 		}
 		category.Name = input.Name
@@ -119,9 +139,13 @@ func (s *categoryService) UpdateCategory(id string, input dtos.UpdateCategoryInp
 	return &category, nil
 }
 
-func (s *categoryService) DeleteCategory(id string) error {
+func (s *categoryService) DeleteCategory(storeID uint, id string) error {
 	var category models.Category
-	if err := config.DB.First(&category, id).Error; err != nil {
+	query := config.DB
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&category, id).Error; err != nil {
 		return ErrCategoryNotFound
 	}
 

@@ -44,11 +44,13 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       final dio = ref.read(dioProvider);
       final response = await dio.get('/attendance/today');
       final logs = response.data as List<dynamic>;
-      
+
       // Check if logged-in user has clocked in today
       // Wait, let's see if we can read the username or user_id from authState
       final auth = ref.read(authProvider);
-      final hasClocked = logs.any((l) => l['User']?['username'] == auth.username);
+      final hasClocked = logs.any(
+        (l) => l['User']?['username'] == auth.username,
+      );
 
       state = state.copyWith(
         todayLogs: logs,
@@ -67,15 +69,17 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       final auth = ref.read(authProvider);
       final userId = auth.userId;
       if (userId == null) {
-        state = state.copyWith(isLoading: false, error: 'Sesi user tidak valid.');
+        state = state.copyWith(
+          isLoading: false,
+          error: 'Sesi user tidak valid.',
+        );
         return false;
       }
 
-      final response = await dio.post('/attendance/', data: {
-        'user_id': userId,
-        'status': status,
-        'note': note,
-      });
+      final response = await dio.post(
+        '/attendance/',
+        data: {'user_id': userId, 'status': status, 'note': note},
+      );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         state = state.copyWith(isTodayClockedIn: true, isLoading: false);
@@ -88,17 +92,23 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       state = state.copyWith(isLoading: false, error: errorMsg);
       return false;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: 'Kesalahan sistem saat absensi.');
+      state = state.copyWith(
+        isLoading: false,
+        error: 'Kesalahan sistem saat absensi.',
+      );
       return false;
     }
   }
 }
 
-final attendanceProvider = StateNotifierProvider<AttendanceNotifier, AttendanceState>((ref) {
-  return AttendanceNotifier(ref);
-});
+final attendanceProvider =
+    StateNotifierProvider<AttendanceNotifier, AttendanceState>((ref) {
+      return AttendanceNotifier(ref);
+    });
 
-final attendanceHistoryProvider = FutureProvider.autoDispose<List<dynamic>>((ref) async {
+final attendanceHistoryProvider = FutureProvider.autoDispose<List<dynamic>>((
+  ref,
+) async {
   final dio = ref.read(dioProvider);
   final response = await dio.get('/attendance/history');
   return response.data as List<dynamic>;

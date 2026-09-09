@@ -1,8 +1,9 @@
-package controllers
+﻿package controllers
 
 import (
 	"kd-api/src/dtos"
 	"kd-api/src/services"
+	"kd-api/src/utils/common"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -15,8 +16,9 @@ func GetInventoryHistory(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewInventoryService()
-	response, err := service.GetInventoryHistory(filter)
+	response, err := service.GetInventoryHistory(storeID, filter)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

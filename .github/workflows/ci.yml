@@ -7,12 +7,14 @@ on:
       - 'api/**'
       - 'docker-compose.yml'
       - '.github/workflows/ci.yml'
+      - 'mobile/**'
   push:
     branches: [develop, main]
     paths:
       - 'api/**'
       - 'docker-compose.yml'
       - '.github/workflows/ci.yml'
+      - 'mobile/**'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -63,3 +65,59 @@ jobs:
 
       - name: Validate Dockerfile Build
         run: docker build -t kd-backend:test ./api
+
+  mobile-ci:
+    name: Mobile CI (Format, Analyze, Test, Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: 'stable'
+          cache: true
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Verify Generated Code
+        run: |
+          dart run build_runner build --delete-conflicting-outputs
+          if [ -n "$(git diff --name-only)" ]; then
+            echo "::error::Generated code is out of date. Run 'dart run build_runner build' locally."
+            git diff --name-only
+            exit 1
+          fi
+
+      - name: Check Formatting
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Run Static Analysis
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run Unit & Widget Tests
+        run: flutter test --coverage --reporter=github
+
+      - name: Upload Coverage Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-coverage
+          path: mobile/coverage/lcov.info
+          if-no-files-found: ignore
+
+      - name: Build Debug APK
+        run: flutter build apk --debug
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-debug-apk
+          path: mobile/build/app/outputs/flutter-apk/app-debug.apk

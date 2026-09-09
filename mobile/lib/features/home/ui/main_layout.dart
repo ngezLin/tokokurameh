@@ -15,54 +15,66 @@ class MainLayout extends ConsumerWidget {
 
     final showDashboardTab = role == 'owner';
     final showItemTab = role == 'admin' || role == 'owner';
-    final showHistoryTab = role == 'admin' || role == 'owner' || role == 'cashier';
-    final showTransaksiTab = role == 'admin' || role == 'owner' || role == 'cashier';
+    final showHistoryTab =
+        role == 'admin' || role == 'owner' || role == 'cashier';
+    final showTransaksiTab =
+        role == 'admin' || role == 'owner' || role == 'cashier';
 
     final List<NavigationDestination> destinations = [];
     final List<String> paths = [];
 
     if (showDashboardTab) {
-      destinations.add(const NavigationDestination(
-        icon: Icon(Icons.analytics_outlined),
-        selectedIcon: Icon(Icons.analytics),
-        label: 'Dashboard',
-      ));
+      destinations.add(
+        const NavigationDestination(
+          icon: Icon(Icons.analytics_outlined),
+          selectedIcon: Icon(Icons.analytics),
+          label: 'Dashboard',
+        ),
+      );
       paths.add('/dashboard');
     }
 
     if (showTransaksiTab) {
-      destinations.add(const NavigationDestination(
-        icon: Icon(Icons.shopping_cart_outlined),
-        selectedIcon: Icon(Icons.shopping_cart),
-        label: 'Transaksi',
-      ));
+      destinations.add(
+        const NavigationDestination(
+          icon: Icon(Icons.shopping_cart_outlined),
+          selectedIcon: Icon(Icons.shopping_cart),
+          label: 'Transaksi',
+        ),
+      );
       paths.add('/');
     }
 
     if (showItemTab) {
-      destinations.add(const NavigationDestination(
-        icon: Icon(Icons.inventory_2_outlined),
-        selectedIcon: Icon(Icons.inventory_2),
-        label: 'Item',
-      ));
+      destinations.add(
+        const NavigationDestination(
+          icon: Icon(Icons.inventory_2_outlined),
+          selectedIcon: Icon(Icons.inventory_2),
+          label: 'Item',
+        ),
+      );
       paths.add('/items');
     }
 
     if (showHistoryTab) {
-      destinations.add(const NavigationDestination(
-        icon: Icon(Icons.history_outlined),
-        selectedIcon: Icon(Icons.history),
-        label: 'Riwayat',
-      ));
+      destinations.add(
+        const NavigationDestination(
+          icon: Icon(Icons.history_outlined),
+          selectedIcon: Icon(Icons.history),
+          label: 'Riwayat',
+        ),
+      );
       paths.add('/history');
     }
 
     // Always show Akun tab
-    destinations.add(const NavigationDestination(
-      icon: Icon(Icons.person_outline),
-      selectedIcon: Icon(Icons.person),
-      label: 'Akun',
-    ));
+    destinations.add(
+      const NavigationDestination(
+        icon: Icon(Icons.person_outline),
+        selectedIcon: Icon(Icons.person),
+        label: 'Akun',
+      ),
+    );
     paths.add('/akun');
 
     // Calculate current index based on route

@@ -6,6 +6,7 @@ import (
 
 type POBill struct {
 	ID            uint       `gorm:"primaryKey" json:"id"`
+	StoreID       uint       `gorm:"not null;index" json:"store_id"`
 	InvoiceNumber string     `gorm:"type:varchar(100);not null" json:"invoice_number"`
 	VendorName    string     `gorm:"type:varchar(255);not null" json:"vendor_name"`
 	Amount        float64    `gorm:"type:decimal(15,2);not null" json:"amount"`

@@ -1,17 +1,31 @@
-package controllers
+﻿package controllers
 
 import (
 	"net/http"
+	"strconv"
 
 	"kd-api/src/dtos"
 	"kd-api/src/services"
+	"kd-api/src/utils/common"
 
 	"github.com/gin-gonic/gin"
 )
 
 func GetUsers(c *gin.Context) {
+	var storeID uint
+	role := common.GetUserRole(c)
+	if role == "owner" || role == "dev" {
+		if q := c.Query("store_id"); q != "" {
+			if val, err := strconv.ParseUint(q, 10, 32); err == nil {
+				storeID = uint(val)
+			}
+		}
+	} else {
+		storeID = common.ResolveStoreID(c)
+	}
+
 	service := services.NewUserService()
-	users, err := service.GetUsers()
+	users, err := service.GetUsers(storeID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

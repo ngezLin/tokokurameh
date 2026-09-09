@@ -1,4 +1,4 @@
-package controllers
+﻿package controllers
 
 import (
 	"kd-api/src/dtos"
@@ -32,8 +32,9 @@ func CreateAttendance(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewAttendanceService()
-	attendance, err := service.CreateAttendance(input)
+	attendance, err := service.CreateAttendance(storeID, input)
 
 	if err != nil {
 		if err.Error() == "cashier has already clocked in today" {
@@ -49,8 +50,9 @@ func CreateAttendance(c *gin.Context) {
 
 // Get all attendances today
 func GetTodayAttendance(c *gin.Context) {
+	storeID := common.ResolveStoreID(c)
 	service := services.NewAttendanceService()
-	attendances, err := service.GetTodayAttendance()
+	attendances, err := service.GetTodayAttendance(storeID)
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -62,8 +64,9 @@ func GetTodayAttendance(c *gin.Context) {
 
 // Employee attendance history
 func GetAttendanceHistory(c *gin.Context) {
+	storeID := common.ResolveStoreID(c)
 	service := services.NewAttendanceService()
-	attendances, err := service.GetAttendanceHistory()
+	attendances, err := service.GetAttendanceHistory(storeID)
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -74,8 +77,9 @@ func GetAttendanceHistory(c *gin.Context) {
 }
 
 func GetAttendances(c *gin.Context) {
+	storeID := common.ResolveStoreID(c)
 	service := services.NewAttendanceService()
-	attendances, err := service.GetAllAttendances()
+	attendances, err := service.GetAllAttendances(storeID)
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})

@@ -14,7 +14,11 @@ class CloseSessionSheet extends ConsumerStatefulWidget {
 class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
   final _cashController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  final _currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+  final _currencyFormat = NumberFormat.currency(
+    locale: 'id_ID',
+    symbol: 'Rp ',
+    decimalDigits: 0,
+  );
   bool _isSubmitting = false;
 
   @override
@@ -27,7 +31,7 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
   Widget build(BuildContext context) {
     final sessionState = ref.watch(cashSessionProvider);
     final activeSession = sessionState.activeSession;
-    
+
     if (activeSession == null) {
       return const Padding(
         padding: EdgeInsets.all(24.0),
@@ -35,10 +39,11 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
       );
     }
 
-    final double openingCash = (activeSession['opening_cash'] as num?)?.toDouble() ?? 0.0;
+    final double openingCash =
+        (activeSession['opening_cash'] as num?)?.toDouble() ?? 0.0;
     final String openedAtStr = activeSession['opened_at'] ?? '';
-    final String formattedOpen = openedAtStr.isNotEmpty 
-        ? DateFormat('dd/MM HH:mm').format(_parseDateTime(openedAtStr)) 
+    final String formattedOpen = openedAtStr.isNotEmpty
+        ? DateFormat('dd/MM HH:mm').format(_parseDateTime(openedAtStr))
         : '-';
 
     return Container(
@@ -64,10 +69,7 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
                 children: [
                   const Text(
                     'Tutup Shift Kasir',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
@@ -76,7 +78,7 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
                 ],
               ),
               const Divider(height: 24),
-              
+
               // Info Card
               Container(
                 padding: const EdgeInsets.all(16),
@@ -100,12 +102,15 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               ),
               const SizedBox(height: 8),
-              
+
               TextFormField(
                 controller: _cashController,
                 keyboardType: TextInputType.number,
                 autofocus: true,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
                 decoration: InputDecoration(
                   prefixText: 'Rp ',
                   hintText: '0',
@@ -114,7 +119,10 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFF00AA5B), width: 2),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF00AA5B),
+                      width: 2,
+                    ),
                   ),
                 ),
                 validator: (val) {
@@ -130,9 +138,9 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
                   return null;
                 },
               ),
-              
+
               const SizedBox(height: 24),
-              
+
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.red,
@@ -143,14 +151,21 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
                   ),
                 ),
                 onPressed: _isSubmitting ? null : _submit,
-                child: _isSubmitting 
+                child: _isSubmitting
                     ? const SizedBox(
-                        height: 20, width: 20,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
                       )
                     : const Text(
                         'TUTUP SHIFT SEKARANG',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
                       ),
               ),
             ],
@@ -165,30 +180,36 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 13)),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+        Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+        ),
       ],
     );
   }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     setState(() => _isSubmitting = true);
     final closingCash = double.parse(_cashController.text.trim());
-    
-    final closedSession = await ref.read(cashSessionProvider.notifier).closeSession(closingCash);
-    
+
+    final closedSession = await ref
+        .read(cashSessionProvider.notifier)
+        .closeSession(closingCash);
+
     setState(() => _isSubmitting = false);
-    
+
     if (!mounted) return;
-    
+
     if (closedSession != null) {
       Navigator.pop(context); // Close sheet
-      
+
       // Show Summary result Dialog
       _showSummaryDialog(closedSession);
     } else {
-      final error = ref.read(cashSessionProvider).error ?? 'Gagal menutup shift.';
+      final error =
+          ref.read(cashSessionProvider).error ?? 'Gagal menutup shift.';
       showTopSnackBar(context, error, backgroundColor: Colors.red[700]);
     }
   }
@@ -199,7 +220,7 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
     final double diff = (result['difference'] as num?)?.toDouble() ?? 0.0;
     final double cashIn = (result['total_cash_in'] as num?)?.toDouble() ?? 0.0;
     final double change = (result['total_change'] as num?)?.toDouble() ?? 0.0;
-    
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -208,7 +229,10 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
           children: [
             Icon(Icons.check_circle, color: Color(0xFF00AA5B)),
             SizedBox(width: 8),
-            Text('Shift Berhasil Ditutup', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              'Shift Berhasil Ditutup',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         content: Column(
@@ -220,18 +244,31 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
             _summaryRow('Total Tunai Masuk', _currencyFormat.format(cashIn)),
             _summaryRow('Total Kembalian', _currencyFormat.format(change)),
             const Divider(),
-            _summaryRow('Uang Laci Ekspektasi', _currencyFormat.format(exp), isBold: true),
-            _summaryRow('Uang Laci Fisik', _currencyFormat.format(actual), isBold: true),
+            _summaryRow(
+              'Uang Laci Ekspektasi',
+              _currencyFormat.format(exp),
+              isBold: true,
+            ),
+            _summaryRow(
+              'Uang Laci Fisik',
+              _currencyFormat.format(actual),
+              isBold: true,
+            ),
             const Divider(),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Selisih Kas', style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text(
+                  'Selisih Kas',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 Text(
                   _currencyFormat.format(diff),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: diff == 0 ? Colors.green : (diff > 0 ? Colors.blue : Colors.red),
+                    color: diff == 0
+                        ? Colors.green
+                        : (diff > 0 ? Colors.blue : Colors.red),
                   ),
                 ),
               ],
@@ -245,8 +282,8 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  diff > 0 
-                      ? '*Terdapat selisih lebih uang di laci.' 
+                  diff > 0
+                      ? '*Terdapat selisih lebih uang di laci.'
                       : '*Terdapat selisih kurang uang di laci.',
                   style: TextStyle(
                     fontSize: 11,
@@ -277,8 +314,18 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
-          Text(value, style: TextStyle(fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
+          Text(
+            label,
+            style: TextStyle(
+              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
         ],
       ),
     );
@@ -298,7 +345,9 @@ DateTime _parseDateTime(dynamic raw) {
     return DateTime.fromMillisecondsSinceEpoch(parsedInt * 1000).toLocal();
   }
   try {
-    if (!str.contains('Z') && !str.contains('+') && !RegExp(r'-\d{2}:\d{2}$').hasMatch(str)) {
+    if (!str.contains('Z') &&
+        !str.contains('+') &&
+        !RegExp(r'-\d{2}:\d{2}$').hasMatch(str)) {
       final formatted = str.replaceAll(' ', 'T') + 'Z';
       return DateTime.parse(formatted).toLocal();
     }

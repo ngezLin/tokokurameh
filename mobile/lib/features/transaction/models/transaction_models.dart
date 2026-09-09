@@ -4,7 +4,7 @@ part 'transaction_models.freezed.dart';
 part 'transaction_models.g.dart';
 
 @freezed
-class ItemModel with _$ItemModel {
+abstract class ItemModel with _$ItemModel {
   const factory ItemModel({
     required int id,
     required String name,
@@ -16,11 +16,12 @@ class ItemModel with _$ItemModel {
     @JsonKey(name: 'image_url') String? imageUrl,
   }) = _ItemModel;
 
-  factory ItemModel.fromJson(Map<String, dynamic> json) => _$ItemModelFromJson(json);
+  factory ItemModel.fromJson(Map<String, dynamic> json) =>
+      _$ItemModelFromJson(json);
 }
 
 @freezed
-class CartItem with _$CartItem {
+abstract class CartItem with _$CartItem {
   const factory CartItem({
     required ItemModel item,
     @Default(1) int quantity,
@@ -34,18 +35,19 @@ class CartItem with _$CartItem {
 }
 
 @freezed
-class TransactionItemInput with _$TransactionItemInput {
+abstract class TransactionItemInput with _$TransactionItemInput {
   const factory TransactionItemInput({
     @JsonKey(name: 'item_id') required int itemId,
     required int quantity,
     double? customPrice,
   }) = _TransactionItemInput;
 
-  factory TransactionItemInput.fromJson(Map<String, dynamic> json) => _$TransactionItemInputFromJson(json);
+  factory TransactionItemInput.fromJson(Map<String, dynamic> json) =>
+      _$TransactionItemInputFromJson(json);
 }
 
 @freezed
-class CreateTransactionInput with _$CreateTransactionInput {
+abstract class CreateTransactionInput with _$CreateTransactionInput {
   const factory CreateTransactionInput({
     int? id,
     required String status,
@@ -57,7 +59,8 @@ class CreateTransactionInput with _$CreateTransactionInput {
     required List<TransactionItemInput> items,
   }) = _CreateTransactionInput;
 
-  factory CreateTransactionInput.fromJson(Map<String, dynamic> json) => _$CreateTransactionInputFromJson(json);
+  factory CreateTransactionInput.fromJson(Map<String, dynamic> json) =>
+      _$CreateTransactionInputFromJson(json);
 }
 
 class CheckoutResult {

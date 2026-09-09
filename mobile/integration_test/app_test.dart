@@ -45,8 +45,16 @@ Future<void> _login(WidgetTester tester) async {
   final usernameFinder = find.widgetWithText(TextField, 'Username');
   final passwordFinder = find.widgetWithText(TextField, 'Password');
 
-  expect(usernameFinder, findsOneWidget, reason: 'Username field must be visible on login screen');
-  expect(passwordFinder, findsOneWidget, reason: 'Password field must be visible on login screen');
+  expect(
+    usernameFinder,
+    findsOneWidget,
+    reason: 'Username field must be visible on login screen',
+  );
+  expect(
+    passwordFinder,
+    findsOneWidget,
+    reason: 'Password field must be visible on login screen',
+  );
 
   await tester.enterText(usernameFinder, kTestUsername);
   await tester.enterText(passwordFinder, kTestPassword);
@@ -57,7 +65,11 @@ Future<void> _login(WidgetTester tester) async {
   final dashboardFinder = find.text('Dashboard');
   final loggedIn = await _waitForWidget(tester, dashboardFinder);
 
-  expect(loggedIn, isTrue, reason: 'Failed to log in: Dashboard nav tab did not load within 15s');
+  expect(
+    loggedIn,
+    isTrue,
+    reason: 'Failed to log in: Dashboard nav tab did not load within 15s',
+  );
 }
 
 void main() {
@@ -66,8 +78,9 @@ void main() {
   // ────────────────────────────────────────────────────────────────
   // TEST 1: Login Flow
   // ────────────────────────────────────────────────────────────────
-  testWidgets('TEST 1 — Login: enters credentials, lands on main screen',
-      (WidgetTester tester) async {
+  testWidgets('TEST 1 — Login: enters credentials, lands on main screen', (
+    WidgetTester tester,
+  ) async {
     await _login(tester);
     print('✅ TEST 1 PASSED: Login flow works');
   });
@@ -76,8 +89,9 @@ void main() {
   // TEST 2: Add Item
   // Creates a test item that will be used in subsequent tests.
   // ────────────────────────────────────────────────────────────────
-  testWidgets('TEST 2 — Add Item: creates $kTestItemName',
-      (WidgetTester tester) async {
+  testWidgets('TEST 2 — Add Item: creates $kTestItemName', (
+    WidgetTester tester,
+  ) async {
     await _login(tester);
 
     // Navigate to Item tab
@@ -123,7 +137,11 @@ void main() {
     // Verify item appears in the list
     final createdItem = find.text(kTestItemName);
     final itemCreated = await _waitForWidget(tester, createdItem);
-    expect(itemCreated, isTrue, reason: 'Item $kTestItemName was not found in the list after creation');
+    expect(
+      itemCreated,
+      isTrue,
+      reason: 'Item $kTestItemName was not found in the list after creation',
+    );
 
     print('✅ TEST 2 PASSED: Item added successfully');
   });
@@ -133,8 +151,9 @@ void main() {
   // Uses the item from TEST 2, verifies the 'Cetak' button exists
   // in the success dialog.
   // ────────────────────────────────────────────────────────────────
-  testWidgets('TEST 3 — Transaction: checkout and verify Cetak button',
-      (WidgetTester tester) async {
+  testWidgets('TEST 3 — Transaction: checkout and verify Cetak button', (
+    WidgetTester tester,
+  ) async {
     await _login(tester);
 
     // Navigate to Transaksi tab
@@ -157,7 +176,11 @@ void main() {
     // Wait for the ItemCard to appear in search results
     final itemCard = find.byType(ItemCard);
     final resultsLoaded = await _waitForWidget(tester, itemCard);
-    expect(resultsLoaded, isTrue, reason: 'ItemCard for $kTestItemName did not appear in search results');
+    expect(
+      resultsLoaded,
+      isTrue,
+      reason: 'ItemCard for $kTestItemName did not appear in search results',
+    );
 
     // Tap the item to add to cart
     await tester.tap(itemCard.first);
@@ -172,7 +195,11 @@ void main() {
 
     // Tap BAYAR to open checkout
     final payButton = find.text('BAYAR');
-    expect(payButton, findsWidgets, reason: 'BAYAR button not found inside CartPanel');
+    expect(
+      payButton,
+      findsWidgets,
+      reason: 'BAYAR button not found inside CartPanel',
+    );
     await tester.tap(payButton.first);
     await tester.pumpAndSettle(const Duration(seconds: 1));
 
@@ -191,7 +218,9 @@ void main() {
     // Handle "Buka Shift Kasir" dialog if the cashier shift has not been opened yet in this CI session
     final openShiftDialog = find.textContaining('Buka Shift');
     if (openShiftDialog.evaluate().isNotEmpty) {
-      print('Buka Shift Kasir dialog detected, entering starting cash modal...');
+      print(
+        'Buka Shift Kasir dialog detected, entering starting cash modal...',
+      );
       final modalAwalField = find.byType(TextFormField);
       if (modalAwalField.evaluate().isNotEmpty) {
         await tester.enterText(modalAwalField.first, '100000');
@@ -213,11 +242,19 @@ void main() {
     // Wait for the success dialog
     final successTitle = find.text('Transaksi Berhasil');
     final checkoutDone = await _waitForWidget(tester, successTitle);
-    expect(checkoutDone, isTrue, reason: 'Success dialog did not appear after checkout');
+    expect(
+      checkoutDone,
+      isTrue,
+      reason: 'Success dialog did not appear after checkout',
+    );
 
     // ✅ VERIFY PRINT BUTTON ('Cetak') EXISTS
     final printButton = find.text('Cetak');
-    expect(printButton, findsWidgets, reason: 'Cetak (print) button not found in success dialog');
+    expect(
+      printButton,
+      findsWidgets,
+      reason: 'Cetak (print) button not found in success dialog',
+    );
 
     // Close the success dialog
     final closeButton = find.text('Tutup / Transaksi Baru');
@@ -225,6 +262,8 @@ void main() {
     await tester.tap(closeButton.first);
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
-    print('✅ TEST 3 PASSED: Transaction checkout completed, Cetak button verified');
+    print(
+      '✅ TEST 3 PASSED: Transaction checkout completed, Cetak button verified',
+    );
   });
 }

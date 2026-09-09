@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/dio_client.dart';
 
-final healthProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+final healthProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
+  ref,
+) async {
   final dio = ref.read(dioProvider);
   final response = await dio.get('/health/');
   return response.data as Map<String, dynamic>;
@@ -31,18 +33,26 @@ class HealthScreen extends ConsumerWidget {
       backgroundColor: const Color(0xFFF9FAFB),
       body: healthAsync.when(
         data: (data) => _buildDashboard(context, ref, data),
-        loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFF00AA5B))),
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: Color(0xFF00AA5B)),
+        ),
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24.0),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.warning_amber_rounded, size: 64, color: Colors.red),
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  size: 64,
+                  color: Colors.red,
+                ),
                 const SizedBox(height: 16),
                 Text(
                   'Gagal memuat status server',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
@@ -64,7 +74,9 @@ class HealthScreen extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Restart API?'),
-        content: const Text('Ini akan menghentikan sementara API server dan menyalakannya kembali dalam 1 detik. Transaksi offline yang belum sinkron akan aman di perangkat.'),
+        content: const Text(
+          'Ini akan menghentikan sementara API server dan menyalakannya kembali dalam 1 detik. Transaksi offline yang belum sinkron akan aman di perangkat.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -72,19 +84,27 @@ class HealthScreen extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Restart', style: TextStyle(color: Colors.orange, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Restart',
+              style: TextStyle(
+                color: Colors.orange,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
     );
-    
+
     if (confirm == true) {
       try {
         final dio = ref.read(dioProvider);
         await dio.post('/health/restart');
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Sinyal restart dikirim. Menghubungkan ulang...')),
+            const SnackBar(
+              content: Text('Sinyal restart dikirim. Menghubungkan ulang...'),
+            ),
           );
         }
       } catch (e) {
@@ -102,7 +122,9 @@ class HealthScreen extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Restart MySQL?'),
-        content: const Text('Ini akan menghentikan sementara database MySQL dan menyalakannya kembali dalam 1 detik. Semua koneksi database aktif akan terputus sesaat.'),
+        content: const Text(
+          'Ini akan menghentikan sementara database MySQL dan menyalakannya kembali dalam 1 detik. Semua koneksi database aktif akan terputus sesaat.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -110,19 +132,26 @@ class HealthScreen extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Restart', style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Restart',
+              style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
     );
-    
+
     if (confirm == true) {
       try {
         final dio = ref.read(dioProvider);
         await dio.post('/health/restart-mysql');
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Sinyal restart MySQL dikirim. Menghubungkan ulang...')),
+            const SnackBar(
+              content: Text(
+                'Sinyal restart MySQL dikirim. Menghubungkan ulang...',
+              ),
+            ),
           );
         }
       } catch (e) {
@@ -140,7 +169,9 @@ class HealthScreen extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reboot VPS Server?'),
-        content: const Text('Ini akan me-reboot seluruh Virtual Private Server. Server akan mati selama sekitar 1 menit. Semua koneksi ke aplikasi akan terputus sementara.'),
+        content: const Text(
+          'Ini akan me-reboot seluruh Virtual Private Server. Server akan mati selama sekitar 1 menit. Semua koneksi ke aplikasi akan terputus sementara.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -148,45 +179,56 @@ class HealthScreen extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Reboot', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Reboot',
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
     );
-    
+
     if (confirm == true) {
       try {
         final dio = ref.read(dioProvider);
         await dio.post('/health/reboot');
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Sinyal reboot dikirim. Server sedang me-reboot...')),
+            const SnackBar(
+              content: Text(
+                'Sinyal reboot dikirim. Server sedang me-reboot...',
+              ),
+            ),
           );
         }
       } catch (e) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Sinyal reboot terkirim: $e')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Sinyal reboot terkirim: $e')));
         }
       }
     }
   }
 
-  Widget _buildDashboard(BuildContext context, WidgetRef ref, Map<String, dynamic> data) {
+  Widget _buildDashboard(
+    BuildContext context,
+    WidgetRef ref,
+    Map<String, dynamic> data,
+  ) {
     final status = data['status'] as String? ?? 'unknown';
-    
+
     final dbData = data['database'] as Map<String, dynamic>?;
     final dbStatus = dbData?['status'] as String? ?? 'unknown';
     final uptime = data['uptime'] as String? ?? '-';
-    
+
     final sysData = data['system'] as Map<String, dynamic>?;
     final memUsage = sysData?['alloc_memory_mb'] as num? ?? 0;
     final memStr = '${memUsage.toStringAsFixed(2)} MB';
-    
+
     final mysqlMemUsage = dbData?['mysql_memory_mb'] as num? ?? 0;
     final mysqlMemStr = '${mysqlMemUsage.toStringAsFixed(2)} MB';
-    
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -198,7 +240,8 @@ class HealthScreen extends ConsumerWidget {
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: (status == 'UP' ? const Color(0xFF00AA5B) : Colors.red).withValues(alpha: 0.3),
+                color: (status == 'UP' ? const Color(0xFF00AA5B) : Colors.red)
+                    .withValues(alpha: 0.3),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -207,7 +250,9 @@ class HealthScreen extends ConsumerWidget {
           child: Column(
             children: [
               Icon(
-                status == 'UP' ? Icons.check_circle_outline : Icons.error_outline,
+                status == 'UP'
+                    ? Icons.check_circle_outline
+                    : Icons.error_outline,
                 size: 64,
                 color: Colors.white,
               ),
@@ -231,22 +276,28 @@ class HealthScreen extends ConsumerWidget {
             ],
           ),
         ),
-        
+
         const SizedBox(height: 24),
         const Text(
           'Detail Layanan',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF374151)),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF374151),
+          ),
         ),
         const SizedBox(height: 12),
-        
+
         // Database Card
         _buildDetailCard(
           icon: Icons.storage_rounded,
           title: 'Database (MySQL)',
           value: dbStatus.toUpperCase(),
-          valueColor: dbStatus == 'connected' ? const Color(0xFF00AA5B) : Colors.red,
+          valueColor: dbStatus == 'connected'
+              ? const Color(0xFF00AA5B)
+              : Colors.red,
         ),
-        
+
         const SizedBox(height: 12),
 
         // Penggunaan Memori MySQL Card
@@ -256,9 +307,9 @@ class HealthScreen extends ConsumerWidget {
           value: mysqlMemStr,
           valueColor: Colors.orange[800] ?? Colors.orange,
         ),
-        
+
         const SizedBox(height: 12),
-        
+
         // Memory Card
         _buildDetailCard(
           icon: Icons.memory_rounded,
@@ -270,39 +321,61 @@ class HealthScreen extends ConsumerWidget {
         const SizedBox(height: 24),
         const Text(
           'Alat Pemeliharaan (Dev Only)',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF374151)),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF374151),
+          ),
         ),
         const SizedBox(height: 12),
-        
+
         ElevatedButton.icon(
           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-          label: const Text('Restart API Service', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          label: const Text(
+            'Restart API Service',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          ),
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.orange[800],
             minimumSize: const Size.fromHeight(48),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
           onPressed: () => _restartAPI(context, ref),
         ),
         const SizedBox(height: 12),
         ElevatedButton.icon(
           icon: const Icon(Icons.storage_rounded, color: Colors.white),
-          label: const Text('Restart Database MySQL', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          label: const Text(
+            'Restart Database MySQL',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          ),
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.blue[800],
             minimumSize: const Size.fromHeight(48),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
           onPressed: () => _restartMySQL(context, ref),
         ),
         const SizedBox(height: 12),
         ElevatedButton.icon(
-          icon: const Icon(Icons.power_settings_new_rounded, color: Colors.white),
-          label: const Text('Reboot Server VPS', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          icon: const Icon(
+            Icons.power_settings_new_rounded,
+            color: Colors.white,
+          ),
+          label: const Text(
+            'Reboot Server VPS',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          ),
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.red[800],
             minimumSize: const Size.fromHeight(48),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
           onPressed: () => _rebootServer(context, ref),
         ),
@@ -338,7 +411,13 @@ class HealthScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF374151))),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF374151),
+                  ),
+                ),
                 const SizedBox(height: 4),
                 Text(
                   value,

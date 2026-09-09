@@ -1,4 +1,4 @@
-package controllers
+﻿package controllers
 
 import (
 	"net/http"
@@ -25,11 +25,12 @@ func OpenCashSession(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewCashSessionService()
-	session, err := service.OpenCashSession(input, *userIDPtr)
+	session, err := service.OpenCashSession(storeID, input, *userIDPtr)
 
 	if err != nil {
-		if err.Error() == "cash session masih terbuka" {
+		if err.Error() == "cash session masih terbuka" || err.Error() == "cash session is still open" {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
@@ -48,11 +49,12 @@ func GetCurrentCashSession(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewCashSessionService()
-	session, err := service.GetCurrentSession(*userIDPtr)
+	session, err := service.GetCurrentSession(storeID, *userIDPtr)
 
 	if err != nil {
-		if err.Error() == "tidak ada cash session aktif" {
+		if err.Error() == "tidak ada cash session aktif" || err.Error() == "no active cash session" {
 			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 			return
 		}
@@ -77,11 +79,12 @@ func CloseCashSession(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewCashSessionService()
-	session, err := service.CloseCashSession(input, *userIDPtr)
+	session, err := service.CloseCashSession(storeID, input, *userIDPtr)
 
 	if err != nil {
-		if err.Error() == "tidak ada cash session terbuka" {
+		if err.Error() == "tidak ada cash session terbuka" || err.Error() == "no open cash session" {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
@@ -105,8 +108,9 @@ func GetCashSessionHistory(c *gin.Context) {
 	startDate := c.Query("start_date")
 	endDate := c.Query("end_date")
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewCashSessionService()
-	response, err := service.GetSessionHistory(dtos.CashSessionHistoryFilter{
+	response, err := service.GetSessionHistory(storeID, dtos.CashSessionHistoryFilter{
 		Page:      page,
 		PageSize:  pageSize,
 		StartDate: startDate,

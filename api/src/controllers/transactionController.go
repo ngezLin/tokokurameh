@@ -1,4 +1,4 @@
-package controllers
+﻿package controllers
 
 import (
 	"net/http"
@@ -19,8 +19,9 @@ func CreateTransaction(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewTransactionService()
-	transaction, warnings, err := service.CreateTransaction(input, common.GetUserID(c), c.ClientIP())
+	transaction, warnings, err := service.CreateTransaction(storeID, input, common.GetUserID(c), c.ClientIP())
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -43,10 +44,10 @@ func UpdateTransactionStatus(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewTransactionService()
-	transaction, err := service.UpdateTransactionStatus(id, input, common.GetUserID(c), c.ClientIP())
+	transaction, err := service.UpdateTransactionStatus(storeID, id, input, common.GetUserID(c), c.ClientIP())
 	if err != nil {
-		// Distinguish between not found and other errors if needed, but for now generic 500 or 400
 		if err.Error() == "transaction not found" {
 			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 			return
@@ -64,11 +65,12 @@ func GetDraftTransactions(c *gin.Context) {
 		status = "draft"
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewTransactionService()
-	response, err := service.GetTransactions(dtos.TransactionFilter{
+	response, err := service.GetTransactions(storeID, dtos.TransactionFilter{
 		Status: status,
-		Page:   1,   // Default or query param
-		Limit:  100, // Or query param, assuming fetch all drafts usually
+		Page:   1,
+		Limit:  100,
 	})
 
 	if err != nil {
@@ -76,15 +78,15 @@ func GetDraftTransactions(c *gin.Context) {
 		return
 	}
 
-	// Maintains original response format which was a list of transactions
 	c.JSON(http.StatusOK, response.Data)
 }
 
 func DeleteTransaction(c *gin.Context) {
 	id := c.Param("id")
+	storeID := common.ResolveStoreID(c)
 	service := services.NewTransactionService()
 
-	err := service.DeleteDraft(id, common.GetUserID(c), c.ClientIP())
+	err := service.DeleteDraft(storeID, id, common.GetUserID(c), c.ClientIP())
 	if err != nil {
 		if err.Error() == "transaction not found" {
 			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
@@ -103,9 +105,10 @@ func DeleteTransaction(c *gin.Context) {
 
 func GetTransactionByID(c *gin.Context) {
 	id := c.Param("id")
+	storeID := common.ResolveStoreID(c)
 	service := services.NewTransactionService()
 
-	transaction, err := service.GetTransactionByID(id)
+	transaction, err := service.GetTransactionByID(storeID, id)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 		return
@@ -124,8 +127,9 @@ func GetTransactions(c *gin.Context) {
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
 	filterDate := c.Query("date")
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewTransactionService()
-	response, err := service.GetTransactions(dtos.TransactionFilter{
+	response, err := service.GetTransactions(storeID, dtos.TransactionFilter{
 		Page:  page,
 		Limit: limit,
 		Date:  filterDate,
@@ -144,8 +148,9 @@ func GetTransactionHistory(c *gin.Context) {
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
 	filterDate := c.Query("date")
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewTransactionService()
-	response, err := service.GetTransactionHistory(dtos.TransactionFilter{
+	response, err := service.GetTransactionHistory(storeID, dtos.TransactionFilter{
 		Page:  page,
 		Limit: limit,
 		Date:  filterDate,
@@ -161,9 +166,10 @@ func GetTransactionHistory(c *gin.Context) {
 
 func RefundTransaction(c *gin.Context) {
 	id := c.Param("id")
+	storeID := common.ResolveStoreID(c)
 	service := services.NewTransactionService()
 
-	transaction, err := service.RefundTransaction(id, common.GetUserID(c), c.ClientIP())
+	transaction, err := service.RefundTransaction(storeID, id, common.GetUserID(c), c.ClientIP())
 	if err != nil {
 		if err.Error() == "transaction not found" {
 			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})

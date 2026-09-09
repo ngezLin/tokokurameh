@@ -9,4 +9,5 @@ type AuthResponse struct {
 	Message string `json:"message"`
 	Token   string `json:"token"`
 	Role    string `json:"role"`
+	StoreID *uint  `json:"store_id,omitempty"`
 }

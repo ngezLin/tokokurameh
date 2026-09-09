@@ -8,8 +8,9 @@ import (
 
 type Attendance struct {
 	ID     uint      `gorm:"primaryKey" json:"id"`
-	UserID uint      `gorm:"not null;uniqueIndex:unique_user_date" json:"user_id"`
-	Date   time.Time `gorm:"not null;uniqueIndex:unique_user_date" json:"date"`
+	StoreID uint      `gorm:"not null;uniqueIndex:unique_store_user_date" json:"store_id"`
+	UserID uint      `gorm:"not null;uniqueIndex:unique_store_user_date" json:"user_id"`
+	Date   time.Time `gorm:"not null;uniqueIndex:unique_store_user_date" json:"date"`
 	Status string    `gorm:"type:enum('present','absent','off');default:'present'" json:"status"`
 	Note   *string   `gorm:"type:text" json:"note,omitempty"`
 

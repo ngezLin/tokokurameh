@@ -1,4 +1,4 @@
-package controllers
+﻿package controllers
 
 import (
 	"errors"
@@ -7,6 +7,7 @@ import (
 
 	"kd-api/src/dtos"
 	"kd-api/src/services"
+	"kd-api/src/utils/common"
 
 	"github.com/gin-gonic/gin"
 )
@@ -20,8 +21,9 @@ func GetCategories(c *gin.Context) {
 		pageSize = 100
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewCategoryService()
-	response, err := service.GetCategories(dtos.CategoryFilter{
+	response, err := service.GetCategories(storeID, dtos.CategoryFilter{
 		Page:     page,
 		PageSize: pageSize,
 		Name:     name,
@@ -39,8 +41,9 @@ func GetCategories(c *gin.Context) {
 }
 
 func GetCategoryByID(c *gin.Context) {
+	storeID := common.ResolveStoreID(c)
 	service := services.NewCategoryService()
-	category, err := service.GetCategoryByID(c.Param("id"))
+	category, err := service.GetCategoryByID(storeID, c.Param("id"))
 	if err != nil {
 		if errors.Is(err, services.ErrCategoryNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
@@ -59,8 +62,9 @@ func CreateCategory(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewCategoryService()
-	category, err := service.CreateCategory(input)
+	category, err := service.CreateCategory(storeID, input)
 	if err != nil {
 		if errors.Is(err, services.ErrCategoryAlreadyExists) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -80,8 +84,9 @@ func UpdateCategory(c *gin.Context) {
 		return
 	}
 
+	storeID := common.ResolveStoreID(c)
 	service := services.NewCategoryService()
-	category, err := service.UpdateCategory(c.Param("id"), input)
+	category, err := service.UpdateCategory(storeID, c.Param("id"), input)
 	if err != nil {
 		if errors.Is(err, services.ErrCategoryNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
@@ -99,8 +104,9 @@ func UpdateCategory(c *gin.Context) {
 }
 
 func DeleteCategory(c *gin.Context) {
+	storeID := common.ResolveStoreID(c)
 	service := services.NewCategoryService()
-	err := service.DeleteCategory(c.Param("id"))
+	err := service.DeleteCategory(storeID, c.Param("id"))
 	if err != nil {
 		if errors.Is(err, services.ErrCategoryNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})

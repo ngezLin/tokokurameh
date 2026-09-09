@@ -8,7 +8,8 @@ import (
 
 type Item struct {
 	ID             uint           `gorm:"primaryKey" json:"id"`
-	Name           string         `gorm:"unique;type:varchar(100);not null" json:"name"`
+	StoreID        uint           `gorm:"not null;index;uniqueIndex:idx_store_item_name" json:"store_id"`
+	Name           string         `gorm:"type:varchar(100);not null;uniqueIndex:idx_store_item_name" json:"name"`
 	Description    *string        `gorm:"type:text" json:"description,omitempty"`
 	Stock          int            `gorm:"not null;default:0" json:"stock"`
 	IsStockManaged *bool          `gorm:"not null;default:true" json:"is_stock_managed"`

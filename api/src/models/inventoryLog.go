@@ -6,6 +6,7 @@ import (
 
 type InventoryLog struct {
 	ID          uint      `gorm:"primaryKey" json:"id"`
+	StoreID     uint      `gorm:"not null;index" json:"store_id"`
 	ItemID      uint      `gorm:"not null;index" json:"item_id"`
 	Change      int       `gorm:"not null" json:"change"`      // Positive for IN, Negative for OUT
 	FinalStock  int       `gorm:"not null" json:"final_stock"` // Stock after change

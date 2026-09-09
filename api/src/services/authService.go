@@ -30,7 +30,7 @@ func (s *authService) Login(input dtos.LoginInput) (*dtos.AuthResponse, error) {
 		return nil, errors.New("Incorrect password")
 	}
 
-	token, err := utils.GenerateToken(user.ID, user.Username, user.Role)
+	token, err := utils.GenerateToken(user.ID, user.Username, user.Role, user.StoreID)
 	if err != nil {
 		return nil, errors.New("Failed to generate token")
 	}
@@ -39,5 +39,6 @@ func (s *authService) Login(input dtos.LoginInput) (*dtos.AuthResponse, error) {
 		Message: "Login successful",
 		Token:   token,
 		Role:    user.Role,
+		StoreID: user.StoreID,
 	}, nil
 }

@@ -9,10 +9,10 @@ import (
 )
 
 type AttendanceService interface {
-	CreateAttendance(input dtos.CreateAttendanceInput) (*models.Attendance, error)
-	GetTodayAttendance() ([]models.Attendance, error)
-	GetAttendanceHistory() ([]models.Attendance, error)
-	GetAllAttendances() ([]models.Attendance, error)
+	CreateAttendance(storeID uint, input dtos.CreateAttendanceInput) (*models.Attendance, error)
+	GetTodayAttendance(storeID uint) ([]models.Attendance, error)
+	GetAttendanceHistory(storeID uint) ([]models.Attendance, error)
+	GetAllAttendances(storeID uint) ([]models.Attendance, error)
 }
 
 type attendanceService struct{}
@@ -21,20 +21,25 @@ func NewAttendanceService() AttendanceService {
 	return &attendanceService{}
 }
 
-func (s *attendanceService) CreateAttendance(input dtos.CreateAttendanceInput) (*models.Attendance, error) {
+func (s *attendanceService) CreateAttendance(storeID uint, input dtos.CreateAttendanceInput) (*models.Attendance, error) {
 	today := time.Now().Truncate(24 * time.Hour)
 
 	// check today's attendance
 	var existing models.Attendance
-	if err := config.DB.Where("user_id = ? AND date = ?", input.UserID, today).First(&existing).Error; err == nil {
+	query := config.DB.Where("user_id = ? AND date = ?", input.UserID, today)
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&existing).Error; err == nil {
 		return nil, errors.New("cashier has already clocked in today")
 	}
 
 	attendance := models.Attendance{
-		UserID: input.UserID,
-		Date:   today,
-		Status: input.Status,
-		Note:   &input.Note,
+		StoreID: storeID,
+		UserID:  input.UserID,
+		Date:    today,
+		Status:  input.Status,
+		Note:    &input.Note,
 	}
 
 	if err := config.DB.Create(&attendance).Error; err != nil {
@@ -49,29 +54,40 @@ func (s *attendanceService) CreateAttendance(input dtos.CreateAttendanceInput) (
 	return &attendance, nil
 }
 
-func (s *attendanceService) GetTodayAttendance() ([]models.Attendance, error) {
+func (s *attendanceService) GetTodayAttendance(storeID uint) ([]models.Attendance, error) {
 	var attendances []models.Attendance
 	today := time.Now().Truncate(24 * time.Hour)
 
-	if err := config.DB.Preload("User").Where("date = ?", today).Find(&attendances).Error; err != nil {
+	query := config.DB.Preload("User").Where("date = ?", today)
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.Find(&attendances).Error; err != nil {
 		return nil, err
 	}
 
 	return attendances, nil
 }
 
-func (s *attendanceService) GetAttendanceHistory() ([]models.Attendance, error) {
+func (s *attendanceService) GetAttendanceHistory(storeID uint) ([]models.Attendance, error) {
 	var attendances []models.Attendance
-	if err := config.DB.Preload("User").Order("date DESC").Limit(1000).Find(&attendances).Error; err != nil {
+	query := config.DB.Preload("User").Order("date DESC").Limit(1000)
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.Find(&attendances).Error; err != nil {
 		return nil, err
 	}
 	return attendances, nil
 }
 
-func (s *attendanceService) GetAllAttendances() ([]models.Attendance, error) {
+func (s *attendanceService) GetAllAttendances(storeID uint) ([]models.Attendance, error) {
 	var attendances []models.Attendance
-
-	if err := config.DB.Preload("User").Limit(1000).Find(&attendances).Error; err != nil {
+	query := config.DB.Preload("User").Limit(1000)
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.Find(&attendances).Error; err != nil {
 		return nil, err
 	}
 

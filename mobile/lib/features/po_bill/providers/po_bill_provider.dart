@@ -48,17 +48,19 @@ class POBillsNotifier extends StateNotifier<POBillsState> {
   Future<void> loadBills() async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final response = await _dio.get('/po-bills/', queryParameters: {
-        'status': state.statusFilter == 'all' ? '' : state.statusFilter,
-      });
-      
-      final List data = response.data['data'] ?? [];
-      final List<POBillModel> fetchedBills = data.map((e) => POBillModel.fromJson(e)).toList();
-      
-      state = state.copyWith(
-        bills: fetchedBills,
-        isLoading: false,
+      final response = await _dio.get(
+        '/po-bills/',
+        queryParameters: {
+          'status': state.statusFilter == 'all' ? '' : state.statusFilter,
+        },
       );
+
+      final List data = response.data['data'] ?? [];
+      final List<POBillModel> fetchedBills = data
+          .map((e) => POBillModel.fromJson(e))
+          .toList();
+
+      state = state.copyWith(bills: fetchedBills, isLoading: false);
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -85,8 +87,8 @@ class POBillsNotifier extends StateNotifier<POBillsState> {
     final q = state.searchQuery.toLowerCase();
     return state.bills.where((bill) {
       return bill.invoiceNumber.toLowerCase().contains(q) ||
-             bill.vendorName.toLowerCase().contains(q) ||
-             (bill.notes.toLowerCase().contains(q));
+          bill.vendorName.toLowerCase().contains(q) ||
+          (bill.notes.toLowerCase().contains(q));
     }).toList();
   }
 
@@ -143,6 +145,7 @@ class POBillsNotifier extends StateNotifier<POBillsState> {
   }
 }
 
-final poBillsProvider = StateNotifierProvider.autoDispose<POBillsNotifier, POBillsState>((ref) {
-  return POBillsNotifier(ref);
-});
+final poBillsProvider =
+    StateNotifierProvider.autoDispose<POBillsNotifier, POBillsState>((ref) {
+      return POBillsNotifier(ref);
+    });

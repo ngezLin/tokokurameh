@@ -36,6 +36,9 @@ func AuthMiddleware() gin.HandlerFunc {
 		// simpan info user di context
 		c.Set("userID", claims.UserID)
 		c.Set("role", claims.Role)
+		if claims.StoreID != nil {
+			c.Set("storeID", *claims.StoreID)
+		}
 
 		c.Next()
 	}

@@ -81,7 +81,17 @@ func DebounceMiddleware(window time.Duration) gin.HandlerFunc {
 		bodyHash := hex.EncodeToString(hasher.Sum(nil))
 
 		// Signature combines: identity, method, path, and request body signature
-		signature := userIDStr + ":" + method + ":" + c.Request.URL.Path + ":" + bodyHash
+		storeIDStr := ""
+		if sid, exists := c.Get("storeID"); exists {
+			switch s := sid.(type) {
+			case uint:
+				storeIDStr = strconv.FormatUint(uint64(s), 10)
+			case float64:
+				storeIDStr = strconv.FormatUint(uint64(s), 10)
+			}
+		}
+
+		signature := storeIDStr + ":" + userIDStr + ":" + method + ":" + c.Request.URL.Path + ":" + bodyHash
 
 		now := time.Now()
 

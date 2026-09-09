@@ -3,7 +3,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/transaction_models.dart';
 import '../../../core/network/dio_client.dart';
-import '../../../services/sync/offline_sync_service.dart';
 
 class TransactionState {
   final List<CartItem> cart;
@@ -14,7 +13,8 @@ class TransactionState {
   final double paymentAmount;
   final int? currentDraftId;
   final bool isSubmitting;
-  final bool lastCheckoutWasOffline; // Notify UI that checkout was saved offline
+  final bool
+  lastCheckoutWasOffline; // Notify UI that checkout was saved offline
   final String? idempotencyKey;
 
   TransactionState({
@@ -30,7 +30,8 @@ class TransactionState {
     this.idempotencyKey,
   });
 
-  double get totalBeforeDiscount => cart.fold(0, (sum, item) => sum + item.subtotal);
+  double get totalBeforeDiscount =>
+      cart.fold(0, (sum, item) => sum + item.subtotal);
   double get finalTotal => totalBeforeDiscount - discount;
   double get change => paymentAmount - finalTotal;
 
@@ -46,7 +47,8 @@ class TransactionState {
     bool? lastCheckoutWasOffline,
     String? idempotencyKey,
   }) {
-    final hasChanges = cart != null ||
+    final hasChanges =
+        cart != null ||
         discount != null ||
         note != null ||
         transactionType != null ||
@@ -64,7 +66,8 @@ class TransactionState {
       currentDraftId: currentDraftId ?? this.currentDraftId,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       lastCheckoutWasOffline: lastCheckoutWasOffline ?? false,
-      idempotencyKey: idempotencyKey ?? (hasChanges ? null : this.idempotencyKey),
+      idempotencyKey:
+          idempotencyKey ?? (hasChanges ? null : this.idempotencyKey),
     );
   }
 }
@@ -83,7 +86,12 @@ class TransactionNotifier extends StateNotifier<TransactionState> {
       );
       state = state.copyWith(cart: updatedCart);
     } else {
-      state = state.copyWith(cart: [...state.cart, CartItem(item: item)]);
+      state = state.copyWith(
+        cart: [
+          ...state.cart,
+          CartItem(item: item),
+        ],
+      );
     }
   }
 
@@ -95,11 +103,15 @@ class TransactionNotifier extends StateNotifier<TransactionState> {
       }
       return i;
     }).toList();
-    state = state.copyWith(cart: updatedCart.where((i) => i.quantity > 0).toList());
+    state = state.copyWith(
+      cart: updatedCart.where((i) => i.quantity > 0).toList(),
+    );
   }
 
   void removeFromCart(int itemId) {
-    state = state.copyWith(cart: state.cart.where((i) => i.item.id != itemId).toList());
+    state = state.copyWith(
+      cart: state.cart.where((i) => i.item.id != itemId).toList(),
+    );
   }
 
   void setCustomPrice(int itemId, double? price) {
@@ -110,11 +122,14 @@ class TransactionNotifier extends StateNotifier<TransactionState> {
     state = state.copyWith(cart: updatedCart);
   }
 
-  void setDiscount(double discount) => state = state.copyWith(discount: discount);
+  void setDiscount(double discount) =>
+      state = state.copyWith(discount: discount);
   void setNote(String note) => state = state.copyWith(note: note);
-  void setTransactionType(String type) => state = state.copyWith(transactionType: type);
+  void setTransactionType(String type) =>
+      state = state.copyWith(transactionType: type);
   void setPaymentType(String type) => state = state.copyWith(paymentType: type);
-  void setPaymentAmount(double amount) => state = state.copyWith(paymentAmount: amount);
+  void setPaymentAmount(double amount) =>
+      state = state.copyWith(paymentAmount: amount);
 
   void reset() {
     state = TransactionState();
@@ -129,9 +144,7 @@ class TransactionNotifier extends StateNotifier<TransactionState> {
     return '${hex.sublist(0, 4).join()}-${hex.sublist(4, 6).join()}-${hex.sublist(6, 8).join()}-${hex.sublist(8, 10).join()}-${hex.sublist(10, 16).join()}';
   }
 
-  /// Checkout with automatic offline fallback.
-  /// If the API call fails due to connectivity, the transaction is saved locally
-  /// and will auto-sync when connection is restored.
+  /// Process online checkout directly to the backend API.
   Future<CheckoutResult> checkout() async {
     state = state.copyWith(isSubmitting: true);
     try {
@@ -144,11 +157,15 @@ class TransactionNotifier extends StateNotifier<TransactionState> {
         note: state.note,
         transactionType: state.transactionType,
         discount: state.discount,
-        items: state.cart.map((i) => TransactionItemInput(
-          itemId: i.item.id,
-          quantity: i.quantity,
-          customPrice: i.customPrice,
-        )).toList(),
+        items: state.cart
+            .map(
+              (i) => TransactionItemInput(
+                itemId: i.item.id,
+                quantity: i.quantity,
+                customPrice: i.customPrice,
+              ),
+            )
+            .toList(),
       );
 
       String? key = state.idempotencyKey;
@@ -160,30 +177,35 @@ class TransactionNotifier extends StateNotifier<TransactionState> {
       final response = await dio.post(
         '/transactions/',
         data: input.toJson(),
-        options: Options(
-          headers: {
-            'X-Idempotency-Key': key,
-          },
-        ),
+        options: Options(headers: {'X-Idempotency-Key': key}),
       );
       final serverTx = response.data['transaction'] as Map<String, dynamic>;
       final int serverId = (serverTx['id'] as num).toInt();
-      final result = CheckoutResult(success: true, transactionId: serverId, wasOffline: false, transactionData: serverTx);
+      final result = CheckoutResult(
+        success: true,
+        transactionId: serverId,
+        wasOffline: false,
+        transactionData: serverTx,
+      );
       reset();
       return result;
     } on DioException catch (e) {
-      if (_isConnectionError(e)) {
-        return _saveOffline();
-      }
       String message = 'Terjadi kesalahan pada server';
-      if (e.response != null) {
+      if (e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout) {
+        message =
+            'Koneksi internet bermasalah. Pastikan perangkat online untuk memproses transaksi.';
+      } else if (e.response != null) {
         final data = e.response?.data;
         if (data is Map && data.containsKey('error')) {
           message = data['error'].toString();
         } else if (e.response?.statusCode == 401) {
           message = 'Sesi telah berakhir, silakan login kembali.';
         } else if (e.response?.statusCode == 422) {
-          message = 'Validasi transaksi gagal (stok tidak cukup atau data salah).';
+          message =
+              'Validasi transaksi gagal (stok tidak cukup atau data salah).';
         }
       }
       return CheckoutResult(success: false, errorMessage: message);
@@ -192,84 +214,6 @@ class TransactionNotifier extends StateNotifier<TransactionState> {
     } finally {
       state = state.copyWith(isSubmitting: false);
     }
-  }
-
-  /// Check if Dio error is a connectivity issue
-  bool _isConnectionError(DioException e) {
-    if (e.type == DioExceptionType.connectionError ||
-        e.type == DioExceptionType.connectionTimeout ||
-        e.type == DioExceptionType.sendTimeout ||
-        e.type == DioExceptionType.receiveTimeout ||
-        e.response == null) {
-      return true;
-    }
-    
-    final statusCode = e.response?.statusCode;
-    if (statusCode != null && statusCode >= 500 && statusCode <= 599) {
-      return true;
-    }
-    
-    return false;
-  }
-
-  /// Save the current cart as an offline pending transaction
-  Future<CheckoutResult> _saveOffline() async {
-    try {
-      final syncService = ref.read(offlineSyncServiceProvider);
-
-      final items = state.cart.map((cartItem) => {
-        'item_id': cartItem.item.id,
-        'item_name': cartItem.item.name,
-        'quantity': cartItem.quantity,
-        'price': cartItem.currentPrice,
-        'custom_price': cartItem.customPrice,
-        'subtotal': cartItem.subtotal,
-      }).toList();
-
-      final txId = await syncService.saveOfflineTransaction(
-        status: 'completed',
-        total: state.finalTotal,
-        discount: state.discount,
-        paymentAmount: state.paymentAmount,
-        paymentType: state.paymentType,
-        transactionType: state.transactionType,
-        note: state.note,
-        items: items,
-      );
-
-      final txData = {
-        'id': txId,
-        'created_at': DateTime.now().toIso8601String(),
-        'items': items,
-        'subtotal': state.totalBeforeDiscount,
-        'discount': state.discount,
-        'total': state.finalTotal,
-        'payment_type': state.paymentType,
-        'payment': state.paymentAmount,
-        'change': state.change,
-        'note': state.note,
-        'syncStatus': 'pending_sync',
-      };
-
-      final result = CheckoutResult(
-        success: true,
-        transactionId: txId,
-        wasOffline: true,
-        transactionData: txData,
-      );
-
-      state = state.copyWith(lastCheckoutWasOffline: true);
-      reset();
-      return result;
-    } catch (e) {
-      return CheckoutResult(success: false, errorMessage: 'Gagal menyimpan transaksi offline: $e');
-    }
-  }
-
-  /// Manually trigger sync of pending transactions
-  Future<SyncResult> syncNow() async {
-    final syncService = ref.read(offlineSyncServiceProvider);
-    return syncService.syncPendingTransactions();
   }
 
   Future<bool> saveDraft() async {
@@ -282,11 +226,15 @@ class TransactionNotifier extends StateNotifier<TransactionState> {
         note: state.note,
         transactionType: state.transactionType,
         discount: state.discount,
-        items: state.cart.map((i) => TransactionItemInput(
-          itemId: i.item.id,
-          quantity: i.quantity,
-          customPrice: i.customPrice,
-        )).toList(),
+        items: state.cart
+            .map(
+              (i) => TransactionItemInput(
+                itemId: i.item.id,
+                quantity: i.quantity,
+                customPrice: i.customPrice,
+              ),
+            )
+            .toList(),
       );
 
       await dio.post('/transactions/', data: input.toJson());
@@ -319,13 +267,17 @@ class TransactionNotifier extends StateNotifier<TransactionState> {
 
       final double originalPrice = (itemData['price'] as num).toDouble();
       // If the checkout/draft price is different from actual item price, it's a custom price!
-      final double? customPrice = originalPrice != itemModel.price ? originalPrice : null;
+      final double? customPrice = originalPrice != itemModel.price
+          ? originalPrice
+          : null;
 
-      loadedCart.add(CartItem(
-        item: itemModel,
-        quantity: (itemData['quantity'] as num?)?.toInt() ?? 1,
-        customPrice: customPrice,
-      ));
+      loadedCart.add(
+        CartItem(
+          item: itemModel,
+          quantity: (itemData['quantity'] as num?)?.toInt() ?? 1,
+          customPrice: customPrice,
+        ),
+      );
     }
 
     state = state.copyWith(
@@ -349,9 +301,10 @@ class TransactionNotifier extends StateNotifier<TransactionState> {
   }
 }
 
-final transactionProvider = StateNotifierProvider<TransactionNotifier, TransactionState>((ref) {
-  return TransactionNotifier(ref);
-});
+final transactionProvider =
+    StateNotifierProvider<TransactionNotifier, TransactionState>((ref) {
+      return TransactionNotifier(ref);
+    });
 
 final draftsProvider = FutureProvider.autoDispose<List<dynamic>>((ref) async {
   final dio = ref.read(dioProvider);

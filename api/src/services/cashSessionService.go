@@ -11,10 +11,10 @@ import (
 )
 
 type CashSessionService interface {
-	OpenCashSession(input dtos.OpenCashSessionInput, userID uint) (*models.CashSession, error)
-	GetCurrentSession(userID uint) (*models.CashSession, error)
-	CloseCashSession(input dtos.CloseCashSessionInput, userID uint) (*models.CashSession, error)
-	GetSessionHistory(filter dtos.CashSessionHistoryFilter, userID uint) (*dtos.CashSessionListResponse, error)
+	OpenCashSession(storeID uint, input dtos.OpenCashSessionInput, userID uint) (*models.CashSession, error)
+	GetCurrentSession(storeID uint, userID uint) (*models.CashSession, error)
+	CloseCashSession(storeID uint, input dtos.CloseCashSessionInput, userID uint) (*models.CashSession, error)
+	GetSessionHistory(storeID uint, filter dtos.CashSessionHistoryFilter, userID uint) (*dtos.CashSessionListResponse, error)
 }
 
 type cashSessionService struct{}
@@ -23,10 +23,23 @@ func NewCashSessionService() CashSessionService {
 	return &cashSessionService{}
 }
 
-func (s *cashSessionService) OpenCashSession(input dtos.OpenCashSessionInput, userID uint) (*models.CashSession, error) {
+func (s *cashSessionService) OpenCashSession(storeID uint, input dtos.OpenCashSessionInput, userID uint) (*models.CashSession, error) {
+	// Check if the store allows cash sessions
+	if storeID > 0 {
+		var store models.Store
+		if err := config.DB.First(&store, storeID).Error; err == nil {
+			if !store.IsCashSessionEnabled {
+				return nil, errors.New("cash sessions are disabled for this store")
+			}
+		}
+	}
+
 	var existing models.CashSession
-	err := config.DB.Where("user_id = ? AND status = 'open'", userID).
-		First(&existing).Error
+	query := config.DB.Where("user_id = ? AND status = 'open'", userID)
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	err := query.First(&existing).Error
 
 	if err == nil {
 		return nil, errors.New("cash session is still open")
@@ -37,6 +50,7 @@ func (s *cashSessionService) OpenCashSession(input dtos.OpenCashSessionInput, us
 	}
 
 	session := models.CashSession{
+		StoreID:     storeID,
 		UserID:      userID,
 		OpeningCash: input.OpeningCash,
 		Status:      "open",
@@ -50,10 +64,13 @@ func (s *cashSessionService) OpenCashSession(input dtos.OpenCashSessionInput, us
 	return &session, nil
 }
 
-func (s *cashSessionService) GetCurrentSession(userID uint) (*models.CashSession, error) {
+func (s *cashSessionService) GetCurrentSession(storeID uint, userID uint) (*models.CashSession, error) {
 	var session models.CashSession
-	if err := config.DB.Where("user_id = ? AND status = 'open'", userID).
-		First(&session).Error; err != nil {
+	query := config.DB.Where("user_id = ? AND status = 'open'", userID)
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&session).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return nil, errors.New("no active cash session")
 		}
@@ -62,10 +79,13 @@ func (s *cashSessionService) GetCurrentSession(userID uint) (*models.CashSession
 	return &session, nil
 }
 
-func (s *cashSessionService) CloseCashSession(input dtos.CloseCashSessionInput, userID uint) (*models.CashSession, error) {
+func (s *cashSessionService) CloseCashSession(storeID uint, input dtos.CloseCashSessionInput, userID uint) (*models.CashSession, error) {
 	var session models.CashSession
-	if err := config.DB.Where("user_id = ? AND status = 'open'", userID).
-		First(&session).Error; err != nil {
+	query := config.DB.Where("user_id = ? AND status = 'open'", userID)
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&session).Error; err != nil {
 		return nil, errors.New("no open cash session")
 	}
 
@@ -74,16 +94,19 @@ func (s *cashSessionService) CloseCashSession(input dtos.CloseCashSessionInput, 
 		TotalChange float64
 	}
 
-	config.DB.Model(&models.Transaction{}).
+	txQuery := config.DB.Model(&models.Transaction{}).
 		Select(
-			"COALESCE(SUM(payment), 0) AS total_cash_in, "+
+			"COALESCE(SUM(payment), 0) AS total_cash_in, " +
 				"COALESCE(SUM(`change`), 0) AS total_change",
 		).
 		Where(
 			"payment_type = ? AND status = ? AND created_at BETWEEN ? AND ?",
 			"cash", "completed", session.OpenedAt, time.Now(),
-		).
-		Scan(&result)
+		)
+	if storeID > 0 {
+		txQuery = txQuery.Where("store_id = ?", storeID)
+	}
+	txQuery.Scan(&result)
 
 	expected := session.OpeningCash +
 		result.TotalCashIn -
@@ -108,7 +131,7 @@ func (s *cashSessionService) CloseCashSession(input dtos.CloseCashSessionInput, 
 	return &session, nil
 }
 
-func (s *cashSessionService) GetSessionHistory(filter dtos.CashSessionHistoryFilter, userID uint) (*dtos.CashSessionListResponse, error) {
+func (s *cashSessionService) GetSessionHistory(storeID uint, filter dtos.CashSessionHistoryFilter, userID uint) (*dtos.CashSessionListResponse, error) {
 	if filter.Page < 1 {
 		filter.Page = 1
 	}
@@ -122,6 +145,9 @@ func (s *cashSessionService) GetSessionHistory(filter dtos.CashSessionHistoryFil
 	var total int64
 
 	query := config.DB.Model(&models.CashSession{}).Where("user_id = ?", userID)
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
 
 	if filter.StartDate != "" {
 		query = query.Where("opened_at >= ?", filter.StartDate+" 00:00:00")

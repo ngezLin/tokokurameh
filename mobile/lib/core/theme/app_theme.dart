@@ -5,10 +5,16 @@ class AppTheme {
   static const primaryColor = Color(0xFF00AA5B); // Tokopedia Green
   static const secondaryColor = Color(0xFFFF5722); // Tokopedia Promo Orange
   static const accentColor = Color(0xFFFF9800); // Tokopedia Warning Amber
-  static const charcoalText = Color(0xFF212121); // Tokopedia Charcoal Primary Text
-  static const mutedText = Color(0xFF757575); // Tokopedia Medium Grey Secondary Text
+  static const charcoalText = Color(
+    0xFF212121,
+  ); // Tokopedia Charcoal Primary Text
+  static const mutedText = Color(
+    0xFF757575,
+  ); // Tokopedia Medium Grey Secondary Text
   static const softBorderColor = Color(0xFFE5E7EB); // Soft Grey borders
-  static const backgroundColor = Color(0xFFF3F4F5); // Tokopedia Light Grey Body Background
+  static const backgroundColor = Color(
+    0xFFF3F4F5,
+  ); // Tokopedia Light Grey Body Background
 
   static ThemeData get lightTheme {
     return ThemeData(
@@ -39,7 +45,10 @@ class AppTheme {
         backgroundColor: Colors.white,
         selectedItemColor: primaryColor,
         unselectedItemColor: mutedText,
-        selectedLabelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+        selectedLabelStyle: TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 12,
+        ),
         unselectedLabelStyle: TextStyle(fontSize: 12),
         type: BottomNavigationBarType.fixed,
         elevation: 8,
@@ -51,12 +60,11 @@ class AppTheme {
           minimumSize: const Size(double.infinity, 48),
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8), // Tokopedia 8px rounded corners
+            borderRadius: BorderRadius.circular(
+              8,
+            ), // Tokopedia 8px rounded corners
           ),
-          textStyle: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -64,19 +72,17 @@ class AppTheme {
           foregroundColor: primaryColor,
           side: const BorderSide(color: primaryColor, width: 1.5),
           minimumSize: const Size(double.infinity, 48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-          textStyle: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: softBorderColor),
@@ -109,5 +115,6 @@ class AppTheme {
     );
   }
 
-  static ThemeData get darkTheme => lightTheme; // Enforce identical light styling for Dark Theme fallbacks
+  static ThemeData get darkTheme =>
+      lightTheme; // Enforce identical light styling for Dark Theme fallbacks
 }

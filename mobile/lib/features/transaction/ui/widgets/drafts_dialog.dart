@@ -11,7 +11,11 @@ class DraftsDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final draftsAsync = ref.watch(draftsProvider);
-    final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+    final currencyFormat = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    );
     final dateFormat = DateFormat('dd/MM/yyyy HH:mm');
 
     return AlertDialog(
@@ -32,7 +36,9 @@ class DraftsDialog extends ConsumerWidget {
                 final int id = (draft['id'] as num).toInt();
                 final double total = (draft['total'] as num).toDouble();
                 final String dateStr = draft['created_at'] as String;
-                final String formattedDate = dateFormat.format(_parseDateTime(dateStr));
+                final String formattedDate = dateFormat.format(
+                  _parseDateTime(dateStr),
+                );
                 final String? note = draft['note'] as String?;
                 final itemsList = draft['items'] as List<dynamic>;
 
@@ -40,13 +46,13 @@ class DraftsDialog extends ConsumerWidget {
                   onTap: () {
                     ref.read(transactionProvider.notifier).loadDraft(draft);
                     Navigator.pop(context);
-                    showTopSnackBar(
-                      context,
-                      'Draft #$id berhasil dimuat!',
-                    );
+                    showTopSnackBar(context, 'Draft #$id berhasil dimuat!');
                   },
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 12.0),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 10.0,
+                      horizontal: 12.0,
+                    ),
                     child: Row(
                       children: [
                         Expanded(
@@ -55,12 +61,19 @@ class DraftsDialog extends ConsumerWidget {
                             children: [
                               Text(
                                 'Draft #$id',
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 '$formattedDate\n${itemsList.length} item | ${note ?? "Tanpa catatan"}',
-                                style: const TextStyle(color: Colors.grey, fontSize: 11, height: 1.3),
+                                style: const TextStyle(
+                                  color: Colors.grey,
+                                  fontSize: 11,
+                                  height: 1.3,
+                                ),
                               ),
                             ],
                           ),
@@ -81,11 +94,17 @@ class DraftsDialog extends ConsumerWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
-                                  icon: const Icon(Icons.print_outlined, color: Colors.blue, size: 20),
+                                  icon: const Icon(
+                                    Icons.print_outlined,
+                                    color: Colors.blue,
+                                    size: 20,
+                                  ),
                                   padding: EdgeInsets.zero,
                                   constraints: const BoxConstraints(),
                                   onPressed: () async {
-                                    final printer = ref.read(printerServiceProvider);
+                                    final printer = ref.read(
+                                      printerServiceProvider,
+                                    );
                                     if (printer.isConnected) {
                                       final draftTransaction = {
                                         'id': id,
@@ -93,26 +112,37 @@ class DraftsDialog extends ConsumerWidget {
                                         'items': itemsList.map((it) {
                                           final itemObj = it['item'] ?? {};
                                           return {
-                                            'item_name': itemObj['name'] ?? it['name'] ?? '-',
+                                            'item_name':
+                                                itemObj['name'] ??
+                                                it['name'] ??
+                                                '-',
                                             'quantity': it['quantity'] ?? 1,
                                             'price': it['price'] ?? 0.0,
                                             'subtotal': it['subtotal'] ?? 0.0,
                                           };
                                         }).toList(),
                                         'subtotal': total,
-                                        'discount': (draft['discount'] as num?)?.toDouble() ?? 0.0,
+                                        'discount':
+                                            (draft['discount'] as num?)
+                                                ?.toDouble() ??
+                                            0.0,
                                         'total': total,
                                         'payment_type': 'draft',
                                         'payment': total,
                                         'change': 0.0,
                                         'note': note,
                                       };
-                                      final success = await printer.printReceipt(draftTransaction);
+                                      final success = await printer
+                                          .printReceipt(draftTransaction);
                                       if (context.mounted) {
                                         showTopSnackBar(
                                           context,
-                                          success ? 'Draft berhasil dicetak!' : 'Gagal mencetak: ${printer.lastError}',
-                                          backgroundColor: success ? null : Colors.red[700],
+                                          success
+                                              ? 'Draft berhasil dicetak!'
+                                              : 'Gagal mencetak: ${printer.lastError}',
+                                          backgroundColor: success
+                                              ? null
+                                              : Colors.red[700],
                                         );
                                       }
                                     } else {
@@ -126,7 +156,11 @@ class DraftsDialog extends ConsumerWidget {
                                 ),
                                 const SizedBox(width: 12),
                                 IconButton(
-                                  icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    color: Colors.red,
+                                    size: 20,
+                                  ),
                                   padding: EdgeInsets.zero,
                                   constraints: const BoxConstraints(),
                                   onPressed: () async {
@@ -134,15 +168,32 @@ class DraftsDialog extends ConsumerWidget {
                                       context: context,
                                       builder: (context) => AlertDialog(
                                         title: const Text('Hapus Draft?'),
-                                        content: const Text('Apakah Anda yakin ingin menghapus draft ini?'),
+                                        content: const Text(
+                                          'Apakah Anda yakin ingin menghapus draft ini?',
+                                        ),
                                         actions: [
-                                          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
-                                          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Hapus', style: TextStyle(color: Colors.red))),
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(context, false),
+                                            child: const Text('Batal'),
+                                          ),
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(context, true),
+                                            child: const Text(
+                                              'Hapus',
+                                              style: TextStyle(
+                                                color: Colors.red,
+                                              ),
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     );
                                     if (confirm == true) {
-                                      await ref.read(transactionProvider.notifier).deleteDraft(id);
+                                      await ref
+                                          .read(transactionProvider.notifier)
+                                          .deleteDraft(id);
                                     }
                                   },
                                 ),
@@ -184,7 +235,9 @@ DateTime _parseDateTime(dynamic raw) {
     return DateTime.fromMillisecondsSinceEpoch(parsedInt * 1000).toLocal();
   }
   try {
-    if (!str.contains('Z') && !str.contains('+') && !RegExp(r'-\d{2}:\d{2}$').hasMatch(str)) {
+    if (!str.contains('Z') &&
+        !str.contains('+') &&
+        !RegExp(r'-\d{2}:\d{2}$').hasMatch(str)) {
       final formatted = str.replaceAll(' ', 'T') + 'Z';
       return DateTime.parse(formatted).toLocal();
     }

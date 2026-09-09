@@ -1,20 +1,20 @@
-# Deployment Skills & VPS Runbook
+# Build & Deployment Skills & Runbook
 
-This guide outlines the server environments, build commands, and execution runbooks for deploying the **Klampis Depo** API backend service onto the production VPS.
+This guide outlines the build pipelines, server environments, execution runbooks, and pre-push verification gates for deploying the **Klampis Depo** API backend service and building the Flutter mobile application.
 
 ---
 
-## 1. Environment Details
+## 1. Production Backend Environment Details
 
-* **Production VPS IP Address**: `202.10.40.209` (Running Linux AMD64)
+* **Production VPS IP Address**: `202.10.40.209` (Linux AMD64)
 * **Production API Domain**: `https://api.klampisdepo.com`
 * **Deployment Root**: `/var/www/klampisdepo`
 * **Container Runtime**: Docker Compose (`kd-backend`, `kd-mysql`, `kd-frontend`, `kd-certbot`)
-* **SSH Key**: Managed securely in GitHub Secrets (`VPS_SSH_KEY` / `VPS_KNOWN_HOSTS`) or via local SSH client.
+* **SSH Key**: Managed securely in GitHub Secrets (`VPS_SSH_KEY` / `VPS_KNOWN_HOSTS`) or via local SSH client at `C:\Users\vince\OneDrive\Documents\ssh\id_ed25519`.
 
 ---
 
-## 2. Automated GitHub Actions Flow
+## 2. Automated GitHub Actions CI/CD Flow
 
 1. Push feature branches -> Create Pull Request to `develop` or `main`.
 2. GitHub Actions runs `.github/workflows/ci.yml`:
@@ -28,39 +28,85 @@ This guide outlines the server environments, build commands, and execution runbo
 
 ---
 
-## 3. Manual Runbook & Emergency Rollback Commands
+## 3. Manual VPS Backend Deployment Runbook
 
-If manual intervention or an emergency rollback is required:
+If manual intervention or direct deployment is required:
 
-### Step 1: Connect to VPS
+### Option A: Docker Compose Deployment (Recommended)
 ```bash
-ssh -i <your-ssh-key> root@202.10.40.209
-```
+# Connect to VPS
+ssh -i C:\Users\vince\OneDrive\Documents\ssh\id_ed25519 root@202.10.40.209
 
-### Step 2: Navigate to Project Directory
-```bash
+# Navigate to project root
 cd /var/www/klampisdepo
-```
 
-### Step 3: Rebuild or Restart Backend Service
-```bash
+# Pull latest changes & rebuild backend container
 docker compose up -d --build --no-deps backend
-```
 
-### Step 4: Verify Container Health & Service Logs
-```bash
-# Check container status
-docker ps --filter "name=kd-backend"
-
-# Check healthcheck output
+# Verify health status
 docker inspect --format='{{json .State.Health.Status}}' kd-backend
 
-# View live backend logs
+# View logs
 docker compose logs -f --tail=50 backend
 ```
 
-### Step 5: Rollback to Previous Image (if necessary)
-```bash
-docker tag klampisdepo-backend:previous klampisdepo-backend:latest
-docker compose up -d --no-deps backend
+### Option B: Standalone Binary Cross-Compilation (Fallback)
+```powershell
+# From api directory:
+$env:GOOS="linux"; $env:GOARCH="amd64"; go build -o main .
+scp -i C:\Users\vince\OneDrive\Documents\ssh\id_ed25519 -o StrictHostKeyChecking=no main root@202.10.40.209:/tmp/kd-api
+ssh -i C:\Users\vince\OneDrive\Documents\ssh\id_ed25519 -o StrictHostKeyChecking=no root@202.10.40.209 "mv /var/www/kd-api /var/www/kd-api.backup.previous; mv /tmp/kd-api /var/www/kd-api; chmod +x /var/www/kd-api; systemctl restart kd-api"
 ```
+
+---
+
+## 4. Mobile Application Build & Deployment Runbook
+
+### Prerequisites
+* Java JDK 17 (`flutter config --jdk-dir "C:\Program Files\Microsoft\jdk-17.0.20.8-hotspot"`)
+* Mobile only (`flutter config --no-enable-windows-desktop`)
+* Windows Multi-Drive: Set `$env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"`
+
+### Step-by-Step Mobile Build Execution:
+```powershell
+cd d:\projects\klampisdepo\mobile
+
+# 1. Regenerate models & database schema
+$env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
+dart run build_runner build --delete-conflicting-outputs
+
+# 2. Run static analysis (must report 0 errors)
+flutter analyze
+
+# 3. Compile Debug APK
+$env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
+flutter build apk --debug
+# Output: mobile/build/app/outputs/flutter-apk/app-debug.apk
+
+# 4. Compile Production Release APK
+$env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
+flutter build apk --release
+# Output: mobile/build/app/outputs/flutter-apk/app-release.apk
+```
+
+### Installing on Connected Android Device:
+```powershell
+adb install -r d:\projects\klampisdepo\mobile\build\app\outputs\flutter-apk\app-debug.apk
+```
+
+---
+
+## 5. Mandatory Pre-Push Verification Checklist
+
+Every time you are asked to commit, push, or deploy changes, run through this checklist:
+
+### Backend Checks (`api/`):
+- [ ] `go vet ./...` passes without issues.
+- [ ] `go test ./...` passes all unit and integration tests.
+- [ ] Any new models are registered in `db.AutoMigrate(...)`.
+
+### Mobile Checks (`mobile/`):
+- [ ] `dart run build_runner build --delete-conflicting-outputs` completes with 0 conflicts.
+- [ ] `flutter analyze` reports 0 errors.
+- [ ] `flutter build apk --debug` compiles cleanly.
+- [ ] No hardcoded local URLs or expired tokens in codebase.

@@ -10,6 +10,10 @@ import (
 )
 
 func RegisterRoutes(r *gin.Engine) {
+	// Shared debounce window — applied inside authenticated groups (after AuthMiddleware)
+	// so the request fingerprint can include userID + storeID.
+	debounce := middlewares.DebounceMiddleware(1 * time.Second)
+
 	// Public health check — no auth, no debounce (used by CI/CD)
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
@@ -17,14 +21,12 @@ func RegisterRoutes(r *gin.Engine) {
 
 	r.POST("/login", middlewares.LoginRateLimiter(), controllers.Login)
 
-	r.Use(middlewares.DebounceMiddleware(1 * time.Second))
-
-	// Serve Images from DB
+	// Serve Images from DB (public, no auth needed)
 	r.GET("/images/:filename", controllers.ServeImage)
 
 	// Health (dev only)
 	health := r.Group("/health")
-	health.Use(middlewares.AuthMiddleware(), middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("dev"))
+	health.Use(middlewares.AuthMiddleware(), debounce, middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("dev"))
 	{
 		health.GET("/", controllers.GetHealthStatus)
 		health.POST("/restart", controllers.RestartAPI)
@@ -34,14 +36,14 @@ func RegisterRoutes(r *gin.Engine) {
 	}
 	// Inventory
 	inventory := r.Group("/inventory")
-	inventory.Use(middlewares.AuthMiddleware(), middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("owner", "admin"))
+	inventory.Use(middlewares.AuthMiddleware(), debounce, middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("owner", "admin"))
 	{
 		inventory.GET("/history", controllers.GetInventoryHistory)
 	}
 
 	// Categories
 	categories := r.Group("/categories")
-	categories.Use(middlewares.AuthMiddleware(), middlewares.GeneralRateLimiter())
+	categories.Use(middlewares.AuthMiddleware(), debounce, middlewares.GeneralRateLimiter())
 	{
 		categories.GET("/", controllers.GetCategories)
 		categories.GET("/:id", controllers.GetCategoryByID)
@@ -52,7 +54,7 @@ func RegisterRoutes(r *gin.Engine) {
 
 	// Items
 	items := r.Group("/items")
-	items.Use(middlewares.AuthMiddleware(), middlewares.GeneralRateLimiter())
+	items.Use(middlewares.AuthMiddleware(), debounce, middlewares.GeneralRateLimiter())
 	{
 		items.GET("/", controllers.GetItems)
 		items.GET("/search", controllers.SearchItems)
@@ -61,6 +63,7 @@ func RegisterRoutes(r *gin.Engine) {
 		items.POST("/", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.CreateItem)
 		items.GET("/:id", controllers.GetItemByID)
 		items.GET("/:id/manual-changes", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.GetManualStockChanges)
+		items.GET("/:id/stock-history", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.GetManualStockChanges)
 		items.PUT("/:id", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.UpdateItem)
 		items.DELETE("/:id", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.DeleteItem)
 	}
@@ -70,14 +73,14 @@ func RegisterRoutes(r *gin.Engine) {
 
 	// Uploads
 	uploadRoute := r.Group("/upload")
-	uploadRoute.Use(middlewares.AuthMiddleware(), middlewares.GeneralRateLimiter()) // require login
+	uploadRoute.Use(middlewares.AuthMiddleware(), debounce, middlewares.GeneralRateLimiter()) // require login
 	{
 		uploadRoute.POST("/image", middlewares.RoleMiddleware("owner", "admin"), controllers.UploadImage)
 	}
 
 	// Transactions
 	transactions := r.Group("/transactions")
-	transactions.Use(middlewares.AuthMiddleware(), middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("owner", "admin", "cashier"))
+	transactions.Use(middlewares.AuthMiddleware(), debounce, middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("owner", "admin", "cashier"))
 	{
 		transactions.POST("/", controllers.CreateTransaction)
 		transactions.GET("/", controllers.GetTransactions)
@@ -93,14 +96,14 @@ func RegisterRoutes(r *gin.Engine) {
 
 	// Dashboard
 	dashboard := r.Group("/dashboard")
-	dashboard.Use(middlewares.AuthMiddleware(), middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("owner"))
+	dashboard.Use(middlewares.AuthMiddleware(), debounce, middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("owner"))
 	{
 		dashboard.GET("/", controllers.GetDashboard)
 	}
 
 	// Attendance
 	attendance := r.Group("/attendance")
-	attendance.Use(middlewares.AuthMiddleware(), middlewares.GeneralRateLimiter())
+	attendance.Use(middlewares.AuthMiddleware(), debounce, middlewares.GeneralRateLimiter())
 	{
 		attendance.GET("/", middlewares.RoleMiddleware("owner"), controllers.GetAttendances)
 		attendance.POST("/", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.CreateAttendance)
@@ -110,7 +113,7 @@ func RegisterRoutes(r *gin.Engine) {
 
 	// Users (owner & dev)
 	users := r.Group("/users")
-	users.Use(middlewares.AuthMiddleware(), middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("owner", "dev"))
+	users.Use(middlewares.AuthMiddleware(), debounce, middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("owner", "dev"))
 	{
 		users.GET("/", controllers.GetUsers)
 		users.POST("/", controllers.CreateUser)
@@ -120,7 +123,7 @@ func RegisterRoutes(r *gin.Engine) {
 
 	// PO Bills (owner & admin only)
 	poBills := r.Group("/po-bills")
-	poBills.Use(middlewares.AuthMiddleware(), middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("owner", "admin"))
+	poBills.Use(middlewares.AuthMiddleware(), debounce, middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("owner", "admin"))
 	{
 		poBills.POST("/", controllers.CreatePOBill)
 		poBills.GET("/", controllers.GetPOBills)
@@ -132,11 +135,24 @@ func RegisterRoutes(r *gin.Engine) {
 
 	// Cash Sessions (owner, admin, cashier)
 	cash := r.Group("/cash-sessions")
-	cash.Use(middlewares.AuthMiddleware(), middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("owner", "admin", "cashier"))
+	cash.Use(middlewares.AuthMiddleware(), debounce, middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("owner", "admin", "cashier"))
 	{
 		cash.GET("/current", controllers.GetCurrentCashSession)
 		cash.GET("/history", controllers.GetCashSessionHistory)
 		cash.POST("/open", controllers.OpenCashSession)
 		cash.POST("/close", controllers.CloseCashSession)
+	}
+
+	// Stores (owner & dev only for modifications, authenticated users can read list)
+	stores := r.Group("/stores")
+	stores.Use(middlewares.AuthMiddleware(), debounce, middlewares.GeneralRateLimiter())
+	{
+		stores.GET("/", controllers.GetStores)
+		stores.GET("/current", controllers.GetCurrentStore)
+		stores.PUT("/current", middlewares.RoleMiddleware("owner", "admin", "dev"), controllers.UpdateCurrentStore)
+		stores.GET("/:id", controllers.GetStoreByID)
+		stores.POST("/", middlewares.RoleMiddleware("owner", "dev"), controllers.CreateStore)
+		stores.PUT("/:id", middlewares.RoleMiddleware("owner", "dev"), controllers.UpdateStore)
+		stores.DELETE("/:id", middlewares.RoleMiddleware("owner", "dev"), controllers.DeleteStore)
 	}
 }

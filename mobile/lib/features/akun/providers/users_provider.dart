@@ -6,17 +6,9 @@ class UsersState {
   final bool isLoading;
   final String? error;
 
-  UsersState({
-    this.users = const [],
-    this.isLoading = false,
-    this.error,
-  });
+  UsersState({this.users = const [], this.isLoading = false, this.error});
 
-  UsersState copyWith({
-    List<dynamic>? users,
-    bool? isLoading,
-    String? error,
-  }) {
+  UsersState copyWith({List<dynamic>? users, bool? isLoading, String? error}) {
     return UsersState(
       users: users ?? this.users,
       isLoading: isLoading ?? this.isLoading,
@@ -52,11 +44,10 @@ class UsersNotifier extends StateNotifier<UsersState> {
   Future<bool> createUser(String username, String password, String role) async {
     try {
       final dio = ref.read(dioProvider);
-      await dio.post('/users/', data: {
-        'username': username,
-        'password': password,
-        'role': role,
-      });
+      await dio.post(
+        '/users/',
+        data: {'username': username, 'password': password, 'role': role},
+      );
       await fetchUsers();
       return true;
     } catch (e) {
@@ -64,7 +55,12 @@ class UsersNotifier extends StateNotifier<UsersState> {
     }
   }
 
-  Future<bool> updateUser(int id, String? username, String? password, String? role) async {
+  Future<bool> updateUser(
+    int id,
+    String? username,
+    String? password,
+    String? role,
+  ) async {
     try {
       final dio = ref.read(dioProvider);
       final data = <String, dynamic>{};
@@ -92,6 +88,7 @@ class UsersNotifier extends StateNotifier<UsersState> {
   }
 }
 
-final usersProvider = StateNotifierProvider.autoDispose<UsersNotifier, UsersState>((ref) {
-  return UsersNotifier(ref);
-});
+final usersProvider =
+    StateNotifierProvider.autoDispose<UsersNotifier, UsersState>((ref) {
+      return UsersNotifier(ref);
+    });

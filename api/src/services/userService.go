@@ -10,7 +10,7 @@ import (
 )
 
 type UserService interface {
-	GetUsers() ([]models.User, error)
+	GetUsers(storeID uint) ([]models.User, error)
 	CreateUser(input dtos.CreateUserInput) (models.User, error)
 	UpdateUser(id string, input dtos.UpdateUserInput) (models.User, error)
 	DeleteUser(id string) error
@@ -22,9 +22,13 @@ func NewUserService() UserService {
 	return &userService{}
 }
 
-func (s *userService) GetUsers() ([]models.User, error) {
+func (s *userService) GetUsers(storeID uint) ([]models.User, error) {
 	var users []models.User
-	if err := config.DB.Select("id, username, role").Find(&users).Error; err != nil {
+	query := config.DB.Select("id, username, role, store_id").Preload("Store")
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.Find(&users).Error; err != nil {
 		return nil, err
 	}
 	return users, nil
@@ -40,6 +44,7 @@ func (s *userService) CreateUser(input dtos.CreateUserInput) (models.User, error
 		Username: input.Username,
 		Password: string(hashedPassword),
 		Role:     input.Role,
+		StoreID:  input.StoreID,
 	}
 
 	if err := config.DB.Create(&user).Error; err != nil {
@@ -61,6 +66,9 @@ func (s *userService) UpdateUser(id string, input dtos.UpdateUserInput) (models.
 	}
 	if input.Role != "" {
 		user.Role = input.Role
+	}
+	if input.StoreID != nil {
+		user.StoreID = input.StoreID
 	}
 	if input.Password != "" {
 		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)

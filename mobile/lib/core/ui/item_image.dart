@@ -28,7 +28,7 @@ class ItemImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? url = imageUrl?.trim();
-    
+
     if (url == null || url.isEmpty) {
       return errorWidget ?? _defaultPlaceholder();
     }

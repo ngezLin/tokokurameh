@@ -3,9 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/dio_client.dart';
 
-final logsProvider = FutureProvider.family.autoDispose<String, String>((ref, type) async {
+final logsProvider = FutureProvider.family.autoDispose<String, String>((
+  ref,
+  type,
+) async {
   final dio = ref.read(dioProvider);
-  final response = await dio.get('/health/logs', queryParameters: {'type': type});
+  final response = await dio.get(
+    '/health/logs',
+    queryParameters: {'type': type},
+  );
   return response.data['logs'] as String? ?? 'Tidak ada log ditemukan.';
 });
 
@@ -63,7 +69,9 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: logs));
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Log berhasil disalin ke clipboard!')),
+                  const SnackBar(
+                    content: Text('Log berhasil disalin ke clipboard!'),
+                  ),
                 );
               },
               tooltip: 'Salin Semua Log',
@@ -90,7 +98,9 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                     backgroundColor: const Color(0xFFF3F4F6),
                     labelStyle: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: _selectedLogType == 'api' ? const Color(0xFF00AA5B) : Colors.black87,
+                      color: _selectedLogType == 'api'
+                          ? const Color(0xFF00AA5B)
+                          : Colors.black87,
                     ),
                     onSelected: (val) {
                       if (val) {
@@ -112,7 +122,9 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                     backgroundColor: const Color(0xFFF3F4F6),
                     labelStyle: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: _selectedLogType == 'mysql' ? const Color(0xFF3B82F6) : Colors.black87,
+                      color: _selectedLogType == 'mysql'
+                          ? const Color(0xFF3B82F6)
+                          : Colors.black87,
                     ),
                     onSelected: (val) {
                       if (val) {
@@ -148,7 +160,10 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                         },
                       )
                     : null,
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 0,
+                  horizontal: 16,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
@@ -176,7 +191,11 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                 List<String> logLines = logs.split('\n');
                 if (_searchQuery.isNotEmpty) {
                   logLines = logLines
-                      .where((line) => line.toLowerCase().contains(_searchQuery.toLowerCase()))
+                      .where(
+                        (line) => line.toLowerCase().contains(
+                          _searchQuery.toLowerCase(),
+                        ),
+                      )
                       .toList();
                 }
 
@@ -196,7 +215,10 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                     Container(
                       width: double.infinity,
                       height: double.infinity,
-                      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: const Color(0xFF0F172A), // Dark slate
@@ -228,7 +250,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                         onPressed: _scrollToBottom,
                         child: const Icon(Icons.arrow_downward_rounded),
                       ),
-                    )
+                    ),
                   ],
                 );
               },
@@ -241,11 +263,18 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.error_outline_rounded, size: 64, color: Colors.red),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        size: 64,
+                        color: Colors.red,
+                      ),
                       const SizedBox(height: 16),
                       const Text(
                         'Gagal memuat log server',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(

@@ -15,13 +15,13 @@ import (
 )
 
 type TransactionService interface {
-	CreateTransaction(input dtos.CreateTransactionInput, userID *uint, clientIP string) (*models.Transaction, []string, error)
-	UpdateTransactionStatus(id string, input dtos.UpdateTransactionInput, userID *uint, clientIP string) (*models.Transaction, error)
-	GetTransactions(filter dtos.TransactionFilter) (*dtos.TransactionListResponse, error)
-	GetTransactionHistory(filter dtos.TransactionFilter) (*dtos.TransactionListResponse, error)
-	GetTransactionByID(id string) (*models.Transaction, error)
-	DeleteDraft(id string, userID *uint, clientIP string) error
-	RefundTransaction(id string, userID *uint, clientIP string) (*models.Transaction, error)
+	CreateTransaction(storeID uint, input dtos.CreateTransactionInput, userID *uint, clientIP string) (*models.Transaction, []string, error)
+	UpdateTransactionStatus(storeID uint, id string, input dtos.UpdateTransactionInput, userID *uint, clientIP string) (*models.Transaction, error)
+	GetTransactions(storeID uint, filter dtos.TransactionFilter) (*dtos.TransactionListResponse, error)
+	GetTransactionHistory(storeID uint, filter dtos.TransactionFilter) (*dtos.TransactionListResponse, error)
+	GetTransactionByID(storeID uint, id string) (*models.Transaction, error)
+	DeleteDraft(storeID uint, id string, userID *uint, clientIP string) error
+	RefundTransaction(storeID uint, id string, userID *uint, clientIP string) (*models.Transaction, error)
 }
 
 type transactionService struct{}
@@ -30,7 +30,7 @@ func NewTransactionService() TransactionService {
 	return &transactionService{}
 }
 
-func (s *transactionService) CreateTransaction(input dtos.CreateTransactionInput, userID *uint, clientIP string) (*models.Transaction, []string, error) {
+func (s *transactionService) CreateTransaction(storeID uint, input dtos.CreateTransactionInput, userID *uint, clientIP string) (*models.Transaction, []string, error) {
 	if len(input.Items) == 0 {
 		return nil, nil, errors.New("no items provided")
 	}
@@ -46,7 +46,11 @@ func (s *transactionService) CreateTransaction(input dtos.CreateTransactionInput
 	err := config.DB.Transaction(func(tx *gorm.DB) error {
 		// If updating an existing draft
 		if isUpdate && input.Status == "draft" {
-			if err := tx.Preload("Items").First(&transaction, *input.ID).Error; err != nil {
+			query := tx.Preload("Items")
+			if storeID > 0 {
+				query = query.Where("store_id = ?", storeID)
+			}
+			if err := query.First(&transaction, *input.ID).Error; err != nil {
 				return errors.New("transaction not found")
 			}
 
@@ -67,7 +71,11 @@ func (s *transactionService) CreateTransaction(input dtos.CreateTransactionInput
 
 		for _, i := range input.Items {
 			var item models.Item
-			if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&item, i.ItemID).Error; err != nil {
+			q := tx.Clauses(clause.Locking{Strength: "UPDATE"})
+			if storeID > 0 {
+				q = q.Where("store_id = ?", storeID)
+			}
+			if err := q.First(&item, i.ItemID).Error; err != nil {
 				return fmt.Errorf("item %d not found", i.ItemID)
 			}
 
@@ -105,6 +113,7 @@ func (s *transactionService) CreateTransaction(input dtos.CreateTransactionInput
 
 		if !isUpdate {
 			transaction = models.Transaction{
+				StoreID:         storeID,
 				Status:          input.Status,
 				Total:           finalTotal,
 				Discount:        discount,
@@ -154,7 +163,7 @@ func (s *transactionService) CreateTransaction(input dtos.CreateTransactionInput
 		// Inventory Ledger: Log Sales & Deduct Stock
 		if input.Status == "completed" {
 			var err error
-			localWarnings, err = deductStockForTransaction(tx, transaction.Items, transaction.ID, userID, "Sold in transaction")
+			localWarnings, err = deductStockForTransaction(tx, storeID, transaction.Items, transaction.ID, userID, "Sold in transaction")
 			if err != nil {
 				return err
 			}
@@ -193,11 +202,15 @@ func (s *transactionService) CreateTransaction(input dtos.CreateTransactionInput
 	return &transaction, warnings, nil
 }
 
-func (s *transactionService) UpdateTransactionStatus(id string, input dtos.UpdateTransactionInput, userID *uint, clientIP string) (*models.Transaction, error) {
+func (s *transactionService) UpdateTransactionStatus(storeID uint, id string, input dtos.UpdateTransactionInput, userID *uint, clientIP string) (*models.Transaction, error) {
 	var transaction models.Transaction
 
 	err := config.DB.Transaction(func(tx *gorm.DB) error {
-		if err := tx.Preload("Items.Item").First(&transaction, id).Error; err != nil {
+		query := tx.Preload("Items.Item")
+		if storeID > 0 {
+			query = query.Where("store_id = ?", storeID)
+		}
+		if err := query.First(&transaction, id).Error; err != nil {
 			return errors.New("transaction not found")
 		}
 
@@ -240,7 +253,7 @@ func (s *transactionService) UpdateTransactionStatus(id string, input dtos.Updat
 
 		if oldStatus == "draft" && transaction.Status == "completed" {
 			var err error
-			_, err = deductStockForTransaction(tx, transaction.Items, transaction.ID, userID, "Sold in transaction (Draft to Completed)")
+			_, err = deductStockForTransaction(tx, storeID, transaction.Items, transaction.ID, userID, "Sold in transaction (Draft to Completed)")
 			if err != nil {
 				return err
 			}
@@ -276,11 +289,14 @@ func (s *transactionService) UpdateTransactionStatus(id string, input dtos.Updat
 	return &transaction, nil
 }
 
-func (s *transactionService) GetTransactions(filter dtos.TransactionFilter) (*dtos.TransactionListResponse, error) {
+func (s *transactionService) GetTransactions(storeID uint, filter dtos.TransactionFilter) (*dtos.TransactionListResponse, error) {
 	var transactions []models.Transaction
 	var total int64
 
 	db := config.DB.Model(&models.Transaction{})
+	if storeID > 0 {
+		db = db.Where("store_id = ?", storeID)
+	}
 
 	if filter.Date != "" {
 		start, _ := time.ParseInLocation("2006-01-02", filter.Date, time.Local)
@@ -322,12 +338,15 @@ func (s *transactionService) GetTransactions(filter dtos.TransactionFilter) (*dt
 	}, nil
 }
 
-func (s *transactionService) GetTransactionHistory(filter dtos.TransactionFilter) (*dtos.TransactionListResponse, error) {
+func (s *transactionService) GetTransactionHistory(storeID uint, filter dtos.TransactionFilter) (*dtos.TransactionListResponse, error) {
 	var transactions []models.Transaction
 	var total int64
 
 	db := config.DB.Model(&models.Transaction{}).
 		Where("status IN ?", []string{"completed", "refunded"})
+	if storeID > 0 {
+		db = db.Where("store_id = ?", storeID)
+	}
 
 	if filter.StartDate != "" {
 		start, _ := time.ParseInLocation("2006-01-02", filter.StartDate, time.Local)
@@ -372,17 +391,25 @@ func (s *transactionService) GetTransactionHistory(filter dtos.TransactionFilter
 	}, nil
 }
 
-func (s *transactionService) GetTransactionByID(id string) (*models.Transaction, error) {
+func (s *transactionService) GetTransactionByID(storeID uint, id string) (*models.Transaction, error) {
 	var transaction models.Transaction
-	if err := config.DB.Preload("Items.Item").First(&transaction, id).Error; err != nil {
+	query := config.DB.Preload("Items.Item")
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&transaction, id).Error; err != nil {
 		return nil, errors.New("transaction not found")
 	}
 	return &transaction, nil
 }
 
-func (s *transactionService) DeleteDraft(id string, userID *uint, clientIP string) error {
+func (s *transactionService) DeleteDraft(storeID uint, id string, userID *uint, clientIP string) error {
 	var transaction models.Transaction
-	if err := config.DB.First(&transaction, id).Error; err != nil {
+	query := config.DB
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&transaction, id).Error; err != nil {
 		return errors.New("transaction not found")
 	}
 
@@ -411,11 +438,15 @@ func (s *transactionService) DeleteDraft(id string, userID *uint, clientIP strin
 	return nil
 }
 
-func (s *transactionService) RefundTransaction(id string, userID *uint, clientIP string) (*models.Transaction, error) {
+func (s *transactionService) RefundTransaction(storeID uint, id string, userID *uint, clientIP string) (*models.Transaction, error) {
 	var transaction models.Transaction
 
 	err := config.DB.Transaction(func(tx *gorm.DB) error {
-		if err := tx.Preload("Items.Item").First(&transaction, id).Error; err != nil {
+		query := tx.Preload("Items.Item")
+		if storeID > 0 {
+			query = query.Where("store_id = ?", storeID)
+		}
+		if err := query.First(&transaction, id).Error; err != nil {
 			return errors.New("transaction not found")
 		}
 
@@ -446,7 +477,7 @@ func (s *transactionService) RefundTransaction(id string, userID *uint, clientIP
 			ref := fmt.Sprintf("TX-%d (REFUND)", transaction.ID)
 			note := "Refunded transaction"
 
-			if err := invService.LogStockChange(tx, tItem.ItemID, change, "refund", ref, userID, note); err != nil {
+			if err := invService.LogStockChange(tx, storeID, tItem.ItemID, change, "refund", ref, userID, note); err != nil {
 				return err
 			}
 		}
@@ -470,13 +501,17 @@ func (s *transactionService) RefundTransaction(id string, userID *uint, clientIP
 }
 
 // Helper to deduct stock, log stock changes, and calculate stock warnings
-func deductStockForTransaction(tx *gorm.DB, items []models.TransactionItem, transactionID uint, userID *uint, note string) ([]string, error) {
+func deductStockForTransaction(tx *gorm.DB, storeID uint, items []models.TransactionItem, transactionID uint, userID *uint, note string) ([]string, error) {
 	var warnings []string
 	invService := NewInventoryService()
 
 	for _, tItem := range items {
 		var item models.Item
-		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&item, tItem.ItemID).Error; err != nil {
+		q := tx.Clauses(clause.Locking{Strength: "UPDATE"})
+		if storeID > 0 {
+			q = q.Where("store_id = ?", storeID)
+		}
+		if err := q.First(&item, tItem.ItemID).Error; err != nil {
 			return nil, err
 		}
 
@@ -502,7 +537,7 @@ func deductStockForTransaction(tx *gorm.DB, items []models.TransactionItem, tran
 
 		change := -tItem.Quantity
 		ref := fmt.Sprintf("TX-%d", transactionID)
-		if err := invService.LogStockChange(tx, tItem.ItemID, change, "sale", ref, userID, note); err != nil {
+		if err := invService.LogStockChange(tx, storeID, tItem.ItemID, change, "sale", ref, userID, note); err != nil {
 			return nil, err
 		}
 	}

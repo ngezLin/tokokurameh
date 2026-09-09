@@ -11,12 +11,19 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final statsAsync = ref.watch(dashboardStatsProvider);
     final upcomingBillsAsync = ref.watch(upcomingPOBillsProvider);
-    final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+    final currencyFormat = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    );
 
     return Scaffold(
       backgroundColor: const Color(0xFFF9FAFB),
       appBar: AppBar(
-        title: const Text('Dashboard Bisnis', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Dashboard Bisnis',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: Colors.white,
         foregroundColor: const Color(0xFF111827),
         elevation: 0,
@@ -59,7 +66,10 @@ class DashboardScreen extends ConsumerWidget {
                       title: 'Omzet Hari Ini',
                       value: currencyFormat.format(stats.todayOmzet),
                       icon: Icons.payments_outlined,
-                      colors: [const Color(0xFF00AA5B), const Color(0xFF00AA8B)],
+                      colors: [
+                        const Color(0xFF00AA5B),
+                        const Color(0xFF00AA8B),
+                      ],
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -68,7 +78,10 @@ class DashboardScreen extends ConsumerWidget {
                       title: 'Profit Hari Ini',
                       value: currencyFormat.format(stats.todayProfit),
                       icon: Icons.trending_up_rounded,
-                      colors: [const Color(0xFF2563EB), const Color(0xFF3B82F6)],
+                      colors: [
+                        const Color(0xFF2563EB),
+                        const Color(0xFF3B82F6),
+                      ],
                     ),
                   ),
                 ],
@@ -119,7 +132,8 @@ class DashboardScreen extends ConsumerWidget {
                       context: context,
                       icon: Icons.receipt_long_rounded,
                       title: 'Tagihan Jatuh Tempo (H-3)!',
-                      subtitle: '${bills.length} tagihan PO distributor mendekati jatuh tempo',
+                      subtitle:
+                          '${bills.length} tagihan PO distributor mendekati jatuh tempo',
                       onTap: () => context.go('/po-bills'),
                       bgColor: const Color(0xFFFFFBEB),
                       borderColor: const Color(0xFFFDE68A),
@@ -140,7 +154,8 @@ class DashboardScreen extends ConsumerWidget {
                   context: context,
                   icon: Icons.warning_amber_rounded,
                   title: 'Stok Menipis!',
-                  subtitle: '${stats.lowStock} item memiliki stok di bawah 5 pcs',
+                  subtitle:
+                      '${stats.lowStock} item memiliki stok di bawah 5 pcs',
                   onTap: () => context.go('/items'),
                 ),
                 const SizedBox(height: 24),
@@ -158,7 +173,7 @@ class DashboardScreen extends ConsumerWidget {
                       color: Colors.black.withValues(alpha: 0.02),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
-                    )
+                    ),
                   ],
                 ),
                 child: Column(
@@ -190,19 +205,25 @@ class DashboardScreen extends ConsumerWidget {
                       ...stats.topSellingItems.map((item) {
                         // Find max quantity to scale progress bar
                         final maxQty = stats.topSellingItems.first.quantity;
-                        final double percent = maxQty > 0 ? item.quantity / maxQty : 0;
+                        final double percent = maxQty > 0
+                            ? item.quantity / maxQty
+                            : 0;
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 16),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Expanded(
                                     child: Text(
                                       item.name,
-                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                      ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -224,7 +245,10 @@ class DashboardScreen extends ConsumerWidget {
                                   value: percent,
                                   minHeight: 8,
                                   backgroundColor: const Color(0xFFF3F4F6),
-                                  valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF00AA5B)),
+                                  valueColor:
+                                      const AlwaysStoppedAnimation<Color>(
+                                        Color(0xFF00AA5B),
+                                      ),
                                 ),
                               ),
                             ],
@@ -242,7 +266,11 @@ class DashboardScreen extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.error_outline_rounded, size: 48, color: Colors.red),
+              const Icon(
+                Icons.error_outline_rounded,
+                size: 48,
+                color: Colors.red,
+              ),
               const SizedBox(height: 12),
               Text('Gagal memuat dashboard: $e'),
               const SizedBox(height: 16),
@@ -278,7 +306,7 @@ class DashboardScreen extends ConsumerWidget {
             color: colors.first.withValues(alpha: 0.3),
             blurRadius: 10,
             offset: const Offset(0, 4),
-          )
+          ),
         ],
       ),
       child: Column(
@@ -288,7 +316,11 @@ class DashboardScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           Text(
             title,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 11, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.8),
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
@@ -323,7 +355,7 @@ class DashboardScreen extends ConsumerWidget {
             color: Colors.black.withValues(alpha: 0.01),
             blurRadius: 8,
             offset: const Offset(0, 2),
-          )
+          ),
         ],
       ),
       child: Column(
@@ -340,7 +372,11 @@ class DashboardScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           Text(
             title,
-            style: const TextStyle(color: Color(0xFF6B7280), fontSize: 11, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              color: Color(0xFF6B7280),
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
@@ -388,7 +424,11 @@ class DashboardScreen extends ConsumerWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(color: Color(0xFF6B7280), fontSize: 12, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    color: Color(0xFF6B7280),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -451,20 +491,25 @@ class DashboardScreen extends ConsumerWidget {
                     children: [
                       Text(
                         title,
-                        style: TextStyle(color: textColor, fontSize: 13, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: textColor,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style: TextStyle(
-                          color: subtitleColor,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: subtitleColor, fontSize: 12),
                       ),
                     ],
                   ),
                 ),
-                Icon(Icons.arrow_forward_ios_rounded, size: 14, color: iconColor),
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 14,
+                  color: iconColor,
+                ),
               ],
             ),
           ),

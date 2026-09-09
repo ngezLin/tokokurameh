@@ -13,12 +13,12 @@ import (
 )
 
 type POBillService interface {
-	CreatePOBill(input dtos.CreatePOBillInput) (*models.POBill, error)
-	GetPOBills(filter dtos.POBillFilter) (*dtos.POBillListResponse, error)
-	GetPOBillByID(id uint) (*models.POBill, error)
-	UpdatePOBill(id uint, input dtos.UpdatePOBillInput) (*models.POBill, error)
-	MarkAsPaid(id uint) (*models.POBill, error)
-	DeletePOBill(id uint) error
+	CreatePOBill(storeID uint, input dtos.CreatePOBillInput) (*models.POBill, error)
+	GetPOBills(storeID uint, filter dtos.POBillFilter) (*dtos.POBillListResponse, error)
+	GetPOBillByID(storeID uint, id uint) (*models.POBill, error)
+	UpdatePOBill(storeID uint, id uint, input dtos.UpdatePOBillInput) (*models.POBill, error)
+	MarkAsPaid(storeID uint, id uint) (*models.POBill, error)
+	DeletePOBill(storeID uint, id uint) error
 }
 
 type poBillService struct{}
@@ -27,7 +27,7 @@ func NewPOBillService() POBillService {
 	return &poBillService{}
 }
 
-func (s *poBillService) CreatePOBill(input dtos.CreatePOBillInput) (*models.POBill, error) {
+func (s *poBillService) CreatePOBill(storeID uint, input dtos.CreatePOBillInput) (*models.POBill, error) {
 	receivedDate, err := time.Parse("2006-01-02", input.ReceivedDate)
 	if err != nil {
 		return nil, errors.New("Format received_date harus YYYY-MM-DD")
@@ -48,6 +48,7 @@ func (s *poBillService) CreatePOBill(input dtos.CreatePOBillInput) (*models.POBi
 		}
 
 		bill = models.POBill{
+			StoreID:       storeID,
 			InvoiceNumber: invoiceNum,
 			VendorName:    input.VendorName,
 			Amount:        input.Amount,
@@ -79,7 +80,7 @@ func (s *poBillService) CreatePOBill(input dtos.CreatePOBillInput) (*models.POBi
 	return &bill, nil
 }
 
-func (s *poBillService) GetPOBills(filter dtos.POBillFilter) (*dtos.POBillListResponse, error) {
+func (s *poBillService) GetPOBills(storeID uint, filter dtos.POBillFilter) (*dtos.POBillListResponse, error) {
 	if filter.Page < 1 {
 		filter.Page = 1
 	}
@@ -96,6 +97,9 @@ func (s *poBillService) GetPOBills(filter dtos.POBillFilter) (*dtos.POBillListRe
 	var total int64
 
 	query := config.DB.Model(&models.POBill{})
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
 
 	if filter.Status != "" {
 		query = query.Where("status = ?", filter.Status)
@@ -136,17 +140,25 @@ func (s *poBillService) GetPOBills(filter dtos.POBillFilter) (*dtos.POBillListRe
 	}, nil
 }
 
-func (s *poBillService) GetPOBillByID(id uint) (*models.POBill, error) {
+func (s *poBillService) GetPOBillByID(storeID uint, id uint) (*models.POBill, error) {
 	var bill models.POBill
-	if err := config.DB.First(&bill, id).Error; err != nil {
+	query := config.DB
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&bill, id).Error; err != nil {
 		return nil, errors.New("Tagihan PO tidak ditemukan")
 	}
 	return &bill, nil
 }
 
-func (s *poBillService) UpdatePOBill(id uint, input dtos.UpdatePOBillInput) (*models.POBill, error) {
+func (s *poBillService) UpdatePOBill(storeID uint, id uint, input dtos.UpdatePOBillInput) (*models.POBill, error) {
 	var bill models.POBill
-	if err := config.DB.First(&bill, id).Error; err != nil {
+	query := config.DB
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&bill, id).Error; err != nil {
 		return nil, errors.New("Tagihan PO tidak ditemukan")
 	}
 
@@ -196,9 +208,13 @@ func (s *poBillService) UpdatePOBill(id uint, input dtos.UpdatePOBillInput) (*mo
 	return &bill, nil
 }
 
-func (s *poBillService) MarkAsPaid(id uint) (*models.POBill, error) {
+func (s *poBillService) MarkAsPaid(storeID uint, id uint) (*models.POBill, error) {
 	var bill models.POBill
-	if err := config.DB.First(&bill, id).Error; err != nil {
+	query := config.DB
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&bill, id).Error; err != nil {
 		return nil, errors.New("Tagihan PO tidak ditemukan")
 	}
 
@@ -217,9 +233,13 @@ func (s *poBillService) MarkAsPaid(id uint) (*models.POBill, error) {
 	return &bill, nil
 }
 
-func (s *poBillService) DeletePOBill(id uint) error {
+func (s *poBillService) DeletePOBill(storeID uint, id uint) error {
 	var bill models.POBill
-	if err := config.DB.First(&bill, id).Error; err != nil {
+	query := config.DB
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&bill, id).Error; err != nil {
 		return errors.New("Tagihan PO tidak ditemukan")
 	}
 

@@ -8,7 +8,7 @@ import (
 )
 
 type DashboardService interface {
-	GetDashboardStats() (*dtos.DashboardStats, error)
+	GetDashboardStats(storeID uint) (*dtos.DashboardStats, error)
 }
 
 type dashboardService struct{}
@@ -17,7 +17,7 @@ func NewDashboardService() DashboardService {
 	return &dashboardService{}
 }
 
-func (s *dashboardService) GetDashboardStats() (*dtos.DashboardStats, error) {
+func (s *dashboardService) GetDashboardStats(storeID uint) (*dtos.DashboardStats, error) {
 	var todayProfit float64
 	var monthlyProfit float64
 	var todayOmzet float64
@@ -38,15 +38,20 @@ func (s *dashboardService) GetDashboardStats() (*dtos.DashboardStats, error) {
 		Profit float64
 		Omzet  float64
 	}
-	if err := config.DB.Model(&models.TransactionItem{}).
+	queryToday := config.DB.Model(&models.TransactionItem{}).
 		Select(
-			"COALESCE(SUM(transaction_items.quantity * (transaction_items.price - items.buy_price)), 0) AS profit, "+
+			"COALESCE(SUM(transaction_items.quantity * (transaction_items.price - items.buy_price)), 0) AS profit, " +
 				"COALESCE(SUM(transaction_items.quantity * transaction_items.price), 0) AS omzet",
 		).
 		Joins("JOIN transactions ON transactions.id = transaction_items.transaction_id").
 		Joins("JOIN items ON items.id = transaction_items.item_id").
-		Where("transactions.status = ? AND transactions.created_at >= ? AND transactions.created_at < ? AND transactions.deleted_at IS NULL", "completed", todayStart, todayEnd).
-		Scan(&todayResult).Error; err != nil {
+		Where("transactions.status = ? AND transactions.created_at >= ? AND transactions.created_at < ? AND transactions.deleted_at IS NULL", "completed", todayStart, todayEnd)
+	
+	if storeID > 0 {
+		queryToday = queryToday.Where("transactions.store_id = ?", storeID)
+	}
+
+	if err := queryToday.Scan(&todayResult).Error; err != nil {
 		return nil, err
 	}
 	todayProfit = todayResult.Profit
@@ -57,38 +62,58 @@ func (s *dashboardService) GetDashboardStats() (*dtos.DashboardStats, error) {
 		Profit float64
 		Omzet  float64
 	}
-	if err := config.DB.Model(&models.TransactionItem{}).
+	queryMonthly := config.DB.Model(&models.TransactionItem{}).
 		Select(
-			"COALESCE(SUM(transaction_items.quantity * (transaction_items.price - items.buy_price)), 0) AS profit, "+
+			"COALESCE(SUM(transaction_items.quantity * (transaction_items.price - items.buy_price)), 0) AS profit, " +
 				"COALESCE(SUM(transaction_items.quantity * transaction_items.price), 0) AS omzet",
 		).
 		Joins("JOIN transactions ON transactions.id = transaction_items.transaction_id").
 		Joins("JOIN items ON items.id = transaction_items.item_id").
-		Where("transactions.status = ? AND transactions.created_at >= ? AND transactions.created_at < ? AND transactions.deleted_at IS NULL", "completed", monthStart, monthEnd).
-		Scan(&monthlyResult).Error; err != nil {
+		Where("transactions.status = ? AND transactions.created_at >= ? AND transactions.created_at < ? AND transactions.deleted_at IS NULL", "completed", monthStart, monthEnd)
+	
+	if storeID > 0 {
+		queryMonthly = queryMonthly.Where("transactions.store_id = ?", storeID)
+	}
+
+	if err := queryMonthly.Scan(&monthlyResult).Error; err != nil {
 		return nil, err
 	}
 	monthlyProfit = monthlyResult.Profit
 	monthlyOmzet = monthlyResult.Omzet
 
 	// Count today's transactions
-	if err := config.DB.Model(&models.Transaction{}).
-		Where("status = ? AND created_at >= ? AND created_at < ?", "completed", todayStart, todayEnd).
-		Count(&todayTransactions).Error; err != nil {
+	queryTodayTrans := config.DB.Model(&models.Transaction{}).
+		Where("status = ? AND created_at >= ? AND created_at < ?", "completed", todayStart, todayEnd)
+	
+	if storeID > 0 {
+		queryTodayTrans = queryTodayTrans.Where("store_id = ?", storeID)
+	}
+
+	if err := queryTodayTrans.Count(&todayTransactions).Error; err != nil {
 		return nil, err
 	}
 
 	// Count low stock items (<5)
-	if err := config.DB.Model(&models.Item{}).Where("stock < ?", 5).Count(&lowStock).Error; err != nil {
+	queryLowStock := config.DB.Model(&models.Item{}).Where("stock < ?", 5)
+	if storeID > 0 {
+		queryLowStock = queryLowStock.Where("store_id = ?", storeID)
+	}
+	if err := queryLowStock.Count(&lowStock).Error; err != nil {
 		return nil, err
 	}
 
 	// Get top selling items (top 5) using JOIN to fetch names directly in a single query
-	if err := config.DB.Model(&models.TransactionItem{}).
+	queryTopItems := config.DB.Model(&models.TransactionItem{}).
 		Select("transaction_items.item_id, items.name, SUM(transaction_items.quantity) as quantity").
 		Joins("JOIN transactions ON transactions.id = transaction_items.transaction_id").
 		Joins("JOIN items ON items.id = transaction_items.item_id").
-		Where("transactions.status = ? AND transactions.deleted_at IS NULL", "completed").
+		Where("transactions.status = ? AND transactions.deleted_at IS NULL", "completed")
+	
+	if storeID > 0 {
+		queryTopItems = queryTopItems.Where("transactions.store_id = ?", storeID)
+	}
+
+	if err := queryTopItems.
 		Group("transaction_items.item_id, items.name").
 		Order("quantity desc").
 		Limit(5).
