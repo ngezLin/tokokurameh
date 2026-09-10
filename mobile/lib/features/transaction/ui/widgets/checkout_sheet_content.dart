@@ -75,7 +75,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  'Metode Pembayaran',
+                  'Payment Method',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
@@ -115,7 +115,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
             TextField(
               controller: _noteController,
               decoration: const InputDecoration(
-                labelText: 'Catatan Transaksi (Opsional)',
+                labelText: 'Transaction Note (Optional)',
                 prefixIcon: Icon(Icons.notes),
               ),
               onChanged: (val) {
@@ -127,7 +127,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
             TextField(
               controller: _discountController,
               decoration: const InputDecoration(
-                labelText: 'Diskon Tambahan (Rp)',
+                labelText: 'Additional Discount (Rp)',
                 prefixIcon: Icon(Icons.discount_outlined),
               ),
               keyboardType: TextInputType.number,
@@ -152,7 +152,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                 controller: _paymentAmountController,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
-                  labelText: 'Jumlah Uang Diterima',
+                  labelText: 'Cash Received',
                   prefixText: 'Rp ',
                   border: OutlineInputBorder(),
                 ),
@@ -177,7 +177,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                         _paymentAmountController.text = state.finalTotal
                             .toStringAsFixed(0);
                       },
-                      child: const Text('Pas'),
+                      child: const Text('Exact'),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -192,7 +192,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                             .setPaymentAmount(50000);
                         _paymentAmountController.text = '50000';
                       },
-                      child: const Text('50rb'),
+                      child: const Text('50k'),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -207,7 +207,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                             .setPaymentAmount(100000);
                         _paymentAmountController.text = '100000';
                       },
-                      child: const Text('100rb'),
+                      child: const Text('100k'),
                     ),
                   ),
                 ],
@@ -218,7 +218,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Total Belanja'),
+                const Text('Total Purchase'),
                 Text(
                   currencyFormat.format(state.finalTotal),
                   style: const TextStyle(fontWeight: FontWeight.bold),
@@ -230,7 +230,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Kembalian'),
+                  const Text('Change'),
                   Text(
                     currencyFormat.format(state.change),
                     style: TextStyle(
@@ -277,7 +277,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                       } else if (context.mounted) {
                         showTopSnackBar(
                           context,
-                          result.errorMessage ?? 'Gagal checkout transaksi.',
+                          result.errorMessage ?? 'Checkout failed.',
                           backgroundColor: Colors.red[700],
                         );
                       }
@@ -290,7 +290,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
               child: state.isSubmitting
                   ? const CircularProgressIndicator(color: Colors.white)
                   : const Text(
-                      'KONFIRMASI BAYAR',
+                      'CONFIRM PAYMENT',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -321,7 +321,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                   Icon(Icons.lock_open, color: Color(0xFF00AA5B)),
                   SizedBox(width: 8),
                   Text(
-                    'Buka Shift Kasir',
+                    'Open Cashier Shift',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -333,7 +333,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Laci kas belum terbuka. Masukkan jumlah modal awal di laci kas untuk memulai shift.',
+                      'Cash drawer is closed. Enter the initial cash float in drawer to start shift.',
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
@@ -341,7 +341,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                       keyboardType: TextInputType.number,
                       autofocus: true,
                       decoration: InputDecoration(
-                        labelText: 'Modal Awal (Rupiah)',
+                        labelText: 'Initial Cash (Rupiah)',
                         prefixText: 'Rp ',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -349,13 +349,13 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                       ),
                       validator: (val) {
                         if (val == null || val.isEmpty) {
-                          return 'Harap masukkan modal awal';
+                          return 'Please enter initial cash';
                         }
                         if (double.tryParse(val) == null) {
-                          return 'Harus berupa angka';
+                          return 'Must be a number';
                         }
                         if (double.parse(val) < 0) {
-                          return 'Tidak boleh kurang dari 0';
+                          return 'Cannot be less than 0';
                         }
                         return null;
                       },
@@ -368,7 +368,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                   onPressed: isSubmitting
                       ? null
                       : () => Navigator.pop(dialogContext),
-                  child: const Text('Batal'),
+                  child: const Text('Cancel'),
                 ),
                 ElevatedButton(
                   onPressed: isSubmitting
@@ -389,7 +389,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                             ); // Close open session dialog
                             showTopSnackBar(
                               sheetContext,
-                              'Shift Kasir Berhasil Dibuka!',
+                              'Cashier Shift Opened Successfully!',
                             );
 
                             // Re-trigger checkout since they successfully opened the session!
@@ -409,14 +409,14 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                               showTopSnackBar(
                                 sheetContext,
                                 result.errorMessage ??
-                                    'Gagal checkout transaksi.',
+                                    'Checkout failed.',
                                 backgroundColor: Colors.red[700],
                               );
                             }
                           } else if (statefulContext.mounted) {
                             final err =
                                 ref.read(cashSessionProvider).error ??
-                                'Gagal membuka shift.';
+                                'Failed to open shift.';
                             showTopSnackBar(
                               statefulContext,
                               err,
@@ -430,7 +430,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Buka Shift'),
+                      : const Text('Open Shift'),
                 ),
               ],
             );
@@ -464,20 +464,20 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
             final isConnected =
                 printer.status == PrinterStatus.connected &&
                 printer.connectedPrinter != null;
-            String statusText = 'Terputus';
+            String statusText = 'Disconnected';
             Color? statusBg = Colors.grey[100];
             Color? statusColor = Colors.grey[700];
 
             if (printer.status == PrinterStatus.connected) {
-              statusText = 'Terhubung';
+              statusText = 'Connected';
               statusBg = Colors.green[50];
               statusColor = Colors.green[700];
             } else if (printer.status == PrinterStatus.connecting) {
-              statusText = 'Menghubungkan';
+              statusText = 'Connecting';
               statusBg = Colors.blue[50];
               statusColor = Colors.blue[700];
             } else if (printer.status == PrinterStatus.printing) {
-              statusText = 'Mencetak';
+              statusText = 'Printing';
               statusBg = Colors.purple[50];
               statusColor = Colors.purple[700];
             } else if (printer.status == PrinterStatus.error) {
@@ -499,7 +499,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                   ),
                   SizedBox(width: 8),
                   Text(
-                    'Transaksi Berhasil',
+                    'Transaction Successful',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -508,14 +508,14 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Transaksi berhasil disimpan.'),
+                  const Text('Transaction saved successfully.'),
                   const SizedBox(height: 16),
                   const Divider(),
                   const SizedBox(height: 8),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Total Belanja:'),
+                      const Text('Total Purchase:'),
                       Text(
                         currencyFormat.format(total),
                         style: const TextStyle(fontWeight: FontWeight.bold),
@@ -527,7 +527,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Uang Diterima:'),
+                        const Text('Cash Received:'),
                         Text(currencyFormat.format(payment)),
                       ],
                     ),
@@ -535,7 +535,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Kembalian:'),
+                        const Text('Change:'),
                         Text(
                           currencyFormat.format(change),
                           style: const TextStyle(
@@ -571,7 +571,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                'Printer Transaksi:',
+                                'Transaction Printer:',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: Colors.grey,
@@ -580,7 +580,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                               Text(
                                 printer.connectedPrinter?.name ??
                                     printer.receiptPrinter?.name ??
-                                    'Belum Terhubung',
+                                    'Not Connected',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -624,7 +624,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                           ),
                         ),
                         icon: const Icon(Icons.share, size: 18),
-                        label: const Text('Bagikan'),
+                        label: const Text('Share'),
                         onPressed: () async {
                           await ref
                               .read(printerServiceProvider)
@@ -644,7 +644,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                           ),
                         ),
                         icon: const Icon(Icons.print, size: 18),
-                        label: const Text('Cetak'),
+                        label: const Text('Print'),
                         onPressed: () async {
                           final printer = ref.read(printerServiceProvider);
                           if (printer.connectedPrinter != null ||
@@ -654,8 +654,8 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                               showTopSnackBar(
                                 dialogContext,
                                 success
-                                    ? 'Struk berhasil dicetak!'
-                                    : 'Gagal mencetak: ${printer.lastError}',
+                                    ? 'Receipt printed successfully!'
+                                    : 'Failed to print: ${printer.lastError}',
                                 backgroundColor: success
                                     ? null
                                     : Colors.red[700],
@@ -664,7 +664,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                           } else {
                             showTopSnackBar(
                               dialogContext,
-                              '⚠️ Printer belum terhubung! Silakan hubungkan printer di menu Transaksi.',
+                              '⚠️ Printer is not connected! Please connect a printer from the Transaction menu.',
                               backgroundColor: Colors.amber[800],
                             );
                           }
@@ -684,7 +684,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                       Navigator.pop(dialogContext); // Close dialog
                     },
                     child: const Text(
-                      'Tutup / Transaksi Baru',
+                      'Close / New Transaction',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),

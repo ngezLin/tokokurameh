@@ -5,6 +5,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../../../services/printer/printer_service.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/notification_helper.dart';
+import '../../../core/app_info.dart';
 import 'package:intl/intl.dart';
 import '../../cash_session/providers/cash_session_provider.dart';
 import '../../cash_session/ui/close_session_sheet.dart';
@@ -24,7 +25,7 @@ class AkunScreen extends ConsumerWidget {
     final printer = ref.watch(printerServiceProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Akun')),
+      appBar: AppBar(title: const Text('Account')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -91,14 +92,14 @@ class AkunScreen extends ConsumerWidget {
           const SizedBox(height: 24),
 
           // ─── Printer Section ────────────────────
-          _SectionHeader(title: 'Printer'),
+          const _SectionHeader(title: 'Printer'),
           const SizedBox(height: 8),
           _SettingsTile(
             icon: Icons.print_outlined,
-            title: 'Printer Thermal',
+            title: 'Thermal Printer',
             subtitle: printer.isConnected
-                ? 'Terhubung: ${printer.connectedPrinter?.name}'
-                : 'Belum terhubung',
+                ? 'Connected: ${printer.connectedPrinter?.name}'
+                : 'Not connected',
             trailing: Icon(
               printer.isConnected ? Icons.check_circle : Icons.circle_outlined,
               color: printer.isConnected
@@ -111,8 +112,8 @@ class AkunScreen extends ConsumerWidget {
           ),
           _SettingsTile(
             icon: Icons.receipt_long_outlined,
-            title: 'Format Struk',
-            subtitle: 'Kustomisasi layout, lebar kertas, & header/footer',
+            title: 'Receipt Format',
+            subtitle: 'Customize layout, paper width, & header/footer',
             onTap: () {
               _showReceiptFormatDialog(context, ref);
             },
@@ -120,8 +121,8 @@ class AkunScreen extends ConsumerWidget {
 
           const SizedBox(height: 24),
 
-          // ─── Shift Kasir Section ────────────────
-          _SectionHeader(title: 'Shift Kasir'),
+          // ─── Cashier Shift Section ──────────────
+          const _SectionHeader(title: 'Cashier Shift'),
           const SizedBox(height: 8),
           Consumer(
             builder: (context, ref, _) {
@@ -131,10 +132,10 @@ class AkunScreen extends ConsumerWidget {
                 children: [
                   _SettingsTile(
                     icon: Icons.point_of_sale_outlined,
-                    title: 'Wajibkan Shift Kasir',
+                    title: 'Require Cashier Shift',
                     subtitle: isEnabled
-                        ? 'Wajib buka shift modal awal sebelum transaksi tunai'
-                        : 'Dinonaktifkan: Langsung transaksi tanpa buka shift',
+                        ? 'Opening shift with starting cash required for cash sales'
+                        : 'Disabled: Direct transaction without opening shift',
                     trailing: Switch(
                       value: isEnabled,
                       activeColor: const Color(0xFF00AA5B),
@@ -154,8 +155,8 @@ class AkunScreen extends ConsumerWidget {
                     _buildShiftTile(context, ref),
                     _SettingsTile(
                       icon: Icons.history_outlined,
-                      title: 'Riwayat Laci Kas',
-                      subtitle: 'Lihat rekonsiliasi kas dan selisih shift',
+                      title: 'Cash Drawer History',
+                      subtitle: 'View cash reconciliation and shift variance',
                       onTap: () {
                         _showCashSessionHistoryDialog(context, ref);
                       },
@@ -167,15 +168,15 @@ class AkunScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
 
-          // ─── Absensi Section ───────────────────
-          _SectionHeader(title: 'Absensi'),
+          // ─── Attendance Section ─────────────────
+          const _SectionHeader(title: 'Attendance'),
           const SizedBox(height: 8),
           _buildAttendanceTile(context, ref),
           if (auth.role == 'owner' || auth.role == 'admin') ...[
             _SettingsTile(
               icon: Icons.assignment_outlined,
-              title: 'Riwayat Absensi Karyawan',
-              subtitle: 'Lihat daftar absensi harian staf',
+              title: 'Staff Attendance History',
+              subtitle: 'View daily attendance records of staff',
               onTap: () {
                 _showAttendanceHistoryDialog(context, ref);
               },
@@ -183,22 +184,22 @@ class AkunScreen extends ConsumerWidget {
           ],
           const SizedBox(height: 24),
 
-          // ─── Toko Section (Owner & Admin) ───────
+          // ─── Store Section (Owner & Admin) ──────
           if (auth.role == 'owner' || auth.role == 'admin') ...[
-            _SectionHeader(title: 'Toko'),
+            const _SectionHeader(title: 'Store'),
             const SizedBox(height: 8),
             _SettingsTile(
               icon: Icons.storefront_outlined,
-              title: 'Informasi Toko',
-              subtitle: 'Nama, alamat, dan nomor telepon toko',
+              title: 'Store Information',
+              subtitle: 'Store name, address, and phone number',
               onTap: () {
                 _showStoreInfoDialog(context, ref);
               },
             ),
             _SettingsTile(
               icon: Icons.receipt_long_outlined,
-              title: 'Tagihan Pembelian (PO)',
-              subtitle: 'Kelola tagihan PO, tempo, dan foto nota',
+              title: 'Purchase Bills (PO)',
+              subtitle: 'Manage supplier bills, due dates, and receipts',
               onTap: () {
                 context.push('/po-bills');
               },
@@ -206,8 +207,8 @@ class AkunScreen extends ConsumerWidget {
             if (auth.role == 'owner')
               _SettingsTile(
                 icon: Icons.people_outline,
-                title: 'Manajemen Pengguna',
-                subtitle: 'Lihat daftar pengguna & role',
+                title: 'User Management',
+                subtitle: 'View user list & roles',
                 onTap: () {
                   context.push('/users');
                 },
@@ -215,8 +216,8 @@ class AkunScreen extends ConsumerWidget {
             if (auth.role == 'owner')
               _SettingsTile(
                 icon: Icons.receipt_long_outlined,
-                title: 'Riwayat Inventori Toko',
-                subtitle: 'Pantau mutasi stok inventori toko',
+                title: 'Store Inventory History',
+                subtitle: 'Monitor store inventory stock movements',
                 onTap: () {
                   _showStoreLogsDialog(context, ref);
                 },
@@ -226,20 +227,20 @@ class AkunScreen extends ConsumerWidget {
 
           // ─── Developer Tools Section ────────────
           if (auth.role == 'dev') ...[
-            _SectionHeader(title: 'Developer Tools'),
+            const _SectionHeader(title: 'Developer Tools'),
             const SizedBox(height: 8),
             _SettingsTile(
               icon: Icons.people_outline,
-              title: 'Manajemen Pengguna',
-              subtitle: 'Buat, ubah, atau hapus pengguna',
+              title: 'User Management',
+              subtitle: 'Create, edit, or delete users',
               onTap: () {
                 context.push('/users');
               },
             ),
             _SettingsTile(
               icon: Icons.monitor_heart_outlined,
-              title: 'Sistem & Health Check',
-              subtitle: 'Status server dan database backend',
+              title: 'System & Health Check',
+              subtitle: 'Server status and backend database',
               onTap: () {
                 context.push('/health');
               },
@@ -247,25 +248,25 @@ class AkunScreen extends ConsumerWidget {
             const SizedBox(height: 24),
           ],
 
-          // ─── Aplikasi Section ───────────────────
-          _SectionHeader(title: 'Aplikasi'),
+          // ─── App Section ────────────────────────
+          const _SectionHeader(title: 'App'),
           const SizedBox(height: 8),
           _SettingsTile(
             icon: Icons.info_outline,
-            title: 'Tentang Aplikasi',
-            subtitle: 'KlampisDepo POS v1.0.0',
+            title: 'About App',
+            subtitle: AppInfo.fullVersionString,
             onTap: () {
               showAboutDialog(
                 context: context,
                 applicationName: 'KlampisDepo POS',
-                applicationVersion: '1.0.0',
+                applicationVersion: '${AppInfo.version}\nLast update: ${AppInfo.lastUpdate}',
                 applicationIcon: const Icon(
                   Icons.storefront_rounded,
                   size: 48,
                   color: Color(0xFF00AA5B),
                 ),
                 children: [
-                  const Text('Aplikasi Point of Sale untuk KlampisDepo.'),
+                  const Text('Point of Sale app for KlampisDepo.'),
                 ],
               );
             },
@@ -294,28 +295,28 @@ class AkunScreen extends ConsumerWidget {
               ),
               icon: const Icon(Icons.logout),
               label: const Text(
-                'Keluar',
+                'Log Out',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               onPressed: () async {
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: const Text('Keluar?'),
+                    title: const Text('Log Out?'),
                     content: const Text(
-                      'Apakah Anda yakin ingin keluar dari akun ini?',
+                      'Are you sure you want to log out of this account?',
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
-                        child: const Text('Batal'),
+                        child: const Text('Cancel'),
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(context, true),
                         style: TextButton.styleFrom(
                           foregroundColor: Colors.red,
                         ),
-                        child: const Text('Keluar'),
+                        child: const Text('Log Out'),
                       ),
                     ],
                   ),

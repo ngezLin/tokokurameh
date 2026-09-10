@@ -55,7 +55,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Riwayat Transaksi'),
+        title: const Text('Transaction History'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -86,7 +86,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             child: Row(
               children: [
                 Text(
-                  'Tanggal: ${DateFormat('dd MMMM yyyy', 'id_ID').format(_selectedDate)}',
+                  'Date: ${DateFormat('dd MMMM yyyy').format(_selectedDate)}',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ],
@@ -107,7 +107,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       children: const [
                         SizedBox(height: 100),
                         Center(
-                          child: Text('Tidak ada transaksi di tanggal ini.'),
+                          child: Text('No transactions on this date.'),
                         ),
                       ],
                     )
@@ -356,7 +356,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Transaksi #$id',
+                'Transaction #$id',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               IconButton(
@@ -372,7 +372,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Waktu: $formattedDate'),
+                  Text('Time: $formattedDate'),
                   const SizedBox(height: 4),
                   Row(
                     children: [
@@ -403,7 +403,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                   ),
                   const Divider(height: 24),
                   const Text(
-                    'DAFTAR ITEM',
+                    'ITEM LIST',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
@@ -462,7 +462,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'Diskon',
+                          'Discount',
                           style: TextStyle(color: Colors.red),
                         ),
                         Text(
@@ -494,21 +494,21 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                     ],
                   ),
                   const Divider(height: 24),
-                  Text('Metode Pembayaran: ${paymentType.toUpperCase()}'),
+                  Text('Payment Method: ${paymentType.toUpperCase()}'),
                   if (paymentAmount != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'Uang Diterima: ${currencyFormat.format(paymentAmount)}',
+                      'Cash Received: ${currencyFormat.format(paymentAmount)}',
                     ),
                   ],
                   if (change != null && change > 0) ...[
                     const SizedBox(height: 4),
-                    Text('Kembalian: ${currencyFormat.format(change)}'),
+                    Text('Change: ${currencyFormat.format(change)}'),
                   ],
                   if (note != null && note.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Text(
-                      'Catatan: $note',
+                      'Notes: $note',
                       style: const TextStyle(
                         fontStyle: FontStyle.italic,
                         color: Colors.grey,
@@ -525,7 +525,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                           foregroundColor: Colors.white,
                         ),
                         icon: const Icon(Icons.print),
-                        label: const Text('CETAK STRUK (REPRINT)'),
+                        label: const Text('PRINT RECEIPT (REPRINT)'),
                         onPressed: () async {
                           final printer = ref.read(printerServiceProvider);
                           if (printer.connectedPrinter != null ||
@@ -535,8 +535,8 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                               showTopSnackBar(
                                 context,
                                 success
-                                    ? 'Struk berhasil dicetak!'
-                                    : 'Gagal mencetak: ${printer.lastError}',
+                                    ? 'Receipt printed successfully!'
+                                    : 'Failed to print: ${printer.lastError}',
                                 backgroundColor: success
                                     ? null
                                     : Colors.red[700],
@@ -545,7 +545,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                           } else {
                             showTopSnackBar(
                               context,
-                              '⚠️ Printer belum terhubung! Silakan hubungkan printer di menu Transaksi.',
+                              '⚠️ Printer is not connected! Please connect a printer from the Transaction menu.',
                               backgroundColor: Colors.amber[800],
                             );
                           }
@@ -557,7 +557,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                       width: double.infinity,
                       child: OutlinedButton.icon(
                         icon: const Icon(Icons.share),
-                        label: const Text('BAGIKAN STRUK (DIGITAL)'),
+                        label: const Text('SHARE RECEIPT (DIGITAL)'),
                         onPressed: () async {
                           try {
                             final ctx = receiptKey.currentContext;
@@ -593,7 +593,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                             await SharePlus.instance.share(
                               ShareParams(
                                 files: [XFile(file.path)],
-                                subject: 'Struk Belanja #$id',
+                                subject: 'Receipt #$id',
                               ),
                             );
                           } catch (e) {
@@ -616,20 +616,20 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                           foregroundColor: Colors.white,
                         ),
                         icon: const Icon(Icons.undo),
-                        label: const Text('REFUND TRANSAKSI'),
+                        label: const Text('REFUND TRANSACTION'),
                         onPressed: () async {
                           final confirm = await showDialog<bool>(
                             context: context,
                             builder: (context) => AlertDialog(
-                              title: const Text('Refund Transaksi?'),
+                              title: const Text('Refund Transaction?'),
                               content: const Text(
-                                'Apakah Anda yakin ingin melakukan refund transaksi ini? Aksi ini akan mengembalikan stok item dan tidak dapat dibatalkan.',
+                                'Are you sure you want to refund this transaction? This will return items to stock and cannot be undone.',
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () =>
                                       Navigator.pop(context, false),
-                                  child: const Text('Batal'),
+                                  child: const Text('Cancel'),
                                 ),
                                 TextButton(
                                   onPressed: () => Navigator.pop(context, true),
@@ -651,7 +651,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                                 Navigator.pop(context); // Close receipt dialog
                                 showTopSnackBar(
                                   context,
-                                  'Transaksi berhasil di-refund!',
+                                  'Transaction refunded successfully!',
                                 );
                                 // Refresh history list
                                 ref.invalidate(paginatedHistoryProvider);
@@ -660,7 +660,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                               if (context.mounted) {
                                 showTopSnackBar(
                                   context,
-                                  'Gagal refund: $e',
+                                  'Failed to refund: $e',
                                   backgroundColor: Colors.red[700],
                                 );
                               }
@@ -735,7 +735,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      'Waktu: $formattedDate',
+                      'Time: $formattedDate',
                       style: const TextStyle(
                         fontSize: 11,
                         color: Colors.black,
@@ -743,7 +743,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      'No. Transaksi: #$id',
+                      'Transaction No: #$id',
                       style: const TextStyle(
                         fontSize: 11,
                         color: Colors.black,
@@ -759,7 +759,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                       ),
                     ),
                     const Text(
-                      'DAFTAR ITEM',
+                      'ITEMS',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 11,
@@ -844,7 +844,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text(
-                            'Diskon',
+                            'Discount',
                             style: TextStyle(
                               fontSize: 11,
                               color: Colors.black,
@@ -904,7 +904,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Bayar (${paymentType.toUpperCase()})',
+                          'Paid (${paymentType.toUpperCase()})',
                           style: const TextStyle(
                             fontSize: 11,
                             color: Colors.black,
@@ -927,7 +927,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text(
-                            'Kembalian',
+                            'Change',
                             style: TextStyle(
                               fontSize: 11,
                               color: Colors.black,
@@ -954,7 +954,7 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        'Catatan: $note',
+                        'Notes: $note',
                         style: const TextStyle(
                           fontSize: 11,
                           color: Colors.black,

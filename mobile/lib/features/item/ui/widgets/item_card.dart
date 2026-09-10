@@ -23,6 +23,8 @@ class ItemCard extends StatelessWidget {
       decimalDigits: 0,
     );
 
+    final hasBuyPrice = item.buyPrice != null && item.buyPrice! > 0;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
@@ -35,13 +37,72 @@ class ItemCard extends StatelessWidget {
             child: ItemImage(imageUrl: item.imageUrl, fit: BoxFit.cover),
           ),
         ),
-        title: Text(
-          item.name,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+        title: Row(
+          children: [
+            Expanded(
+              child: Text(
+                item.name,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (!hasBuyPrice)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.amber.shade100,
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: Colors.amber.shade700, width: 0.5),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      size: 12,
+                      color: Colors.amber.shade900,
+                    ),
+                    const SizedBox(width: 2),
+                    Text(
+                      'No Cost',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.amber.shade900,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ),
-        subtitle: Text(
-          'Stok: ${item.stock} • ${currencyFormat.format(item.price)}',
-          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 2),
+            Text(
+              'Stock: ${item.stock} • Sell: ${currencyFormat.format(item.price)}',
+              style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+            ),
+            if (hasBuyPrice)
+              Text(
+                'Cost: ${currencyFormat.format(item.buyPrice)}',
+                style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+              )
+            else
+              Text(
+                'Cost: Not set (Rp 0)',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Colors.amber.shade900,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+          ],
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,

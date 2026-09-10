@@ -21,7 +21,7 @@ class DashboardScreen extends ConsumerWidget {
       backgroundColor: const Color(0xFFF9FAFB),
       appBar: AppBar(
         title: const Text(
-          'Dashboard Bisnis',
+          'Business Dashboard',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
@@ -43,7 +43,7 @@ class DashboardScreen extends ConsumerWidget {
             children: [
               // ─── Welcome Header ───
               const Text(
-                'Performa Toko Hari Ini',
+                'Today\'s Store Performance',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
@@ -53,7 +53,7 @@ class DashboardScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Update terakhir: ${DateFormat('dd MMMM yyyy, HH:mm', 'id_ID').format(DateTime.now())}',
+                'Last updated: ${DateFormat('dd MMMM yyyy, HH:mm').format(DateTime.now())}',
                 style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
               ),
               const SizedBox(height: 20),
@@ -63,7 +63,7 @@ class DashboardScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: _buildGradientCard(
-                      title: 'Omzet Hari Ini',
+                      title: 'Today\'s Revenue',
                       value: currencyFormat.format(stats.todayOmzet),
                       icon: Icons.payments_outlined,
                       colors: [
@@ -75,7 +75,7 @@ class DashboardScreen extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildGradientCard(
-                      title: 'Profit Hari Ini',
+                      title: 'Today\'s Profit',
                       value: currencyFormat.format(stats.todayProfit),
                       icon: Icons.trending_up_rounded,
                       colors: [
@@ -93,7 +93,7 @@ class DashboardScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: _buildGlassCard(
-                      title: 'Omzet Bulan Ini',
+                      title: 'Monthly Revenue',
                       value: currencyFormat.format(stats.monthlyOmzet),
                       icon: Icons.calendar_today_outlined,
                       iconColor: const Color(0xFF00AA5B),
@@ -102,7 +102,7 @@ class DashboardScreen extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildGlassCard(
-                      title: 'Profit Bulan Ini',
+                      title: 'Monthly Profit',
                       value: currencyFormat.format(stats.monthlyProfit),
                       icon: Icons.analytics_outlined,
                       iconColor: const Color(0xFF2563EB),
@@ -116,8 +116,8 @@ class DashboardScreen extends ConsumerWidget {
               _buildMetricTile(
                 icon: Icons.shopping_bag_outlined,
                 iconColor: const Color(0xFF8B5CF6),
-                title: 'Transaksi Sukses Hari Ini',
-                value: '${stats.todayTransactions} Transaksi',
+                title: 'Completed Transactions Today',
+                value: '${stats.todayTransactions} Transactions',
               ),
               const SizedBox(height: 12),
 
@@ -131,9 +131,9 @@ class DashboardScreen extends ConsumerWidget {
                     child: _buildWarningTile(
                       context: context,
                       icon: Icons.receipt_long_rounded,
-                      title: 'Tagihan Jatuh Tempo (H-3)!',
+                      title: 'Bills Due Soon (3 days)!',
                       subtitle:
-                          '${bills.length} tagihan PO distributor mendekati jatuh tempo',
+                          '${bills.length} supplier PO bills approaching due date',
                       onTap: () => context.go('/po-bills'),
                       bgColor: const Color(0xFFFFFBEB),
                       borderColor: const Color(0xFFFDE68A),
@@ -153,9 +153,9 @@ class DashboardScreen extends ConsumerWidget {
                 _buildWarningTile(
                   context: context,
                   icon: Icons.warning_amber_rounded,
-                  title: 'Stok Menipis!',
+                  title: 'Low Stock!',
                   subtitle:
-                      '${stats.lowStock} item memiliki stok di bawah 5 pcs',
+                      '${stats.lowStock} items have stock below 5 pcs',
                   onTap: () => context.go('/items'),
                 ),
                 const SizedBox(height: 24),
@@ -184,7 +184,7 @@ class DashboardScreen extends ConsumerWidget {
                         Icon(Icons.stars_rounded, color: Color(0xFFFBBF24)),
                         SizedBox(width: 8),
                         Text(
-                          'Produk Terlaris (Unit)',
+                          'Best Selling Products (Units)',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -198,7 +198,7 @@ class DashboardScreen extends ConsumerWidget {
                       const Center(
                         child: Padding(
                           padding: EdgeInsets.symmetric(vertical: 24),
-                          child: Text('Belum ada transaksi terekam.'),
+                          child: Text('No transactions recorded yet.'),
                         ),
                       )
                     else
@@ -272,11 +272,11 @@ class DashboardScreen extends ConsumerWidget {
                 color: Colors.red,
               ),
               const SizedBox(height: 12),
-              Text('Gagal memuat dashboard: $e'),
+              Text('Failed to load dashboard: $e'),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () => ref.invalidate(dashboardStatsProvider),
-                child: const Text('Coba Lagi'),
+                child: const Text('Retry'),
               ),
             ],
           ),

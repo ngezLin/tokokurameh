@@ -14,6 +14,30 @@ final transactionSearchQueryProvider = StateProvider.autoDispose<String>(
 final itemManagementSearchQueryProvider = StateProvider.autoDispose<String>(
   (ref) => '',
 );
+final itemManagementFilterProvider = StateProvider.autoDispose<ItemFilterType>(
+  (ref) => ItemFilterType.all,
+);
+
+class ItemQueryParams {
+  final String search;
+  final ItemFilterType filter;
+
+  const ItemQueryParams({
+    this.search = '',
+    this.filter = ItemFilterType.all,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ItemQueryParams &&
+          runtimeType == other.runtimeType &&
+          search == other.search &&
+          filter == other.filter;
+
+  @override
+  int get hashCode => search.hashCode ^ filter.hashCode;
+}
 
 final itemRemoteDataSourceProvider = Provider<ItemRemoteDataSource>((ref) {
   final dio = ref.read(dioProvider);
@@ -37,6 +61,19 @@ final paginatedItemsProvider = StateNotifierProvider.autoDispose
     .family<PaginatedItemsNotifier, PaginatedItemsState, String>((ref, search) {
       final repository = ref.read(itemRepositoryProvider);
       return PaginatedItemsNotifier(repository: repository, search: search);
+    });
+
+final paginatedFilteredItemsProvider = StateNotifierProvider.autoDispose
+    .family<PaginatedItemsNotifier, PaginatedItemsState, ItemQueryParams>((
+      ref,
+      params,
+    ) {
+      final repository = ref.read(itemRepositoryProvider);
+      return PaginatedItemsNotifier(
+        repository: repository,
+        search: params.search,
+        filterType: params.filter,
+      );
     });
 
 final itemCrudProvider = Provider((ref) => ItemCrud(ref));

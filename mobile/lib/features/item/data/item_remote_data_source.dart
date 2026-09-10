@@ -11,18 +11,23 @@ class ItemRemoteDataSource {
     int page = 1,
     int pageSize = 20,
     String? search,
+    bool missingBuyPrice = false,
   }) async {
+    final queryParams = <String, dynamic>{
+      'page': page,
+      'page_size': pageSize,
+    };
+    if (missingBuyPrice) {
+      queryParams['missing_buy_price'] = 'true';
+    }
+
     final response = (search == null || search.isEmpty)
-        ? await dio.get(
-            '/items/',
-            queryParameters: {'page': page, 'page_size': pageSize},
-          )
+        ? await dio.get('/items/', queryParameters: queryParams)
         : await dio.get(
             '/items/search',
             queryParameters: {
+              ...queryParams,
               'name': search,
-              'page': page,
-              'page_size': pageSize,
               'skip_count': 'true',
             },
           );

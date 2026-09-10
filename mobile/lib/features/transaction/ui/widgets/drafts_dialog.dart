@@ -19,14 +19,14 @@ class DraftsDialog extends ConsumerWidget {
     final dateFormat = DateFormat('dd/MM/yyyy HH:mm');
 
     return AlertDialog(
-      title: const Text('Transaksi Draft'),
+      title: const Text('Draft Transactions'),
       content: SizedBox(
         width: double.maxFinite,
         height: 400,
         child: draftsAsync.when(
           data: (drafts) {
             if (drafts.isEmpty) {
-              return const Center(child: Text('Tidak ada draft transaksi.'));
+              return const Center(child: Text('No draft transactions.'));
             }
             return ListView.separated(
               itemCount: drafts.length,
@@ -46,7 +46,7 @@ class DraftsDialog extends ConsumerWidget {
                   onTap: () {
                     ref.read(transactionProvider.notifier).loadDraft(draft);
                     Navigator.pop(context);
-                    showTopSnackBar(context, 'Draft #$id berhasil dimuat!');
+                    showTopSnackBar(context, 'Draft #$id loaded successfully!');
                   },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -68,7 +68,7 @@ class DraftsDialog extends ConsumerWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '$formattedDate\n${itemsList.length} item | ${note ?? "Tanpa catatan"}',
+                                '$formattedDate\n${itemsList.length} items | ${note ?? "No notes"}',
                                 style: const TextStyle(
                                   color: Colors.grey,
                                   fontSize: 11,
@@ -138,8 +138,8 @@ class DraftsDialog extends ConsumerWidget {
                                         showTopSnackBar(
                                           context,
                                           success
-                                              ? 'Draft berhasil dicetak!'
-                                              : 'Gagal mencetak: ${printer.lastError}',
+                                              ? 'Draft printed successfully!'
+                                              : 'Failed to print: ${printer.lastError}',
                                           backgroundColor: success
                                               ? null
                                               : Colors.red[700],
@@ -148,7 +148,7 @@ class DraftsDialog extends ConsumerWidget {
                                     } else {
                                       showTopSnackBar(
                                         context,
-                                        '⚠️ Printer belum terhubung! Silakan hubungkan printer.',
+                                        '⚠️ Printer is not connected! Please connect a printer.',
                                         backgroundColor: Colors.amber[800],
                                       );
                                     }
@@ -167,21 +167,21 @@ class DraftsDialog extends ConsumerWidget {
                                     final confirm = await showDialog<bool>(
                                       context: context,
                                       builder: (context) => AlertDialog(
-                                        title: const Text('Hapus Draft?'),
+                                        title: const Text('Delete Draft?'),
                                         content: const Text(
-                                          'Apakah Anda yakin ingin menghapus draft ini?',
+                                          'Are you sure you want to delete this draft?',
                                         ),
                                         actions: [
                                           TextButton(
                                             onPressed: () =>
                                                 Navigator.pop(context, false),
-                                            child: const Text('Batal'),
+                                            child: const Text('Cancel'),
                                           ),
                                           TextButton(
                                             onPressed: () =>
                                                 Navigator.pop(context, true),
                                             child: const Text(
-                                              'Hapus',
+                                              'Delete',
                                               style: TextStyle(
                                                 color: Colors.red,
                                               ),
@@ -215,7 +215,7 @@ class DraftsDialog extends ConsumerWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Tutup'),
+          child: const Text('Close'),
         ),
       ],
     );

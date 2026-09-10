@@ -32,7 +32,7 @@ class ItemCard extends StatelessWidget {
           if (isOutOfStock) {
             showTopSnackBar(
               context,
-              '⚠️ Stok "${item.name}" sedang habis! Silakan restock terlebih dahulu.',
+              '\u26a0\ufe0f "${item.name}" is out of stock! Please restock first.',
               backgroundColor: Colors.red[700],
             );
           } else {
@@ -66,7 +66,7 @@ class ItemCard extends StatelessWidget {
                         ),
                         alignment: Alignment.center,
                         child: const Text(
-                          'HABIS',
+                          'SOLD OUT',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 9,
@@ -123,10 +123,10 @@ class ItemCard extends StatelessWidget {
                             ),
                             child: Text(
                               isOutOfStock
-                                  ? 'Habis'
+                                  ? 'Sold Out'
                                   : (item.stock < 5
-                                        ? 'Stok: ${item.stock} (Tipis)'
-                                        : 'Stok: ${item.stock}'),
+                                        ? 'Stock: ${item.stock} (Low)'
+                                        : 'Stock: ${item.stock}'),
                               style: TextStyle(
                                 color: isOutOfStock
                                     ? Colors.red[700]
@@ -180,7 +180,7 @@ class ItemCard extends StatelessWidget {
                   if (isOutOfStock) {
                     showTopSnackBar(
                       context,
-                      '⚠️ Stok "${item.name}" sedang habis! Silakan restock terlebih dahulu.',
+                      '\u26a0\ufe0f "${item.name}" is out of stock! Please restock first.',
                       backgroundColor: Colors.red[700],
                     );
                   } else {

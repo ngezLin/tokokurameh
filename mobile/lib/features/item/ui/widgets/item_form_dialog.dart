@@ -798,14 +798,15 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
           Navigator.pop(context);
           showTopSnackBar(
             context,
-            isEditing ? 'Item berhasil diubah!' : 'Item berhasil ditambahkan!',
+            isEditing ? 'Item updated successfully!' : 'Item created successfully!',
             backgroundColor: const Color(0xFF00AA5B),
           );
           ref.invalidate(paginatedItemsProvider);
+          ref.invalidate(paginatedFilteredItemsProvider);
         } else {
           showTopSnackBar(
             context,
-            'Gagal menyimpan item',
+            'Failed to save item',
             backgroundColor: Colors.red[700],
           );
         }

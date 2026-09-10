@@ -32,10 +32,11 @@ type UpdateItemInput struct {
 }
 
 type ItemFilter struct {
-	Page      int
-	PageSize  int
-	Name      string
-	SkipCount bool
+	Page            int
+	PageSize        int
+	Name            string
+	SkipCount       bool
+	MissingBuyPrice bool
 }
 
 type CSVExport struct {

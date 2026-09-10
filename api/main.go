@@ -49,8 +49,8 @@ func main() {
 			}
 			return false
 		},
-		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
-		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization", "X-Store-ID"},
+		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
+		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization", "X-Store-ID", "X-Idempotency-Key", "x-idempotency-key", "Accept", "X-Requested-With"},
 		AllowCredentials: true,
 	}))
 

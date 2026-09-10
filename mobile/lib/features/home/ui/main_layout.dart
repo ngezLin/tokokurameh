@@ -39,7 +39,7 @@ class MainLayout extends ConsumerWidget {
         const NavigationDestination(
           icon: Icon(Icons.shopping_cart_outlined),
           selectedIcon: Icon(Icons.shopping_cart),
-          label: 'Transaksi',
+          label: 'Transaction',
         ),
       );
       paths.add('/');
@@ -50,7 +50,7 @@ class MainLayout extends ConsumerWidget {
         const NavigationDestination(
           icon: Icon(Icons.inventory_2_outlined),
           selectedIcon: Icon(Icons.inventory_2),
-          label: 'Item',
+          label: 'Items',
         ),
       );
       paths.add('/items');
@@ -61,7 +61,7 @@ class MainLayout extends ConsumerWidget {
         const NavigationDestination(
           icon: Icon(Icons.history_outlined),
           selectedIcon: Icon(Icons.history),
-          label: 'Riwayat',
+          label: 'History',
         ),
       );
       paths.add('/history');
@@ -72,7 +72,7 @@ class MainLayout extends ConsumerWidget {
       const NavigationDestination(
         icon: Icon(Icons.person_outline),
         selectedIcon: Icon(Icons.person),
-        label: 'Akun',
+        label: 'Account',
       ),
     );
     paths.add('/akun');

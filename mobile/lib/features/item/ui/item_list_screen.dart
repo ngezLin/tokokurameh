@@ -40,25 +40,34 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 200) {
       final searchQuery = ref.read(itemManagementSearchQueryProvider);
-      ref.read(paginatedItemsProvider(searchQuery).notifier).loadNextPage();
+      final activeFilter = ref.read(itemManagementFilterProvider);
+      final params = ItemQueryParams(search: searchQuery, filter: activeFilter);
+      ref.read(paginatedFilteredItemsProvider(params).notifier).loadNextPage();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final searchQuery = ref.watch(itemManagementSearchQueryProvider);
-    final paginatedState = ref.watch(paginatedItemsProvider(searchQuery));
+    final activeFilter = ref.watch(itemManagementFilterProvider);
+    final queryParams = ItemQueryParams(
+      search: searchQuery,
+      filter: activeFilter,
+    );
+    final paginatedState = ref.watch(
+      paginatedFilteredItemsProvider(queryParams),
+    );
     final auth = ref.watch(authProvider);
     final showExport = auth.role == 'owner' || auth.role == 'admin';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manajemen Item'),
+        title: const Text('Item Management'),
         actions: [
           if (showExport)
             IconButton(
               icon: const Icon(Icons.download_outlined),
-              tooltip: 'Ekspor CSV',
+              tooltip: 'Export CSV',
               onPressed: () =>
                   InventoryCsvExporter.exportAndShare(context, ref),
             ),
@@ -67,12 +76,23 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: TextField(
               controller: _searchController,
-              decoration: const InputDecoration(
-                hintText: 'Cari item...',
-                prefixIcon: Icon(Icons.search),
+              decoration: InputDecoration(
+                hintText: 'Search items...',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear, size: 18),
+                        onPressed: () {
+                          _searchController.clear();
+                          ref
+                              .read(itemManagementSearchQueryProvider.notifier)
+                              .state = '';
+                        },
+                      )
+                    : null,
               ),
               onChanged: (val) {
                 if (_debounce?.isActive ?? false) _debounce!.cancel();
@@ -85,15 +105,102 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
               },
             ),
           ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Row(
+              children: [
+                FilterChip(
+                  label: const Text('All'),
+                  selected: activeFilter == ItemFilterType.all,
+                  onSelected: (selected) {
+                    if (selected) {
+                      ref.read(itemManagementFilterProvider.notifier).state =
+                          ItemFilterType.all;
+                    }
+                  },
+                ),
+                const SizedBox(width: 8),
+                FilterChip(
+                  avatar: const Icon(
+                    Icons.warning_amber_rounded,
+                    size: 16,
+                    color: Colors.orange,
+                  ),
+                  label: const Text('Missing Buy Price'),
+                  selected: activeFilter == ItemFilterType.missingBuyPrice,
+                  selectedColor: Colors.orange.withValues(alpha: 0.2),
+                  checkmarkColor: Colors.orange[800],
+                  onSelected: (selected) {
+                    ref.read(itemManagementFilterProvider.notifier).state =
+                        selected
+                            ? ItemFilterType.missingBuyPrice
+                            : ItemFilterType.all;
+                  },
+                ),
+                const SizedBox(width: 8),
+                FilterChip(
+                  avatar: const Icon(
+                    Icons.inventory_2_outlined,
+                    size: 16,
+                    color: Colors.blueGrey,
+                  ),
+                  label: const Text('Low Stock (≤ 5)'),
+                  selected: activeFilter == ItemFilterType.lowStock,
+                  onSelected: (selected) {
+                    ref.read(itemManagementFilterProvider.notifier).state =
+                        selected ? ItemFilterType.lowStock : ItemFilterType.all;
+                  },
+                ),
+              ],
+            ),
+          ),
+          if (activeFilter == ItemFilterType.missingBuyPrice)
+            Container(
+              margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.orange.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.orange.shade300),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.info_outline,
+                    size: 18,
+                    color: Colors.orange.shade900,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Showing items without a buy price. Accurate buy prices are needed to calculate store profits correctly.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.orange.shade900,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Expanded(
             child: paginatedState.items.isEmpty && paginatedState.isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : paginatedState.items.isEmpty
-                ? const Center(child: Text('Tidak ada item ditemukan.'))
+                ? Center(
+                    child: Text(
+                      activeFilter == ItemFilterType.missingBuyPrice
+                          ? 'No items missing buy prices! 🎉'
+                          : 'No items found.',
+                    ),
+                  )
                 : RefreshIndicator(
                     onRefresh: () async {
                       await ref
-                          .read(paginatedItemsProvider(searchQuery).notifier)
+                          .read(
+                            paginatedFilteredItemsProvider(queryParams).notifier,
+                          )
                           .refresh();
                     },
                     child: ListView.builder(
@@ -147,17 +254,17 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Hapus Item?'),
-        content: Text('Hapus "${item.name}"? Data item akan hilang.'),
+        title: const Text('Delete Item?'),
+        content: Text('Delete "${item.name}"? This item will be permanently removed.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Hapus'),
+            child: const Text('Delete'),
           ),
         ],
       ),
@@ -171,14 +278,15 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
         if (success) {
           showTopSnackBar(
             context,
-            'Item berhasil dihapus!',
+            'Item deleted successfully!',
             backgroundColor: const Color(0xFF00AA5B),
           );
           ref.invalidate(paginatedItemsProvider);
+          ref.invalidate(paginatedFilteredItemsProvider);
         } else {
           showTopSnackBar(
             context,
-            'Gagal menghapus item',
+            'Failed to delete item',
             backgroundColor: Colors.red[700],
           );
         }

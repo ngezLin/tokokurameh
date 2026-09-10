@@ -1,4 +1,4 @@
-﻿package controllers
+package controllers
 
 import (
 	"errors"
@@ -16,6 +16,7 @@ import (
 func GetItems(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "10"))
+	missingBuyPrice, _ := strconv.ParseBool(c.DefaultQuery("missing_buy_price", "false"))
 
 	if pageSize > 100 {
 		pageSize = 100 // Hard cap to prevent memory exhaustion
@@ -24,8 +25,9 @@ func GetItems(c *gin.Context) {
 	storeID := common.ResolveStoreID(c)
 	service := services.NewItemService()
 	response, err := service.GetItems(storeID, dtos.ItemFilter{
-		Page:     page,
-		PageSize: pageSize,
+		Page:            page,
+		PageSize:        pageSize,
+		MissingBuyPrice: missingBuyPrice,
 	}, common.GetUserRole(c))
 
 	if err != nil {
@@ -44,6 +46,7 @@ func SearchItems(c *gin.Context) {
 	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "10"))
 	name := c.Query("name")
 	skipCount, _ := strconv.ParseBool(c.DefaultQuery("skip_count", "false"))
+	missingBuyPrice, _ := strconv.ParseBool(c.DefaultQuery("missing_buy_price", "false"))
 
 	if pageSize > 100 {
 		pageSize = 100 // Hard cap to prevent memory exhaustion
@@ -52,10 +55,11 @@ func SearchItems(c *gin.Context) {
 	storeID := common.ResolveStoreID(c)
 	service := services.NewItemService()
 	response, err := service.SearchItems(storeID, dtos.ItemFilter{
-		Page:      page,
-		PageSize:  pageSize,
-		Name:      name,
-		SkipCount: skipCount,
+		Page:            page,
+		PageSize:        pageSize,
+		Name:            name,
+		SkipCount:       skipCount,
+		MissingBuyPrice: missingBuyPrice,
 	}, common.GetUserRole(c))
 
 	if err != nil {

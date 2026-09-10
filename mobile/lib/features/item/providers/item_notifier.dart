@@ -34,19 +34,29 @@ class PaginatedItemsState {
   }
 }
 
+enum ItemFilterType {
+  all,
+  missingBuyPrice,
+  lowStock,
+}
+
 class PaginatedItemsNotifier extends StateNotifier<PaginatedItemsState> {
   final ItemRepository repository;
   final String search;
+  final ItemFilterType filterType;
 
-  PaginatedItemsNotifier({required this.repository, required this.search})
-    : super(
-        PaginatedItemsState(
-          items: [],
-          page: 1,
-          hasMore: true,
-          isLoading: false,
-        ),
-      ) {
+  PaginatedItemsNotifier({
+    required this.repository,
+    required this.search,
+    this.filterType = ItemFilterType.all,
+  }) : super(
+         PaginatedItemsState(
+           items: [],
+           page: 1,
+           hasMore: true,
+           isLoading: false,
+         ),
+       ) {
     loadNextPage();
   }
 
@@ -56,11 +66,24 @@ class PaginatedItemsNotifier extends StateNotifier<PaginatedItemsState> {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final newItems = await repository.getItems(
+      final isMissingBuyPrice = filterType == ItemFilterType.missingBuyPrice;
+      var newItems = await repository.getItems(
         page: state.page,
         pageSize: 20,
         search: search,
+        missingBuyPrice: isMissingBuyPrice,
       );
+
+      // Client-side filtering check for robust results
+      if (filterType == ItemFilterType.missingBuyPrice) {
+        newItems = newItems
+            .where((item) => item.buyPrice == null || item.buyPrice! <= 0)
+            .toList();
+      } else if (filterType == ItemFilterType.lowStock) {
+        newItems = newItems
+            .where((item) => item.isStockManaged && item.stock <= 5)
+            .toList();
+      }
 
       if (!mounted) return;
       state = state.copyWith(

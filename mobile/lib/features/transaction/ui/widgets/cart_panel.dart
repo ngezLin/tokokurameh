@@ -9,166 +9,6 @@ import 'checkout_sheet_content.dart';
 class CartPanel extends ConsumerWidget {
   const CartPanel({super.key});
 
-  Future<void> _openScaleDialog(
-    BuildContext context,
-    WidgetRef ref,
-    CartItem cartItem,
-  ) async {
-    double weight = 1.0;
-    bool isScanning = true;
-    bool isConnected = false;
-
-    await showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            if (isScanning) {
-              Future.delayed(const Duration(seconds: 1), () {
-                if (context.mounted) {
-                  setState(() {
-                    isScanning = false;
-                    isConnected = true;
-                  });
-                }
-              });
-            }
-
-            final double calculatedPrice = cartItem.item.price * weight;
-            final currencyFormat = NumberFormat.currency(
-              locale: 'id_ID',
-              symbol: 'Rp ',
-              decimalDigits: 0,
-            );
-
-            return AlertDialog(
-              title: const Row(
-                children: [
-                  Icon(Icons.scale, color: Color(0xFF00AA5B)),
-                  SizedBox(width: 8),
-                  Text(
-                    'Timbangan Bluetooth',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (isScanning) ...[
-                    const SizedBox(height: 16),
-                    const Center(child: CircularProgressIndicator()),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Mencari timbangan Bluetooth... ⚖️',
-                      style: TextStyle(fontStyle: FontStyle.italic),
-                    ),
-                  ] else ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 20,
-                        horizontal: 16,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.green, width: 2),
-                      ),
-                      child: Center(
-                        child: Text(
-                          '${weight.toStringAsFixed(2)} kg',
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 48,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.greenAccent,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.bluetooth_connected,
-                          color: Colors.blue,
-                          size: 16,
-                        ),
-                        SizedBox(width: 4),
-                        Text(
-                          'KD-Scale Pro Terhubung',
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Harga Item: ${currencyFormat.format(cartItem.item.price)} / kg',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    Text(
-                      'Subtotal Timbang: ${currencyFormat.format(calculatedPrice)}',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).primaryColor,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    const Text(
-                      'Simulasi Beban Timbangan (Geser Slider):',
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                    Slider(
-                      value: weight,
-                      min: 0.1,
-                      max: 10.0,
-                      divisions: 99,
-                      label: '${weight.toStringAsFixed(2)} kg',
-                      onChanged: (val) {
-                        setState(() {
-                          weight = val;
-                        });
-                      },
-                    ),
-                  ],
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Batal'),
-                ),
-                if (!isScanning && isConnected)
-                  ElevatedButton(
-                    onPressed: () {
-                      ref
-                          .read(transactionProvider.notifier)
-                          .setCustomPrice(cartItem.item.id, calculatedPrice);
-                      ref
-                          .read(transactionProvider.notifier)
-                          .updateQuantity(
-                            cartItem.item.id,
-                            1 - cartItem.quantity,
-                          );
-                      Navigator.pop(context);
-                      showTopSnackBar(
-                        context,
-                        '⚖️ Hasil timbang ${weight.toStringAsFixed(2)} kg berhasil diterapkan!',
-                      );
-                    },
-                    child: const Text('Gunakan Berat'),
-                  ),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
-
   Future<void> _editQuantity(
     BuildContext context,
     WidgetRef ref,
@@ -180,17 +20,17 @@ class CartPanel extends ConsumerWidget {
     final int? newQty = await showDialog<int>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Setel Jumlah ${item.item.name}'),
+        title: Text('Set Quantity for ${item.item.name}'),
         content: TextField(
           controller: textController,
           keyboardType: TextInputType.number,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Jumlah'),
+          decoration: const InputDecoration(labelText: 'Quantity'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
+            child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () {
@@ -199,7 +39,7 @@ class CartPanel extends ConsumerWidget {
                 Navigator.pop(context, val);
               }
             },
-            child: const Text('Simpan'),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -226,20 +66,20 @@ class CartPanel extends ConsumerWidget {
     final double? newPrice = await showDialog<double>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Setel Harga Kustom'),
+        title: const Text('Set Custom Price'),
         content: TextField(
           controller: textController,
           keyboardType: TextInputType.number,
           autofocus: true,
           decoration: const InputDecoration(
             prefixText: 'Rp ',
-            labelText: 'Harga Baru',
+            labelText: 'New Price',
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
+            child: const Text('Cancel'),
           ),
           if (item.customPrice != null)
             TextButton(
@@ -254,7 +94,7 @@ class CartPanel extends ConsumerWidget {
                 Navigator.pop(context, val);
               }
             },
-            child: const Text('Simpan'),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -284,33 +124,33 @@ class CartPanel extends ConsumerWidget {
     final double? newDiscount = await showDialog<double>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Setel Diskon Transaksi'),
+        title: const Text('Set Transaction Discount'),
         content: TextField(
           controller: textController,
           keyboardType: TextInputType.number,
           autofocus: true,
           decoration: const InputDecoration(
             prefixText: 'Rp ',
-            labelText: 'Diskon Baru',
+            labelText: 'New Discount',
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
+            child: const Text('Cancel'),
           ),
           if (currentDiscount > 0)
             TextButton(
               onPressed: () => Navigator.pop(context, 0.0),
               style: TextButton.styleFrom(foregroundColor: Colors.red),
-              child: const Text('Hapus Diskon'),
+              child: const Text('Remove Discount'),
             ),
           ElevatedButton(
             onPressed: () {
               final val = double.tryParse(textController.text) ?? 0.0;
               Navigator.pop(context, val);
             },
-            child: const Text('Simpan'),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -330,32 +170,32 @@ class CartPanel extends ConsumerWidget {
     final String? newNote = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Tambahkan Catatan Transaksi'),
+        title: const Text('Add Transaction Note'),
         content: TextField(
           controller: textController,
           autofocus: true,
           maxLines: 3,
           decoration: const InputDecoration(
-            hintText: 'Tulis catatan di sini...',
+            hintText: 'Write a note here...',
             border: OutlineInputBorder(),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
+            child: const Text('Cancel'),
           ),
           if (currentNote.isNotEmpty)
             TextButton(
               onPressed: () => Navigator.pop(context, ''),
               style: TextButton.styleFrom(foregroundColor: Colors.red),
-              child: const Text('Hapus Catatan'),
+              child: const Text('Remove Note'),
             ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context, textController.text.trim());
             },
-            child: const Text('Simpan'),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -391,7 +231,7 @@ class CartPanel extends ConsumerWidget {
                       onPressed: () => Navigator.pop(context),
                     ),
                   Text(
-                    'Keranjang (${transaksi.cart.length})',
+                    'Cart (${transaksi.cart.length})',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
@@ -406,7 +246,7 @@ class CartPanel extends ConsumerWidget {
                     Navigator.pop(context);
                   }
                 },
-                child: const Text('Bersihkan'),
+                child: const Text('Clear'),
               ),
             ],
           ),
@@ -433,7 +273,7 @@ class CartPanel extends ConsumerWidget {
                       .removeFromCart(item.item.id);
                   showTopSnackBar(
                     context,
-                    '🗑️ "${item.item.name}" dihapus dari keranjang',
+                    '🗑️ "${item.item.name}" removed from cart',
                   );
                 },
                 child: ListTile(
@@ -474,11 +314,6 @@ class CartPanel extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.scale, color: Color(0xFF00AA5B)),
-                        tooltip: 'Timbang Item',
-                        onPressed: () => _openScaleDialog(context, ref, item),
-                      ),
-                      IconButton(
                         icon: const Icon(Icons.remove_circle_outline),
                         onPressed: () => ref
                             .read(transactionProvider.notifier)
@@ -516,7 +351,7 @@ class CartPanel extends ConsumerWidget {
                           Icons.delete_outline,
                           color: Colors.red,
                         ),
-                        tooltip: 'Hapus Item',
+                        tooltip: 'Remove Item',
                         onPressed: () => ref
                             .read(transactionProvider.notifier)
                             .removeFromCart(item.item.id),
@@ -541,7 +376,7 @@ class CartPanel extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
-                    'Tipe Transaksi',
+                    'Transaction Type',
                     style: TextStyle(color: Colors.grey, fontSize: 14),
                   ),
                   DropdownButton<String>(
@@ -551,14 +386,14 @@ class CartPanel extends ConsumerWidget {
                       DropdownMenuItem(
                         value: 'onsite',
                         child: Text(
-                          'Onsite (Ambil di Toko)',
+                          'Onsite (Pickup)',
                           style: TextStyle(fontSize: 14),
                         ),
                       ),
                       DropdownMenuItem(
                         value: 'deliver',
                         child: Text(
-                          'Deliver (Kirim)',
+                          'Delivery',
                           style: TextStyle(fontSize: 14),
                         ),
                       ),
@@ -579,7 +414,7 @@ class CartPanel extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
-                    'Catatan',
+                    'Notes',
                     style: TextStyle(color: Colors.grey, fontSize: 14),
                   ),
                   InkWell(
@@ -591,7 +426,7 @@ class CartPanel extends ConsumerWidget {
                           child: Text(
                             transaksi.note != null && transaksi.note!.isNotEmpty
                                 ? transaksi.note!
-                                : 'Tambah Catatan',
+                                : 'Add Note',
                             style: TextStyle(
                               color:
                                   transaksi.note != null &&
@@ -621,7 +456,7 @@ class CartPanel extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
-                    'Diskon',
+                    'Discount',
                     style: TextStyle(color: Colors.grey, fontSize: 14),
                   ),
                   InkWell(
@@ -632,7 +467,7 @@ class CartPanel extends ConsumerWidget {
                         Text(
                           transaksi.discount > 0
                               ? '- ${currencyFormat.format(transaksi.discount)}'
-                              : 'Tambah Diskon',
+                              : 'Add Discount',
                           style: TextStyle(
                             color: transaksi.discount > 0
                                 ? Colors.red[700]
@@ -722,7 +557,7 @@ class CartPanel extends ConsumerWidget {
                                     const CheckoutSheetContent(),
                               );
                             },
-                      child: const Text('BAYAR'),
+                      child: const Text('PAY'),
                     ),
                   ),
                 ],

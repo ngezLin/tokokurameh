@@ -68,7 +68,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
     if (paginatedState.items.length == 1) {
       final matchedItem = paginatedState.items.first;
       ref.read(transactionProvider.notifier).addToCart(matchedItem);
-      showTopSnackBar(context, '📥 "${matchedItem.name}" ditambahkan!');
+      showTopSnackBar(context, '📥 "${matchedItem.name}" added!');
       _searchController.clear();
       ref.read(transactionSearchQueryProvider.notifier).state = '';
       _searchFocusNode.requestFocus();
@@ -86,7 +86,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Transaksi'),
+        title: const Text('Transaction'),
         actions: [
           IconButton(
             icon: const Icon(Icons.print_outlined),
@@ -120,7 +120,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                   child: SearchBar(
                     focusNode: _searchFocusNode,
                     controller: _searchController,
-                    hintText: 'Cari item...',
+                    hintText: 'Search items...',
                     leading: const Icon(Icons.search),
                     trailing: searchQuery.isNotEmpty
                         ? [
@@ -161,7 +161,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                       paginatedState.items.isEmpty && paginatedState.isLoading
                       ? const Center(child: CircularProgressIndicator())
                       : paginatedState.items.isEmpty
-                      ? const Center(child: Text('Tidak ada item ditemukan.'))
+                      ? const Center(child: Text('No items found.'))
                       : ListView.builder(
                           controller: _scrollController,
                           padding: const EdgeInsets.only(bottom: 12),
@@ -228,7 +228,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                'Lihat Keranjang (${transaksi.cart.length})',
+                                'View Cart (${transaksi.cart.length})',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
