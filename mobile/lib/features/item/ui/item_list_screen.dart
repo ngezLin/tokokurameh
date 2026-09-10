@@ -112,6 +112,7 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
               children: [
                 FilterChip(
                   label: const Text('All'),
+                  showCheckmark: false,
                   selected: activeFilter == ItemFilterType.all,
                   onSelected: (selected) {
                     if (selected) {
@@ -122,15 +123,18 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
                 ),
                 const SizedBox(width: 8),
                 FilterChip(
-                  avatar: const Icon(
-                    Icons.warning_amber_rounded,
-                    size: 16,
-                    color: Colors.orange,
-                  ),
                   label: const Text('Missing Buy Price'),
+                  showCheckmark: false,
                   selected: activeFilter == ItemFilterType.missingBuyPrice,
                   selectedColor: Colors.orange.withValues(alpha: 0.2),
-                  checkmarkColor: Colors.orange[800],
+                  labelStyle: TextStyle(
+                    color: activeFilter == ItemFilterType.missingBuyPrice
+                        ? Colors.orange[900]
+                        : null,
+                    fontWeight: activeFilter == ItemFilterType.missingBuyPrice
+                        ? FontWeight.w600
+                        : FontWeight.normal,
+                  ),
                   onSelected: (selected) {
                     ref.read(itemManagementFilterProvider.notifier).state =
                         selected
@@ -140,12 +144,8 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
                 ),
                 const SizedBox(width: 8),
                 FilterChip(
-                  avatar: const Icon(
-                    Icons.inventory_2_outlined,
-                    size: 16,
-                    color: Colors.blueGrey,
-                  ),
                   label: const Text('Low Stock (≤ 5)'),
+                  showCheckmark: false,
                   selected: activeFilter == ItemFilterType.lowStock,
                   onSelected: (selected) {
                     ref.read(itemManagementFilterProvider.notifier).state =
