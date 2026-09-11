@@ -1,84 +1,272 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/users_provider.dart';
+import '../../store/providers/store_provider.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../../../core/theme/notification_helper.dart';
 
-class UsersScreen extends ConsumerWidget {
+class UsersScreen extends ConsumerStatefulWidget {
   const UsersScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<UsersScreen> createState() => _UsersScreenState();
+}
+
+class _UsersScreenState extends ConsumerState<UsersScreen> {
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
+  String _roleFilter = 'all';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(usersProvider);
+    final auth = ref.watch(authProvider);
+
+    final filteredUsers = state.users.where((user) {
+      final matchesSearch = _searchQuery.isEmpty ||
+          user.username.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+          (user.store?.name.toLowerCase().contains(_searchQuery.toLowerCase()) ??
+              false);
+      final matchesRole = _roleFilter == 'all' || user.role == _roleFilter;
+      return matchesSearch && matchesRole;
+    }).toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manajemen Pengguna'),
+        title: const Text('Staff & User Management'),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh',
+            onPressed: () => ref.read(usersProvider.notifier).fetchUsers(),
+          ),
+        ],
       ),
       backgroundColor: const Color(0xFFF9FAFB),
-      body: state.isLoading && state.users.isEmpty
-          ? const Center(child: CircularProgressIndicator())
-          : state.error != null
-          ? Center(
-              child: Text(
-                state.error!,
-                style: const TextStyle(color: Colors.red),
-              ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: state.users.length,
-              itemBuilder: (context, index) {
-                final user = state.users[index];
-                final role = user['role'] as String? ?? 'unknown';
-                return _UserCard(
-                  user: user,
-                  roleColor: _roleColor(role),
-                  onEdit: () => _showUserForm(context, ref, user: user),
-                  onDelete: () => _confirmDelete(
-                    context,
-                    ref,
-                    user['id'],
-                    user['username'],
+      body: Column(
+        children: [
+          // Search & Filter header
+          Container(
+            color: Colors.white,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: Column(
+              children: [
+                TextField(
+                  controller: _searchController,
+                  decoration: InputDecoration(
+                    hintText: 'Search by username or store...',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _searchController.text.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear, size: 18),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _searchQuery = '');
+                            },
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: const Color(0xFFF3F4F6),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                   ),
-                );
-              },
+                  onChanged: (val) {
+                    setState(() => _searchQuery = val.trim());
+                  },
+                ),
+                const SizedBox(height: 10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _buildRoleFilterChip('All', 'all'),
+                      const SizedBox(width: 8),
+                      _buildRoleFilterChip('Cashier', 'cashier'),
+                      const SizedBox(width: 8),
+                      _buildRoleFilterChip('Admin', 'admin'),
+                      const SizedBox(width: 8),
+                      _buildRoleFilterChip('Owner', 'owner'),
+                      if (auth.role == 'dev') ...[
+                        const SizedBox(width: 8),
+                        _buildRoleFilterChip('Dev', 'dev'),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showUserForm(context, ref),
-        backgroundColor: const Color(0xFF00AA5B),
-        child: const Icon(Icons.add, color: Colors.white),
+          ),
+          const Divider(height: 1, color: Color(0xFFE5E7EB)),
+
+          // User list
+          Expanded(
+            child: state.isLoading && state.users.isEmpty
+                ? const Center(child: CircularProgressIndicator())
+                : state.error != null && state.users.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.error_outline,
+                                size: 48,
+                                color: Colors.red,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                state.error!,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: Colors.red),
+                              ),
+                              const SizedBox(height: 12),
+                              ElevatedButton(
+                                onPressed: () => ref
+                                    .read(usersProvider.notifier)
+                                    .fetchUsers(),
+                                child: const Text('Try Again'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    : filteredUsers.isEmpty
+                        ? Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.person_off_outlined,
+                                  size: 48,
+                                  color: Colors.grey[400],
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  state.users.isEmpty
+                                      ? 'No staff accounts found.'
+                                      : 'No staff matching filter.',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : RefreshIndicator(
+                            onRefresh: () =>
+                                ref.read(usersProvider.notifier).fetchUsers(),
+                            child: ListView.builder(
+                              padding: const EdgeInsets.all(16),
+                              itemCount: filteredUsers.length,
+                              itemBuilder: (context, index) {
+                                final user = filteredUsers[index];
+                                final isCurrentAccount =
+                                    auth.userId == user.id ||
+                                        auth.username == user.username;
+                                return _UserCard(
+                                  user: user,
+                                  roleColor: _roleColor(user.role),
+                                  isCurrentAccount: isCurrentAccount,
+                                  onEdit: () => _showUserForm(
+                                    context,
+                                    ref,
+                                    callerRole: auth.role ?? 'owner',
+                                    user: user,
+                                  ),
+                                  onDelete: () => _confirmDelete(
+                                    context,
+                                    ref,
+                                    user.id,
+                                    user.username,
+                                    isCurrentAccount: isCurrentAccount,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+          ),
+        ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _showUserForm(
+          context,
+          ref,
+          callerRole: auth.role ?? 'owner',
+        ),
+        backgroundColor: const Color(0xFF00AA5B),
+        icon: const Icon(Icons.person_add_outlined, color: Colors.white),
+        label: const Text(
+          'Add Staff',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRoleFilterChip(String label, String value) {
+    final isSelected = _roleFilter == value;
+    return FilterChip(
+      label: Text(label),
+      showCheckmark: false,
+      selected: isSelected,
+      selectedColor: const Color(0xFF00AA5B).withValues(alpha: 0.15),
+      labelStyle: TextStyle(
+        fontSize: 13,
+        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        color: isSelected ? const Color(0xFF00AA5B) : Colors.grey[700],
+      ),
+      onSelected: (_) {
+        setState(() => _roleFilter = value);
+      },
     );
   }
 
   Color _roleColor(String role) {
     switch (role.toLowerCase()) {
       case 'owner':
-        return Colors.purple;
+        return Colors.purple[700]!;
       case 'admin':
-        return Colors.blue;
+        return Colors.blue[700]!;
       case 'cashier':
         return const Color(0xFF00AA5B);
       case 'dev':
-        return Colors.redAccent;
+        return Colors.redAccent[700]!;
       default:
-        return Colors.grey;
+        return Colors.grey[700]!;
     }
   }
 
   void _showUserForm(
     BuildContext context,
     WidgetRef ref, {
-    Map<String, dynamic>? user,
+    required String callerRole,
+    UserModel? user,
   }) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => _UserFormSheet(user: user),
+      builder: (context) => _UserFormSheet(
+        user: user,
+        callerRole: callerRole,
+      ),
     );
   }
 
@@ -86,41 +274,52 @@ class UsersScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     int id,
-    String username,
-  ) async {
+    String username, {
+    required bool isCurrentAccount,
+  }) async {
+    if (isCurrentAccount) {
+      showTopSnackBar(
+        context,
+        'Cannot delete your currently logged-in account',
+        backgroundColor: Colors.orange[800],
+      );
+      return;
+    }
+
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Hapus Pengguna?'),
+        title: const Text('Delete Staff Account?'),
         content: Text(
-          'Apakah Anda yakin ingin menghapus pengguna "$username"?',
+          'Are you sure you want to permanently delete "$username"? This staff member will no longer be able to log in.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Hapus',
-              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
-            ),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Delete'),
           ),
         ],
       ),
     );
 
-    if (confirm == true) {
-      if (!context.mounted) return;
+    if (confirm == true && context.mounted) {
       final success = await ref.read(usersProvider.notifier).deleteUser(id);
       if (context.mounted) {
         if (success) {
-          showTopSnackBar(context, 'Pengguna berhasil dihapus');
+          showTopSnackBar(
+            context,
+            'Staff account "$username" deleted successfully',
+            backgroundColor: const Color(0xFF00AA5B),
+          );
         } else {
           showTopSnackBar(
             context,
-            'Gagal menghapus pengguna',
+            'Failed to delete staff account',
             backgroundColor: Colors.red[700],
           );
         }
@@ -130,21 +329,24 @@ class UsersScreen extends ConsumerWidget {
 }
 
 class _UserCard extends StatelessWidget {
-  final Map<String, dynamic> user;
+  final UserModel user;
   final Color roleColor;
+  final bool isCurrentAccount;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   const _UserCard({
     required this.user,
     required this.roleColor,
+    required this.isCurrentAccount,
     required this.onEdit,
     required this.onDelete,
   });
 
   @override
   Widget build(BuildContext context) {
-    final role = user['role'] as String? ?? 'unknown';
+    final storeName = user.store?.name ??
+        (user.storeId != null ? 'Store #${user.storeId}' : 'All Stores (Global)');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -152,53 +354,170 @@ class _UserCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFE5E7EB)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: roleColor.withValues(alpha: 0.15),
-          child: Text(
-            (user['username'] as String? ?? 'U')[0].toUpperCase(),
-            style: TextStyle(fontWeight: FontWeight.bold, color: roleColor),
-          ),
-        ),
-        title: Text(
-          user['username'] as String? ?? '-',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Text(
-          role.toUpperCase(),
-          style: TextStyle(
-            fontSize: 12,
-            color: roleColor,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        trailing: PopupMenuButton<String>(
-          icon: const Icon(Icons.more_vert, color: Colors.grey),
-          onSelected: (val) {
-            if (val == 'edit') onEdit();
-            if (val == 'delete') onDelete();
-          },
-          itemBuilder: (context) => [
-            const PopupMenuItem(
-              value: 'edit',
-              child: Row(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 22,
+              backgroundColor: roleColor.withValues(alpha: 0.12),
+              child: Text(
+                (user.username.isNotEmpty ? user.username[0] : 'U')
+                    .toUpperCase(),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                  color: roleColor,
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.edit_outlined, size: 18, color: Colors.blue),
-                  SizedBox(width: 8),
-                  Text('Edit Pengguna'),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          user.username,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (isCurrentAccount) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.grey[200],
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: const Text(
+                            'You',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black54,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      // Role Badge
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: roleColor.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          user.role.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: roleColor,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      // Store Badge
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3F4F6),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              user.storeId != null
+                                  ? Icons.storefront_outlined
+                                  : Icons.public_outlined,
+                              size: 13,
+                              color: Colors.black54,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              storeName,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Colors.black85,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
-            const PopupMenuItem(
-              value: 'delete',
-              child: Row(
-                children: [
-                  Icon(Icons.delete_outline, size: 18, color: Colors.red),
-                  SizedBox(width: 8),
-                  Text('Hapus Pengguna', style: TextStyle(color: Colors.red)),
-                ],
-              ),
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert, color: Colors.grey),
+              onSelected: (val) {
+                if (val == 'edit') onEdit();
+                if (val == 'delete') onDelete();
+              },
+              itemBuilder: (context) => [
+                const PopupMenuItem(
+                  value: 'edit',
+                  child: Row(
+                    children: [
+                      Icon(Icons.edit_outlined, size: 18, color: Colors.blue),
+                      SizedBox(width: 8),
+                      Text('Edit Details'),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'delete',
+                  enabled: !isCurrentAccount,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.delete_outline,
+                        size: 18,
+                        color: isCurrentAccount ? Colors.grey : Colors.red,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Delete Staff',
+                        style: TextStyle(
+                          color: isCurrentAccount ? Colors.grey : Colors.red,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -208,9 +527,10 @@ class _UserCard extends StatelessWidget {
 }
 
 class _UserFormSheet extends ConsumerStatefulWidget {
-  final Map<String, dynamic>? user;
+  final UserModel? user;
+  final String callerRole;
 
-  const _UserFormSheet({this.user});
+  const _UserFormSheet({this.user, required this.callerRole});
 
   @override
   ConsumerState<_UserFormSheet> createState() => _UserFormSheetState();
@@ -221,16 +541,16 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
   late TextEditingController _usernameCtrl;
   late TextEditingController _passwordCtrl;
   String _selectedRole = 'cashier';
+  int? _selectedStoreId;
   bool _isLoading = false;
-
-  final List<String> _roles = ['cashier', 'admin', 'owner', 'dev'];
 
   @override
   void initState() {
     super.initState();
-    _usernameCtrl = TextEditingController(text: widget.user?['username'] ?? '');
+    _usernameCtrl = TextEditingController(text: widget.user?.username ?? '');
     _passwordCtrl = TextEditingController();
-    _selectedRole = widget.user?['role'] ?? 'cashier';
+    _selectedRole = widget.user?.role ?? 'cashier';
+    _selectedStoreId = widget.user?.storeId;
   }
 
   @override
@@ -240,28 +560,49 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
     super.dispose();
   }
 
+  List<String> get _allowedRoles {
+    if (widget.callerRole == 'dev') {
+      return const ['cashier', 'admin', 'owner', 'dev'];
+    }
+    return const ['cashier', 'admin', 'owner'];
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+
+    // Enforce store selection for cashiers
+    if (_selectedRole == 'cashier' && _selectedStoreId == null) {
+      showTopSnackBar(
+        context,
+        'Please assign a store for Cashier',
+        backgroundColor: Colors.orange[800],
+      );
+      return;
+    }
+
     setState(() => _isLoading = true);
 
     final username = _usernameCtrl.text.trim();
     final password = _passwordCtrl.text.trim();
     final role = _selectedRole;
+    final storeId = _selectedStoreId;
 
     bool success;
     if (widget.user != null) {
-      success = await ref
-          .read(usersProvider.notifier)
-          .updateUser(
-            widget.user!['id'],
-            username,
-            password.isEmpty ? null : password,
-            role,
+      success = await ref.read(usersProvider.notifier).updateUser(
+            id: widget.user!.id,
+            username: username,
+            password: password.isEmpty ? null : password,
+            role: role,
+            storeId: storeId ?? 0,
           );
     } else {
-      success = await ref
-          .read(usersProvider.notifier)
-          .createUser(username, password, role);
+      success = await ref.read(usersProvider.notifier).createUser(
+            username: username,
+            password: password,
+            role: role,
+            storeId: storeId,
+          );
     }
 
     setState(() => _isLoading = false);
@@ -270,13 +611,16 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
       if (success) {
         showTopSnackBar(
           context,
-          widget.user != null ? 'Pengguna diperbarui' : 'Pengguna dibuat',
+          widget.user != null
+              ? 'Staff account updated successfully!'
+              : 'Staff account created successfully!',
+          backgroundColor: const Color(0xFF00AA5B),
         );
         Navigator.pop(context);
       } else {
         showTopSnackBar(
           context,
-          'Gagal menyimpan pengguna',
+          'Failed to save staff account. Username might already exist.',
           backgroundColor: Colors.red[700],
         );
       }
@@ -286,10 +630,11 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
+    final storesAsync = ref.watch(storesProvider);
 
     return Container(
       padding: EdgeInsets.only(
-        bottom: mediaQuery.viewInsets.bottom,
+        bottom: mediaQuery.viewInsets.bottom + 16,
         left: 20,
         right: 20,
         top: 16,
@@ -300,106 +645,217 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
       ),
       child: Form(
         key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 48,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(10),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 48,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              widget.user != null ? 'Edit Pengguna' : 'Tambah Pengguna',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _usernameCtrl,
-              validator: (v) => v!.isEmpty ? 'Wajib diisi' : null,
-              decoration: InputDecoration(
-                labelText: 'Username',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+              const SizedBox(height: 16),
+              Text(
+                widget.user != null ? 'Edit Staff Member' : 'Add New Staff',
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _passwordCtrl,
-              obscureText: true,
-              validator: (v) =>
-                  widget.user == null && v!.isEmpty ? 'Wajib diisi' : null,
-              decoration: InputDecoration(
-                labelText: widget.user != null
-                    ? 'Password (kosongkan jika tidak diubah)'
-                    : 'Password',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+              const SizedBox(height: 6),
+              Text(
+                'Assign staff credentials, role, and branch store access.',
+                style: TextStyle(fontSize: 13, color: Colors.grey[600]),
               ),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              value: _selectedRole,
-              items: _roles
-                  .map(
-                    (r) => DropdownMenuItem(
-                      value: r,
-                      child: Text(r.toUpperCase()),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (v) => setState(() => _selectedRole = v!),
-              decoration: InputDecoration(
-                labelText: 'Role',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _submit,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00AA5B),
-                  shape: RoundedRectangleBorder(
+              const SizedBox(height: 20),
+
+              // Username
+              TextFormField(
+                controller: _usernameCtrl,
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) return 'Username is required';
+                  if (v.trim().length < 3) return 'Must be at least 3 characters';
+                  return null;
+                },
+                decoration: InputDecoration(
+                  labelText: 'Username',
+                  prefixIcon: const Icon(Icons.person_outline),
+                  border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: _isLoading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Text(
-                        widget.user != null
-                            ? 'Simpan Perubahan'
-                            : 'Buat Pengguna',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
               ),
-            ),
-            const SizedBox(height: 24),
-          ],
+              const SizedBox(height: 16),
+
+              // Password
+              TextFormField(
+                controller: _passwordCtrl,
+                obscureText: true,
+                validator: (v) {
+                  if (widget.user == null && (v == null || v.trim().isEmpty)) {
+                    return 'Password is required';
+                  }
+                  if (v != null && v.isNotEmpty && v.length < 4) {
+                    return 'Password must be at least 4 characters';
+                  }
+                  return null;
+                },
+                decoration: InputDecoration(
+                  labelText: widget.user != null
+                      ? 'Password (leave blank to keep current)'
+                      : 'Password',
+                  prefixIcon: const Icon(Icons.lock_outline),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Role Dropdown
+              DropdownButtonFormField<String>(
+                value: _selectedRole,
+                items: _allowedRoles
+                    .map(
+                      (r) => DropdownMenuItem(
+                        value: r,
+                        child: Text(_formatRoleName(r)),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) {
+                    setState(() {
+                      _selectedRole = v;
+                    });
+                  }
+                },
+                decoration: InputDecoration(
+                  labelText: 'Staff Role',
+                  prefixIcon: const Icon(Icons.badge_outlined),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Store Assignment Dropdown
+              storesAsync.when(
+                data: (stores) {
+                  // If selected store ID isn't in list and is not null, fallback
+                  final hasMatch = stores.any((s) => s.id == _selectedStoreId);
+                  final effectiveStoreId = hasMatch ? _selectedStoreId : null;
+
+                  final items = <DropdownMenuItem<int?>>[
+                    if (_selectedRole == 'owner' || _selectedRole == 'dev')
+                      const DropdownMenuItem<int?>(
+                        value: null,
+                        child: Text('🌐 All Stores (Global Access)'),
+                      ),
+                    ...stores.map(
+                      (s) => DropdownMenuItem<int?>(
+                        value: s.id,
+                        child: Text('🏪 ${s.name}'),
+                      ),
+                    ),
+                  ];
+
+                  return DropdownButtonFormField<int?>(
+                    value: effectiveStoreId,
+                    items: items,
+                    onChanged: (v) {
+                      setState(() => _selectedStoreId = v);
+                    },
+                    validator: (v) {
+                      if (_selectedRole == 'cashier' && v == null) {
+                        return 'Store assignment is required for Cashiers';
+                      }
+                      return null;
+                    },
+                    decoration: InputDecoration(
+                      labelText: 'Assigned Store Branch',
+                      prefixIcon: const Icon(Icons.storefront_outlined),
+                      helperText: _selectedRole == 'cashier'
+                          ? 'Cashiers can only process sales at their assigned store.'
+                          : null,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  );
+                },
+                loading: () => const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: LinearProgressIndicator(),
+                ),
+                error: (err, _) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    'Failed to load stores: $err',
+                    style: const TextStyle(color: Colors.red, fontSize: 12),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // Submit Button
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _submit,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF00AA5B),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Text(
+                          widget.user != null
+                              ? 'Save Changes'
+                              : 'Create Staff Account',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  String _formatRoleName(String role) {
+    switch (role.toLowerCase()) {
+      case 'owner':
+        return 'Owner (Full Access)';
+      case 'admin':
+        return 'Admin (Store Manager)';
+      case 'cashier':
+        return 'Cashier (Sales Operator)';
+      case 'dev':
+        return 'Developer (System Admin)';
+      default:
+        return role.toUpperCase();
+    }
   }
 }

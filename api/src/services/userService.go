@@ -40,6 +40,10 @@ func (s *userService) CreateUser(input dtos.CreateUserInput) (models.User, error
 		return models.User{}, err
 	}
 
+	if input.StoreID != nil && *input.StoreID == 0 {
+		input.StoreID = nil
+	}
+
 	user := models.User{
 		Username: input.Username,
 		Password: string(hashedPassword),
@@ -49,6 +53,10 @@ func (s *userService) CreateUser(input dtos.CreateUserInput) (models.User, error
 
 	if err := config.DB.Create(&user).Error; err != nil {
 		return models.User{}, errors.New("failed to create user, username might exist")
+	}
+
+	if user.StoreID != nil && *user.StoreID > 0 {
+		config.DB.Preload("Store").First(&user, user.ID)
 	}
 
 	user.Password = "" // Hide password from response
@@ -68,7 +76,12 @@ func (s *userService) UpdateUser(id string, input dtos.UpdateUserInput) (models.
 		user.Role = input.Role
 	}
 	if input.StoreID != nil {
-		user.StoreID = input.StoreID
+		if *input.StoreID == 0 {
+			user.StoreID = nil
+			config.DB.Model(&user).Select("StoreID").Updates(map[string]interface{}{"store_id": nil})
+		} else {
+			user.StoreID = input.StoreID
+		}
 	}
 	if input.Password != "" {
 		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
@@ -81,6 +94,8 @@ func (s *userService) UpdateUser(id string, input dtos.UpdateUserInput) (models.
 	if err := config.DB.Save(&user).Error; err != nil {
 		return models.User{}, err
 	}
+
+	config.DB.Preload("Store").First(&user, user.ID)
 
 	user.Password = "" // Hide password from response
 	return user, nil

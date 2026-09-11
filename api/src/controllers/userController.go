@@ -1,4 +1,4 @@
-﻿package controllers
+package controllers
 
 import (
 	"net/http"
@@ -35,9 +35,15 @@ func GetUsers(c *gin.Context) {
 }
 
 func CreateUser(c *gin.Context) {
+	callerRole := common.GetUserRole(c)
 	var input dtos.CreateUserInput
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if input.Role == "dev" && callerRole != "dev" {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Only dev can create dev accounts"})
 		return
 	}
 
@@ -52,9 +58,15 @@ func CreateUser(c *gin.Context) {
 }
 
 func UpdateUser(c *gin.Context) {
+	callerRole := common.GetUserRole(c)
 	var input dtos.UpdateUserInput
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if input.Role == "dev" && callerRole != "dev" {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Only dev can assign dev role"})
 		return
 	}
 

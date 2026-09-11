@@ -207,8 +207,8 @@ class AkunScreen extends ConsumerWidget {
             if (auth.role == 'owner')
               _SettingsTile(
                 icon: Icons.people_outline,
-                title: 'User Management',
-                subtitle: 'View user list & roles',
+                title: 'Staff & User Management',
+                subtitle: 'Manage staff accounts, roles, and store branches',
                 onTap: () {
                   context.push('/users');
                 },
@@ -231,8 +231,8 @@ class AkunScreen extends ConsumerWidget {
             const SizedBox(height: 8),
             _SettingsTile(
               icon: Icons.people_outline,
-              title: 'User Management',
-              subtitle: 'Create, edit, or delete users',
+              title: 'Staff & User Management',
+              subtitle: 'Create, edit, or delete staff & assign stores',
               onTap: () {
                 context.push('/users');
               },
@@ -419,7 +419,7 @@ class AkunScreen extends ConsumerWidget {
 
           const SizedBox(height: 32),
           const Text(
-            'MENU PEMELIHARAAN',
+            'MAINTENANCE MENU',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.bold,
@@ -434,8 +434,8 @@ class AkunScreen extends ConsumerWidget {
             context: context,
             icon: Icons.people_outline_rounded,
             color: const Color(0xFF3B82F6), // Blue
-            title: 'Manajemen Pengguna',
-            subtitle: 'Buat, ubah, atau hapus user (CRUD)',
+            title: 'Staff & User Management',
+            subtitle: 'Create, edit, or delete staff & assign stores',
             onTap: () => context.push('/users'),
           ),
           const SizedBox(height: 16),
@@ -443,8 +443,8 @@ class AkunScreen extends ConsumerWidget {
             context: context,
             icon: Icons.monitor_heart_outlined,
             color: const Color(0xFF10B981), // Green
-            title: 'Cek Status Sistem',
-            subtitle: 'Pantau health check server dan DB',
+            title: 'System Health Check',
+            subtitle: 'Monitor server and database health',
             onTap: () => context.push('/health'),
           ),
           const SizedBox(height: 16),
@@ -452,8 +452,8 @@ class AkunScreen extends ConsumerWidget {
             context: context,
             icon: Icons.receipt_long_rounded,
             color: const Color(0xFF8B5CF6), // Purple
-            title: 'Lihat Log Server',
-            subtitle: 'Pantau log API & database terupdate',
+            title: 'Server Logs',
+            subtitle: 'View live backend API & database logs',
             onTap: () => context.push('/logs'),
           ),
 
@@ -473,28 +473,28 @@ class AkunScreen extends ConsumerWidget {
               ),
               icon: const Icon(Icons.logout),
               label: const Text(
-                'Keluar Akun Dev',
+                'Log Out (Dev Mode)',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               onPressed: () async {
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: const Text('Keluar Dev Mode?'),
+                    title: const Text('Log Out of Dev Mode?'),
                     content: const Text(
-                      'Apakah Anda yakin ingin keluar dari sesi developer?',
+                      'Are you sure you want to end your developer session?',
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
-                        child: const Text('Batal'),
+                        child: const Text('Cancel'),
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(context, true),
                         style: TextButton.styleFrom(
                           foregroundColor: Colors.red,
                         ),
-                        child: const Text('Keluar'),
+                        child: const Text('Log Out'),
                       ),
                     ],
                   ),
