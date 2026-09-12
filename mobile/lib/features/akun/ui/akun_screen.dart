@@ -202,7 +202,7 @@ class AkunScreen extends ConsumerWidget {
                       title: 'Cash Drawer History',
                       subtitle: 'View cash reconciliation and shift variance',
                       onTap: () {
-                        showCashSessionHistoryDialog(context, ref);
+                        context.push('/cash-drawer');
                       },
                     ),
                   ],
@@ -222,7 +222,7 @@ class AkunScreen extends ConsumerWidget {
               title: 'Staff Attendance History',
               subtitle: 'View daily attendance records of staff',
               onTap: () {
-                _showAttendanceHistoryDialog(context, ref);
+                context.push('/attendance-history');
               },
             ),
           ],
@@ -237,7 +237,7 @@ class AkunScreen extends ConsumerWidget {
               title: 'Store Information',
               subtitle: 'Store name, address, and phone number',
               onTap: () {
-                _showStoreInfoDialog(context, ref);
+                context.push('/store-info');
               },
             ),
             _SettingsTile(
@@ -263,7 +263,7 @@ class AkunScreen extends ConsumerWidget {
                 title: 'Store Inventory History',
                 subtitle: 'Monitor store inventory stock movements',
                 onTap: () {
-                  _showStoreLogsDialog(context, ref);
+                  context.push('/audit-logs');
                 },
               ),
             const SizedBox(height: 24),
@@ -809,12 +809,6 @@ class AkunScreen extends ConsumerWidget {
   void _showReceiptFormatDialog(BuildContext context, WidgetRef ref) =>
       showReceiptFormatDialog(context, ref);
 
-  void _showStoreInfoDialog(BuildContext context, WidgetRef ref) =>
-      showStoreInfoDialog(context, ref);
-
-  void _showStoreLogsDialog(BuildContext context, WidgetRef ref) =>
-      showStoreLogsDialog(context, ref);
-
   static void showCloseShiftSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -1166,9 +1160,6 @@ class AkunScreen extends ConsumerWidget {
       },
     );
   }
-
-  void _showAttendanceHistoryDialog(BuildContext context, WidgetRef ref) =>
-      showAttendanceHistoryDialog(context, ref);
 }
 
 // ─── Reusable Widgets ──────────────────────────

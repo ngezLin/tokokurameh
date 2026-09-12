@@ -224,7 +224,7 @@ class OwnerHubScreen extends ConsumerWidget {
                           // Primary Revenue Card
                           Container(
                             width: double.infinity,
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.all(18),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
                                 colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
@@ -240,73 +240,87 @@ class OwnerHubScreen extends ConsumerWidget {
                                 ),
                               ],
                             ),
-                            child: Row(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      const Row(
-                                        children: [
-                                          Icon(
-                                            Icons.trending_up_rounded,
-                                            size: 16,
-                                            color: Color(0xFF34D399),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Row(
+                                      children: [
+                                        Icon(
+                                          Icons.trending_up_rounded,
+                                          size: 16,
+                                          color: Color(0xFF34D399),
+                                        ),
+                                        SizedBox(width: 6),
+                                        Text(
+                                          "Today's Store Revenue",
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Color(0xFF94A3B8),
+                                            fontWeight: FontWeight.w500,
                                           ),
-                                          SizedBox(width: 6),
-                                          Text(
-                                            "Today's Store Revenue",
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: Color(0xFF94A3B8),
-                                              fontWeight: FontWeight.w500,
+                                        ),
+                                      ],
+                                    ),
+                                    InkWell(
+                                      onTap: () => context.push('/dashboard'),
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 5,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF00AA5B),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              'Analytics',
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.bold,
+                                              ),
                                             ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        currencyFormat.format(stats.todayOmzet),
-                                        style: const TextStyle(
-                                          fontSize: 22,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.white,
-                                          letterSpacing: -0.5,
+                                            SizedBox(width: 4),
+                                            Icon(
+                                              Icons.arrow_forward_ios_rounded,
+                                              color: Colors.white,
+                                              size: 10,
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        '${stats.todayTransactions} transactions completed today',
-                                        style: const TextStyle(
-                                          fontSize: 11,
-                                          color: Color(0xFFCBD5E1),
-                                        ),
-                                      ),
-                                    ],
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    currencyFormat.format(stats.todayOmzet),
+                                    style: const TextStyle(
+                                      fontSize: 26,
+                                      fontWeight: FontWeight.w900,
+                                      color: Colors.white,
+                                      letterSpacing: -0.5,
+                                    ),
+                                    maxLines: 1,
                                   ),
                                 ),
-                                ElevatedButton.icon(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF00AA5B),
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 10,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    elevation: 0,
+                                const SizedBox(height: 6),
+                                Text(
+                                  '${stats.todayTransactions} transactions completed today',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFFCBD5E1),
                                   ),
-                                  icon: const Icon(Icons.bar_chart_rounded, size: 16),
-                                  label: const Text(
-                                    'Analytics',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  onPressed: () => context.push('/dashboard'),
                                 ),
                               ],
                             ),
@@ -328,14 +342,8 @@ class OwnerHubScreen extends ConsumerWidget {
                                   value: activeSession != null ? 'Shift Active' : 'Shift Closed',
                                   subtitle: activeSession != null
                                       ? currencyFormat.format((activeSession['opening_cash'] as num?)?.toDouble() ?? 0)
-                                      : 'Tap to open',
-                                  onTap: () {
-                                    if (activeSession != null) {
-                                      AkunScreen.showCloseShiftSheet(context);
-                                    } else {
-                                      AkunScreen.showOpenShiftDialog(context, ref);
-                                    }
-                                  },
+                                      : 'Tap to view',
+                                  onTap: () => context.push('/cash-drawer'),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -347,7 +355,7 @@ class OwnerHubScreen extends ConsumerWidget {
                                   title: 'Staff On Duty',
                                   value: '$attendanceCount Clocked In',
                                   subtitle: 'Tap for records',
-                                  onTap: () => AkunScreen.showAttendanceHistoryDialog(context, ref),
+                                  onTap: () => context.push('/attendance-history'),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -479,7 +487,7 @@ class OwnerHubScreen extends ConsumerWidget {
                       label: 'Attendance',
                       icon: Icons.access_time_filled_rounded,
                       gradientColors: const [Color(0xFFF97316), Color(0xFFC2410C)],
-                      onTap: () => AkunScreen.showAttendanceHistoryDialog(context, ref),
+                      onTap: () => context.push('/attendance-history'),
                     ),
                     _ErpAppTile(
                       label: 'Staff Users',
@@ -491,7 +499,7 @@ class OwnerHubScreen extends ConsumerWidget {
                       label: 'Cash Drawer',
                       icon: Icons.account_balance_wallet_rounded,
                       gradientColors: const [Color(0xFF059669), Color(0xFF047857)],
-                      onTap: () => AkunScreen.showCashSessionHistoryDialog(context, ref),
+                      onTap: () => context.push('/cash-drawer'),
                     ),
                     _ErpAppTile(
                       label: 'Sales History',
@@ -503,13 +511,13 @@ class OwnerHubScreen extends ConsumerWidget {
                       label: 'Audit Logs',
                       icon: Icons.fact_check_rounded,
                       gradientColors: const [Color(0xFF64748B), Color(0xFF334155)],
-                      onTap: () => AkunScreen.showStoreLogsDialog(context, ref),
+                      onTap: () => context.push('/audit-logs'),
                     ),
                     _ErpAppTile(
                       label: 'Store Info',
                       icon: Icons.storefront_rounded,
                       gradientColors: const [Color(0xFFA855F7), Color(0xFF7E22CE)],
-                      onTap: () => AkunScreen.showStoreInfoDialog(context, ref),
+                      onTap: () => context.push('/store-info'),
                     ),
                     _ErpAppTile(
                       label: 'Printer',
