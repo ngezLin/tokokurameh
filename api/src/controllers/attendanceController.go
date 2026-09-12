@@ -75,6 +75,25 @@ func UpdateAttendance(c *gin.Context) {
 	c.JSON(http.StatusOK, attendance)
 }
 
+// Delete attendance record (owner/admin only)
+func DeleteAttendance(c *gin.Context) {
+	idParam := c.Param("id")
+	id, err := strconv.ParseUint(idParam, 10, 32)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID absensi tidak valid"})
+		return
+	}
+
+	storeID := common.ResolveStoreID(c)
+	service := services.NewAttendanceService()
+	if err := service.DeleteAttendance(storeID, uint(id)); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Attendance record deleted successfully"})
+}
+
 // Get all attendances today
 func GetTodayAttendance(c *gin.Context) {
 	storeID := common.ResolveStoreID(c)

@@ -331,6 +331,27 @@ class _AttendanceHistoryScreenState
                                                   _openAddEditDialog(context,
                                                       initialData: log),
                                             ),
+                                            const SizedBox(width: 6),
+                                            IconButton(
+                                              icon: const Icon(
+                                                Icons.delete_outline,
+                                                size: 18,
+                                                color: Color(0xFFEF4444),
+                                              ),
+                                              visualDensity:
+                                                  VisualDensity.compact,
+                                              padding: EdgeInsets.zero,
+                                              constraints:
+                                                  const BoxConstraints(),
+                                              tooltip: 'Delete Attendance',
+                                              onPressed: () => _confirmDelete(
+                                                context,
+                                                ref,
+                                                log,
+                                                username,
+                                                dateFormat.format(dt),
+                                              ),
+                                            ),
                                           ],
                                         ],
                                       ),
@@ -392,6 +413,63 @@ class _AttendanceHistoryScreenState
                 child: Text('Failed to load attendance records: $err'),
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    Map<String, dynamic> log,
+    String username,
+    String formattedDate,
+  ) {
+    final id = log['id'] is int
+        ? log['id'] as int
+        : int.tryParse(log['id']?.toString() ?? '') ?? 0;
+    if (id <= 0) return;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.delete_outline, color: Color(0xFFEF4444)),
+            SizedBox(width: 8),
+            Text('Delete Record'),
+          ],
+        ),
+        content: Text(
+          'Are you sure you want to delete the attendance record for $username on $formattedDate?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEF4444),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              final success = await ref
+                  .read(attendanceProvider.notifier)
+                  .deleteAttendance(id);
+              if (success && context.mounted) {
+                ref.invalidate(attendanceHistoryProvider);
+                ref.invalidate(attendanceProvider);
+                showTopSnackBar(context, 'Attendance record deleted');
+              } else if (context.mounted) {
+                final err = ref.read(attendanceProvider).error ??
+                    'Failed to delete attendance';
+                showTopSnackBar(context, err, backgroundColor: Colors.red[700]);
+              }
+            },
+            child: const Text('Delete'),
           ),
         ],
       ),
@@ -670,6 +748,67 @@ class _AddEditAttendanceDialogState
         ),
       ),
       actions: [
+        if (isEditing)
+          TextButton.icon(
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFFEF4444),
+            ),
+            icon: const Icon(Icons.delete_outline, size: 16),
+            label: const Text('Delete'),
+            onPressed: _isSaving
+                ? null
+                : () async {
+                    final attendanceId = widget.initialData!['id'] is int
+                        ? widget.initialData!['id'] as int
+                        : int.tryParse(
+                                widget.initialData!['id']?.toString() ?? '') ??
+                            0;
+                    if (attendanceId <= 0) return;
+
+                    final confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Delete Attendance'),
+                        content: const Text(
+                          'Are you sure you want to delete this attendance record?',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('Cancel'),
+                          ),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFEF4444),
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text('Delete'),
+                          ),
+                        ],
+                      ),
+                    );
+
+                    if (confirm == true && context.mounted) {
+                      setState(() => _isSaving = true);
+                      final success = await ref
+                          .read(attendanceProvider.notifier)
+                          .deleteAttendance(attendanceId);
+                      if (success && context.mounted) {
+                        ref.invalidate(attendanceHistoryProvider);
+                        ref.invalidate(attendanceProvider);
+                        showTopSnackBar(context, 'Attendance record deleted');
+                        Navigator.pop(context);
+                      } else if (context.mounted) {
+                        setState(() => _isSaving = false);
+                        final err = ref.read(attendanceProvider).error ??
+                            'Failed to delete attendance';
+                        showTopSnackBar(context, err,
+                            backgroundColor: Colors.red[700]);
+                      }
+                    }
+                  },
+          ),
         TextButton(
           onPressed: _isSaving ? null : () => Navigator.pop(context),
           child: const Text('Cancel'),

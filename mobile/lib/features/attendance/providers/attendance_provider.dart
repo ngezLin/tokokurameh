@@ -176,6 +176,31 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       return false;
     }
   }
+
+  Future<bool> deleteAttendance(int id) async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final dio = ref.read(dioProvider);
+      final response = await dio.delete('/attendance/$id');
+      if (response.statusCode == 200) {
+        state = state.copyWith(isLoading: false);
+        checkTodayStatus();
+        return true;
+      }
+      return false;
+    } on DioException catch (e) {
+      final errorMsg =
+          e.response?.data?['error'] ?? 'Failed to delete attendance.';
+      state = state.copyWith(isLoading: false, error: errorMsg);
+      return false;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: 'System error deleting attendance.',
+      );
+      return false;
+    }
+  }
 }
 
 final attendanceProvider =

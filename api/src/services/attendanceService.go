@@ -11,6 +11,7 @@ import (
 type AttendanceService interface {
 	CreateAttendance(storeID uint, input dtos.CreateAttendanceInput) (*models.Attendance, error)
 	UpdateAttendance(storeID uint, attendanceID uint, input dtos.UpdateAttendanceInput) (*models.Attendance, error)
+	DeleteAttendance(storeID uint, attendanceID uint) error
 	GetTodayAttendance(storeID uint) ([]models.Attendance, error)
 	GetAttendanceHistory(storeID uint) ([]models.Attendance, error)
 	GetAllAttendances(storeID uint) ([]models.Attendance, error)
@@ -104,6 +105,19 @@ func (s *attendanceService) UpdateAttendance(storeID uint, attendanceID uint, in
 	}
 
 	return &attendance, nil
+}
+
+func (s *attendanceService) DeleteAttendance(storeID uint, attendanceID uint) error {
+	var attendance models.Attendance
+	query := config.DB
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&attendance, attendanceID).Error; err != nil {
+		return errors.New("attendance record not found")
+	}
+
+	return config.DB.Delete(&attendance).Error
 }
 
 func (s *attendanceService) GetTodayAttendance(storeID uint) ([]models.Attendance, error) {

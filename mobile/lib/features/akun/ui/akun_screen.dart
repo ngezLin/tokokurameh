@@ -9,7 +9,6 @@ import '../../../core/app_info.dart';
 import 'package:intl/intl.dart';
 import '../../cash_session/providers/cash_session_provider.dart';
 import '../../cash_session/ui/close_session_sheet.dart';
-import '../../attendance/providers/attendance_provider.dart';
 import '../../store/providers/store_provider.dart';
 
 class AkunScreen extends ConsumerWidget {
@@ -211,11 +210,6 @@ class AkunScreen extends ConsumerWidget {
             },
           ),
 
-          // ─── Attendance Section ─────────────────
-          const _SectionHeader(title: 'Attendance'),
-          const SizedBox(height: 8),
-          _buildAttendanceTile(context, ref),
-          const SizedBox(height: 24),
 
           // ─── Developer Tools Section ────────────
           if (auth.role == 'dev') ...[
@@ -884,13 +878,6 @@ class AkunScreen extends ConsumerWidget {
     );
   }
 
-  static void showAttendanceHistoryDialog(BuildContext context, WidgetRef ref) {
-    showDialog(
-      context: context,
-      builder: (context) => const _AttendanceHistoryDialog(),
-    );
-  }
-
   Widget _buildShiftTile(BuildContext context, WidgetRef ref) {
     final sessionState = ref.watch(cashSessionProvider);
     final activeSession = sessionState.activeSession;
@@ -953,161 +940,6 @@ class AkunScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildAttendanceTile(BuildContext context, WidgetRef ref) {
-    final attendanceState = ref.watch(attendanceProvider);
-
-    if (attendanceState.isLoading) {
-      return const _SettingsTile(
-        icon: Icons.check_circle_outline,
-        title: 'Checking Attendance Status...',
-        subtitle: 'Please wait...',
-        trailing: SizedBox(
-          width: 20,
-          height: 20,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-      );
-    }
-
-    if (attendanceState.isTodayClockedIn) {
-      return const _SettingsTile(
-        icon: Icons.check_circle,
-        title: 'Clocked In Today',
-        subtitle: 'Thank you, have a good shift!',
-        trailing: Icon(Icons.check, color: Color(0xFF00AA5B)),
-        onTap: null,
-      );
-    }
-
-    return _SettingsTile(
-      icon: Icons.assignment_turned_in_outlined,
-      title: 'Staff Clock In',
-      subtitle: 'Tap to submit today attendance',
-      trailing: const Icon(Icons.chevron_right, color: Colors.grey),
-      onTap: () {
-        _showClockInDialog(context, ref);
-      },
-    );
-  }
-
-  void _showClockInDialog(BuildContext context, WidgetRef ref) {
-    String selectedStatus = 'present';
-    final noteController = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-    bool isSubmitting = false;
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return AlertDialog(
-              title: const Row(
-                children: [
-                  Icon(Icons.assignment_turned_in, color: Color(0xFF00AA5B)),
-                  SizedBox(width: 8),
-                  Text(
-                    'Clock In Today',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-              content: Form(
-                key: formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('Please select your attendance status today:'),
-                    const SizedBox(height: 16),
-                    DropdownButtonFormField<String>(
-                      value: selectedStatus,
-                      decoration: const InputDecoration(
-                        labelText: 'Attendance Status',
-                        border: OutlineInputBorder(),
-                      ),
-                      items: const [
-                        DropdownMenuItem(
-                          value: 'present',
-                          child: Text('Present'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'absent',
-                          child: Text('Absent'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'off',
-                          child: Text('Off / Leave'),
-                        ),
-                      ],
-                      onChanged: (val) {
-                        if (val != null) {
-                          setState(() => selectedStatus = val);
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: noteController,
-                      decoration: const InputDecoration(
-                        labelText: 'Notes / Remarks',
-                        border: OutlineInputBorder(),
-                        hintText: 'e.g. Morning shift, feeling unwell',
-                      ),
-                      maxLines: 2,
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: isSubmitting ? null : () => Navigator.pop(context),
-                  child: const Text('Cancel'),
-                ),
-                ElevatedButton(
-                  onPressed: isSubmitting
-                      ? null
-                      : () async {
-                          setState(() => isSubmitting = true);
-                          final success = await ref
-                              .read(attendanceProvider.notifier)
-                              .clockIn(
-                                status: selectedStatus,
-                                note: noteController.text.trim(),
-                              );
-                          setState(() => isSubmitting = false);
-                          if (success && context.mounted) {
-                            Navigator.pop(context);
-                            showTopSnackBar(
-                              context,
-                              'Your attendance has been recorded!',
-                            );
-                          } else if (context.mounted) {
-                            final err =
-                                ref.read(attendanceProvider).error ??
-                                'Failed to record attendance.';
-                            showTopSnackBar(
-                              context,
-                              err,
-                              backgroundColor: Colors.red[700],
-                            );
-                          }
-                        },
-                  child: isSubmitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Submit'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
 }
 
 // ─── Reusable Widgets ──────────────────────────
@@ -1275,100 +1107,6 @@ class _CashSessionHistoryDialog extends ConsumerWidget {
                             ),
                           ],
                         ),
-                );
-              },
-            );
-          },
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, _) => Center(child: Text('Error: $err')),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Close'),
-        ),
-      ],
-    );
-  }
-}
-
-class _AttendanceHistoryDialog extends ConsumerWidget {
-  const _AttendanceHistoryDialog();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final dateFormat = DateFormat('dd MMMM yyyy', 'id_ID');
-    final historyAsync = ref.watch(attendanceHistoryProvider);
-
-    return AlertDialog(
-      title: const Text('Staff Attendance History'),
-      content: SizedBox(
-        width: double.maxFinite,
-        height: 400,
-        child: historyAsync.when(
-          data: (logs) {
-            if (logs.isEmpty) {
-              return const Center(child: Text('No attendance records yet.'));
-            }
-            return ListView.separated(
-              itemCount: logs.length,
-              separatorBuilder: (_, __) => const Divider(),
-              itemBuilder: (context, index) {
-                final log = Map<String, dynamic>.from(logs[index] as Map);
-                final userObj = log['user'] != null
-                    ? Map<String, dynamic>.from(log['user'] as Map)
-                    : {};
-                final String username =
-                    userObj['username'] as String? ?? 'Staff';
-                final String status = log['status'] ?? 'unknown';
-                final String? note = log['note'];
-                final String dateStr = log['date'] ?? '';
-                final String formattedDate = dateStr.isNotEmpty
-                    ? dateFormat.format(_parseDateTime(dateStr))
-                    : '-';
-
-                Color statusColor = Colors.grey;
-                if (status == 'present') statusColor = const Color(0xFF00AA5B);
-                if (status == 'absent') statusColor = Colors.red;
-                if (status == 'off') statusColor = Colors.orange;
-
-                return ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: statusColor.withOpacity(0.15),
-                    child: Icon(
-                      status == 'present'
-                          ? Icons.check_rounded
-                          : Icons.close_rounded,
-                      color: statusColor,
-                    ),
-                  ),
-                  title: Text(
-                    username,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(
-                    '$formattedDate\nNote: ${note ?? "-"}',
-                    style: const TextStyle(fontSize: 11),
-                  ),
-                  trailing: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      status.toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: statusColor,
-                      ),
-                    ),
-                  ),
                 );
               },
             );

@@ -108,6 +108,7 @@ func RegisterRoutes(r *gin.Engine) {
 		attendance.GET("/", middlewares.RoleMiddleware("owner"), controllers.GetAttendances)
 		attendance.POST("/", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.CreateAttendance)
 		attendance.PUT("/:id", middlewares.RoleMiddleware("owner", "admin"), controllers.UpdateAttendance)
+		attendance.DELETE("/:id", middlewares.RoleMiddleware("owner", "admin"), controllers.DeleteAttendance)
 		attendance.GET("/today", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.GetTodayAttendance)
 		attendance.GET("/history", middlewares.RoleMiddleware("owner", "admin"), controllers.GetAttendanceHistory)
 	}
