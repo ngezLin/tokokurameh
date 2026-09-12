@@ -89,14 +89,14 @@ func ConnectDatabase() {
 	}
 
 	// Always backfill unscoped records to the default store (safe to re-run)
-	db.Exec("UPDATE users SET store_id = ? WHERE store_id IS NULL", defaultStore.ID)
-	db.Exec("UPDATE items SET store_id = ? WHERE store_id = 0", defaultStore.ID)
-	db.Exec("UPDATE categories SET store_id = ? WHERE store_id = 0", defaultStore.ID)
-	db.Exec("UPDATE transactions SET store_id = ? WHERE store_id = 0", defaultStore.ID)
-	db.Exec("UPDATE cash_sessions SET store_id = ? WHERE store_id = 0", defaultStore.ID)
-	db.Exec("UPDATE attendances SET store_id = ? WHERE store_id = 0", defaultStore.ID)
-	db.Exec("UPDATE inventory_logs SET store_id = ? WHERE store_id = 0", defaultStore.ID)
-	db.Exec("UPDATE po_bills SET store_id = ? WHERE store_id = 0", defaultStore.ID)
+	db.Exec("UPDATE users SET store_id = ? WHERE store_id IS NULL OR store_id = 0", defaultStore.ID)
+	db.Exec("UPDATE items SET store_id = ? WHERE store_id = 0 OR store_id IS NULL", defaultStore.ID)
+	db.Exec("UPDATE categories SET store_id = ? WHERE store_id = 0 OR store_id IS NULL", defaultStore.ID)
+	db.Exec("UPDATE transactions SET store_id = ? WHERE store_id = 0 OR store_id IS NULL", defaultStore.ID)
+	db.Exec("UPDATE cash_sessions SET store_id = ? WHERE store_id = 0 OR store_id IS NULL", defaultStore.ID)
+	db.Exec("UPDATE attendances SET store_id = ? WHERE store_id = 0 OR store_id IS NULL", defaultStore.ID)
+	db.Exec("UPDATE inventory_logs SET store_id = ? WHERE store_id = 0 OR store_id IS NULL", defaultStore.ID)
+	db.Exec("UPDATE po_bills SET store_id = ? WHERE store_id = 0 OR store_id IS NULL", defaultStore.ID)
 
 	// CI-only: seed test user (only when SEED_TEST_USER=true)
 	SeedTestUser(db)
