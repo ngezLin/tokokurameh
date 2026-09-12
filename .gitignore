@@ -62,3 +62,7 @@ api/uploads/
 
 # LLM docs (local only)
 docs/llm/
+
+# Deploy archives
+*.tar
+*.tar.gz
