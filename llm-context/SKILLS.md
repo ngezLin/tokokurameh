@@ -34,13 +34,13 @@ From `D:\projects\klampisdepo`:
 ssh kd-vps "cd /var/www/klampisdepo && source .env && docker exec kd-mysql mysqldump -u\$DB_USER -p\$DB_PASS \$DB_NAME > /var/www/klampisdepo/backup_pre_deploy.sql"
 
 # 2. Build Linux AMD64 image locally
-docker buildx build --platform linux/amd64 -t klampisdepo-backend:latest ./api
+docker buildx build --platform linux/amd64 -t tokokurameh-api:latest ./api
 
 # 3. Stream image to VPS Docker daemon
-docker save klampisdepo-backend:latest | gzip > backend-image.tar.gz
-scp backend-image.tar.gz kd-vps:/tmp/backend-image.tar.gz
-ssh kd-vps "docker load < /tmp/backend-image.tar.gz && rm /tmp/backend-image.tar.gz"
-Remove-Item backend-image.tar.gz -ErrorAction SilentlyContinue
+docker save -o backend-image.tar tokokurameh-api:latest
+scp backend-image.tar kd-vps:/tmp/backend-image.tar
+ssh kd-vps "docker load -i /tmp/backend-image.tar && rm -f /tmp/backend-image.tar"
+Remove-Item backend-image.tar -ErrorAction SilentlyContinue
 
 # 4. Restart container & verify
 scp docker-compose.yml kd-vps:/var/www/klampisdepo/docker-compose.yml

@@ -46,15 +46,15 @@ Run the automated deployment script from the project root:
 
 1. **Build the Linux AMD64 Docker Image Locally**:
    ```powershell
-   docker buildx build --platform linux/amd64 -t klampisdepo-backend:latest ./api
+   docker buildx build --platform linux/amd64 -t tokokurameh-api:latest ./api
    ```
 
 2. **Stream & Load Image into VPS Docker Daemon**:
    ```powershell
-   docker save klampisdepo-backend:latest | gzip > backend-image.tar.gz
-   scp backend-image.tar.gz kd-vps:/tmp/backend-image.tar.gz
-   ssh kd-vps "docker load < /tmp/backend-image.tar.gz && rm /tmp/backend-image.tar.gz"
-   Remove-Item backend-image.tar.gz -ErrorAction SilentlyContinue
+   docker save -o backend-image.tar tokokurameh-api:latest
+   scp backend-image.tar kd-vps:/tmp/backend-image.tar
+   ssh kd-vps "docker load -i /tmp/backend-image.tar && rm -f /tmp/backend-image.tar"
+   Remove-Item backend-image.tar -ErrorAction SilentlyContinue
    ```
 
 3. **Recreate & Restart Container on VPS**:

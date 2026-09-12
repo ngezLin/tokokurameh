@@ -26,6 +26,7 @@ services:
     build:
       context: ./api
       dockerfile: Dockerfile
+    image: tokokurameh-api:latest
     container_name: kd-backend
     restart: unless-stopped
     ports:

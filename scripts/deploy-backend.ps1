@@ -23,7 +23,7 @@ $ErrorActionPreference = "Stop"
 $ProjectRoot = Resolve-Path "$PSScriptRoot\.."
 $SshHost = "kd-vps"
 $RemoteDir = "/var/www/klampisdepo"
-$ImageTag = "klampisdepo-backend:latest"
+$ImageTag = "tokokurameh-api:latest"
 $TempImageArchive = "$ProjectRoot\backend-image.tar"
 
 Write-Host "==========================================================" -ForegroundColor Cyan
