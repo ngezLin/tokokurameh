@@ -8,9 +8,10 @@ This runbook provides the definitive, tested, and reliable instructions for depl
 
 | Property | Value |
 | :--- | :--- |
-| **Server IP** | `202.10.40.209` (Linux AMD64) |
+| **Server Hostname** | `api.klampisdepo.com` *(Always use the domain or SSH alias `kd-vps`; avoids leaking raw IPs in Git & stays resilient if IP changes)* |
 | **SSH User** | `root` |
 | **Local SSH Key Path** | `C:\Users\vince\.ssh\id_ed25519` *(Always use this local path! Do NOT use OneDrive paths because OneDrive Files On-Demand causes OpenSSH error: "The cloud file provider is not running")* |
+| **SSH Alias (Optional)** | `kd-vps` (configured in `~/.ssh/config` pointing to `api.klampisdepo.com`) |
 | **Production Domain** | `https://api.klampisdepo.com` |
 | **Deployment Root** | `/var/www/klampisdepo` |
 | **Docker Compose Services** | `kd-backend`, `kd-mysql`, `kd-frontend`, `kd-certbot` |
@@ -24,8 +25,9 @@ This runbook provides the definitive, tested, and reliable instructions for depl
 Always take a database backup before updating the backend:
 
 ```powershell
-ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 'cd /var/www/klampisdepo && source .env && docker exec kd-mysql mysqldump -u$DB_USER -p$DB_PASS $DB_NAME > /var/www/klampisdepo/backup_pre_deploy.sql && ls -lh /var/www/klampisdepo/backup_pre_deploy.sql'
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com 'cd /var/www/klampisdepo && source .env && docker exec kd-mysql mysqldump -u$DB_USER -p$DB_PASS $DB_NAME > /var/www/klampisdepo/backup_pre_deploy.sql && ls -lh /var/www/klampisdepo/backup_pre_deploy.sql'
 ```
+*(Or if using the `kd-vps` alias: `ssh kd-vps "cd /var/www/klampisdepo && source .env && docker exec kd-mysql mysqldump -u\$DB_USER -p\$DB_PASS \$DB_NAME > /var/www/klampisdepo/backup_pre_deploy.sql"`)*
 
 ---
 
@@ -41,23 +43,23 @@ tar --exclude=".env" --exclude="tmp" --exclude="*.exe" -czf deploy_api.tar.gz ap
 
 ### Step 2: Upload Archive and Docker Compose Configuration
 ```powershell
-scp -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no deploy_api.tar.gz root@202.10.40.209:/var/www/klampisdepo/deploy_api.tar.gz
-scp -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no docker-compose.yml root@202.10.40.209:/var/www/klampisdepo/docker-compose.yml
+scp -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no deploy_api.tar.gz root@api.klampisdepo.com:/var/www/klampisdepo/deploy_api.tar.gz
+scp -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no docker-compose.yml root@api.klampisdepo.com:/var/www/klampisdepo/docker-compose.yml
 Remove-Item deploy_api.tar.gz -ErrorAction SilentlyContinue
 ```
 
 ### Step 3: Rebuild and Restart Backend Container on VPS
 ```powershell
-ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "cd /var/www/klampisdepo && rm -rf api_backup && cp -r api api_backup && tar -xzf deploy_api.tar.gz && docker compose up -d --build --no-deps backend"
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com "cd /var/www/klampisdepo && rm -rf api_backup && cp -r api api_backup && tar -xzf deploy_api.tar.gz && docker compose up -d --build --no-deps backend"
 ```
 
 ### Step 4: Verify Deployment Health & Public API
 ```powershell
 # Check container status
-ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "cd /var/www/klampisdepo && docker compose ps"
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com "cd /var/www/klampisdepo && docker compose ps"
 
 # Check live logs
-ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "cd /var/www/klampisdepo && docker compose logs backend --tail=30"
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com "cd /var/www/klampisdepo && docker compose logs backend --tail=30"
 
 # Verify live ping response
 curl.exe -s https://api.klampisdepo.com/ping
@@ -117,11 +119,11 @@ To inspect database records directly on the production VPS:
 
 ```powershell
 # View stores and cash session settings
-ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "docker exec kd-mysql mysql -uuser1 -pKd171816!X kd_db -e 'SELECT id, name, is_cash_session_enabled FROM stores;'"
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com "docker exec kd-mysql mysql -uuser1 -pKd171816!X kd_db -e 'SELECT id, name, is_cash_session_enabled FROM stores;'"
 
 # View all staff users and their store assignment
-ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "docker exec kd-mysql mysql -uuser1 -pKd171816!X kd_db -e 'SELECT id, username, role, store_id FROM users;'"
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com "docker exec kd-mysql mysql -uuser1 -pKd171816!X kd_db -e 'SELECT id, username, role, store_id FROM users;'"
 
 # View item and transaction counts
-ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "docker exec kd-mysql mysql -uuser1 -pKd171816!X kd_db -e 'SELECT count(*) AS items FROM items; SELECT count(*) AS transactions FROM transactions;'"
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com "docker exec kd-mysql mysql -uuser1 -pKd171816!X kd_db -e 'SELECT count(*) AS items FROM items; SELECT count(*) AS transactions FROM transactions;'"
 ```

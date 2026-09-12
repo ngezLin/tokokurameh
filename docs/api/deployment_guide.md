@@ -6,7 +6,7 @@
 > Please refer to `llm-context/skills/deploy_skills.md` for the latest verified VPS configuration, database backup runbook, and zero-downtime deployment flow.
 
 ### Quick Deployment Summary
-* **Production VPS**: `202.10.40.209` (Linux AMD64)
+* **Production VPS Host**: `api.klampisdepo.com`
 * **SSH User / Key**: `root` via `C:\Users\vince\.ssh\id_ed25519`
 * **Root Directory**: `/var/www/klampisdepo`
 * **Docker Compose Services**: `kd-backend`, `kd-mysql`, `kd-frontend`, `kd-certbot`
