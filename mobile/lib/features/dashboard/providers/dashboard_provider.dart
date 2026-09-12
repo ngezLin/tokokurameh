@@ -27,6 +27,10 @@ class DashboardStats {
   final double monthlyProfit;
   final double todayOmzet;
   final double monthlyOmzet;
+  final double todayGrossOmzet;
+  final double monthlyGrossOmzet;
+  final double todayKasbon;
+  final double monthlyKasbon;
   final int todayTransactions;
   final int lowStock;
   final List<TopSellingItem> topSellingItems;
@@ -36,6 +40,10 @@ class DashboardStats {
     required this.monthlyProfit,
     required this.todayOmzet,
     required this.monthlyOmzet,
+    required this.todayGrossOmzet,
+    required this.monthlyGrossOmzet,
+    required this.todayKasbon,
+    required this.monthlyKasbon,
     required this.todayTransactions,
     required this.lowStock,
     required this.topSellingItems,
@@ -52,6 +60,11 @@ class DashboardStats {
       monthlyProfit: (json['monthly_profit'] as num?)?.toDouble() ?? 0.0,
       todayOmzet: (json['today_omzet'] as num?)?.toDouble() ?? 0.0,
       monthlyOmzet: (json['monthly_omzet'] as num?)?.toDouble() ?? 0.0,
+      todayGrossOmzet: (json['today_gross_omzet'] as num?)?.toDouble() ?? 0.0,
+      monthlyGrossOmzet:
+          (json['monthly_gross_omzet'] as num?)?.toDouble() ?? 0.0,
+      todayKasbon: (json['today_kasbon'] as num?)?.toDouble() ?? 0.0,
+      monthlyKasbon: (json['monthly_kasbon'] as num?)?.toDouble() ?? 0.0,
       todayTransactions: (json['today_transactions'] as num?)?.toInt() ?? 0,
       lowStock: (json['low_stock'] as num?)?.toInt() ?? 0,
       topSellingItems: topItems,

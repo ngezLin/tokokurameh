@@ -63,7 +63,7 @@ class DashboardScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: _buildGradientCard(
-                      title: 'Today\'s Revenue',
+                      title: 'Today\'s Revenue (Paid)',
                       value: currencyFormat.format(stats.todayOmzet),
                       icon: Icons.payments_outlined,
                       colors: [
@@ -75,7 +75,7 @@ class DashboardScreen extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildGradientCard(
-                      title: 'Today\'s Profit',
+                      title: 'Real Earnings (Profit)',
                       value: currencyFormat.format(stats.todayProfit),
                       icon: Icons.trending_up_rounded,
                       colors: [
@@ -88,12 +88,63 @@ class DashboardScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
 
+              // ─── Gross & Kasbon Grid today ───
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildGlassCard(
+                      title: 'Gross Turnover Today',
+                      value: currencyFormat.format(stats.todayGrossOmzet),
+                      icon: Icons.storefront_outlined,
+                      iconColor: const Color(0xFF6366F1),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildGlassCard(
+                      title: 'Kasbon / Credit Today',
+                      value: currencyFormat.format(stats.todayKasbon),
+                      icon: Icons.receipt_long_outlined,
+                      iconColor: const Color(0xFFD97706),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              // Real earnings clarification note
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.info_outline,
+                        size: 14, color: Color(0xFF64748B)),
+                    SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Real Earnings are calculated strictly from products with a registered buy price and exclude unpaid Kasbon.',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF64748B),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+
               // ─── Earnings Double Grid (Omzet & Profit monthly) ───
               Row(
                 children: [
                   Expanded(
                     child: _buildGlassCard(
-                      title: 'Monthly Revenue',
+                      title: 'Monthly Revenue (Paid)',
                       value: currencyFormat.format(stats.monthlyOmzet),
                       icon: Icons.calendar_today_outlined,
                       iconColor: const Color(0xFF00AA5B),
@@ -102,7 +153,7 @@ class DashboardScreen extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildGlassCard(
-                      title: 'Monthly Profit',
+                      title: 'Monthly Real Earnings',
                       value: currencyFormat.format(stats.monthlyProfit),
                       icon: Icons.analytics_outlined,
                       iconColor: const Color(0xFF2563EB),

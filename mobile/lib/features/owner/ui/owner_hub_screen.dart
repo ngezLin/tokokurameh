@@ -221,12 +221,126 @@ class OwnerHubScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  '${stats.todayTransactions} transactions completed today',
+                                  '${stats.todayTransactions} transactions completed • Gross: ${currencyFormat.format(stats.todayGrossOmzet)}',
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: Colors.blueGrey[600],
                                     fontWeight: FontWeight.w500,
                                   ),
+                                ),
+                                const Divider(
+                                  height: 24,
+                                  color: Color(0xFFF1F5F9),
+                                ),
+                                Row(
+                                  children: [
+                                    // Real Earnings
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              const Icon(
+                                                Icons.trending_up_rounded,
+                                                size: 14,
+                                                color: Color(0xFF2563EB),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                'Real Earnings',
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: Colors.blueGrey[700],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            currencyFormat.format(
+                                              stats.todayProfit,
+                                            ),
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.bold,
+                                              color: Color(0xFF2563EB),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          const Text(
+                                            'Items with buy price',
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              color: Color(0xFF94A3B8),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Container(
+                                      height: 36,
+                                      width: 1,
+                                      color: const Color(0xFFE2E8F0),
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                      ),
+                                    ),
+                                    // Kasbon Today
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Icon(
+                                                Icons.receipt_long_outlined,
+                                                size: 14,
+                                                color: stats.todayKasbon > 0
+                                                    ? const Color(0xFFD97706)
+                                                    : const Color(0xFF64748B),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                'Kasbon Today',
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: stats.todayKasbon > 0
+                                                      ? const Color(0xFFD97706)
+                                                      : Colors.blueGrey[700],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            currencyFormat.format(
+                                              stats.todayKasbon,
+                                            ),
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.bold,
+                                              color: stats.todayKasbon > 0
+                                                  ? const Color(0xFFD97706)
+                                                  : const Color(0xFF64748B),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          const Text(
+                                            'Unpaid credit',
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              color: Color(0xFF94A3B8),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),

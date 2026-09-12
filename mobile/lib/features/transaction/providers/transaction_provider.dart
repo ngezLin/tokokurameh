@@ -152,7 +152,8 @@ class TransactionNotifier extends StateNotifier<TransactionState> {
       final input = CreateTransactionInput(
         id: state.currentDraftId,
         status: 'completed',
-        paymentAmount: state.paymentAmount,
+        paymentAmount:
+            state.paymentType == 'kasbon' ? 0.0 : state.paymentAmount,
         paymentType: state.paymentType,
         note: state.note,
         transactionType: state.transactionType,

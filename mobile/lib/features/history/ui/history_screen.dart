@@ -128,6 +128,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                         final tx = paginatedState.history[index];
                         final status = tx['status'];
                         final isRefund = status == 'refunded';
+                        final paymentType =
+                            (tx['payment_type'] as String? ?? 'cash')
+                                .toLowerCase();
+                        final isKasbon = paymentType == 'kasbon';
 
                         return Card(
                           margin: const EdgeInsets.only(bottom: 12),
@@ -141,27 +145,54 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isRefund
-                                        ? Colors.red[50]
-                                        : Colors.green[50],
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    status.toUpperCase(),
-                                    style: TextStyle(
-                                      color: isRefund
-                                          ? Colors.red
-                                          : Colors.green,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (isKasbon) ...[
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.amber.shade100,
+                                          borderRadius:
+                                              BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          'KASBON',
+                                          style: TextStyle(
+                                            color: Colors.amber.shade900,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                    ],
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isRefund
+                                            ? Colors.red[50]
+                                            : Colors.green[50],
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        status.toUpperCase(),
+                                        style: TextStyle(
+                                          color: isRefund
+                                              ? Colors.red
+                                              : Colors.green,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
                                     ),
-                                  ),
+                                  ],
                                 ),
                               ],
                             ),
@@ -493,8 +524,31 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  const Divider(height: 24),
-                  Text('Payment Method: ${paymentType.toUpperCase()}'),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Payment Method: ${paymentType.toUpperCase()}'),
+                      if (paymentType.toLowerCase() == 'kasbon')
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.amber.shade100,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            'KASBON (UNPAID)',
+                            style: TextStyle(
+                              color: Colors.amber.shade900,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                   if (paymentAmount != null) ...[
                     const SizedBox(height: 4),
                     Text(

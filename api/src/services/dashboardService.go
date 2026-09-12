@@ -35,13 +35,17 @@ func (s *dashboardService) GetDashboardStats(storeID uint) (*dtos.DashboardStats
 
 	// Calculate today's profit and omzet using SQL aggregation (no loading into Go memory)
 	var todayResult struct {
-		Profit float64
-		Omzet  float64
+		Profit     float64
+		Omzet      float64
+		GrossOmzet float64
+		Kasbon     float64
 	}
 	queryToday := config.DB.Model(&models.TransactionItem{}).
 		Select(
-			"COALESCE(SUM(transaction_items.quantity * (transaction_items.price - items.buy_price)), 0) AS profit, " +
-				"COALESCE(SUM(transaction_items.quantity * transaction_items.price), 0) AS omzet",
+			"COALESCE(SUM(CASE WHEN items.buy_price > 0 AND (transactions.payment_type IS NULL OR transactions.payment_type != 'kasbon') THEN transaction_items.quantity * (transaction_items.price - items.buy_price) ELSE 0 END), 0) AS profit, " +
+				"COALESCE(SUM(CASE WHEN transactions.payment_type IS NULL OR transactions.payment_type != 'kasbon' THEN transaction_items.quantity * transaction_items.price ELSE 0 END), 0) AS omzet, " +
+				"COALESCE(SUM(transaction_items.quantity * transaction_items.price), 0) AS gross_omzet, " +
+				"COALESCE(SUM(CASE WHEN transactions.payment_type = 'kasbon' THEN transaction_items.quantity * transaction_items.price ELSE 0 END), 0) AS kasbon",
 		).
 		Joins("JOIN transactions ON transactions.id = transaction_items.transaction_id").
 		Joins("JOIN items ON items.id = transaction_items.item_id").
@@ -59,13 +63,17 @@ func (s *dashboardService) GetDashboardStats(storeID uint) (*dtos.DashboardStats
 
 	// Calculate monthly profit and omzet using SQL aggregation
 	var monthlyResult struct {
-		Profit float64
-		Omzet  float64
+		Profit     float64
+		Omzet      float64
+		GrossOmzet float64
+		Kasbon     float64
 	}
 	queryMonthly := config.DB.Model(&models.TransactionItem{}).
 		Select(
-			"COALESCE(SUM(transaction_items.quantity * (transaction_items.price - items.buy_price)), 0) AS profit, " +
-				"COALESCE(SUM(transaction_items.quantity * transaction_items.price), 0) AS omzet",
+			"COALESCE(SUM(CASE WHEN items.buy_price > 0 AND (transactions.payment_type IS NULL OR transactions.payment_type != 'kasbon') THEN transaction_items.quantity * (transaction_items.price - items.buy_price) ELSE 0 END), 0) AS profit, " +
+				"COALESCE(SUM(CASE WHEN transactions.payment_type IS NULL OR transactions.payment_type != 'kasbon' THEN transaction_items.quantity * transaction_items.price ELSE 0 END), 0) AS omzet, " +
+				"COALESCE(SUM(transaction_items.quantity * transaction_items.price), 0) AS gross_omzet, " +
+				"COALESCE(SUM(CASE WHEN transactions.payment_type = 'kasbon' THEN transaction_items.quantity * transaction_items.price ELSE 0 END), 0) AS kasbon",
 		).
 		Joins("JOIN transactions ON transactions.id = transaction_items.transaction_id").
 		Joins("JOIN items ON items.id = transaction_items.item_id").
@@ -126,6 +134,10 @@ func (s *dashboardService) GetDashboardStats(storeID uint) (*dtos.DashboardStats
 		MonthlyProfit:     monthlyProfit,
 		TodayOmzet:        todayOmzet,
 		MonthlyOmzet:      monthlyOmzet,
+		TodayGrossOmzet:   todayResult.GrossOmzet,
+		MonthlyGrossOmzet: monthlyResult.GrossOmzet,
+		TodayKasbon:       todayResult.Kasbon,
+		MonthlyKasbon:     monthlyResult.Kasbon,
 		TodayTransactions: todayTransactions,
 		LowStock:          lowStock,
 		TopSellingItems:   topItems,

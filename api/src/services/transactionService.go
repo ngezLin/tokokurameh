@@ -134,19 +134,28 @@ func (s *transactionService) CreateTransaction(storeID uint, input dtos.CreateTr
 		}
 
 		if input.Status == "completed" {
-			if input.PaymentAmount == nil || *input.PaymentAmount < finalTotal {
-				return errors.New("payment not enough")
-			}
-
-			change := *input.PaymentAmount - finalTotal
-			transaction.Payment = input.PaymentAmount
-			transaction.Change = &change
-
-			if input.PaymentType != nil && *input.PaymentType != "" {
-				transaction.PaymentType = input.PaymentType
+			isKasbon := input.PaymentType != nil && *input.PaymentType == "kasbon"
+			if isKasbon {
+				zero := 0.0
+				transaction.Payment = &zero
+				transaction.Change = &zero
+				kasbonType := "kasbon"
+				transaction.PaymentType = &kasbonType
 			} else {
-				defaultType := "cash"
-				transaction.PaymentType = &defaultType
+				if input.PaymentAmount == nil || *input.PaymentAmount < finalTotal {
+					return errors.New("payment not enough")
+				}
+
+				change := *input.PaymentAmount - finalTotal
+				transaction.Payment = input.PaymentAmount
+				transaction.Change = &change
+
+				if input.PaymentType != nil && *input.PaymentType != "" {
+					transaction.PaymentType = input.PaymentType
+				} else {
+					defaultType := "cash"
+					transaction.PaymentType = &defaultType
+				}
 			}
 		}
 
