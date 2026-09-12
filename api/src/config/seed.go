@@ -1,4 +1,4 @@
-﻿package config
+package config
 
 import (
 	"fmt"
@@ -181,9 +181,9 @@ func SeedDemoData(db *gorm.DB) {
 		{
 			StoreID:        store2.ID,
 			Name:           "Semen Gresik 40kg", // Same product, different store!
-			Price:          63000,              // Branch price is 63.000
+			Price:          63000,               // Branch price is 63.000
 			BuyPrice:       54000,
-			Stock:          8,                  // Low stock in Branch 2
+			Stock:          8, // Low stock in Branch 2
 			IsStockManaged: boolPtr(true),
 		},
 		{

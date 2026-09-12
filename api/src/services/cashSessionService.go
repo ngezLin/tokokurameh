@@ -96,7 +96,7 @@ func (s *cashSessionService) CloseCashSession(storeID uint, input dtos.CloseCash
 
 	txQuery := config.DB.Model(&models.Transaction{}).
 		Select(
-			"COALESCE(SUM(payment), 0) AS total_cash_in, " +
+			"COALESCE(SUM(payment), 0) AS total_cash_in, "+
 				"COALESCE(SUM(`change`), 0) AS total_change",
 		).
 		Where(

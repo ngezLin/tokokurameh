@@ -42,15 +42,15 @@ func (s *dashboardService) GetDashboardStats(storeID uint) (*dtos.DashboardStats
 	}
 	queryToday := config.DB.Model(&models.TransactionItem{}).
 		Select(
-			"COALESCE(SUM(CASE WHEN items.buy_price > 0 AND (transactions.payment_type IS NULL OR transactions.payment_type != 'kasbon') THEN transaction_items.quantity * (transaction_items.price - items.buy_price) ELSE 0 END), 0) AS profit, " +
-				"COALESCE(SUM(CASE WHEN transactions.payment_type IS NULL OR transactions.payment_type != 'kasbon' THEN transaction_items.quantity * transaction_items.price ELSE 0 END), 0) AS omzet, " +
-				"COALESCE(SUM(transaction_items.quantity * transaction_items.price), 0) AS gross_omzet, " +
+			"COALESCE(SUM(CASE WHEN items.buy_price > 0 AND (transactions.payment_type IS NULL OR transactions.payment_type != 'kasbon') THEN transaction_items.quantity * (transaction_items.price - items.buy_price) ELSE 0 END), 0) AS profit, "+
+				"COALESCE(SUM(CASE WHEN transactions.payment_type IS NULL OR transactions.payment_type != 'kasbon' THEN transaction_items.quantity * transaction_items.price ELSE 0 END), 0) AS omzet, "+
+				"COALESCE(SUM(transaction_items.quantity * transaction_items.price), 0) AS gross_omzet, "+
 				"COALESCE(SUM(CASE WHEN transactions.payment_type = 'kasbon' THEN transaction_items.quantity * transaction_items.price ELSE 0 END), 0) AS kasbon",
 		).
 		Joins("JOIN transactions ON transactions.id = transaction_items.transaction_id").
 		Joins("JOIN items ON items.id = transaction_items.item_id").
 		Where("transactions.status = ? AND transactions.created_at >= ? AND transactions.created_at < ? AND transactions.deleted_at IS NULL", "completed", todayStart, todayEnd)
-	
+
 	if storeID > 0 {
 		queryToday = queryToday.Where("transactions.store_id = ?", storeID)
 	}
@@ -70,15 +70,15 @@ func (s *dashboardService) GetDashboardStats(storeID uint) (*dtos.DashboardStats
 	}
 	queryMonthly := config.DB.Model(&models.TransactionItem{}).
 		Select(
-			"COALESCE(SUM(CASE WHEN items.buy_price > 0 AND (transactions.payment_type IS NULL OR transactions.payment_type != 'kasbon') THEN transaction_items.quantity * (transaction_items.price - items.buy_price) ELSE 0 END), 0) AS profit, " +
-				"COALESCE(SUM(CASE WHEN transactions.payment_type IS NULL OR transactions.payment_type != 'kasbon' THEN transaction_items.quantity * transaction_items.price ELSE 0 END), 0) AS omzet, " +
-				"COALESCE(SUM(transaction_items.quantity * transaction_items.price), 0) AS gross_omzet, " +
+			"COALESCE(SUM(CASE WHEN items.buy_price > 0 AND (transactions.payment_type IS NULL OR transactions.payment_type != 'kasbon') THEN transaction_items.quantity * (transaction_items.price - items.buy_price) ELSE 0 END), 0) AS profit, "+
+				"COALESCE(SUM(CASE WHEN transactions.payment_type IS NULL OR transactions.payment_type != 'kasbon' THEN transaction_items.quantity * transaction_items.price ELSE 0 END), 0) AS omzet, "+
+				"COALESCE(SUM(transaction_items.quantity * transaction_items.price), 0) AS gross_omzet, "+
 				"COALESCE(SUM(CASE WHEN transactions.payment_type = 'kasbon' THEN transaction_items.quantity * transaction_items.price ELSE 0 END), 0) AS kasbon",
 		).
 		Joins("JOIN transactions ON transactions.id = transaction_items.transaction_id").
 		Joins("JOIN items ON items.id = transaction_items.item_id").
 		Where("transactions.status = ? AND transactions.created_at >= ? AND transactions.created_at < ? AND transactions.deleted_at IS NULL", "completed", monthStart, monthEnd)
-	
+
 	if storeID > 0 {
 		queryMonthly = queryMonthly.Where("transactions.store_id = ?", storeID)
 	}
@@ -92,7 +92,7 @@ func (s *dashboardService) GetDashboardStats(storeID uint) (*dtos.DashboardStats
 	// Count today's transactions
 	queryTodayTrans := config.DB.Model(&models.Transaction{}).
 		Where("status = ? AND created_at >= ? AND created_at < ?", "completed", todayStart, todayEnd)
-	
+
 	if storeID > 0 {
 		queryTodayTrans = queryTodayTrans.Where("store_id = ?", storeID)
 	}
@@ -116,7 +116,7 @@ func (s *dashboardService) GetDashboardStats(storeID uint) (*dtos.DashboardStats
 		Joins("JOIN transactions ON transactions.id = transaction_items.transaction_id").
 		Joins("JOIN items ON items.id = transaction_items.item_id").
 		Where("transactions.status = ? AND transactions.deleted_at IS NULL", "completed")
-	
+
 	if storeID > 0 {
 		queryTopItems = queryTopItems.Where("transactions.store_id = ?", storeID)
 	}

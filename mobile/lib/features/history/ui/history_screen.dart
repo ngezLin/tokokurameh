@@ -106,9 +106,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: const [
                         SizedBox(height: 100),
-                        Center(
-                          child: Text('No transactions on this date.'),
-                        ),
+                        Center(child: Text('No transactions on this date.')),
                       ],
                     )
                   : ListView.builder(
@@ -156,8 +154,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                                         ),
                                         decoration: BoxDecoration(
                                           color: Colors.amber.shade100,
-                                          borderRadius:
-                                              BorderRadius.circular(6),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
                                         ),
                                         child: Text(
                                           'KASBON',

@@ -27,8 +27,8 @@ class UserModel {
       storeId: json['store_id'] is int
           ? json['store_id'] as int
           : (json['store_id'] != null
-              ? int.tryParse(json['store_id'].toString())
-              : null),
+                ? int.tryParse(json['store_id'].toString())
+                : null),
       store: json['store'] != null && json['store'] is Map<String, dynamic>
           ? StoreModel.fromJson(json['store'] as Map<String, dynamic>)
           : null,
@@ -51,11 +51,7 @@ class UsersState {
   final bool isLoading;
   final String? error;
 
-  const UsersState({
-    this.users = const [],
-    this.isLoading = false,
-    this.error,
-  });
+  const UsersState({this.users = const [], this.isLoading = false, this.error});
 
   UsersState copyWith({
     List<UserModel>? users,
@@ -89,10 +85,7 @@ class UsersNotifier extends StateNotifier<UsersState> {
       final users = list
           .map((item) => UserModel.fromJson(item as Map<String, dynamic>))
           .toList();
-      state = state.copyWith(
-        users: users,
-        isLoading: false,
-      );
+      state = state.copyWith(users: users, isLoading: false);
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -164,5 +157,5 @@ class UsersNotifier extends StateNotifier<UsersState> {
 
 final usersProvider =
     StateNotifierProvider.autoDispose<UsersNotifier, UsersState>((ref) {
-  return UsersNotifier(ref);
-});
+      return UsersNotifier(ref);
+    });

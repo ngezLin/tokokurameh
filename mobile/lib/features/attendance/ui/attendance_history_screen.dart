@@ -163,8 +163,8 @@ class _AttendanceHistoryScreenState
                   final userObj = log['user'] != null
                       ? Map<String, dynamic>.from(log['user'] as Map)
                       : {};
-                  final username =
-                      (userObj['username'] as String? ?? 'Staff').toLowerCase();
+                  final username = (userObj['username'] as String? ?? 'Staff')
+                      .toLowerCase();
                   final status = (log['status'] as String? ?? '').toLowerCase();
 
                   if (_filterStatus != 'all' && status != _filterStatus) {
@@ -223,8 +223,9 @@ class _AttendanceHistoryScreenState
                     itemCount: filtered.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
-                      final log =
-                          Map<String, dynamic>.from(filtered[index] as Map);
+                      final log = Map<String, dynamic>.from(
+                        filtered[index] as Map,
+                      );
                       final userObj = log['user'] != null
                           ? Map<String, dynamic>.from(log['user'] as Map)
                           : {};
@@ -265,9 +266,14 @@ class _AttendanceHistoryScreenState
                             // Avatar
                             CircleAvatar(
                               radius: 20,
-                              backgroundColor: statusColor.withValues(alpha: 0.12),
-                              child: Icon(statusIcon,
-                                  color: statusColor, size: 20),
+                              backgroundColor: statusColor.withValues(
+                                alpha: 0.12,
+                              ),
+                              child: Icon(
+                                statusIcon,
+                                color: statusColor,
+                                size: 20,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             // Details
@@ -299,7 +305,9 @@ class _AttendanceHistoryScreenState
                                               vertical: 3,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: statusColor.withValues(alpha: 0.12),
+                                              color: statusColor.withValues(
+                                                alpha: 0.12,
+                                              ),
                                               borderRadius:
                                                   BorderRadius.circular(6),
                                             ),
@@ -328,8 +336,10 @@ class _AttendanceHistoryScreenState
                                                   const BoxConstraints(),
                                               tooltip: 'Edit Attendance',
                                               onPressed: () =>
-                                                  _openAddEditDialog(context,
-                                                      initialData: log),
+                                                  _openAddEditDialog(
+                                                    context,
+                                                    initialData: log,
+                                                  ),
                                             ),
                                             const SizedBox(width: 6),
                                             IconButton(
@@ -371,8 +381,7 @@ class _AttendanceHistoryScreenState
                                       padding: const EdgeInsets.all(8),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFFF8FAFC),
-                                        borderRadius:
-                                            BorderRadius.circular(6),
+                                        borderRadius: BorderRadius.circular(6),
                                         border: Border.all(
                                           color: const Color(0xFFE2E8F0),
                                         ),
@@ -426,10 +435,18 @@ class _AttendanceHistoryScreenState
     String username,
     String formattedDate,
   ) {
-    final id = log['id'] is int
-        ? log['id'] as int
-        : int.tryParse(log['id']?.toString() ?? '') ?? 0;
-    if (id <= 0) return;
+    final rawId = log['id'] ?? log['ID'];
+    final id = rawId is num
+        ? rawId.toInt()
+        : int.tryParse(rawId?.toString() ?? '') ?? 0;
+    if (id <= 0) {
+      showTopSnackBar(
+        context,
+        'Cannot delete: Invalid attendance record ID',
+        backgroundColor: Colors.red[700],
+      );
+      return;
+    }
 
     showDialog(
       context: context,
@@ -464,7 +481,8 @@ class _AttendanceHistoryScreenState
                 ref.invalidate(attendanceProvider);
                 showTopSnackBar(context, 'Attendance record deleted');
               } else if (context.mounted) {
-                final err = ref.read(attendanceProvider).error ??
+                final err =
+                    ref.read(attendanceProvider).error ??
                     'Failed to delete attendance';
                 showTopSnackBar(context, err, backgroundColor: Colors.red[700]);
               }
@@ -482,9 +500,7 @@ class _AttendanceHistoryScreenState
   }) {
     showDialog(
       context: context,
-      builder: (ctx) => _AddEditAttendanceDialog(
-        initialData: initialData,
-      ),
+      builder: (ctx) => _AddEditAttendanceDialog(initialData: initialData),
     );
   }
 }
@@ -519,8 +535,7 @@ class _AddEditAttendanceDialogState
         final parsed = DateTime.tryParse(data['date'].toString());
         if (parsed != null) _selectedDate = parsed;
       }
-      _selectedStatus =
-          (data['status'] as String? ?? 'present').toLowerCase();
+      _selectedStatus = (data['status'] as String? ?? 'present').toLowerCase();
       _noteCtrl.text = data['note'] as String? ?? '';
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -550,8 +565,11 @@ class _AddEditAttendanceDialogState
   Future<void> _save() async {
     final isEditing = widget.initialData != null;
     if (!isEditing && _selectedUserId == null) {
-      showTopSnackBar(context, 'Please select a staff member',
-          backgroundColor: Colors.red[700]);
+      showTopSnackBar(
+        context,
+        'Please select a staff member',
+        backgroundColor: Colors.red[700],
+      );
       return;
     }
 
@@ -563,20 +581,23 @@ class _AddEditAttendanceDialogState
       final attendanceId = widget.initialData!['id'] is int
           ? widget.initialData!['id'] as int
           : int.tryParse(widget.initialData!['id']?.toString() ?? '') ?? 0;
-      success = await ref.read(attendanceProvider.notifier).updateAttendance(
+      success = await ref
+          .read(attendanceProvider.notifier)
+          .updateAttendance(
             id: attendanceId,
             status: _selectedStatus,
             note: _noteCtrl.text.trim(),
             date: dateStr,
           );
     } else {
-      success =
-          await ref.read(attendanceProvider.notifier).createManualAttendance(
-                userId: _selectedUserId!,
-                status: _selectedStatus,
-                note: _noteCtrl.text.trim(),
-                date: dateStr,
-              );
+      success = await ref
+          .read(attendanceProvider.notifier)
+          .createManualAttendance(
+            userId: _selectedUserId!,
+            status: _selectedStatus,
+            note: _noteCtrl.text.trim(),
+            date: dateStr,
+          );
     }
 
     setState(() => _isSaving = false);
@@ -625,8 +646,10 @@ class _AddEditAttendanceDialogState
             if (isEditing)
               Container(
                 width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF1F5F9),
                   borderRadius: BorderRadius.circular(8),
@@ -641,8 +664,10 @@ class _AddEditAttendanceDialogState
               DropdownButtonFormField<int>(
                 value: _selectedUserId,
                 decoration: InputDecoration(
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -668,16 +693,21 @@ class _AddEditAttendanceDialogState
               onTap: _pickDate,
               borderRadius: BorderRadius.circular(8),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   border: Border.all(color: const Color(0xFFCBD5E1)),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.calendar_today_rounded,
-                        size: 16, color: Color(0xFF64748B)),
+                    const Icon(
+                      Icons.calendar_today_rounded,
+                      size: 16,
+                      color: Color(0xFF64748B),
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -685,8 +715,7 @@ class _AddEditAttendanceDialogState
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
-                    const Icon(Icons.arrow_drop_down,
-                        color: Color(0xFF64748B)),
+                    const Icon(Icons.arrow_drop_down, color: Color(0xFF64748B)),
                   ],
                 ),
               ),
@@ -758,12 +787,19 @@ class _AddEditAttendanceDialogState
             onPressed: _isSaving
                 ? null
                 : () async {
-                    final attendanceId = widget.initialData!['id'] is int
-                        ? widget.initialData!['id'] as int
-                        : int.tryParse(
-                                widget.initialData!['id']?.toString() ?? '') ??
-                            0;
-                    if (attendanceId <= 0) return;
+                    final rawId =
+                        widget.initialData!['id'] ?? widget.initialData!['ID'];
+                    final attendanceId = rawId is num
+                        ? rawId.toInt()
+                        : int.tryParse(rawId?.toString() ?? '') ?? 0;
+                    if (attendanceId <= 0) {
+                      showTopSnackBar(
+                        context,
+                        'Cannot delete: Invalid attendance record ID',
+                        backgroundColor: Colors.red[700],
+                      );
+                      return;
+                    }
 
                     final confirm = await showDialog<bool>(
                       context: context,
@@ -801,10 +837,14 @@ class _AddEditAttendanceDialogState
                         Navigator.pop(context);
                       } else if (context.mounted) {
                         setState(() => _isSaving = false);
-                        final err = ref.read(attendanceProvider).error ??
+                        final err =
+                            ref.read(attendanceProvider).error ??
                             'Failed to delete attendance';
-                        showTopSnackBar(context, err,
-                            backgroundColor: Colors.red[700]);
+                        showTopSnackBar(
+                          context,
+                          err,
+                          backgroundColor: Colors.red[700],
+                        );
                       }
                     }
                   },

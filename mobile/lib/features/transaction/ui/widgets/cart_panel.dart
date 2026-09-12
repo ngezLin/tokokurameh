@@ -392,10 +392,7 @@ class CartPanel extends ConsumerWidget {
                       ),
                       DropdownMenuItem(
                         value: 'deliver',
-                        child: Text(
-                          'Delivery',
-                          style: TextStyle(fontSize: 14),
-                        ),
+                        child: Text('Delivery', style: TextStyle(fontSize: 14)),
                       ),
                     ],
                     onChanged: (val) {

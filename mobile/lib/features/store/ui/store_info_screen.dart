@@ -51,10 +51,12 @@ class _StoreInfoScreenState extends ConsumerState<StoreInfoScreen> {
     setState(() => _isSaving = true);
 
     final name = _nameCtrl.text.trim();
-    final address =
-        _addressCtrl.text.trim().isEmpty ? null : _addressCtrl.text.trim();
-    final phone =
-        _phoneCtrl.text.trim().isEmpty ? null : _phoneCtrl.text.trim();
+    final address = _addressCtrl.text.trim().isEmpty
+        ? null
+        : _addressCtrl.text.trim();
+    final phone = _phoneCtrl.text.trim().isEmpty
+        ? null
+        : _phoneCtrl.text.trim();
 
     // 1. Update local printer receipt profile
     final printer = ref.read(printerServiceProvider);
@@ -67,11 +69,7 @@ class _StoreInfoScreenState extends ConsumerState<StoreInfoScreen> {
       final dio = ref.read(dioProvider);
       await dio.put(
         '/stores/current',
-        data: {
-          'name': name,
-          'address': address,
-          'phone': phone,
-        },
+        data: {'name': name, 'address': address, 'phone': phone},
       );
       ref.invalidate(currentStoreProvider);
     } catch (_) {
@@ -191,7 +189,10 @@ class _StoreInfoScreenState extends ConsumerState<StoreInfoScreen> {
                       decoration: InputDecoration(
                         labelText: 'Store Name *',
                         hintText: 'e.g. TokokuRameh - Klampis Depo',
-                        prefixIcon: const Icon(Icons.business_rounded, size: 20),
+                        prefixIcon: const Icon(
+                          Icons.business_rounded,
+                          size: 20,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -209,7 +210,10 @@ class _StoreInfoScreenState extends ConsumerState<StoreInfoScreen> {
                       decoration: InputDecoration(
                         labelText: 'Store Address',
                         hintText: 'e.g. Jl. Klampis Jaya No. 12, Surabaya',
-                        prefixIcon: const Icon(Icons.location_on_rounded, size: 20),
+                        prefixIcon: const Icon(
+                          Icons.location_on_rounded,
+                          size: 20,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),

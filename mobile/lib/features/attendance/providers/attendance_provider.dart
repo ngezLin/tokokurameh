@@ -148,10 +148,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final dio = ref.read(dioProvider);
-      final data = <String, dynamic>{
-        'status': status,
-        'note': note,
-      };
+      final data = <String, dynamic>{'status': status, 'note': note};
       if (date != null && date.isNotEmpty) {
         data['date'] = date;
       }
@@ -182,7 +179,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
     try {
       final dio = ref.read(dioProvider);
       final response = await dio.delete('/attendance/$id');
-      if (response.statusCode == 200) {
+      if (response.statusCode == 200 || response.statusCode == 204) {
         state = state.copyWith(isLoading: false);
         checkTodayStatus();
         return true;

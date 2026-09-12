@@ -29,9 +29,12 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
     final auth = ref.watch(authProvider);
 
     final filteredUsers = state.users.where((user) {
-      final matchesSearch = _searchQuery.isEmpty ||
+      final matchesSearch =
+          _searchQuery.isEmpty ||
           user.username.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          (user.store?.name.toLowerCase().contains(_searchQuery.toLowerCase()) ??
+          (user.store?.name.toLowerCase().contains(
+                _searchQuery.toLowerCase(),
+              ) ??
               false);
       final matchesRole = _roleFilter == 'all' || user.role == _roleFilter;
       return matchesSearch && matchesRole;
@@ -118,99 +121,100 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
             child: state.isLoading && state.users.isEmpty
                 ? const Center(child: CircularProgressIndicator())
                 : state.error != null && state.users.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.error_outline,
-                                size: 48,
-                                color: Colors.red,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                state.error!,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(color: Colors.red),
-                              ),
-                              const SizedBox(height: 12),
-                              ElevatedButton(
-                                onPressed: () => ref
-                                    .read(usersProvider.notifier)
-                                    .fetchUsers(),
-                                child: const Text('Try Again'),
-                              ),
-                            ],
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            size: 48,
+                            color: Colors.red,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            state.error!,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Colors.red),
+                          ),
+                          const SizedBox(height: 12),
+                          ElevatedButton(
+                            onPressed: () =>
+                                ref.read(usersProvider.notifier).fetchUsers(),
+                            child: const Text('Try Again'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : filteredUsers.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.person_off_outlined,
+                          size: 48,
+                          color: Colors.grey[400],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          state.users.isEmpty
+                              ? 'No staff accounts found.'
+                              : 'No staff matching filter.',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.grey[600],
                           ),
                         ),
-                      )
-                    : filteredUsers.isEmpty
-                        ? Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.person_off_outlined,
-                                  size: 48,
-                                  color: Colors.grey[400],
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  state.users.isEmpty
-                                      ? 'No staff accounts found.'
-                                      : 'No staff matching filter.',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.grey[600],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        : RefreshIndicator(
-                            onRefresh: () =>
-                                ref.read(usersProvider.notifier).fetchUsers(),
-                            child: ListView.builder(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: filteredUsers.length,
-                              itemBuilder: (context, index) {
-                                final user = filteredUsers[index];
-                                final isCurrentAccount =
-                                    auth.userId == user.id ||
-                                        auth.username == user.username;
-                                final isDev = auth.role == 'dev';
-                                final isSameStore = auth.storeId == null ||
-                                    auth.storeId == user.storeId;
-                                final canManage = isDev ||
-                                    (auth.role == 'owner' &&
-                                        isSameStore &&
-                                        user.role != 'dev');
+                      ],
+                    ),
+                  )
+                : RefreshIndicator(
+                    onRefresh: () =>
+                        ref.read(usersProvider.notifier).fetchUsers(),
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: filteredUsers.length,
+                      itemBuilder: (context, index) {
+                        final user = filteredUsers[index];
+                        final isCurrentAccount =
+                            auth.userId == user.id ||
+                            auth.username == user.username;
+                        final isDev = auth.role == 'dev';
+                        final isSameStore =
+                            auth.storeId == null ||
+                            auth.storeId == user.storeId;
+                        final canManage =
+                            isDev ||
+                            (auth.role == 'owner' &&
+                                isSameStore &&
+                                user.role != 'dev');
 
-                                return _UserCard(
-                                  user: user,
-                                  roleColor: _roleColor(user.role),
-                                  isCurrentAccount: isCurrentAccount,
-                                  canManage: canManage,
-                                  onEdit: () => _showUserForm(
-                                    context,
-                                    ref,
-                                    callerRole: auth.role ?? 'owner',
-                                    callerStoreId: auth.storeId,
-                                    user: user,
-                                  ),
-                                  onDelete: () => _confirmDelete(
-                                    context,
-                                    ref,
-                                    user.id,
-                                    user.username,
-                                    isCurrentAccount: isCurrentAccount,
-                                  ),
-                                );
-                              },
-                            ),
+                        return _UserCard(
+                          user: user,
+                          roleColor: _roleColor(user.role),
+                          isCurrentAccount: isCurrentAccount,
+                          canManage: canManage,
+                          onEdit: () => _showUserForm(
+                            context,
+                            ref,
+                            callerRole: auth.role ?? 'owner',
+                            callerStoreId: auth.storeId,
+                            user: user,
                           ),
+                          onDelete: () => _confirmDelete(
+                            context,
+                            ref,
+                            user.id,
+                            user.username,
+                            isCurrentAccount: isCurrentAccount,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
           ),
         ],
       ),
@@ -360,8 +364,11 @@ class _UserCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final storeName = user.store?.name ??
-        (user.storeId != null ? 'Store #${user.storeId}' : 'All Stores (Global)');
+    final storeName =
+        user.store?.name ??
+        (user.storeId != null
+            ? 'Store #${user.storeId}'
+            : 'All Stores (Global)');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -499,42 +506,42 @@ class _UserCard extends StatelessWidget {
               PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert, color: Colors.grey),
                 onSelected: (val) {
-                if (val == 'edit') onEdit();
-                if (val == 'delete') onDelete();
-              },
-              itemBuilder: (context) => [
-                const PopupMenuItem(
-                  value: 'edit',
-                  child: Row(
-                    children: [
-                      Icon(Icons.edit_outlined, size: 18, color: Colors.blue),
-                      SizedBox(width: 8),
-                      Text('Edit Details'),
-                    ],
+                  if (val == 'edit') onEdit();
+                  if (val == 'delete') onDelete();
+                },
+                itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        Icon(Icons.edit_outlined, size: 18, color: Colors.blue),
+                        SizedBox(width: 8),
+                        Text('Edit Details'),
+                      ],
+                    ),
                   ),
-                ),
-                PopupMenuItem(
-                  value: 'delete',
-                  enabled: !isCurrentAccount,
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.delete_outline,
-                        size: 18,
-                        color: isCurrentAccount ? Colors.grey : Colors.red,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Delete Staff',
-                        style: TextStyle(
+                  PopupMenuItem(
+                    value: 'delete',
+                    enabled: !isCurrentAccount,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.delete_outline,
+                          size: 18,
                           color: isCurrentAccount ? Colors.grey : Colors.red,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+                        Text(
+                          'Delete Staff',
+                          style: TextStyle(
+                            color: isCurrentAccount ? Colors.grey : Colors.red,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
           ],
         ),
       ),
@@ -574,8 +581,9 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
     _usernameCtrl = TextEditingController(text: widget.user?.username ?? '');
     _passwordCtrl = TextEditingController();
     _selectedRole = widget.user?.role ?? 'cashier';
-    _selectedStoreId =
-        _isStoreLocked ? widget.callerStoreId : widget.user?.storeId;
+    _selectedStoreId = _isStoreLocked
+        ? widget.callerStoreId
+        : widget.user?.storeId;
   }
 
   @override
@@ -618,7 +626,9 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
 
     bool success;
     if (widget.user != null) {
-      success = await ref.read(usersProvider.notifier).updateUser(
+      success = await ref
+          .read(usersProvider.notifier)
+          .updateUser(
             id: widget.user!.id,
             username: username,
             password: password.isEmpty ? null : password,
@@ -626,7 +636,9 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
             storeId: storeId ?? 0,
           );
     } else {
-      success = await ref.read(usersProvider.notifier).createUser(
+      success = await ref
+          .read(usersProvider.notifier)
+          .createUser(
             username: username,
             password: password,
             role: role,
@@ -692,7 +704,10 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
               const SizedBox(height: 16),
               Text(
                 widget.user != null ? 'Edit Staff Member' : 'Add New Staff',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
@@ -705,8 +720,10 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
               TextFormField(
                 controller: _usernameCtrl,
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Username is required';
-                  if (v.trim().length < 3) return 'Must be at least 3 characters';
+                  if (v == null || v.trim().isEmpty)
+                    return 'Username is required';
+                  if (v.trim().length < 3)
+                    return 'Must be at least 3 characters';
                   return null;
                 },
                 decoration: InputDecoration(
@@ -832,12 +849,18 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFFE5E7EB)),
+                              border: Border.all(
+                                color: const Color(0xFFE5E7EB),
+                              ),
                             ),
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.lock_outline, size: 12, color: Colors.grey),
+                                Icon(
+                                  Icons.lock_outline,
+                                  size: 12,
+                                  color: Colors.grey,
+                                ),
                                 SizedBox(width: 4),
                                 Text(
                                   'Locked',
@@ -871,7 +894,9 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
                 storesAsync.when(
                   data: (stores) {
                     // If selected store ID isn't in list and is not null, fallback
-                    final hasMatch = stores.any((s) => s.id == _selectedStoreId);
+                    final hasMatch = stores.any(
+                      (s) => s.id == _selectedStoreId,
+                    );
                     final effectiveStoreId = hasMatch ? _selectedStoreId : null;
 
                     final items = <DropdownMenuItem<int?>>[

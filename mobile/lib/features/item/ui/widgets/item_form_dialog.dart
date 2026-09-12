@@ -798,7 +798,9 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
           Navigator.pop(context);
           showTopSnackBar(
             context,
-            isEditing ? 'Item updated successfully!' : 'Item created successfully!',
+            isEditing
+                ? 'Item updated successfully!'
+                : 'Item created successfully!',
             backgroundColor: const Color(0xFF00AA5B),
           );
           ref.invalidate(paginatedItemsProvider);

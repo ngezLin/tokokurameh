@@ -34,11 +34,7 @@ class PaginatedItemsState {
   }
 }
 
-enum ItemFilterType {
-  all,
-  missingBuyPrice,
-  lowStock,
-}
+enum ItemFilterType { all, missingBuyPrice, lowStock }
 
 class PaginatedItemsNotifier extends StateNotifier<PaginatedItemsState> {
   final ItemRepository repository;

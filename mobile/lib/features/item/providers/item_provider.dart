@@ -22,10 +22,7 @@ class ItemQueryParams {
   final String search;
   final ItemFilterType filter;
 
-  const ItemQueryParams({
-    this.search = '',
-    this.filter = ItemFilterType.all,
-  });
+  const ItemQueryParams({this.search = '', this.filter = ItemFilterType.all});
 
   @override
   bool operator ==(Object other) =>

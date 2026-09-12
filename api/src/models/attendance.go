@@ -7,12 +7,12 @@ import (
 )
 
 type Attendance struct {
-	ID     uint      `gorm:"primaryKey" json:"id"`
+	ID      uint      `gorm:"primaryKey" json:"id"`
 	StoreID uint      `gorm:"not null;uniqueIndex:unique_store_user_date" json:"store_id"`
-	UserID uint      `gorm:"not null;uniqueIndex:unique_store_user_date" json:"user_id"`
-	Date   time.Time `gorm:"not null;uniqueIndex:unique_store_user_date" json:"date"`
-	Status string    `gorm:"type:enum('present','absent','off');default:'present'" json:"status"`
-	Note   *string   `gorm:"type:text" json:"note,omitempty"`
+	UserID  uint      `gorm:"not null;uniqueIndex:unique_store_user_date" json:"user_id"`
+	Date    time.Time `gorm:"not null;uniqueIndex:unique_store_user_date" json:"date"`
+	Status  string    `gorm:"type:enum('present','absent','off');default:'present'" json:"status"`
+	Note    *string   `gorm:"type:text" json:"note,omitempty"`
 
 	User      User           `gorm:"foreignKey:UserID" json:"user"`
 	CreatedAt time.Time      `gorm:"autoCreateTime" json:"created_at"`

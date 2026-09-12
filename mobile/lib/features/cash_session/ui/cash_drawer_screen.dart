@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../providers/cash_session_provider.dart';
 import 'close_session_sheet.dart';
 import '../../akun/ui/akun_screen.dart';
+import '../../auth/providers/auth_provider.dart';
 
 class CashDrawerScreen extends ConsumerWidget {
   const CashDrawerScreen({super.key});
@@ -23,6 +24,9 @@ class CashDrawerScreen extends ConsumerWidget {
     final sessionState = ref.watch(cashSessionProvider);
     final historyAsync = ref.watch(cashSessionHistoryProvider);
     final activeSession = sessionState.activeSession;
+    final auth = ref.watch(authProvider);
+    final isOwner = auth.role == 'owner';
+    final isCashSessionEnabled = sessionState.isCashSessionEnabled;
 
     final currencyFormat = NumberFormat.currency(
       locale: 'id_ID',
@@ -61,6 +65,113 @@ class CashDrawerScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            // ─── Owner Setting: Require Cash Drawer Shift ────────────
+            if (isOwner) ...[
+              Container(
+                margin: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: isCashSessionEnabled
+                        ? const Color(0xFF10B981).withValues(alpha: 0.4)
+                        : const Color(0xFFE2E8F0),
+                    width: isCashSessionEnabled ? 1.5 : 1,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color:
+                            (isCashSessionEnabled
+                                    ? const Color(0xFF10B981)
+                                    : const Color(0xFF64748B))
+                                .withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Icons.point_of_sale_rounded,
+                        color: isCashSessionEnabled
+                            ? const Color(0xFF10B981)
+                            : const Color(0xFF64748B),
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Text(
+                                'Require Cash Drawer',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF0F172A),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                  vertical: 1.5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFEF3C7),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: const Text(
+                                  'OWNER',
+                                  style: TextStyle(
+                                    fontSize: 8.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFFD97706),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            isCashSessionEnabled
+                                ? 'Opening shift with starting cash required for cash sales'
+                                : 'Disabled: Direct transactions allowed without opening shift',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF64748B),
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Switch(
+                      value: isCashSessionEnabled,
+                      activeColor: const Color(0xFF00AA5B),
+                      onChanged: (val) {
+                        ref
+                            .read(cashSessionProvider.notifier)
+                            .setCashSessionEnabled(val);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
+
             // ─── Active Shift Hero Card ──────────────────────────────
             Container(
               padding: const EdgeInsets.all(18),
@@ -92,10 +203,11 @@ class CashDrawerScreen extends ConsumerWidget {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: (activeSession != null
-                                      ? const Color(0xFF10B981)
-                                      : const Color(0xFF64748B))
-                                  .withOpacity(0.12),
+                              color:
+                                  (activeSession != null
+                                          ? const Color(0xFF10B981)
+                                          : const Color(0xFF64748B))
+                                      .withOpacity(0.12),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -303,8 +415,9 @@ class CashDrawerScreen extends ConsumerWidget {
                   itemCount: sessions.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
-                    final sess =
-                        Map<String, dynamic>.from(sessions[index] as Map);
+                    final sess = Map<String, dynamic>.from(
+                      sessions[index] as Map,
+                    );
                     final double opening =
                         (sess['OpeningCash'] as num?)?.toDouble() ?? 0.0;
                     final double closing = sess['ClosingCash'] != null
@@ -363,8 +476,8 @@ class CashDrawerScreen extends ConsumerWidget {
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                     color: status == 'open'
-                                      ? const Color(0xFF00AA5B)
-                                      : const Color(0xFF64748B),
+                                        ? const Color(0xFF00AA5B)
+                                        : const Color(0xFF64748B),
                                   ),
                                 ),
                               ),
@@ -474,8 +587,8 @@ class CashDrawerScreen extends ConsumerWidget {
                                         color: diff == 0
                                             ? const Color(0xFF10B981)
                                             : (diff > 0
-                                                ? const Color(0xFF3B82F6)
-                                                : const Color(0xFFEF4444)),
+                                                  ? const Color(0xFF3B82F6)
+                                                  : const Color(0xFFEF4444)),
                                       ),
                                     ),
                                   ],
@@ -489,9 +602,8 @@ class CashDrawerScreen extends ConsumerWidget {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(
-                child: Text('Failed to load session history: $err'),
-              ),
+              error: (err, _) =>
+                  Center(child: Text('Failed to load session history: $err')),
             ),
           ],
         ),

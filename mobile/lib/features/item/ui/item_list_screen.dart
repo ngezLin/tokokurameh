@@ -89,8 +89,11 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
                         onPressed: () {
                           _searchController.clear();
                           ref
-                              .read(itemManagementSearchQueryProvider.notifier)
-                              .state = '';
+                                  .read(
+                                    itemManagementSearchQueryProvider.notifier,
+                                  )
+                                  .state =
+                              '';
                         },
                       )
                     : null,
@@ -138,10 +141,11 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
                           : FontWeight.normal,
                     ),
                     onSelected: (selected) {
-                      ref.read(itemManagementFilterProvider.notifier).state =
-                          selected
-                              ? ItemFilterType.missingBuyPrice
-                              : ItemFilterType.all;
+                      ref
+                          .read(itemManagementFilterProvider.notifier)
+                          .state = selected
+                          ? ItemFilterType.missingBuyPrice
+                          : ItemFilterType.all;
                     },
                   ),
                 ],
@@ -202,7 +206,9 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
                     onRefresh: () async {
                       await ref
                           .read(
-                            paginatedFilteredItemsProvider(queryParams).notifier,
+                            paginatedFilteredItemsProvider(
+                              queryParams,
+                            ).notifier,
                           )
                           .refresh();
                     },
@@ -262,7 +268,9 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete Item?'),
-        content: Text('Delete "${item.name}"? This item will be permanently removed.'),
+        content: Text(
+          'Delete "${item.name}"? This item will be permanently removed.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

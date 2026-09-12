@@ -64,7 +64,12 @@ func UpdateAttendance(c *gin.Context) {
 		return
 	}
 
-	storeID := common.ResolveStoreID(c)
+	role := common.GetUserRole(c)
+	var storeID uint
+	if role != "owner" && role != "dev" {
+		storeID = common.ResolveStoreID(c)
+	}
+
 	service := services.NewAttendanceService()
 	attendance, err := service.UpdateAttendance(storeID, uint(id), input)
 	if err != nil {
@@ -84,10 +89,15 @@ func DeleteAttendance(c *gin.Context) {
 		return
 	}
 
-	storeID := common.ResolveStoreID(c)
+	role := common.GetUserRole(c)
+	var storeID uint
+	if role != "owner" && role != "dev" {
+		storeID = common.ResolveStoreID(c)
+	}
+
 	service := services.NewAttendanceService()
 	if err := service.DeleteAttendance(storeID, uint(id)); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -96,7 +106,11 @@ func DeleteAttendance(c *gin.Context) {
 
 // Get all attendances today
 func GetTodayAttendance(c *gin.Context) {
-	storeID := common.ResolveStoreID(c)
+	role := common.GetUserRole(c)
+	var storeID uint
+	if role != "owner" && role != "dev" {
+		storeID = common.ResolveStoreID(c)
+	}
 	service := services.NewAttendanceService()
 	attendances, err := service.GetTodayAttendance(storeID)
 
@@ -110,7 +124,11 @@ func GetTodayAttendance(c *gin.Context) {
 
 // Employee attendance history
 func GetAttendanceHistory(c *gin.Context) {
-	storeID := common.ResolveStoreID(c)
+	role := common.GetUserRole(c)
+	var storeID uint
+	if role != "owner" && role != "dev" {
+		storeID = common.ResolveStoreID(c)
+	}
 	service := services.NewAttendanceService()
 	attendances, err := service.GetAttendanceHistory(storeID)
 

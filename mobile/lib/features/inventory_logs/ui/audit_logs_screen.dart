@@ -246,7 +246,10 @@ class _AuditLogsScreenState extends ConsumerState<AuditLogsScreen> {
                       const SizedBox(width: 8),
                       TextButton.icon(
                         icon: const Icon(Icons.clear, size: 16),
-                        label: const Text('Reset', style: TextStyle(fontSize: 12)),
+                        label: const Text(
+                          'Reset',
+                          style: TextStyle(fontSize: 12),
+                        ),
                         onPressed: _resetFilters,
                       ),
                     ],
@@ -263,174 +266,167 @@ class _AuditLogsScreenState extends ConsumerState<AuditLogsScreen> {
             child: _logs.isEmpty && _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _logs.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.fact_check_outlined,
-                              size: 48,
-                              color: Colors.grey[400],
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'No audit logs found',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ],
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.fact_check_outlined,
+                          size: 48,
+                          color: Colors.grey[400],
                         ),
-                      )
-                    : RefreshIndicator(
-                        onRefresh: () async {
-                          _resetFilters();
-                        },
-                        child: ListView.separated(
-                          controller: _scrollController,
-                          padding: const EdgeInsets.all(16),
-                          itemCount: _logs.length + (_hasMore ? 1 : 0),
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: 10),
-                          itemBuilder: (context, index) {
-                            if (index == _logs.length) {
-                              return const Center(
-                                child: Padding(
-                                  padding: EdgeInsets.all(12),
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                ),
-                              );
-                            }
+                        const SizedBox(height: 12),
+                        Text(
+                          'No audit logs found',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : RefreshIndicator(
+                    onRefresh: () async {
+                      _resetFilters();
+                    },
+                    child: ListView.separated(
+                      controller: _scrollController,
+                      padding: const EdgeInsets.all(16),
+                      itemCount: _logs.length + (_hasMore ? 1 : 0),
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      itemBuilder: (context, index) {
+                        if (index == _logs.length) {
+                          return const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(12),
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          );
+                        }
 
-                            final log = _logs[index] as Map<String, dynamic>;
-                            final String type = (log['type'] ?? '').toString();
-                            final num qtyChange =
-                                (log['quantity_change'] as num?) ?? 0;
-                            final num previousStock =
-                                (log['previous_stock'] as num?) ?? 0;
-                            final num newStock =
-                                (log['new_stock'] as num?) ?? 0;
-                            final String notes =
-                                (log['notes'] ?? '').toString();
-                            final String createdAtStr =
-                                (log['created_at'] ?? '').toString();
-                            final item =
-                                log['item'] as Map<String, dynamic>? ?? {};
-                            final String itemName =
-                                (item['name'] ?? 'Item #${log['item_id']}').toString();
+                        final log = _logs[index] as Map<String, dynamic>;
+                        final String type = (log['type'] ?? '').toString();
+                        final num qtyChange =
+                            (log['quantity_change'] as num?) ?? 0;
+                        final num previousStock =
+                            (log['previous_stock'] as num?) ?? 0;
+                        final num newStock = (log['new_stock'] as num?) ?? 0;
+                        final String notes = (log['notes'] ?? '').toString();
+                        final String createdAtStr = (log['created_at'] ?? '')
+                            .toString();
+                        final item = log['item'] as Map<String, dynamic>? ?? {};
+                        final String itemName =
+                            (item['name'] ?? 'Item #${log['item_id']}')
+                                .toString();
 
-                            Color typeColor = const Color(0xFF64748B);
-                            if (type == 'IN') typeColor = const Color(0xFF10B981);
-                            if (type == 'OUT') typeColor = const Color(0xFFEF4444);
-                            if (type == 'ADJUST') typeColor = const Color(0xFFF59E0B);
-                            if (type == 'SALE') typeColor = const Color(0xFF3B82F6);
+                        Color typeColor = const Color(0xFF64748B);
+                        if (type == 'IN') typeColor = const Color(0xFF10B981);
+                        if (type == 'OUT') typeColor = const Color(0xFFEF4444);
+                        if (type == 'ADJUST')
+                          typeColor = const Color(0xFFF59E0B);
+                        if (type == 'SALE') typeColor = const Color(0xFF3B82F6);
 
-                            return Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: const Color(0xFFE2E8F0),
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                        return Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          itemName,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 14,
-                                            color: Color(0xFF0F172A),
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: typeColor.withOpacity(0.12),
-                                          borderRadius:
-                                              BorderRadius.circular(6),
-                                        ),
-                                        child: Text(
-                                          type,
-                                          style: TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.bold,
-                                            color: typeColor,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Stock: $previousStock → $newStock',
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          color: Color(0xFF64748B),
-                                        ),
-                                      ),
-                                      Text(
-                                        qtyChange > 0
-                                            ? '+$qtyChange'
-                                            : '$qtyChange',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w800,
-                                          color: qtyChange > 0
-                                              ? const Color(0xFF10B981)
-                                              : (qtyChange < 0
-                                                  ? const Color(0xFFEF4444)
-                                                  : Colors.grey),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  if (notes.isNotEmpty) ...[
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      'Note: $notes',
+                                  Expanded(
+                                    child: Text(
+                                      itemName,
                                       style: const TextStyle(
-                                        fontSize: 11,
-                                        color: Color(0xFF64748B),
-                                        fontStyle: FontStyle.italic,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                        color: Color(0xFF0F172A),
                                       ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                  ],
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    dateFormat.format(_parseDateTime(createdAtStr)),
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      color: Color(0xFF94A3B8),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: typeColor.withOpacity(0.12),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      type,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: typeColor,
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
-                            );
-                          },
-                        ),
-                      ),
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Stock: $previousStock → $newStock',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF64748B),
+                                    ),
+                                  ),
+                                  Text(
+                                    qtyChange > 0
+                                        ? '+$qtyChange'
+                                        : '$qtyChange',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                      color: qtyChange > 0
+                                          ? const Color(0xFF10B981)
+                                          : (qtyChange < 0
+                                                ? const Color(0xFFEF4444)
+                                                : Colors.grey),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (notes.isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Note: $notes',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xFF64748B),
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 6),
+                              Text(
+                                dateFormat.format(_parseDateTime(createdAtStr)),
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: Color(0xFF94A3B8),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
           ),
         ],
       ),

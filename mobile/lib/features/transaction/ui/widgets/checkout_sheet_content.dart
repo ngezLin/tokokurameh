@@ -89,8 +89,9 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children:
-                    ['cash', 'qris', 'debit', 'credit', 'kasbon'].map((type) {
+                children: ['cash', 'qris', 'debit', 'credit', 'kasbon'].map((
+                  type,
+                ) {
                   final isSelected = state.paymentType == type;
                   final isKasbon = type == 'kasbon';
                   return Padding(
@@ -99,8 +100,9 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                       label: Text(
                         isKasbon ? 'KASBON / HUTANG' : type.toUpperCase(),
                         style: TextStyle(
-                          fontWeight:
-                              isSelected ? FontWeight.bold : FontWeight.normal,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                           color: isSelected && isKasbon
                               ? const Color(0xFFB45309)
                               : null,
@@ -471,8 +473,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
                             } else if (sheetContext.mounted) {
                               showTopSnackBar(
                                 sheetContext,
-                                result.errorMessage ??
-                                    'Checkout failed.',
+                                result.errorMessage ?? 'Checkout failed.',
                                 backgroundColor: Colors.red[700],
                               );
                             }

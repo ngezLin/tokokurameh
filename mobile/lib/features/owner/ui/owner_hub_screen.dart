@@ -26,7 +26,8 @@ class OwnerHubScreen extends ConsumerWidget {
     final auth = ref.watch(authProvider);
     final storeAsync = ref.watch(currentStoreProvider);
     final currentStore = storeAsync.valueOrNull;
-    final storeDisplayName = currentStore?.name ??
+    final storeDisplayName =
+        currentStore?.name ??
         (auth.storeId != null ? 'Store #${auth.storeId}' : 'All Branches');
 
     final statsAsync = ref.watch(dashboardStatsProvider);
@@ -103,11 +104,15 @@ class OwnerHubScreen extends ConsumerWidget {
               // ─── Executive KPI Strip ───────────────────────────────────
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   child: statsAsync.when(
                     data: (stats) {
                       final activeSession = cashState.activeSession;
-                      final pendingBillsCount = poBillsAsync.valueOrNull?.length ?? 0;
+                      final pendingBillsCount =
+                          poBillsAsync.valueOrNull?.length ?? 0;
                       final attendanceCount = attendanceState.todayLogs.length;
 
                       return Column(
@@ -120,7 +125,9 @@ class OwnerHubScreen extends ConsumerWidget {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: const Color(0xFFE2E8F0)),
+                              border: Border.all(
+                                color: const Color(0xFFE2E8F0),
+                              ),
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.black.withOpacity(0.04),
@@ -295,9 +302,16 @@ class OwnerHubScreen extends ConsumerWidget {
                                       ? const Color(0xFF10B981)
                                       : const Color(0xFFF59E0B),
                                   title: 'Cash Drawer',
-                                  value: activeSession != null ? 'Shift Active' : 'Shift Closed',
+                                  value: activeSession != null
+                                      ? 'Shift Active'
+                                      : 'Shift Closed',
                                   subtitle: activeSession != null
-                                      ? currencyFormat.format((activeSession['opening_cash'] as num?)?.toDouble() ?? 0)
+                                      ? currencyFormat.format(
+                                          (activeSession['opening_cash']
+                                                      as num?)
+                                                  ?.toDouble() ??
+                                              0,
+                                        )
                                       : 'Tap to view',
                                   onTap: () => context.push('/cash-drawer'),
                                 ),
@@ -311,7 +325,8 @@ class OwnerHubScreen extends ConsumerWidget {
                                   title: 'Staff On Duty',
                                   value: '$attendanceCount Clocked In',
                                   subtitle: 'Tap for records',
-                                  onTap: () => context.push('/attendance-history'),
+                                  onTap: () =>
+                                      context.push('/attendance-history'),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -319,12 +334,16 @@ class OwnerHubScreen extends ConsumerWidget {
                               Expanded(
                                 child: _KpiMiniCard(
                                   icon: Icons.notifications_active_rounded,
-                                  iconColor: (pendingBillsCount > 0 || stats.lowStock > 0)
+                                  iconColor:
+                                      (pendingBillsCount > 0 ||
+                                          stats.lowStock > 0)
                                       ? const Color(0xFFEF4444)
                                       : const Color(0xFF64748B),
                                   title: 'Alerts',
-                                  value: '${pendingBillsCount + stats.lowStock} Items',
-                                  subtitle: '$pendingBillsCount PO • ${stats.lowStock} Low',
+                                  value:
+                                      '${pendingBillsCount + stats.lowStock} Items',
+                                  subtitle:
+                                      '$pendingBillsCount PO • ${stats.lowStock} Low',
                                   onTap: () {
                                     if (pendingBillsCount > 0) {
                                       context.push('/po-bills');
@@ -405,10 +424,15 @@ class OwnerHubScreen extends ConsumerWidget {
 
               // ─── Modular App Grid ──────────────────────────────────────
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 sliver: SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: MediaQuery.of(context).size.width > 420 ? 4 : 3,
+                    crossAxisCount: MediaQuery.of(context).size.width > 420
+                        ? 4
+                        : 3,
                     mainAxisSpacing: 16,
                     crossAxisSpacing: 12,
                     childAspectRatio: 0.78,
@@ -417,74 +441,110 @@ class OwnerHubScreen extends ConsumerWidget {
                     _ErpAppTile(
                       label: 'Dashboard',
                       icon: Icons.space_dashboard_rounded,
-                      gradientColors: const [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
+                      gradientColors: const [
+                        Color(0xFF8B5CF6),
+                        Color(0xFF6D28D9),
+                      ],
                       onTap: () => context.push('/dashboard'),
                     ),
                     _ErpAppTile(
                       label: 'Transaction',
                       icon: Icons.point_of_sale_rounded,
-                      gradientColors: const [Color(0xFF10B981), Color(0xFF059669)],
+                      gradientColors: const [
+                        Color(0xFF10B981),
+                        Color(0xFF059669),
+                      ],
                       onTap: () => context.push('/'),
                     ),
                     _ErpAppTile(
                       label: 'Products',
                       icon: Icons.inventory_2_rounded,
-                      gradientColors: const [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
+                      gradientColors: const [
+                        Color(0xFF3B82F6),
+                        Color(0xFF1D4ED8),
+                      ],
                       onTap: () => context.push('/items'),
                     ),
                     _ErpAppTile(
                       label: 'PO Bills',
                       icon: Icons.assignment_rounded,
-                      gradientColors: const [Color(0xFF6366F1), Color(0xFF4338CA)],
+                      gradientColors: const [
+                        Color(0xFF6366F1),
+                        Color(0xFF4338CA),
+                      ],
                       badgeCount: poBillsAsync.valueOrNull?.length,
                       onTap: () => context.push('/po-bills'),
                     ),
                     _ErpAppTile(
                       label: 'Attendance',
                       icon: Icons.access_time_filled_rounded,
-                      gradientColors: const [Color(0xFFF97316), Color(0xFFC2410C)],
+                      gradientColors: const [
+                        Color(0xFFF97316),
+                        Color(0xFFC2410C),
+                      ],
                       onTap: () => context.push('/attendance-history'),
                     ),
                     _ErpAppTile(
                       label: 'Staff Users',
                       icon: Icons.people_alt_rounded,
-                      gradientColors: const [Color(0xFF14B8A6), Color(0xFF0F766E)],
+                      gradientColors: const [
+                        Color(0xFF14B8A6),
+                        Color(0xFF0F766E),
+                      ],
                       onTap: () => context.push('/users'),
                     ),
                     _ErpAppTile(
                       label: 'Cash Drawer',
                       icon: Icons.account_balance_wallet_rounded,
-                      gradientColors: const [Color(0xFF059669), Color(0xFF047857)],
+                      gradientColors: const [
+                        Color(0xFF059669),
+                        Color(0xFF047857),
+                      ],
                       onTap: () => context.push('/cash-drawer'),
                     ),
                     _ErpAppTile(
                       label: 'Transaction History',
                       icon: Icons.history_rounded,
-                      gradientColors: const [Color(0xFF06B6D4), Color(0xFF0E7490)],
+                      gradientColors: const [
+                        Color(0xFF06B6D4),
+                        Color(0xFF0E7490),
+                      ],
                       onTap: () => context.push('/history'),
                     ),
                     _ErpAppTile(
                       label: 'Audit Logs',
                       icon: Icons.fact_check_rounded,
-                      gradientColors: const [Color(0xFF64748B), Color(0xFF334155)],
+                      gradientColors: const [
+                        Color(0xFF64748B),
+                        Color(0xFF334155),
+                      ],
                       onTap: () => context.push('/audit-logs'),
                     ),
                     _ErpAppTile(
                       label: 'Store Info',
                       icon: Icons.storefront_rounded,
-                      gradientColors: const [Color(0xFFA855F7), Color(0xFF7E22CE)],
+                      gradientColors: const [
+                        Color(0xFFA855F7),
+                        Color(0xFF7E22CE),
+                      ],
                       onTap: () => context.push('/store-info'),
                     ),
                     _ErpAppTile(
                       label: 'Printer',
                       icon: Icons.print_rounded,
-                      gradientColors: const [Color(0xFFF43F5E), Color(0xFFBE123C)],
+                      gradientColors: const [
+                        Color(0xFFF43F5E),
+                        Color(0xFFBE123C),
+                      ],
                       onTap: () => AkunScreen.showPrinterSettings(context, ref),
                     ),
                     _ErpAppTile(
                       label: 'Settings',
                       icon: Icons.settings_rounded,
-                      gradientColors: const [Color(0xFF4B5563), Color(0xFF1F2937)],
+                      gradientColors: const [
+                        Color(0xFF4B5563),
+                        Color(0xFF1F2937),
+                      ],
                       onTap: () => context.push('/akun'),
                     ),
                   ]),
@@ -492,9 +552,7 @@ class OwnerHubScreen extends ConsumerWidget {
               ),
 
               // Bottom padding
-              const SliverToBoxAdapter(
-                child: SizedBox(height: 32),
-              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 32)),
             ],
           ),
         ),
@@ -555,11 +613,7 @@ class _ErpAppTile extends StatelessWidget {
                     ],
                   ),
                   child: Center(
-                    child: Icon(
-                      icon,
-                      size: 30,
-                      color: Colors.white,
-                    ),
+                    child: Icon(icon, size: 30, color: Colors.white),
                   ),
                 ),
 
@@ -569,13 +623,19 @@ class _ErpAppTile extends StatelessWidget {
                     top: -4,
                     right: -4,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.red[600],
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: Colors.white, width: 2),
                       ),
-                      constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                      constraints: const BoxConstraints(
+                        minWidth: 18,
+                        minHeight: 18,
+                      ),
                       child: Text(
                         '$badgeCount',
                         style: const TextStyle(
@@ -679,10 +739,7 @@ class _KpiMiniCard extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: TextStyle(
-                  fontSize: 9,
-                  color: Colors.blueGrey[400],
-                ),
+                style: TextStyle(fontSize: 9, color: Colors.blueGrey[400]),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

@@ -1,13 +1,13 @@
 package models
 
 import (
-	"time"
 	"gorm.io/gorm"
+	"time"
 )
 
 type Store struct {
-	ID        uint           `gorm:"primaryKey" json:"id"`
-	Name      string         `gorm:"type:varchar(100);not null" json:"name"`
+	ID                   uint           `gorm:"primaryKey" json:"id"`
+	Name                 string         `gorm:"type:varchar(100);not null" json:"name"`
 	Address              *string        `gorm:"type:text" json:"address,omitempty"`
 	Phone                *string        `gorm:"type:varchar(50)" json:"phone,omitempty"`
 	IsCashSessionEnabled bool           `gorm:"not null;default:true" json:"is_cash_session_enabled"`

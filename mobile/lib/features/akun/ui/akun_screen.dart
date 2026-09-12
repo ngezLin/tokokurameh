@@ -19,7 +19,8 @@ class AkunScreen extends ConsumerWidget {
     final auth = ref.watch(authProvider);
     final storeAsync = ref.watch(currentStoreProvider);
     final currentStore = storeAsync.valueOrNull;
-    final storeDisplayName = currentStore?.name ??
+    final storeDisplayName =
+        currentStore?.name ??
         (auth.storeId != null ? 'Store #${auth.storeId}' : 'All Stores');
 
     if (auth.role == 'dev') {
@@ -82,7 +83,9 @@ class AkunScreen extends ConsumerWidget {
                             decoration: BoxDecoration(
                               color: const Color(0xFFF3F4F6),
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFFE5E7EB)),
+                              border: Border.all(
+                                color: const Color(0xFFE5E7EB),
+                              ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -164,15 +167,13 @@ class AkunScreen extends ConsumerWidget {
 
           const SizedBox(height: 24),
 
-          // ─── Cashier Shift Section ──────────────
+          // ─── Cash Session / Drawer Section ──────
           Consumer(
             builder: (context, ref, _) {
               final sessionState = ref.watch(cashSessionProvider);
               final isEnabled = sessionState.isCashSessionEnabled;
-              final isOwnerOrAdmin = auth.role == 'owner' || auth.role == 'admin';
 
-              // If cashier and shift is disabled, do not show shift section at all
-              if (!isOwnerOrAdmin && !isEnabled) {
+              if (!isEnabled) {
                 return const SizedBox.shrink();
               }
 
@@ -181,35 +182,12 @@ class AkunScreen extends ConsumerWidget {
                 children: [
                   const _SectionHeader(title: 'Cashier Shift'),
                   const SizedBox(height: 8),
-                  if (isOwnerOrAdmin)
-                    _SettingsTile(
-                      icon: Icons.point_of_sale_outlined,
-                      title: 'Require Cashier Shift',
-                      subtitle: isEnabled
-                          ? 'Opening shift with starting cash required for cash sales'
-                          : 'Disabled: Direct transaction without opening shift',
-                      trailing: Switch(
-                        value: isEnabled,
-                        activeColor: const Color(0xFF00AA5B),
-                        onChanged: (val) {
-                          ref
-                              .read(cashSessionProvider.notifier)
-                              .setCashSessionEnabled(val);
-                        },
-                      ),
-                      onTap: () {
-                        ref
-                            .read(cashSessionProvider.notifier)
-                            .setCashSessionEnabled(!isEnabled);
-                      },
-                    ),
-                  if (isEnabled) _buildShiftTile(context, ref),
+                  _buildShiftTile(context, ref),
                   const SizedBox(height: 24),
                 ],
               );
             },
           ),
-
 
           // ─── Developer Tools Section ────────────
           if (auth.role == 'dev') ...[
@@ -245,15 +223,14 @@ class AkunScreen extends ConsumerWidget {
               showAboutDialog(
                 context: context,
                 applicationName: 'KlampisDepo POS',
-                applicationVersion: '${AppInfo.version}\nLast update: ${AppInfo.lastUpdate}',
+                applicationVersion:
+                    '${AppInfo.version}\nLast update: ${AppInfo.lastUpdate}',
                 applicationIcon: const Icon(
                   Icons.storefront_rounded,
                   size: 48,
                   color: Color(0xFF00AA5B),
                 ),
-                children: [
-                  const Text('Point of Sale app for KlampisDepo.'),
-                ],
+                children: [const Text('Point of Sale app for KlampisDepo.')],
               );
             },
           ),
@@ -320,7 +297,11 @@ class AkunScreen extends ConsumerWidget {
   }
 
   Widget _buildDevLayout(
-      BuildContext context, WidgetRef ref, AuthState auth, String storeDisplayName) {
+    BuildContext context,
+    WidgetRef ref,
+    AuthState auth,
+    String storeDisplayName,
+  ) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Developer Console'),
@@ -871,7 +852,10 @@ class AkunScreen extends ConsumerWidget {
     );
   }
 
-  static void showCashSessionHistoryDialog(BuildContext context, WidgetRef ref) {
+  static void showCashSessionHistoryDialog(
+    BuildContext context,
+    WidgetRef ref,
+  ) {
     showDialog(
       context: context,
       builder: (context) => const _CashSessionHistoryDialog(),
@@ -939,7 +923,6 @@ class AkunScreen extends ConsumerWidget {
       },
     );
   }
-
 }
 
 // ─── Reusable Widgets ──────────────────────────

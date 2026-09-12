@@ -114,16 +114,21 @@ class DashboardScreen extends ConsumerWidget {
 
               // Real earnings clarification note
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF1F5F9),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Row(
                   children: [
-                    Icon(Icons.info_outline,
-                        size: 14, color: Color(0xFF64748B)),
+                    Icon(
+                      Icons.info_outline,
+                      size: 14,
+                      color: Color(0xFF64748B),
+                    ),
                     SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -205,8 +210,7 @@ class DashboardScreen extends ConsumerWidget {
                   context: context,
                   icon: Icons.warning_amber_rounded,
                   title: 'Low Stock!',
-                  subtitle:
-                      '${stats.lowStock} items have stock below 5 pcs',
+                  subtitle: '${stats.lowStock} items have stock below 5 pcs',
                   onTap: () => context.go('/items'),
                 ),
                 const SizedBox(height: 24),

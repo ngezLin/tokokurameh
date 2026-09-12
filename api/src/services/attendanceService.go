@@ -109,15 +109,15 @@ func (s *attendanceService) UpdateAttendance(storeID uint, attendanceID uint, in
 
 func (s *attendanceService) DeleteAttendance(storeID uint, attendanceID uint) error {
 	var attendance models.Attendance
-	query := config.DB
+	query := config.DB.Where("id = ?", attendanceID)
 	if storeID > 0 {
 		query = query.Where("store_id = ?", storeID)
 	}
-	if err := query.First(&attendance, attendanceID).Error; err != nil {
+	if err := query.First(&attendance).Error; err != nil {
 		return errors.New("attendance record not found")
 	}
 
-	return config.DB.Delete(&attendance).Error
+	return config.DB.Unscoped().Delete(&attendance).Error
 }
 
 func (s *attendanceService) GetTodayAttendance(storeID uint) ([]models.Attendance, error) {
