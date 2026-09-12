@@ -20,22 +20,31 @@ Refer to these guides directly to eliminate guesswork and trial-and-error:
 
 ## Quick Reference Commands
 
-### 1. Fast Production VPS Deploy
+### 1. Fast Production VPS Deploy (Method B)
 From `D:\projects\klampisdepo`:
+
+**One-Click Script:**
+```powershell
+.\scripts\deploy-backend.ps1
+```
+
+**Or Manual Steps:**
 ```powershell
 # 1. Take DB Backup
-ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com "cd /var/www/klampisdepo && source .env && docker exec kd-mysql mysqldump -u\$DB_USER -p\$DB_PASS \$DB_NAME > /var/www/klampisdepo/backup_pre_deploy.sql"
+ssh kd-vps "cd /var/www/klampisdepo && source .env && docker exec kd-mysql mysqldump -u\$DB_USER -p\$DB_PASS \$DB_NAME > /var/www/klampisdepo/backup_pre_deploy.sql"
 
-# 2. Package & Upload API Source
-tar --exclude=".env" --exclude="tmp" --exclude="*.exe" -czf deploy_api.tar.gz api
-scp -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no deploy_api.tar.gz root@api.klampisdepo.com:/var/www/klampisdepo/deploy_api.tar.gz
-scp -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no docker-compose.yml root@api.klampisdepo.com:/var/www/klampisdepo/docker-compose.yml
-Remove-Item deploy_api.tar.gz -ErrorAction SilentlyContinue
+# 2. Build Linux AMD64 image locally
+docker buildx build --platform linux/amd64 -t klampisdepo-backend:latest ./api
 
-# 3. Rebuild & Restart Container
-ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com "cd /var/www/klampisdepo && rm -rf api_backup && cp -r api api_backup && tar -xzf deploy_api.tar.gz && docker compose up -d --build --no-deps backend"
+# 3. Stream image to VPS Docker daemon
+docker save klampisdepo-backend:latest | gzip > backend-image.tar.gz
+scp backend-image.tar.gz kd-vps:/tmp/backend-image.tar.gz
+ssh kd-vps "docker load < /tmp/backend-image.tar.gz && rm /tmp/backend-image.tar.gz"
+Remove-Item backend-image.tar.gz -ErrorAction SilentlyContinue
 
-# 4. Verify Live Health
+# 4. Restart container & verify
+scp docker-compose.yml kd-vps:/var/www/klampisdepo/docker-compose.yml
+ssh kd-vps "cd /var/www/klampisdepo && docker compose up -d --no-deps backend"
 curl.exe -s https://api.klampisdepo.com/ping
 ```
 

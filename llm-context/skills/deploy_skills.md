@@ -31,39 +31,54 @@ ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.kla
 
 ---
 
-## 3. Production Deployment (Reliable Fast Path)
+## 3. Production Deployment (Method B: Local Docker Build)
 
-This workflow avoids Git authentication hurdles on the VPS and guarantees only clean source files are uploaded:
+Build the container image locally with Docker Desktop, stream the image to the VPS Docker daemon, and restart the backend. This eliminates compilation CPU/RAM overhead on the server.
 
-### Step 1: Package Local API Source (Exclude Binaries & Temp Files)
-From `D:\projects\klampisdepo`:
+### Option 1: One-Click Script (Recommended)
+Run the automated deployment script from the project root:
+```powershell
+.\scripts\deploy-backend.ps1
+```
+*(Supports `-SkipBackup` switch if deploying rapid minor revisions).*
+
+### Option 2: Step-by-Step Manual Execution
+
+1. **Build the Linux AMD64 Docker Image Locally**:
+   ```powershell
+   docker buildx build --platform linux/amd64 -t klampisdepo-backend:latest ./api
+   ```
+
+2. **Stream & Load Image into VPS Docker Daemon**:
+   ```powershell
+   docker save klampisdepo-backend:latest | gzip > backend-image.tar.gz
+   scp backend-image.tar.gz kd-vps:/tmp/backend-image.tar.gz
+   ssh kd-vps "docker load < /tmp/backend-image.tar.gz && rm /tmp/backend-image.tar.gz"
+   Remove-Item backend-image.tar.gz -ErrorAction SilentlyContinue
+   ```
+
+3. **Recreate & Restart Container on VPS**:
+   ```powershell
+   scp docker-compose.yml kd-vps:/var/www/klampisdepo/docker-compose.yml
+   ssh kd-vps "cd /var/www/klampisdepo && docker compose up -d --no-deps backend"
+   ```
+
+4. **Verify Live Health**:
+   ```powershell
+   ssh kd-vps "docker compose ps"
+   curl.exe -s https://api.klampisdepo.com/ping
+   # Expected output: {"status":"ok"}
+   ```
+
+---
+
+### Alternative: Method A (Source Archive Build on VPS)
+If Docker Desktop is not running locally, fall back to packaging source code:
 ```powershell
 tar --exclude=".env" --exclude="tmp" --exclude="*.exe" -czf deploy_api.tar.gz api
-```
-
-### Step 2: Upload Archive and Docker Compose Configuration
-```powershell
-scp -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no deploy_api.tar.gz root@api.klampisdepo.com:/var/www/klampisdepo/deploy_api.tar.gz
-scp -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no docker-compose.yml root@api.klampisdepo.com:/var/www/klampisdepo/docker-compose.yml
-Remove-Item deploy_api.tar.gz -ErrorAction SilentlyContinue
-```
-
-### Step 3: Rebuild and Restart Backend Container on VPS
-```powershell
-ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com "cd /var/www/klampisdepo && rm -rf api_backup && cp -r api api_backup && tar -xzf deploy_api.tar.gz && docker compose up -d --build --no-deps backend"
-```
-
-### Step 4: Verify Deployment Health & Public API
-```powershell
-# Check container status
-ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com "cd /var/www/klampisdepo && docker compose ps"
-
-# Check live logs
-ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com "cd /var/www/klampisdepo && docker compose logs backend --tail=30"
-
-# Verify live ping response
-curl.exe -s https://api.klampisdepo.com/ping
-# Expected output: {"status":"ok"}
+scp deploy_api.tar.gz docker-compose.yml kd-vps:/var/www/klampisdepo/
+Remove-Item deploy_api.tar.gz
+ssh kd-vps "cd /var/www/klampisdepo && tar -xzf deploy_api.tar.gz && docker compose up -d --build --no-deps backend"
 ```
 
 ---
