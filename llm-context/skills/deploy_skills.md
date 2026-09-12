@@ -1,112 +1,127 @@
-# Build & Deployment Skills & Runbook
+# Production Build & Deployment Runbook - Klampis Depo
 
-This guide outlines the build pipelines, server environments, execution runbooks, and pre-push verification gates for deploying the **Klampis Depo** API backend service and building the Flutter mobile application.
-
----
-
-## 1. Production Backend Environment Details
-
-* **Production VPS IP Address**: `202.10.40.209` (Linux AMD64)
-* **Production API Domain**: `https://api.klampisdepo.com`
-* **Deployment Root**: `/var/www/klampisdepo`
-* **Container Runtime**: Docker Compose (`kd-backend`, `kd-mysql`, `kd-frontend`, `kd-certbot`)
-* **SSH Key**: Managed securely in GitHub Secrets (`VPS_SSH_KEY` / `VPS_KNOWN_HOSTS`) or via local SSH client at `C:\Users\vince\OneDrive\Documents\ssh\id_ed25519`.
+This runbook provides the definitive, tested, and reliable instructions for deploying the **Klampis Depo** backend API to the production VPS and compiling the Flutter mobile client application.
 
 ---
 
-## 2. Automated GitHub Actions CI/CD Flow
+## 1. Production VPS Environment
 
-1. Push feature branches -> Create Pull Request to `develop` or `main`.
-2. GitHub Actions runs `.github/workflows/ci.yml`:
-   - Go mod verification, `gofmt`, `go vet`, `go test`, `go build`, and `docker build`.
-3. Merge PR into `main` -> Triggers `.github/workflows/cd.yml`:
-   - Pre-deployment validation.
-   - Hardened SSH with host key verification.
-   - Syncs code via `rsync -avz --delete` (excluding `.env` and persistent volumes).
-   - Rebuilds and restarts backend: `docker compose up -d --build --no-deps backend`.
-   - Verifies container health (`healthy` status) and HTTP `/ping` endpoint.
+| Property | Value |
+| :--- | :--- |
+| **Server IP** | `202.10.40.209` (Linux AMD64) |
+| **SSH User** | `root` |
+| **Local SSH Key Path** | `C:\Users\vince\.ssh\id_ed25519` *(Always use this local path! Do NOT use OneDrive paths because OneDrive Files On-Demand causes OpenSSH error: "The cloud file provider is not running")* |
+| **Production Domain** | `https://api.klampisdepo.com` |
+| **Deployment Root** | `/var/www/klampisdepo` |
+| **Docker Compose Services** | `kd-backend`, `kd-mysql`, `kd-frontend`, `kd-certbot` |
+| **MySQL Container** | `kd-mysql` (MySQL 8.0, Database: `kd_db`, User: `user1`, Port: 3306) |
+| **Backend Container** | `kd-backend` (Go 1.24, listens on `127.0.0.1:8080`, proxied by frontend Nginx) |
 
 ---
 
-## 3. Manual VPS Backend Deployment Runbook
+## 2. Pre-Deployment: Automated Database Safety Backup
 
-If manual intervention or direct deployment is required:
+Always take a database backup before updating the backend:
 
-### Option A: Docker Compose Deployment (Recommended)
-```bash
-# Connect to VPS
-ssh -i C:\Users\vince\OneDrive\Documents\ssh\id_ed25519 root@202.10.40.209
-
-# Navigate to project root
-cd /var/www/klampisdepo
-
-# Pull latest changes & rebuild backend container
-docker compose up -d --build --no-deps backend
-
-# Verify health status
-docker inspect --format='{{json .State.Health.Status}}' kd-backend
-
-# View logs
-docker compose logs -f --tail=50 backend
-```
-
-### Option B: Standalone Binary Cross-Compilation (Fallback)
 ```powershell
-# From api directory:
-$env:GOOS="linux"; $env:GOARCH="amd64"; go build -o main .
-scp -i C:\Users\vince\OneDrive\Documents\ssh\id_ed25519 -o StrictHostKeyChecking=no main root@202.10.40.209:/tmp/kd-api
-ssh -i C:\Users\vince\OneDrive\Documents\ssh\id_ed25519 -o StrictHostKeyChecking=no root@202.10.40.209 "mv /var/www/kd-api /var/www/kd-api.backup.previous; mv /tmp/kd-api /var/www/kd-api; chmod +x /var/www/kd-api; systemctl restart kd-api"
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 'cd /var/www/klampisdepo && source .env && docker exec kd-mysql mysqldump -u$DB_USER -p$DB_PASS $DB_NAME > /var/www/klampisdepo/backup_pre_deploy.sql && ls -lh /var/www/klampisdepo/backup_pre_deploy.sql'
 ```
 
 ---
 
-## 4. Mobile Application Build & Deployment Runbook
+## 3. Production Deployment (Reliable Fast Path)
 
-### Prerequisites
-* Java JDK 17 (`flutter config --jdk-dir "C:\Program Files\Microsoft\jdk-17.0.20.8-hotspot"`)
-* Mobile only (`flutter config --no-enable-windows-desktop`)
-* Windows Multi-Drive: Set `$env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"`
+This workflow avoids Git authentication hurdles on the VPS and guarantees only clean source files are uploaded:
 
-### Step-by-Step Mobile Build Execution:
+### Step 1: Package Local API Source (Exclude Binaries & Temp Files)
+From `D:\projects\klampisdepo`:
 ```powershell
-cd d:\projects\klampisdepo\mobile
-
-# 1. Regenerate models & database schema
-$env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
-dart run build_runner build --delete-conflicting-outputs
-
-# 2. Run static analysis (must report 0 errors)
-flutter analyze
-
-# 3. Compile Debug APK
-$env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
-flutter build apk --debug
-# Output: mobile/build/app/outputs/flutter-apk/app-debug.apk
-
-# 4. Compile Production Release APK
-$env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
-flutter build apk --release
-# Output: mobile/build/app/outputs/flutter-apk/app-release.apk
+tar --exclude=".env" --exclude="tmp" --exclude="*.exe" -czf deploy_api.tar.gz api
 ```
 
-### Installing on Connected Android Device:
+### Step 2: Upload Archive and Docker Compose Configuration
 ```powershell
-adb install -r d:\projects\klampisdepo\mobile\build\app\outputs\flutter-apk\app-debug.apk
+scp -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no deploy_api.tar.gz root@202.10.40.209:/var/www/klampisdepo/deploy_api.tar.gz
+scp -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no docker-compose.yml root@202.10.40.209:/var/www/klampisdepo/docker-compose.yml
+Remove-Item deploy_api.tar.gz -ErrorAction SilentlyContinue
+```
+
+### Step 3: Rebuild and Restart Backend Container on VPS
+```powershell
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "cd /var/www/klampisdepo && rm -rf api_backup && cp -r api api_backup && tar -xzf deploy_api.tar.gz && docker compose up -d --build --no-deps backend"
+```
+
+### Step 4: Verify Deployment Health & Public API
+```powershell
+# Check container status
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "cd /var/www/klampisdepo && docker compose ps"
+
+# Check live logs
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "cd /var/www/klampisdepo && docker compose logs backend --tail=30"
+
+# Verify live ping response
+curl.exe -s https://api.klampisdepo.com/ping
+# Expected output: {"status":"ok"}
 ```
 
 ---
 
-## 5. Mandatory Pre-Push Verification Checklist
+## 4. Git & Automated CI/CD (GitHub Actions)
 
-Every time you are asked to commit, push, or deploy changes, run through this checklist:
+* **Repository**: `https://github.com/ngezLin/klampisdepo.git`
+* **Branches**:
+  * `main`: Production branch. Pushing to `main` triggers `.github/workflows/cd.yml`.
+  * `feature/*`: Working feature branches.
+* **CD Trigger**: Triggers automatically on push to `main` when backend (`api/**`) or configuration changes.
 
-### Backend Checks (`api/`):
-- [ ] `go vet ./...` passes without issues.
-- [ ] `go test ./...` passes all unit and integration tests.
-- [ ] Any new models are registered in `db.AutoMigrate(...)`.
+---
 
-### Mobile Checks (`mobile/`):
-- [ ] `dart run build_runner build --delete-conflicting-outputs` completes with 0 conflicts.
-- [ ] `flutter analyze` reports 0 errors.
-- [ ] `flutter build apk --debug` compiles cleanly.
-- [ ] No hardcoded local URLs or expired tokens in codebase.
+## 5. Mobile Client APK Build Runbook
+
+### Build Environment Requirements
+* Flutter SDK (3.29+ / 3.47+)
+* Java JDK 17
+* Android SDK 34 / 35
+* Build cache location: `$env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"`
+
+### Step-by-Step Release Build:
+From `D:\projects\klampisdepo\mobile`:
+
+1. **Verify Static Analysis (0 errors required)**:
+   ```powershell
+   flutter analyze --no-fatal-infos
+   ```
+
+2. **Compile Production Release APK**:
+   ```powershell
+   # Pass current date formatted as ddMMyyyy (e.g. 13092026)
+   flutter build apk --release --dart-define=BUILD_DATE=13092026
+   ```
+
+3. **Output Artifact**:
+   * Location: `D:\projects\klampisdepo\mobile\build\app\outputs\flutter-apk\app-release.apk`
+   * Copy to Downloads for easy transfer:
+     ```powershell
+     Copy-Item "build\app\outputs\flutter-apk\app-release.apk" "$HOME\Downloads\klampisdepo-release.apk" -Force
+     ```
+
+### Critical Gradle / Android Traps
+* **Defunct JCenter Repository**: JCenter is decommissioned. Android build scripts must intercept repository resolution in `mobile/android/build.gradle.kts` and force static versions of test runner libraries (`androidx.test:runner:1.5.2`) to prevent build failures.
+* **Flutter Colors**: Avoid nonexistent colors like `Colors.black85`; use `Colors.black87` or `Colors.black.withValues(alpha: 0.85)`.
+
+---
+
+## 6. Database Verification & Diagnostics Runbook
+
+To inspect database records directly on the production VPS:
+
+```powershell
+# View stores and cash session settings
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "docker exec kd-mysql mysql -uuser1 -pKd171816!X kd_db -e 'SELECT id, name, is_cash_session_enabled FROM stores;'"
+
+# View all staff users and their store assignment
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "docker exec kd-mysql mysql -uuser1 -pKd171816!X kd_db -e 'SELECT id, username, role, store_id FROM users;'"
+
+# View item and transaction counts
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "docker exec kd-mysql mysql -uuser1 -pKd171816!X kd_db -e 'SELECT count(*) AS items FROM items; SELECT count(*) AS transactions FROM transactions;'"
+```

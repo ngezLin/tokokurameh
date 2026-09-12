@@ -1,114 +1,57 @@
-# Klampis Depo - Technical Skills & Runbooks
+# Klampis Depo - Engineering Skills & Runbooks Index
 
-This guide outlines core skills, exact command lines, architecture patterns, and critical pitfalls across backend deployment, Go development, Flutter mobile coding, and React frontend work. Refer to this to eliminate trial-and-error.
+This repository provides single-source-of-truth documentation, build runbooks, exact command lines, and architectural best practices for **Klampis Depo** across the Go backend API, Flutter mobile client, and production VPS environment.
 
----
-
-## 1. Deployment Skills & Runbook
-
-### Environment Details
-* **Production VPS IP**: `202.10.41.223` (Running Linux)
-* **Production API Domain**: `https://api.klampisdepo.com`
-* **SSH Key Path**: `C:\Users\vince\OneDrive\Documents\ssh\id_ed25519`
-* **Nginx configuration**: Proxies incoming public domain traffic to port `8080` (where `kd-api` service listens).
-
-### Build & Deploy Commands
-To compile the API backend for the production VPS and restart the service, execute:
-
-1. **Cross-Compile for Linux (AMD64)**:
-   Run from the `api` project directory:
-   ```powershell
-   $env:GOOS="linux"; $env:GOARCH="amd64"; go build -o main .
-   ```
-2. **Secure Copy (SCP) to VPS Temp Directory**:
-   ```powershell
-   scp -i C:\Users\vince\OneDrive\Documents\ssh\id_ed25519 -o StrictHostKeyChecking=no main root@202.10.41.223:/tmp/kd-api
-   ```
-3. **Execute Deployment & Restart via SSH**:
-   Move the binary to the production path `/var/www/kd-api`, set executable flags, and restart the systemd unit `kd-api`:
-   ```powershell
-   ssh -i C:\Users\vince\OneDrive\Documents\ssh\id_ed25519 -o StrictHostKeyChecking=no root@202.10.41.223 "mv /var/www/kd-api /var/www/kd-api.backup.previous; mv /tmp/kd-api /var/www/kd-api; chmod +x /var/www/kd-api; systemctl restart kd-api"
-   ```
-4. **Monitor Log Outputs**:
-   ```powershell
-   ssh -i C:\Users\vince\OneDrive\Documents\ssh\id_ed25519 -o StrictHostKeyChecking=no root@202.10.41.223 "journalctl -u kd-api -n 40 --no-pager"
-   ```
+Refer to these guides directly to eliminate guesswork and trial-and-error:
 
 ---
 
-## 2. Backend Development Skills (Go / Gin / GORM)
+## Skills Catalog
 
-### Architecture
-We follow a classic **Model-Service-Controller** split:
-* **Models (`api/src/models/`)**: Define GORM struct models. Ensure fields containing sensitive data (e.g. hashed passwords) are marked `json:"-"` to block leakages in preloaded structs.
-* **Services (`api/src/services/`)**: Write the core business logic.
-* **Controllers (`api/src/controllers/`)**: Handle HTTP binding, parameter sanitization, and output mapping.
-
-### Performance & Query Rules
-* **Avoid N+1 Queries**: Never query the database inside loops. Perform direct `JOIN` preloads in GORM (e.g., `db.Preload("Item")` or `db.Joins("Item")`) instead of running secondary queries per row.
-* **Database Migrations**: Database tables are managed via `db.AutoMigrate(...)` inside `api/src/config/database.go`. Always add new models to this list.
-* **Numeric Type Switches**: In Go, grouping multiple types inside a single case of a type switch (e.g. `case int, int64, float64:`) makes the variable generic. Hardcasting it (e.g. `v.(int)`) will cause **runtime panics** if the type varies. Use individual, explicit type cases.
-* **Date Handling**: When implementing backend queries filtering by date ranges, query parameters should be string dates format `YYYY-MM-DD`. Ensure search ranges handle time offsets (e.g. appending `" 23:59:59"` to the end date parameter).
+| Document | Purpose | Key Contents |
+| :--- | :--- | :--- |
+| [**`deploy_skills.md`**](skills/deploy_skills.md) | **Production Deployment Runbook** | VPS details (`202.10.40.209`), local SSH key (`C:\Users\vince\.ssh\id_ed25519`), zero-downtime archive deployment, DB backup, container restarts, and health checks. |
+| [**`api_reference.md`**](skills/api_reference.md) | **API & Architecture Reference** | Complete endpoint catalog, RBAC rules (`dev` > `owner` > `admin` > `cashier`), multi-store resolution, cashier shift setting, query parameters, and security policies. |
+| [**`backend.md`**](skills/backend.md) | **Go / Gin / GORM Development** | Model-Service-Controller conventions, GORM concurrency row-locks, SQL injection prevention, safe type assertions, pagination, and transaction safety. |
+| [**`build_mobile.md`**](skills/build_mobile.md) | **Mobile Build & Release Runbook** | Step-by-step release APK build, Gradle dependency management, JCenter workarounds, build definitions, and verification commands. |
+| [**`mobile.md`**](skills/mobile.md) | **Flutter / Riverpod UI Patterns** | State management, Dio client interceptors, avoid dialog rebuild traps, custom private ConsumerWidgets, and Indonesian localization rules. |
 
 ---
 
-## 3. Mobile Development Skills (Flutter / Riverpod)
+## Quick Reference Commands
 
-### Architecture & State Management
-* We use **Riverpod** for dependency injection and state management.
-* Network client is configured via `dioProvider` in `lib/core/network/dio_client.dart` and automatically attaches JWT Bearer tokens to authorized requests.
-* Production API Base URL default: `https://api.klampisdepo.com`.
+### 1. Fast Production VPS Deploy
+From `D:\projects\klampisdepo`:
+```powershell
+# 1. Take DB Backup
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "cd /var/www/klampisdepo && source .env && docker exec kd-mysql mysqldump -u\$DB_USER -p\$DB_PASS \$DB_NAME > /var/www/klampisdepo/backup_pre_deploy.sql"
 
-### Critical Dialog Rebuild Trap
-> [!CAUTION]
-> **Do NOT use inline `Consumer` builders inside `showDialog`**.
-> Watching providers using the parent context's `ref` or using nested `Consumer` blocks where the variable name `ref` or `context` shadows outer widgets causes layout state-update loss. The dialog gets stuck on `AsyncLoading` (green loading dot) because overlay route updates are missed.
-> 
-> **Standard Fix Pattern**:
-> Write all dialogs as custom private `ConsumerWidget` subclasses (e.g., `class _AttendanceHistoryDialog extends ConsumerWidget`) and return them from `showDialog(builder: (context) => const _AttendanceHistoryDialog())`.
+# 2. Package & Upload API Source
+tar --exclude=".env" --exclude="tmp" --exclude="*.exe" -czf deploy_api.tar.gz api
+scp -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no deploy_api.tar.gz root@202.10.40.209:/var/www/klampisdepo/deploy_api.tar.gz
+scp -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no docker-compose.yml root@202.10.40.209:/var/www/klampisdepo/docker-compose.yml
+Remove-Item deploy_api.tar.gz -ErrorAction SilentlyContinue
 
-### Build & Lint Verification
-Always run these checks from the `mobile` project directory before committing, pushing, or releasing:
-* **Code Generation (Drift / Freezed)**:
-  ```powershell
-  $env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
-  dart run build_runner build --delete-conflicting-outputs
-  ```
-* **Code Quality Scan**:
-  ```powershell
-  flutter analyze
-  ```
-* **Production Release Package Build**:
-  ```powershell
-  $env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
-  flutter build apk --release
-  ```
-  The packaged binary output location is: `build\app\outputs\flutter-apk\app-release.apk`.
-* **Debug APK Build**:
-  ```powershell
-  $env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
-  flutter build apk --debug
-  ```
-  The debug binary output location is: `build\app\outputs\flutter-apk\app-debug.apk`.
+# 3. Rebuild & Restart Container
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "cd /var/www/klampisdepo && rm -rf api_backup && cp -r api api_backup && tar -xzf deploy_api.tar.gz && docker compose up -d --build --no-deps backend"
 
-### Locale & Formatting
-* Call `await initializeDateFormatting('id_ID', null);` during initialization.
-* Format dates via `DateFormat('dd MMMM yyyy', 'id_ID')`.
-* Format currencies using Indonesian Rupiah: `NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0)`.
+# 4. Verify Live Health
+curl.exe -s https://api.klampisdepo.com/ping
+```
 
----
+### 2. Fast Mobile Release APK Build
+From `D:\projects\klampisdepo\mobile`:
+```powershell
+flutter analyze --no-fatal-infos
+flutter build apk --release --dart-define=BUILD_DATE=13092026
+# Output: D:\projects\klampisdepo\mobile\build\app\outputs\flutter-apk\app-release.apk
+```
 
-## 4. Frontend Web Development Skills (React / Tailwind)
+### 3. Production Database Inspection
+```powershell
+# Inspect stores & cashier shift settings
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "docker exec kd-mysql mysql -uuser1 -pKd171816!X kd_db -e 'SELECT id, name, is_cash_session_enabled FROM stores;'"
 
-### Tone & Copy
-* Tone must be **Human, Local, and Trusted**. Avoid tech startup hype, buzzwords, or cold corporate speak. Use clean, natural Indonesian.
-* Target business: **UD. Klampis Depo (Toko Bangunan / Building Materials)** in Surabaya.
-
-### Styling & Theme Rules
-* **Theme**: Green and white.
-* **Tailwind CSS Utility Palette**:
-  * Primary Green: `green-600` (`#16a34a`) or `emerald-600`.
-  * Dark Headings: `slate-900`.
-  * Body text: `slate-600` or `slate-700`.
-  * Backgrounds: `bg-white`, `bg-slate-50`, or `bg-gray-50`.
-* Always inspect imports to prevent duplicate imports (e.g. framer-motion library imports) when doing edits.
+# Inspect staff accounts and store assignment
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@202.10.40.209 "docker exec kd-mysql mysql -uuser1 -pKd171816!X kd_db -e 'SELECT id, username, role, store_id FROM users;'"
+```
