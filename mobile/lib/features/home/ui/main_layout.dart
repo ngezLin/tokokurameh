@@ -47,7 +47,7 @@ class MainLayout extends ConsumerWidget {
         const NavigationDestination(
           icon: Icon(Icons.shopping_cart_outlined),
           selectedIcon: Icon(Icons.shopping_cart),
-          label: 'POS',
+          label: 'Transaction',
         ),
       );
       paths.add('/');

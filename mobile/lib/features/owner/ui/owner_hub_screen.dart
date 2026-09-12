@@ -87,71 +87,29 @@ class OwnerHubScreen extends ConsumerWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      // Brand & Store Badge
+                      // Brand & Store
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                const Text(
-                                  'TokokuRameh',
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w900,
-                                    color: Color(0xFF0F172A),
-                                    letterSpacing: -0.5,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 7,
-                                    vertical: 2.5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFE0F2FE),
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                      color: const Color(0xFFBAE6FD),
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'ERP HUB',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(0xFF0284C7),
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            const Text(
+                              'TokokuRameh',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF0F172A),
+                                letterSpacing: -0.5,
+                              ),
                             ),
                             const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Container(
-                                  width: 7,
-                                  height: 7,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFF10B981),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    storeDisplayName,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.blueGrey[600],
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
+                            Text(
+                              storeDisplayName,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.blueGrey[600],
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ),
@@ -226,89 +184,38 @@ class OwnerHubScreen extends ConsumerWidget {
                             width: double.infinity,
                             padding: const EdgeInsets.all(18),
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
+                              color: Colors.white,
                               borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: const Color(0xFFE2E8F0)),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.08),
+                                  color: Colors.black.withOpacity(0.04),
                                   blurRadius: 10,
-                                  offset: const Offset(0, 4),
+                                  offset: const Offset(0, 2),
                                 ),
                               ],
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    const Row(
-                                      children: [
-                                        Icon(
-                                          Icons.trending_up_rounded,
-                                          size: 16,
-                                          color: Color(0xFF34D399),
-                                        ),
-                                        SizedBox(width: 6),
-                                        Text(
-                                          "Today's Store Revenue",
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Color(0xFF94A3B8),
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    InkWell(
-                                      onTap: () => context.push('/dashboard'),
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 5,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFF00AA5B),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: const Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              'Analytics',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                            SizedBox(width: 4),
-                                            Icon(
-                                              Icons.arrow_forward_ios_rounded,
-                                              color: Colors.white,
-                                              size: 10,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                                const Text(
+                                  "Today's Store Revenue",
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF64748B),
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 10),
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
                                   alignment: Alignment.centerLeft,
                                   child: Text(
                                     currencyFormat.format(stats.todayOmzet),
                                     style: const TextStyle(
-                                      fontSize: 26,
+                                      fontSize: 28,
                                       fontWeight: FontWeight.w900,
-                                      color: Colors.white,
+                                      color: Color(0xFF0F172A),
                                       letterSpacing: -0.5,
                                     ),
                                     maxLines: 1,
@@ -317,9 +224,10 @@ class OwnerHubScreen extends ConsumerWidget {
                                 const SizedBox(height: 6),
                                 Text(
                                   '${stats.todayTransactions} transactions completed today',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
-                                    color: Color(0xFFCBD5E1),
+                                    color: Colors.blueGrey[600],
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
                               ],
@@ -455,17 +363,17 @@ class OwnerHubScreen extends ConsumerWidget {
                     crossAxisCount: MediaQuery.of(context).size.width > 420 ? 4 : 3,
                     mainAxisSpacing: 16,
                     crossAxisSpacing: 12,
-                    childAspectRatio: 0.82,
+                    childAspectRatio: 0.78,
                   ),
                   delegate: SliverChildListDelegate([
                     _ErpAppTile(
-                      label: 'Analytics',
-                      icon: Icons.insights_rounded,
+                      label: 'Dashboard',
+                      icon: Icons.space_dashboard_rounded,
                       gradientColors: const [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
                       onTap: () => context.push('/dashboard'),
                     ),
                     _ErpAppTile(
-                      label: 'POS Register',
+                      label: 'Transaction',
                       icon: Icons.point_of_sale_rounded,
                       gradientColors: const [Color(0xFF10B981), Color(0xFF059669)],
                       onTap: () => context.push('/'),
@@ -502,7 +410,7 @@ class OwnerHubScreen extends ConsumerWidget {
                       onTap: () => context.push('/cash-drawer'),
                     ),
                     _ErpAppTile(
-                      label: 'Sales History',
+                      label: 'Transaction History',
                       icon: Icons.history_rounded,
                       gradientColors: const [Color(0xFF06B6D4), Color(0xFF0E7490)],
                       onTap: () => context.push('/history'),
@@ -638,13 +546,14 @@ class _ErpAppTile extends StatelessWidget {
             Text(
               label,
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: Color(0xFF1E293B),
                 letterSpacing: -0.2,
+                height: 1.15,
               ),
               textAlign: TextAlign.center,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
           ],

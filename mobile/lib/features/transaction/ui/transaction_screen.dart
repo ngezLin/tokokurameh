@@ -34,7 +34,6 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
     super.initState();
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _searchFocusNode.requestFocus();
       ref.read(cashSessionProvider.notifier).checkActiveSession();
     });
   }
