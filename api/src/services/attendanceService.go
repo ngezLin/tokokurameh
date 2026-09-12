@@ -10,6 +10,7 @@ import (
 
 type AttendanceService interface {
 	CreateAttendance(storeID uint, input dtos.CreateAttendanceInput) (*models.Attendance, error)
+	UpdateAttendance(storeID uint, attendanceID uint, input dtos.UpdateAttendanceInput) (*models.Attendance, error)
 	GetTodayAttendance(storeID uint) ([]models.Attendance, error)
 	GetAttendanceHistory(storeID uint) ([]models.Attendance, error)
 	GetAllAttendances(storeID uint) ([]models.Attendance, error)
@@ -22,22 +23,38 @@ func NewAttendanceService() AttendanceService {
 }
 
 func (s *attendanceService) CreateAttendance(storeID uint, input dtos.CreateAttendanceInput) (*models.Attendance, error) {
-	today := time.Now().Truncate(24 * time.Hour)
+	targetDate := time.Now().Truncate(24 * time.Hour)
+	if input.Date != nil && *input.Date != "" {
+		if parsed, err := time.Parse("2006-01-02", *input.Date); err == nil {
+			targetDate = parsed
+		} else if parsed, err := time.Parse(time.RFC3339, *input.Date); err == nil {
+			targetDate = parsed.Truncate(24 * time.Hour)
+		}
+	}
 
-	// check today's attendance
+	// check attendance for this user and date
 	var existing models.Attendance
-	query := config.DB.Where("user_id = ? AND date = ?", input.UserID, today)
+	query := config.DB.Where("user_id = ? AND date = ?", input.UserID, targetDate)
 	if storeID > 0 {
 		query = query.Where("store_id = ?", storeID)
 	}
 	if err := query.First(&existing).Error; err == nil {
-		return nil, errors.New("cashier has already clocked in today")
+		// If record exists, update it gracefully
+		existing.Status = input.Status
+		existing.Note = &input.Note
+		if err := config.DB.Save(&existing).Error; err != nil {
+			return nil, err
+		}
+		if err := config.DB.Preload("User").First(&existing, existing.ID).Error; err != nil {
+			return nil, err
+		}
+		return &existing, nil
 	}
 
 	attendance := models.Attendance{
 		StoreID: storeID,
 		UserID:  input.UserID,
-		Date:    today,
+		Date:    targetDate,
 		Status:  input.Status,
 		Note:    &input.Note,
 	}
@@ -47,6 +64,41 @@ func (s *attendanceService) CreateAttendance(storeID uint, input dtos.CreateAtte
 	}
 
 	// Preload user agar tampil di response
+	if err := config.DB.Preload("User").First(&attendance, attendance.ID).Error; err != nil {
+		return nil, err
+	}
+
+	return &attendance, nil
+}
+
+func (s *attendanceService) UpdateAttendance(storeID uint, attendanceID uint, input dtos.UpdateAttendanceInput) (*models.Attendance, error) {
+	var attendance models.Attendance
+	query := config.DB.Where("id = ?", attendanceID)
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&attendance).Error; err != nil {
+		return nil, errors.New("absensi tidak ditemukan")
+	}
+
+	if input.Status != "" {
+		attendance.Status = input.Status
+	}
+	if input.Note != nil {
+		attendance.Note = input.Note
+	}
+	if input.Date != nil && *input.Date != "" {
+		if parsed, err := time.Parse("2006-01-02", *input.Date); err == nil {
+			attendance.Date = parsed
+		} else if parsed, err := time.Parse(time.RFC3339, *input.Date); err == nil {
+			attendance.Date = parsed.Truncate(24 * time.Hour)
+		}
+	}
+
+	if err := config.DB.Save(&attendance).Error; err != nil {
+		return nil, err
+	}
+
 	if err := config.DB.Preload("User").First(&attendance, attendance.ID).Error; err != nil {
 		return nil, err
 	}

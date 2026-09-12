@@ -166,108 +166,56 @@ class AkunScreen extends ConsumerWidget {
           const SizedBox(height: 24),
 
           // ─── Cashier Shift Section ──────────────
-          const _SectionHeader(title: 'Cashier Shift'),
-          const SizedBox(height: 8),
           Consumer(
             builder: (context, ref, _) {
               final sessionState = ref.watch(cashSessionProvider);
               final isEnabled = sessionState.isCashSessionEnabled;
+              final isOwnerOrAdmin = auth.role == 'owner' || auth.role == 'admin';
+
+              // If cashier and shift is disabled, do not show shift section at all
+              if (!isOwnerOrAdmin && !isEnabled) {
+                return const SizedBox.shrink();
+              }
+
               return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _SettingsTile(
-                    icon: Icons.point_of_sale_outlined,
-                    title: 'Require Cashier Shift',
-                    subtitle: isEnabled
-                        ? 'Opening shift with starting cash required for cash sales'
-                        : 'Disabled: Direct transaction without opening shift',
-                    trailing: Switch(
-                      value: isEnabled,
-                      activeColor: const Color(0xFF00AA5B),
-                      onChanged: (val) {
+                  const _SectionHeader(title: 'Cashier Shift'),
+                  const SizedBox(height: 8),
+                  if (isOwnerOrAdmin)
+                    _SettingsTile(
+                      icon: Icons.point_of_sale_outlined,
+                      title: 'Require Cashier Shift',
+                      subtitle: isEnabled
+                          ? 'Opening shift with starting cash required for cash sales'
+                          : 'Disabled: Direct transaction without opening shift',
+                      trailing: Switch(
+                        value: isEnabled,
+                        activeColor: const Color(0xFF00AA5B),
+                        onChanged: (val) {
+                          ref
+                              .read(cashSessionProvider.notifier)
+                              .setCashSessionEnabled(val);
+                        },
+                      ),
+                      onTap: () {
                         ref
                             .read(cashSessionProvider.notifier)
-                            .setCashSessionEnabled(val);
+                            .setCashSessionEnabled(!isEnabled);
                       },
                     ),
-                    onTap: () {
-                      ref
-                          .read(cashSessionProvider.notifier)
-                          .setCashSessionEnabled(!isEnabled);
-                    },
-                  ),
-                  if (isEnabled) ...[
-                    _buildShiftTile(context, ref),
-                    _SettingsTile(
-                      icon: Icons.history_outlined,
-                      title: 'Cash Drawer History',
-                      subtitle: 'View cash reconciliation and shift variance',
-                      onTap: () {
-                        context.push('/cash-drawer');
-                      },
-                    ),
-                  ],
+                  if (isEnabled) _buildShiftTile(context, ref),
+                  const SizedBox(height: 24),
                 ],
               );
             },
           ),
-          const SizedBox(height: 24),
 
           // ─── Attendance Section ─────────────────
           const _SectionHeader(title: 'Attendance'),
           const SizedBox(height: 8),
           _buildAttendanceTile(context, ref),
-          if (auth.role == 'owner' || auth.role == 'admin') ...[
-            _SettingsTile(
-              icon: Icons.assignment_outlined,
-              title: 'Staff Attendance History',
-              subtitle: 'View daily attendance records of staff',
-              onTap: () {
-                context.push('/attendance-history');
-              },
-            ),
-          ],
           const SizedBox(height: 24),
-
-          // ─── Store Section (Owner & Admin) ──────
-          if (auth.role == 'owner' || auth.role == 'admin') ...[
-            const _SectionHeader(title: 'Store'),
-            const SizedBox(height: 8),
-            _SettingsTile(
-              icon: Icons.storefront_outlined,
-              title: 'Store Information',
-              subtitle: 'Store name, address, and phone number',
-              onTap: () {
-                context.push('/store-info');
-              },
-            ),
-            _SettingsTile(
-              icon: Icons.receipt_long_outlined,
-              title: 'Purchase Bills (PO)',
-              subtitle: 'Manage supplier bills, due dates, and receipts',
-              onTap: () {
-                context.push('/po-bills');
-              },
-            ),
-            if (auth.role == 'owner')
-              _SettingsTile(
-                icon: Icons.people_outline,
-                title: 'Staff & User Management',
-                subtitle: 'Manage staff accounts, roles, and store branches',
-                onTap: () {
-                  context.push('/users');
-                },
-              ),
-            if (auth.role == 'owner')
-              _SettingsTile(
-                icon: Icons.receipt_long_outlined,
-                title: 'Store Inventory History',
-                subtitle: 'Monitor store inventory stock movements',
-                onTap: () {
-                  context.push('/audit-logs');
-                },
-              ),
-            const SizedBox(height: 24),
-          ],
 
           // ─── Developer Tools Section ────────────
           if (auth.role == 'dev') ...[

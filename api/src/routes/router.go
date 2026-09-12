@@ -59,13 +59,13 @@ func RegisterRoutes(r *gin.Engine) {
 		items.GET("/", controllers.GetItems)
 		items.GET("/search", controllers.SearchItems)
 		items.GET("/export/csv", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.ExportItems)
-		items.POST("/bulk", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.BulkCreateItems)
-		items.POST("/", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.CreateItem)
+		items.POST("/bulk", middlewares.RoleMiddleware("owner", "admin"), controllers.BulkCreateItems)
+		items.POST("/", middlewares.RoleMiddleware("owner", "admin"), controllers.CreateItem)
 		items.GET("/:id", controllers.GetItemByID)
 		items.GET("/:id/manual-changes", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.GetManualStockChanges)
 		items.GET("/:id/stock-history", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.GetManualStockChanges)
-		items.PUT("/:id", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.UpdateItem)
-		items.DELETE("/:id", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.DeleteItem)
+		items.PUT("/:id", middlewares.RoleMiddleware("owner", "admin"), controllers.UpdateItem)
+		items.DELETE("/:id", middlewares.RoleMiddleware("owner", "admin"), controllers.DeleteItem)
 	}
 
 	// Static route to serve uploaded image files
@@ -107,6 +107,7 @@ func RegisterRoutes(r *gin.Engine) {
 	{
 		attendance.GET("/", middlewares.RoleMiddleware("owner"), controllers.GetAttendances)
 		attendance.POST("/", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.CreateAttendance)
+		attendance.PUT("/:id", middlewares.RoleMiddleware("owner", "admin"), controllers.UpdateAttendance)
 		attendance.GET("/today", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.GetTodayAttendance)
 		attendance.GET("/history", middlewares.RoleMiddleware("owner", "admin"), controllers.GetAttendanceHistory)
 	}

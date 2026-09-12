@@ -99,6 +99,83 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       return false;
     }
   }
+
+  Future<bool> createManualAttendance({
+    required int userId,
+    required String status,
+    required String note,
+    String? date,
+  }) async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final dio = ref.read(dioProvider);
+      final data = <String, dynamic>{
+        'user_id': userId,
+        'status': status,
+        'note': note,
+      };
+      if (date != null && date.isNotEmpty) {
+        data['date'] = date;
+      }
+
+      final response = await dio.post('/attendance/', data: data);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        state = state.copyWith(isLoading: false);
+        checkTodayStatus();
+        return true;
+      }
+      return false;
+    } on DioException catch (e) {
+      final errorMsg =
+          e.response?.data?['error'] ?? 'Failed to record attendance.';
+      state = state.copyWith(isLoading: false, error: errorMsg);
+      return false;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: 'System error recording attendance.',
+      );
+      return false;
+    }
+  }
+
+  Future<bool> updateAttendance({
+    required int id,
+    required String status,
+    required String note,
+    String? date,
+  }) async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final dio = ref.read(dioProvider);
+      final data = <String, dynamic>{
+        'status': status,
+        'note': note,
+      };
+      if (date != null && date.isNotEmpty) {
+        data['date'] = date;
+      }
+
+      final response = await dio.put('/attendance/$id', data: data);
+      if (response.statusCode == 200) {
+        state = state.copyWith(isLoading: false);
+        checkTodayStatus();
+        return true;
+      }
+      return false;
+    } on DioException catch (e) {
+      final errorMsg =
+          e.response?.data?['error'] ?? 'Failed to update attendance.';
+      state = state.copyWith(isLoading: false, error: errorMsg);
+      return false;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: 'System error updating attendance.',
+      );
+      return false;
+    }
+  }
 }
 
 final attendanceProvider =

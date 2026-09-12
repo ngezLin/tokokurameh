@@ -6,9 +6,16 @@ import (
 )
 
 type CreateAttendanceInput struct {
-	UserID uint   `json:"user_id" binding:"required"`
-	Status string `json:"status" binding:"required,oneof=present absent off"`
-	Note   string `json:"note"`
+	UserID uint    `json:"user_id" binding:"required"`
+	Date   *string `json:"date"`
+	Status string  `json:"status" binding:"required,oneof=present absent off"`
+	Note   string  `json:"note"`
+}
+
+type UpdateAttendanceInput struct {
+	Date   *string `json:"date"`
+	Status string  `json:"status" binding:"omitempty,oneof=present absent off"`
+	Note   *string `json:"note"`
 }
 
 type AttendanceResponse struct {

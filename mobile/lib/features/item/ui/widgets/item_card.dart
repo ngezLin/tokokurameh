@@ -7,12 +7,16 @@ class ItemCard extends StatelessWidget {
   final ItemModel item;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final bool canEdit;
+  final bool canSeeBuyPrice;
 
   const ItemCard({
     super.key,
     required this.item,
     required this.onEdit,
     required this.onDelete,
+    this.canEdit = true,
+    this.canSeeBuyPrice = true,
   });
 
   @override
@@ -50,7 +54,7 @@ class ItemCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            if (!hasBuyPrice)
+            if (canSeeBuyPrice && !hasBuyPrice)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
@@ -88,39 +92,43 @@ class ItemCard extends StatelessWidget {
               'Stock: ${item.stock} • Sell: ${currencyFormat.format(item.price)}',
               style: TextStyle(fontSize: 12, color: Colors.grey[700]),
             ),
-            if (hasBuyPrice)
-              Text(
-                'Cost: ${currencyFormat.format(item.buyPrice)}',
-                style: TextStyle(fontSize: 11, color: Colors.grey[500]),
-              )
-            else
-              Text(
-                'Cost: Not set (Rp 0)',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: Colors.amber.shade900,
-                  fontWeight: FontWeight.w600,
+            if (canSeeBuyPrice) ...[
+              if (hasBuyPrice)
+                Text(
+                  'Cost: ${currencyFormat.format(item.buyPrice)}',
+                  style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+                )
+              else
+                Text(
+                  'Cost: Not set (Rp 0)',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Colors.amber.shade900,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
+            ],
           ],
         ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.edit_outlined, size: 20),
-              onPressed: onEdit,
-            ),
-            IconButton(
-              icon: const Icon(
-                Icons.delete_outline,
-                color: Colors.red,
-                size: 20,
-              ),
-              onPressed: onDelete,
-            ),
-          ],
-        ),
+        trailing: canEdit
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined, size: 20),
+                    onPressed: onEdit,
+                  ),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: Colors.red,
+                      size: 20,
+                    ),
+                    onPressed: onDelete,
+                  ),
+                ],
+              )
+            : null,
       ),
     );
   }

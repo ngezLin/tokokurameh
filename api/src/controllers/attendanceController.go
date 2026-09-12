@@ -1,10 +1,11 @@
-﻿package controllers
+package controllers
 
 import (
 	"kd-api/src/dtos"
 	"kd-api/src/services"
 	"kd-api/src/utils/common"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -46,6 +47,32 @@ func CreateAttendance(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusCreated, attendance)
+}
+
+// Update attendance record (owner/admin only)
+func UpdateAttendance(c *gin.Context) {
+	idParam := c.Param("id")
+	id, err := strconv.ParseUint(idParam, 10, 32)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID absensi tidak valid"})
+		return
+	}
+
+	var input dtos.UpdateAttendanceInput
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	storeID := common.ResolveStoreID(c)
+	service := services.NewAttendanceService()
+	attendance, err := service.UpdateAttendance(storeID, uint(id), input)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, attendance)
 }
 
 // Get all attendances today

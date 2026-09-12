@@ -58,7 +58,8 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
       paginatedFilteredItemsProvider(queryParams),
     );
     final auth = ref.watch(authProvider);
-    final showExport = auth.role == 'owner' || auth.role == 'admin';
+    final isOwnerOrAdmin = auth.role == 'owner' || auth.role == 'admin';
+    final showExport = isOwnerOrAdmin;
 
     return Scaffold(
       appBar: AppBar(
@@ -121,27 +122,29 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
                     }
                   },
                 ),
-                const SizedBox(width: 8),
-                FilterChip(
-                  label: const Text('Missing Buy Price'),
-                  showCheckmark: false,
-                  selected: activeFilter == ItemFilterType.missingBuyPrice,
-                  selectedColor: Colors.orange.withValues(alpha: 0.2),
-                  labelStyle: TextStyle(
-                    color: activeFilter == ItemFilterType.missingBuyPrice
-                        ? Colors.orange[900]
-                        : null,
-                    fontWeight: activeFilter == ItemFilterType.missingBuyPrice
-                        ? FontWeight.w600
-                        : FontWeight.normal,
+                if (isOwnerOrAdmin) ...[
+                  const SizedBox(width: 8),
+                  FilterChip(
+                    label: const Text('Missing Buy Price'),
+                    showCheckmark: false,
+                    selected: activeFilter == ItemFilterType.missingBuyPrice,
+                    selectedColor: Colors.orange.withValues(alpha: 0.2),
+                    labelStyle: TextStyle(
+                      color: activeFilter == ItemFilterType.missingBuyPrice
+                          ? Colors.orange[900]
+                          : null,
+                      fontWeight: activeFilter == ItemFilterType.missingBuyPrice
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                    ),
+                    onSelected: (selected) {
+                      ref.read(itemManagementFilterProvider.notifier).state =
+                          selected
+                              ? ItemFilterType.missingBuyPrice
+                              : ItemFilterType.all;
+                    },
                   ),
-                  onSelected: (selected) {
-                    ref.read(itemManagementFilterProvider.notifier).state =
-                        selected
-                            ? ItemFilterType.missingBuyPrice
-                            : ItemFilterType.all;
-                  },
-                ),
+                ],
                 const SizedBox(width: 8),
                 FilterChip(
                   label: const Text('Low Stock (≤ 5)'),
@@ -155,7 +158,7 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
               ],
             ),
           ),
-          if (activeFilter == ItemFilterType.missingBuyPrice)
+          if (isOwnerOrAdmin && activeFilter == ItemFilterType.missingBuyPrice)
             Container(
               margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -220,6 +223,8 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
                         final item = paginatedState.items[index];
                         return ItemCard(
                           item: item,
+                          canEdit: isOwnerOrAdmin,
+                          canSeeBuyPrice: isOwnerOrAdmin,
                           onEdit: () =>
                               _openItemForm(context, ref, initialItem: item),
                           onDelete: () => _deleteItem(context, ref, item),
@@ -230,10 +235,12 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _openItemForm(context, ref),
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: isOwnerOrAdmin
+          ? FloatingActionButton(
+              onPressed: () => _openItemForm(context, ref),
+              child: const Icon(Icons.add),
+            )
+          : null,
     );
   }
 

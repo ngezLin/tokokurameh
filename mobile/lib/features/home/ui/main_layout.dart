@@ -71,7 +71,7 @@ class MainLayout extends ConsumerWidget {
       paths.add('/akun');
     } else {
       // Cashier and Admin personas
-      final showItemTab = role == 'admin';
+      final showItemTab = role == 'admin' || role == 'cashier';
       final showHistoryTab = role == 'admin' || role == 'cashier';
       final showTransaksiTab = role == 'admin' || role == 'cashier';
 

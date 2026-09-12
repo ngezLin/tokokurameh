@@ -17,10 +17,8 @@ class OwnerHubScreen extends ConsumerWidget {
     ref.invalidate(dashboardStatsProvider);
     ref.invalidate(upcomingPOBillsProvider);
     ref.invalidate(currentStoreProvider);
-    await Future.wait([
-      ref.read(cashSessionProvider.notifier).checkActiveSession(),
-      ref.read(attendanceProvider.notifier).checkTodayStatus(),
-    ]);
+    await ref.read(cashSessionProvider.notifier).checkActiveSession();
+    await ref.read(attendanceProvider.notifier).checkTodayStatus();
   }
 
   void _showLogoutConfirmation(BuildContext context, WidgetRef ref) {
