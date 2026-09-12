@@ -12,18 +12,28 @@ class MainLayout extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authProvider);
     final role = authState.role;
+    final isOwner = role == 'owner';
+    final location = GoRouterState.of(context).matchedLocation;
 
-    final showDashboardTab = role == 'owner';
-    final showItemTab = role == 'admin' || role == 'owner';
-    final showHistoryTab =
-        role == 'admin' || role == 'owner' || role == 'cashier';
-    final showTransaksiTab =
-        role == 'admin' || role == 'owner' || role == 'cashier';
+    // When owner is on the ERP Hub screen, render full-screen without bottom navigation
+    if (isOwner && location == '/owner') {
+      return Scaffold(body: child);
+    }
 
     final List<NavigationDestination> destinations = [];
     final List<String> paths = [];
 
-    if (showDashboardTab) {
+    if (isOwner) {
+      // Owner persona sub-screen navigation with quick return to ERP Hub
+      destinations.add(
+        const NavigationDestination(
+          icon: Icon(Icons.grid_view_outlined),
+          selectedIcon: Icon(Icons.grid_view_rounded),
+          label: 'ERP Hub',
+        ),
+      );
+      paths.add('/owner');
+
       destinations.add(
         const NavigationDestination(
           icon: Icon(Icons.analytics_outlined),
@@ -32,20 +42,16 @@ class MainLayout extends ConsumerWidget {
         ),
       );
       paths.add('/dashboard');
-    }
 
-    if (showTransaksiTab) {
       destinations.add(
         const NavigationDestination(
           icon: Icon(Icons.shopping_cart_outlined),
           selectedIcon: Icon(Icons.shopping_cart),
-          label: 'Transaction',
+          label: 'POS',
         ),
       );
       paths.add('/');
-    }
 
-    if (showItemTab) {
       destinations.add(
         const NavigationDestination(
           icon: Icon(Icons.inventory_2_outlined),
@@ -54,31 +60,66 @@ class MainLayout extends ConsumerWidget {
         ),
       );
       paths.add('/items');
-    }
 
-    if (showHistoryTab) {
       destinations.add(
         const NavigationDestination(
-          icon: Icon(Icons.history_outlined),
-          selectedIcon: Icon(Icons.history),
-          label: 'History',
+          icon: Icon(Icons.person_outline),
+          selectedIcon: Icon(Icons.person),
+          label: 'Account',
         ),
       );
-      paths.add('/history');
+      paths.add('/akun');
+    } else {
+      // Cashier and Admin personas
+      final showItemTab = role == 'admin';
+      final showHistoryTab = role == 'admin' || role == 'cashier';
+      final showTransaksiTab = role == 'admin' || role == 'cashier';
+
+      if (showTransaksiTab) {
+        destinations.add(
+          const NavigationDestination(
+            icon: Icon(Icons.shopping_cart_outlined),
+            selectedIcon: Icon(Icons.shopping_cart),
+            label: 'Transaction',
+          ),
+        );
+        paths.add('/');
+      }
+
+      if (showItemTab) {
+        destinations.add(
+          const NavigationDestination(
+            icon: Icon(Icons.inventory_2_outlined),
+            selectedIcon: Icon(Icons.inventory_2),
+            label: 'Items',
+          ),
+        );
+        paths.add('/items');
+      }
+
+      if (showHistoryTab) {
+        destinations.add(
+          const NavigationDestination(
+            icon: Icon(Icons.history_outlined),
+            selectedIcon: Icon(Icons.history),
+            label: 'History',
+          ),
+        );
+        paths.add('/history');
+      }
+
+      // Always show Akun tab
+      destinations.add(
+        const NavigationDestination(
+          icon: Icon(Icons.person_outline),
+          selectedIcon: Icon(Icons.person),
+          label: 'Account',
+        ),
+      );
+      paths.add('/akun');
     }
 
-    // Always show Akun tab
-    destinations.add(
-      const NavigationDestination(
-        icon: Icon(Icons.person_outline),
-        selectedIcon: Icon(Icons.person),
-        label: 'Account',
-      ),
-    );
-    paths.add('/akun');
-
     // Calculate current index based on route
-    final location = GoRouterState.of(context).matchedLocation;
     int currentIndex = paths.indexOf(location);
     if (currentIndex == -1) currentIndex = 0;
 

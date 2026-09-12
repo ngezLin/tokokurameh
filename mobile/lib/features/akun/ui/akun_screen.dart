@@ -202,7 +202,7 @@ class AkunScreen extends ConsumerWidget {
                       title: 'Cash Drawer History',
                       subtitle: 'View cash reconciliation and shift variance',
                       onTap: () {
-                        _showCashSessionHistoryDialog(context, ref);
+                        showCashSessionHistoryDialog(context, ref);
                       },
                     ),
                   ],
@@ -697,7 +697,7 @@ class AkunScreen extends ConsumerWidget {
     }
   }
 
-  void _showPrinterSettings(BuildContext context, WidgetRef ref) {
+  static void showPrinterSettings(BuildContext context, WidgetRef ref) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -719,7 +719,7 @@ class AkunScreen extends ConsumerWidget {
     );
   }
 
-  void _showReceiptFormatDialog(BuildContext context, WidgetRef ref) {
+  static void showReceiptFormatDialog(BuildContext context, WidgetRef ref) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -743,7 +743,7 @@ class AkunScreen extends ConsumerWidget {
     );
   }
 
-  void _showStoreInfoDialog(BuildContext context, WidgetRef ref) {
+  static void showStoreInfoDialog(BuildContext context, WidgetRef ref) {
     final printer = ref.read(printerServiceProvider);
     final nameCtrl = TextEditingController(text: printer.storeName);
     final addressCtrl = TextEditingController(text: printer.storeAddress ?? '');
@@ -752,30 +752,30 @@ class AkunScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Informasi Toko'),
+        title: const Text('Store Information'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameCtrl,
-              decoration: const InputDecoration(labelText: 'Nama Toko'),
+              decoration: const InputDecoration(labelText: 'Store Name'),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: addressCtrl,
-              decoration: const InputDecoration(labelText: 'Alamat'),
+              decoration: const InputDecoration(labelText: 'Address'),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: phoneCtrl,
-              decoration: const InputDecoration(labelText: 'Telepon'),
+              decoration: const InputDecoration(labelText: 'Phone'),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
+            child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () {
@@ -787,89 +787,43 @@ class AkunScreen extends ConsumerWidget {
                   ? null
                   : phoneCtrl.text.trim();
               Navigator.pop(context);
-              showTopSnackBar(context, 'Informasi toko berhasil disimpan!');
+              showTopSnackBar(context, 'Store information saved successfully!');
             },
-            child: const Text('Simpan'),
+            child: const Text('Save'),
           ),
         ],
       ),
     );
   }
 
-  void _showStoreLogsDialog(BuildContext context, WidgetRef ref) {
+  static void showStoreLogsDialog(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
       builder: (context) => const _StoreLogsDialog(),
     );
   }
 
-  Widget _buildShiftTile(BuildContext context, WidgetRef ref) {
-    final sessionState = ref.watch(cashSessionProvider);
-    final activeSession = sessionState.activeSession;
-    final currencyFormat = NumberFormat.currency(
-      locale: 'id_ID',
-      symbol: 'Rp ',
-      decimalDigits: 0,
-    );
+  void _showPrinterSettings(BuildContext context, WidgetRef ref) =>
+      showPrinterSettings(context, ref);
 
-    if (sessionState.isLoading) {
-      return const _SettingsTile(
-        icon: Icons.lock_outline,
-        title: 'Memeriksa Shift Kasir...',
-        subtitle: 'Harap tunggu...',
-        trailing: SizedBox(
-          width: 20,
-          height: 20,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-      );
-    }
+  void _showReceiptFormatDialog(BuildContext context, WidgetRef ref) =>
+      showReceiptFormatDialog(context, ref);
 
-    if (activeSession != null) {
-      final double openingCash =
-          (activeSession['opening_cash'] as num?)?.toDouble() ?? 0.0;
-      return _SettingsTile(
-        icon: Icons.lock_open_outlined,
-        title: 'Shift Kasir Aktif',
-        subtitle: 'Modal Awal: ${currencyFormat.format(openingCash)}',
-        trailing: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: Colors.red[50],
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: Colors.red[200]!),
-          ),
-          child: const Text(
-            'TUTUP SHIFT',
-            style: TextStyle(
-              color: Colors.red,
-              fontWeight: FontWeight.bold,
-              fontSize: 11,
-            ),
-          ),
-        ),
-        onTap: () {
-          showModalBottomSheet(
-            context: context,
-            isScrollControlled: true,
-            builder: (context) => const CloseSessionSheet(),
-          );
-        },
-      );
-    }
+  void _showStoreInfoDialog(BuildContext context, WidgetRef ref) =>
+      showStoreInfoDialog(context, ref);
 
-    return _SettingsTile(
-      icon: Icons.lock_outline,
-      title: 'Buka Shift Kasir',
-      subtitle: 'Ketuk untuk mengaktifkan laci kasir',
-      trailing: const Icon(Icons.chevron_right, color: Colors.grey),
-      onTap: () {
-        _showOpenShiftDialog(context, ref);
-      },
+  void _showStoreLogsDialog(BuildContext context, WidgetRef ref) =>
+      showStoreLogsDialog(context, ref);
+
+  static void showCloseShiftSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => const CloseSessionSheet(),
     );
   }
 
-  void _showOpenShiftDialog(BuildContext parentContext, WidgetRef ref) {
+  static void showOpenShiftDialog(BuildContext parentContext, WidgetRef ref) {
     final cashController = TextEditingController();
     final formKey = GlobalKey<FormState>();
     bool isSubmitting = false;
@@ -886,7 +840,7 @@ class AkunScreen extends ConsumerWidget {
                   Icon(Icons.lock_open, color: Color(0xFF00AA5B)),
                   SizedBox(width: 8),
                   Text(
-                    'Buka Shift Kasir',
+                    'Open Cashier Shift',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -898,7 +852,7 @@ class AkunScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Masukkan jumlah modal awal di laci kasir untuk memulai shift baru.',
+                      'Enter starting cash amount in cash drawer to begin a new shift.',
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
@@ -906,7 +860,7 @@ class AkunScreen extends ConsumerWidget {
                       keyboardType: TextInputType.number,
                       autofocus: true,
                       decoration: InputDecoration(
-                        labelText: 'Modal Awal (Rupiah)',
+                        labelText: 'Starting Cash (IDR)',
                         prefixText: 'Rp ',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -914,13 +868,13 @@ class AkunScreen extends ConsumerWidget {
                       ),
                       validator: (val) {
                         if (val == null || val.isEmpty) {
-                          return 'Harap masukkan modal awal';
+                          return 'Please enter starting cash';
                         }
                         if (double.tryParse(val) == null) {
-                          return 'Harus berupa angka';
+                          return 'Must be a valid number';
                         }
                         if (double.parse(val) < 0) {
-                          return 'Tidak boleh kurang dari 0';
+                          return 'Cannot be negative';
                         }
                         return null;
                       },
@@ -933,7 +887,7 @@ class AkunScreen extends ConsumerWidget {
                   onPressed: isSubmitting
                       ? null
                       : () => Navigator.pop(dialogContext),
-                  child: const Text('Batal'),
+                  child: const Text('Cancel'),
                 ),
                 ElevatedButton(
                   onPressed: isSubmitting
@@ -952,12 +906,12 @@ class AkunScreen extends ConsumerWidget {
                             Navigator.pop(dialogContext);
                             showTopSnackBar(
                               parentContext,
-                              'Shift Kasir Berhasil Dibuka!',
+                              'Cashier Shift Opened Successfully!',
                             );
                           } else if (statefulContext.mounted) {
                             final err =
                                 ref.read(cashSessionProvider).error ??
-                                'Gagal membuka shift.';
+                                'Failed to open shift.';
                             showTopSnackBar(
                               statefulContext,
                               err,
@@ -971,7 +925,7 @@ class AkunScreen extends ConsumerWidget {
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Buka Shift'),
+                      : const Text('Open Shift'),
                 ),
               ],
             );
@@ -981,10 +935,79 @@ class AkunScreen extends ConsumerWidget {
     );
   }
 
-  void _showCashSessionHistoryDialog(BuildContext context, WidgetRef ref) {
+  static void showCashSessionHistoryDialog(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
       builder: (context) => const _CashSessionHistoryDialog(),
+    );
+  }
+
+  static void showAttendanceHistoryDialog(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder: (context) => const _AttendanceHistoryDialog(),
+    );
+  }
+
+  Widget _buildShiftTile(BuildContext context, WidgetRef ref) {
+    final sessionState = ref.watch(cashSessionProvider);
+    final activeSession = sessionState.activeSession;
+    final currencyFormat = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    );
+
+    if (sessionState.isLoading) {
+      return const _SettingsTile(
+        icon: Icons.lock_outline,
+        title: 'Checking Cashier Shift...',
+        subtitle: 'Please wait...',
+        trailing: SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+
+    if (activeSession != null) {
+      final double openingCash =
+          (activeSession['opening_cash'] as num?)?.toDouble() ?? 0.0;
+      return _SettingsTile(
+        icon: Icons.lock_open_outlined,
+        title: 'Active Cashier Shift',
+        subtitle: 'Starting Cash: ${currencyFormat.format(openingCash)}',
+        trailing: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.red[50],
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: Colors.red[200]!),
+          ),
+          child: const Text(
+            'CLOSE SHIFT',
+            style: TextStyle(
+              color: Colors.red,
+              fontWeight: FontWeight.bold,
+              fontSize: 11,
+            ),
+          ),
+        ),
+        onTap: () {
+          showCloseShiftSheet(context);
+        },
+      );
+    }
+
+    return _SettingsTile(
+      icon: Icons.lock_outline,
+      title: 'Open Cashier Shift',
+      subtitle: 'Tap to activate cash drawer',
+      trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+      onTap: () {
+        showOpenShiftDialog(context, ref);
+      },
     );
   }
 
@@ -994,8 +1017,8 @@ class AkunScreen extends ConsumerWidget {
     if (attendanceState.isLoading) {
       return const _SettingsTile(
         icon: Icons.check_circle_outline,
-        title: 'Memeriksa Status Absensi...',
-        subtitle: 'Harap tunggu...',
+        title: 'Checking Attendance Status...',
+        subtitle: 'Please wait...',
         trailing: SizedBox(
           width: 20,
           height: 20,
@@ -1007,8 +1030,8 @@ class AkunScreen extends ConsumerWidget {
     if (attendanceState.isTodayClockedIn) {
       return const _SettingsTile(
         icon: Icons.check_circle,
-        title: 'Sudah Absen Hari Ini',
-        subtitle: 'Terima kasih, selamat bekerja!',
+        title: 'Clocked In Today',
+        subtitle: 'Thank you, have a good shift!',
         trailing: Icon(Icons.check, color: Color(0xFF00AA5B)),
         onTap: null,
       );
@@ -1016,8 +1039,8 @@ class AkunScreen extends ConsumerWidget {
 
     return _SettingsTile(
       icon: Icons.assignment_turned_in_outlined,
-      title: 'Absen Masuk Kerja',
-      subtitle: 'Ketuk untuk absensi kehadiran hari ini',
+      title: 'Staff Clock In',
+      subtitle: 'Tap to submit today attendance',
       trailing: const Icon(Icons.chevron_right, color: Colors.grey),
       onTap: () {
         _showClockInDialog(context, ref);
@@ -1043,7 +1066,7 @@ class AkunScreen extends ConsumerWidget {
                   Icon(Icons.assignment_turned_in, color: Color(0xFF00AA5B)),
                   SizedBox(width: 8),
                   Text(
-                    'Absen Hari Ini',
+                    'Clock In Today',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -1053,26 +1076,26 @@ class AkunScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('Harap pilih status kehadiran Anda hari ini:'),
+                    const Text('Please select your attendance status today:'),
                     const SizedBox(height: 16),
                     DropdownButtonFormField<String>(
                       value: selectedStatus,
                       decoration: const InputDecoration(
-                        labelText: 'Status Kehadiran',
+                        labelText: 'Attendance Status',
                         border: OutlineInputBorder(),
                       ),
                       items: const [
                         DropdownMenuItem(
                           value: 'present',
-                          child: Text('Hadir (Present)'),
+                          child: Text('Present'),
                         ),
                         DropdownMenuItem(
                           value: 'absent',
-                          child: Text('Absen (Absent)'),
+                          child: Text('Absent'),
                         ),
                         DropdownMenuItem(
                           value: 'off',
-                          child: Text('Libur (Off)'),
+                          child: Text('Off / Leave'),
                         ),
                       ],
                       onChanged: (val) {
@@ -1085,9 +1108,9 @@ class AkunScreen extends ConsumerWidget {
                     TextFormField(
                       controller: noteController,
                       decoration: const InputDecoration(
-                        labelText: 'Catatan / Keterangan',
+                        labelText: 'Notes / Remarks',
                         border: OutlineInputBorder(),
-                        hintText: 'Misal: Hadir shift pagi, atau sakit flu',
+                        hintText: 'e.g. Morning shift, feeling unwell',
                       ),
                       maxLines: 2,
                     ),
@@ -1097,7 +1120,7 @@ class AkunScreen extends ConsumerWidget {
               actions: [
                 TextButton(
                   onPressed: isSubmitting ? null : () => Navigator.pop(context),
-                  child: const Text('Batal'),
+                  child: const Text('Cancel'),
                 ),
                 ElevatedButton(
                   onPressed: isSubmitting
@@ -1115,12 +1138,12 @@ class AkunScreen extends ConsumerWidget {
                             Navigator.pop(context);
                             showTopSnackBar(
                               context,
-                              'Absensi Anda berhasil disimpan!',
+                              'Your attendance has been recorded!',
                             );
                           } else if (context.mounted) {
                             final err =
                                 ref.read(attendanceProvider).error ??
-                                'Gagal absensi.';
+                                'Failed to record attendance.';
                             showTopSnackBar(
                               context,
                               err,
@@ -1134,7 +1157,7 @@ class AkunScreen extends ConsumerWidget {
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Kirim Absen'),
+                      : const Text('Submit'),
                 ),
               ],
             );
@@ -1144,12 +1167,8 @@ class AkunScreen extends ConsumerWidget {
     );
   }
 
-  void _showAttendanceHistoryDialog(BuildContext context, WidgetRef ref) {
-    showDialog(
-      context: context,
-      builder: (context) => const _AttendanceHistoryDialog(),
-    );
-  }
+  void _showAttendanceHistoryDialog(BuildContext context, WidgetRef ref) =>
+      showAttendanceHistoryDialog(context, ref);
 }
 
 // ─── Reusable Widgets ──────────────────────────
@@ -1242,14 +1261,14 @@ class _CashSessionHistoryDialog extends ConsumerWidget {
     final historyAsync = ref.watch(cashSessionHistoryProvider);
 
     return AlertDialog(
-      title: const Text('Riwayat Laci Kas'),
+      title: const Text('Cash Drawer Sessions'),
       content: SizedBox(
         width: double.maxFinite,
         height: 400,
         child: historyAsync.when(
           data: (sessions) {
             if (sessions.isEmpty) {
-              return const Center(child: Text('Belum ada riwayat shift.'));
+              return const Center(child: Text('No cash session history yet.'));
             }
             return ListView.separated(
               itemCount: sessions.length,
@@ -1272,7 +1291,7 @@ class _CashSessionHistoryDialog extends ConsumerWidget {
                     : '-';
                 final closeTime = closedAtStr.isNotEmpty
                     ? dateFormat.format(_parseDateTime(closedAtStr))
-                    : 'Aktif';
+                    : 'Active';
 
                 return ListTile(
                   title: Text(
@@ -1283,13 +1302,13 @@ class _CashSessionHistoryDialog extends ConsumerWidget {
                     ),
                   ),
                   subtitle: Text(
-                    'Buka: $openTime | Tutup: $closeTime\nModal: ${currencyFormat.format(opening)} | Fisik: ${currencyFormat.format(closing)}',
+                    'Open: $openTime | Close: $closeTime\nStart: ${currencyFormat.format(opening)} | Actual: ${currencyFormat.format(closing)}',
                     style: const TextStyle(fontSize: 11),
                   ),
                   trailing: sess['Status'] == 'open'
                       ? const Chip(
                           label: Text(
-                            'AKTIF',
+                            'ACTIVE',
                             style: TextStyle(fontSize: 9, color: Colors.green),
                           ),
                           backgroundColor: Color(0xFFE5F7EE),
@@ -1299,7 +1318,7 @@ class _CashSessionHistoryDialog extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             const Text(
-                              'Selisih',
+                              'Variance',
                               style: TextStyle(
                                 fontSize: 10,
                                 color: Colors.grey,
@@ -1328,7 +1347,7 @@ class _CashSessionHistoryDialog extends ConsumerWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Tutup'),
+          child: const Text('Close'),
         ),
       ],
     );
@@ -1344,14 +1363,14 @@ class _AttendanceHistoryDialog extends ConsumerWidget {
     final historyAsync = ref.watch(attendanceHistoryProvider);
 
     return AlertDialog(
-      title: const Text('Riwayat Absensi Karyawan'),
+      title: const Text('Staff Attendance History'),
       content: SizedBox(
         width: double.maxFinite,
         height: 400,
         child: historyAsync.when(
           data: (logs) {
             if (logs.isEmpty) {
-              return const Center(child: Text('Belum ada riwayat absensi.'));
+              return const Center(child: Text('No attendance records yet.'));
             }
             return ListView.separated(
               itemCount: logs.length,
@@ -1390,7 +1409,7 @@ class _AttendanceHistoryDialog extends ConsumerWidget {
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: Text(
-                    '$formattedDate\nCatatan: ${note ?? "-"}',
+                    '$formattedDate\nNote: ${note ?? "-"}',
                     style: const TextStyle(fontSize: 11),
                   ),
                   trailing: Container(
@@ -1422,7 +1441,7 @@ class _AttendanceHistoryDialog extends ConsumerWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Tutup'),
+          child: const Text('Close'),
         ),
       ],
     );
@@ -2111,7 +2130,7 @@ class _StoreLogsDialog extends StatelessWidget {
           Icon(Icons.receipt_long_outlined, color: Color(0xFF00AA5B)),
           SizedBox(width: 8),
           Text(
-            'Riwayat Inventori Toko',
+            'Store Inventory Audit Logs',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
         ],
@@ -2126,7 +2145,7 @@ class _StoreLogsDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Tutup'),
+          child: const Text('Close'),
         ),
       ],
     );

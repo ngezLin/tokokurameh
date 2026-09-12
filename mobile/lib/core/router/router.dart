@@ -13,6 +13,7 @@ import '../../features/po_bill/ui/po_bills_screen.dart';
 import '../../features/akun/ui/users_screen.dart';
 import '../../features/akun/ui/health_screen.dart';
 import '../../features/akun/ui/logs_screen.dart';
+import '../../features/owner/ui/owner_hub_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authNotifier = ValueNotifier<AuthState>(ref.read(authProvider));
@@ -35,6 +36,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       if (isLoggedIn) {
         final isDev = authState.role == 'dev';
+        final isOwner = authState.role == 'owner';
         if (isDev) {
           final devRoutes = ['/health', '/users', '/akun', '/logs'];
           if (!devRoutes.contains(state.matchedLocation)) {
@@ -45,14 +47,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           if (state.matchedLocation == '/health') {
             return '/';
           }
-          if (state.matchedLocation == '/logs' && authState.role != 'owner') {
+          if (state.matchedLocation == '/logs' && !isOwner) {
             return '/';
           }
-          if (state.matchedLocation == '/users' && authState.role != 'owner') {
+          if (state.matchedLocation == '/users' && !isOwner) {
+            return '/';
+          }
+          // Non-owners shouldn't access owner hub
+          if (state.matchedLocation == '/owner' && !isOwner) {
             return '/';
           }
           if (isLoggingIn) {
-            return '/';
+            return isOwner ? '/owner' : '/';
           }
         }
       }
@@ -64,6 +70,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (context, state, child) => MainLayout(child: child),
         routes: [
+          GoRoute(
+            path: '/owner',
+            pageBuilder: (context, state) => NoTransitionPage(
+              key: state.pageKey,
+              child: const OwnerHubScreen(),
+            ),
+          ),
           GoRoute(
             path: '/dashboard',
             pageBuilder: (context, state) => NoTransitionPage(
