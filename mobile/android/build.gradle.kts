@@ -3,6 +3,20 @@ allprojects {
         google()
         mavenCentral()
     }
+    repositories.whenObjectAdded {
+        if (this is org.gradle.api.artifacts.repositories.MavenArtifactRepository &&
+            url.toString().contains("jcenter")
+        ) {
+            repositories.remove(this)
+        }
+    }
+    configurations.all {
+        resolutionStrategy {
+            force("androidx.test:runner:1.5.2")
+            force("androidx.test:rules:1.5.0")
+            force("androidx.test:core:1.5.0")
+        }
+    }
 }
 
 val newBuildDir: Directory =
