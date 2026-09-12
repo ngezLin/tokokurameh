@@ -5,6 +5,7 @@ class AuthState {
   final String? role;
   final String? username;
   final int? userId;
+  final int? storeId;
   final AuthMode mode;
   final bool isLoading;
   final String? error;
@@ -15,6 +16,7 @@ class AuthState {
     this.role,
     this.username,
     this.userId,
+    this.storeId,
     this.mode = AuthMode.unauthenticated,
     this.isLoading = false,
     this.error,
@@ -37,6 +39,7 @@ class AuthState {
     String? role,
     String? username,
     int? userId,
+    int? storeId,
     AuthMode? mode,
     bool? isLoading,
     String? error,
@@ -47,6 +50,7 @@ class AuthState {
       role: role ?? this.role,
       username: username ?? this.username,
       userId: userId ?? this.userId,
+      storeId: storeId ?? this.storeId,
       mode: mode ?? this.mode,
       isLoading: isLoading ?? this.isLoading,
       error: error ?? this.error,

@@ -22,11 +22,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
         if (!JwtDecoder.isExpired(token)) {
           final payload = JwtDecoder.decode(token);
           final username = payload['username'] as String?;
+          final storeId = (payload['store_id'] as num?)?.toInt();
           state = AuthState(
             token: token,
             role: payload['role'],
             username: username,
             userId: (payload['user_id'] as num?)?.toInt(),
+            storeId: storeId,
             mode: AuthMode.restoredOnline,
             isLoading: false,
           );
@@ -59,6 +61,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final role = response.data['role'];
       final payload = JwtDecoder.decode(token);
       final userId = (payload['user_id'] as num?)?.toInt();
+      final storeId = (payload['store_id'] as num?)?.toInt() ??
+          (response.data['store_id'] as num?)?.toInt();
 
       await _storage.write(key: 'token', value: token);
 
@@ -67,13 +71,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
         role: role,
         username: username,
         userId: userId,
+        storeId: storeId,
         mode: AuthMode.online,
         isLoading: false,
       );
       ref.read(cashSessionProvider.notifier).checkActiveSession();
       return true;
     } catch (e) {
-      String errorMessage = 'Login gagal. Periksa username dan password.';
+      String errorMessage = 'Login failed. Please check your username and password.';
       if (e is DioException) {
         if (e.response != null && e.response?.data is Map) {
           final serverError =

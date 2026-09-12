@@ -180,14 +180,24 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                                 final isCurrentAccount =
                                     auth.userId == user.id ||
                                         auth.username == user.username;
+                                final isDev = auth.role == 'dev';
+                                final isSameStore = auth.storeId == null ||
+                                    auth.storeId == user.storeId;
+                                final canManage = isDev ||
+                                    (auth.role == 'owner' &&
+                                        isSameStore &&
+                                        user.role != 'dev');
+
                                 return _UserCard(
                                   user: user,
                                   roleColor: _roleColor(user.role),
                                   isCurrentAccount: isCurrentAccount,
+                                  canManage: canManage,
                                   onEdit: () => _showUserForm(
                                     context,
                                     ref,
                                     callerRole: auth.role ?? 'owner',
+                                    callerStoreId: auth.storeId,
                                     user: user,
                                   ),
                                   onDelete: () => _confirmDelete(
@@ -209,6 +219,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
           context,
           ref,
           callerRole: auth.role ?? 'owner',
+          callerStoreId: auth.storeId,
         ),
         backgroundColor: const Color(0xFF00AA5B),
         icon: const Icon(Icons.person_add_outlined, color: Colors.white),
@@ -257,6 +268,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
     BuildContext context,
     WidgetRef ref, {
     required String callerRole,
+    int? callerStoreId,
     UserModel? user,
   }) {
     showModalBottomSheet(
@@ -266,6 +278,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
       builder: (context) => _UserFormSheet(
         user: user,
         callerRole: callerRole,
+        callerStoreId: callerStoreId,
       ),
     );
   }
@@ -332,6 +345,7 @@ class _UserCard extends StatelessWidget {
   final UserModel user;
   final Color roleColor;
   final bool isCurrentAccount;
+  final bool canManage;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -339,6 +353,7 @@ class _UserCard extends StatelessWidget {
     required this.user,
     required this.roleColor,
     required this.isCurrentAccount,
+    required this.canManage,
     required this.onEdit,
     required this.onDelete,
   });
@@ -480,9 +495,10 @@ class _UserCard extends StatelessWidget {
                 ],
               ),
             ),
-            PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert, color: Colors.grey),
-              onSelected: (val) {
+            if (canManage)
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert, color: Colors.grey),
+                onSelected: (val) {
                 if (val == 'edit') onEdit();
                 if (val == 'delete') onDelete();
               },
@@ -529,8 +545,13 @@ class _UserCard extends StatelessWidget {
 class _UserFormSheet extends ConsumerStatefulWidget {
   final UserModel? user;
   final String callerRole;
+  final int? callerStoreId;
 
-  const _UserFormSheet({this.user, required this.callerRole});
+  const _UserFormSheet({
+    this.user,
+    required this.callerRole,
+    this.callerStoreId,
+  });
 
   @override
   ConsumerState<_UserFormSheet> createState() => _UserFormSheetState();
@@ -544,13 +565,17 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
   int? _selectedStoreId;
   bool _isLoading = false;
 
+  bool get _isStoreLocked =>
+      widget.callerRole != 'dev' && widget.callerStoreId != null;
+
   @override
   void initState() {
     super.initState();
     _usernameCtrl = TextEditingController(text: widget.user?.username ?? '');
     _passwordCtrl = TextEditingController();
     _selectedRole = widget.user?.role ?? 'cashier';
-    _selectedStoreId = widget.user?.storeId;
+    _selectedStoreId =
+        _isStoreLocked ? widget.callerStoreId : widget.user?.storeId;
   }
 
   @override
@@ -564,14 +589,19 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
     if (widget.callerRole == 'dev') {
       return const ['cashier', 'admin', 'owner', 'dev'];
     }
+    if (_isStoreLocked) {
+      return const ['cashier', 'admin'];
+    }
     return const ['cashier', 'admin', 'owner'];
   }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final storeId = _isStoreLocked ? widget.callerStoreId : _selectedStoreId;
+
     // Enforce store selection for cashiers
-    if (_selectedRole == 'cashier' && _selectedStoreId == null) {
+    if (_selectedRole == 'cashier' && storeId == null) {
       showTopSnackBar(
         context,
         'Please assign a store for Cashier',
@@ -585,7 +615,6 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
     final username = _usernameCtrl.text.trim();
     final password = _passwordCtrl.text.trim();
     final role = _selectedRole;
-    final storeId = _selectedStoreId;
 
     bool success;
     if (widget.user != null) {
@@ -743,63 +772,158 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
               ),
               const SizedBox(height: 16),
 
-              // Store Assignment Dropdown
-              storesAsync.when(
-                data: (stores) {
-                  // If selected store ID isn't in list and is not null, fallback
-                  final hasMatch = stores.any((s) => s.id == _selectedStoreId);
-                  final effectiveStoreId = hasMatch ? _selectedStoreId : null;
-
-                  final items = <DropdownMenuItem<int?>>[
-                    if (_selectedRole == 'owner' || _selectedRole == 'dev')
-                      const DropdownMenuItem<int?>(
-                        value: null,
-                        child: Text('🌐 All Stores (Global Access)'),
+              // Store Assignment (Locked card for branch owner, dropdown for dev/global)
+              if (_isStoreLocked)
+                storesAsync.when(
+                  data: (stores) {
+                    final store = stores.firstWhere(
+                      (s) => s.id == widget.callerStoreId,
+                      orElse: () => StoreModel(
+                        id: widget.callerStoreId!,
+                        name: 'Store #${widget.callerStoreId}',
                       ),
-                    ...stores.map(
-                      (s) => DropdownMenuItem<int?>(
-                        value: s.id,
-                        child: Text('🏪 ${s.name}'),
+                    );
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
                       ),
-                    ),
-                  ];
-
-                  return DropdownButtonFormField<int?>(
-                    value: effectiveStoreId,
-                    items: items,
-                    onChanged: (v) {
-                      setState(() => _selectedStoreId = v);
-                    },
-                    validator: (v) {
-                      if (_selectedRole == 'cashier' && v == null) {
-                        return 'Store assignment is required for Cashiers';
-                      }
-                      return null;
-                    },
-                    decoration: InputDecoration(
-                      labelText: 'Assigned Store Branch',
-                      prefixIcon: const Icon(Icons.storefront_outlined),
-                      helperText: _selectedRole == 'cashier'
-                          ? 'Cashiers can only process sales at their assigned store.'
-                          : null,
-                      border: OutlineInputBorder(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF3F4F6),
                         borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFE5E7EB)),
                       ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.storefront_outlined,
+                            size: 22,
+                            color: Color(0xFF00AA5B),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Assigned Store Branch',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.black54,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  store.name,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF1F2937),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: const Color(0xFFE5E7EB)),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.lock_outline, size: 12, color: Colors.grey),
+                                SizedBox(width: 4),
+                                Text(
+                                  'Locked',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                  loading: () => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: LinearProgressIndicator(),
+                  ),
+                  error: (err, _) => Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF3F4F6),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                  );
-                },
-                loading: () => const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: LinearProgressIndicator(),
-                ),
-                error: (err, _) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    'Failed to load stores: $err',
-                    style: const TextStyle(color: Colors.red, fontSize: 12),
+                    child: Text('Store #${widget.callerStoreId} (Locked)'),
+                  ),
+                )
+              else
+                storesAsync.when(
+                  data: (stores) {
+                    // If selected store ID isn't in list and is not null, fallback
+                    final hasMatch = stores.any((s) => s.id == _selectedStoreId);
+                    final effectiveStoreId = hasMatch ? _selectedStoreId : null;
+
+                    final items = <DropdownMenuItem<int?>>[
+                      if (_selectedRole == 'owner' || _selectedRole == 'dev')
+                        const DropdownMenuItem<int?>(
+                          value: null,
+                          child: Text('🌐 All Stores (Global Access)'),
+                        ),
+                      ...stores.map(
+                        (s) => DropdownMenuItem<int?>(
+                          value: s.id,
+                          child: Text('🏪 ${s.name}'),
+                        ),
+                      ),
+                    ];
+
+                    return DropdownButtonFormField<int?>(
+                      value: effectiveStoreId,
+                      items: items,
+                      onChanged: (v) {
+                        setState(() => _selectedStoreId = v);
+                      },
+                      validator: (v) {
+                        if (_selectedRole == 'cashier' && v == null) {
+                          return 'Store assignment is required for Cashiers';
+                        }
+                        return null;
+                      },
+                      decoration: InputDecoration(
+                        labelText: 'Assigned Store Branch',
+                        prefixIcon: const Icon(Icons.storefront_outlined),
+                        helperText: _selectedRole == 'cashier'
+                            ? 'Cashiers can only process sales at their assigned store.'
+                            : null,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    );
+                  },
+                  loading: () => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: LinearProgressIndicator(),
+                  ),
+                  error: (err, _) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      'Failed to load stores: $err',
+                      style: const TextStyle(color: Colors.red, fontSize: 12),
+                    ),
                   ),
                 ),
-              ),
 
               const SizedBox(height: 24),
 

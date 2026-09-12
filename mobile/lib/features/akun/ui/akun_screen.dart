@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import '../../cash_session/providers/cash_session_provider.dart';
 import '../../cash_session/ui/close_session_sheet.dart';
 import '../../attendance/providers/attendance_provider.dart';
+import '../../store/providers/store_provider.dart';
 
 class AkunScreen extends ConsumerWidget {
   const AkunScreen({super.key});
@@ -17,9 +18,13 @@ class AkunScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
+    final storeAsync = ref.watch(currentStoreProvider);
+    final currentStore = storeAsync.valueOrNull;
+    final storeDisplayName = currentStore?.name ??
+        (auth.storeId != null ? 'Store #${auth.storeId}' : 'All Stores');
 
     if (auth.role == 'dev') {
-      return _buildDevLayout(context, ref, auth);
+      return _buildDevLayout(context, ref, auth, storeDisplayName);
     }
 
     final printer = ref.watch(printerServiceProvider);
@@ -56,14 +61,53 @@ class AkunScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        auth.username ?? 'User',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              auth.username ?? 'User',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF3F4F6),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: const Color(0xFFE5E7EB)),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.storefront_outlined,
+                                  size: 13,
+                                  color: Color(0xFF00AA5B),
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  storeDisplayName,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF374151),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -333,7 +377,8 @@ class AkunScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildDevLayout(BuildContext context, WidgetRef ref, AuthState auth) {
+  Widget _buildDevLayout(
+      BuildContext context, WidgetRef ref, AuthState auth, String storeDisplayName) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Developer Console'),
@@ -379,13 +424,52 @@ class AkunScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        auth.username ?? 'Developer',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              auth.username ?? 'Developer',
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: Colors.white24),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.storefront_outlined,
+                                  size: 13,
+                                  color: Colors.blueAccent,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  storeDisplayName,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 6),
                       Container(

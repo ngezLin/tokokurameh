@@ -1,4 +1,4 @@
-﻿package controllers
+package controllers
 
 import (
 	"kd-api/src/services"
@@ -10,15 +10,17 @@ import (
 )
 
 func GetDashboard(c *gin.Context) {
-	role := common.GetUserRole(c)
+	callerRole := common.GetUserRole(c)
+	callerStoreID := common.GetStoreID(c)
 	var storeID uint
-	if role == "owner" || role == "dev" {
+
+	if callerRole == "dev" || (callerRole == "owner" && callerStoreID == nil) {
 		if q := c.Query("store_id"); q != "" {
 			if val, err := strconv.ParseUint(q, 10, 32); err == nil {
 				storeID = uint(val)
 			}
 		}
-		// if storeID == 0 for owner/dev, returns aggregate stats across all stores
+		// if storeID == 0 for dev / global owner, returns aggregate stats across all stores
 	} else {
 		storeID = common.ResolveStoreID(c)
 	}

@@ -11,6 +11,7 @@ import (
 
 type UserService interface {
 	GetUsers(storeID uint) ([]models.User, error)
+	GetUserByID(id string) (models.User, error)
 	CreateUser(input dtos.CreateUserInput) (models.User, error)
 	UpdateUser(id string, input dtos.UpdateUserInput) (models.User, error)
 	DeleteUser(id string) error
@@ -20,6 +21,14 @@ type userService struct{}
 
 func NewUserService() UserService {
 	return &userService{}
+}
+
+func (s *userService) GetUserByID(id string) (models.User, error) {
+	var user models.User
+	if err := config.DB.Preload("Store").First(&user, id).Error; err != nil {
+		return models.User{}, err
+	}
+	return user, nil
 }
 
 func (s *userService) GetUsers(storeID uint) ([]models.User, error) {
