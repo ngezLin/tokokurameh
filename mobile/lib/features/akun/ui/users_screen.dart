@@ -469,7 +469,7 @@ class _UserCard extends StatelessWidget {
                               storeName,
                               style: const TextStyle(
                                 fontSize: 11,
-                                color: Colors.black85,
+                                color: Colors.black87,
                               ),
                             ),
                           ],
