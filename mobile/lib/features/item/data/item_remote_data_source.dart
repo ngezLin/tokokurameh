@@ -54,9 +54,9 @@ class ItemRemoteDataSource {
 
   Future<String> uploadImage(Uint8List bytes, String filename) async {
     final formData = FormData.fromMap({
-      'file': MultipartFile.fromBytes(bytes, filename: filename),
+      'image': MultipartFile.fromBytes(bytes, filename: filename),
     });
-    final response = await dio.post('/upload/', data: formData);
+    final response = await dio.post('/upload/image', data: formData);
     return response.data['url'] as String;
   }
 

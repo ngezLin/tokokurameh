@@ -55,7 +55,10 @@ func UploadImage(c *gin.Context) {
 		// --- PATH 2: Standard multipart/form-data File Upload ---
 		file, err := c.FormFile("image")
 		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "No image uploaded. Make sure to send file as 'image'"})
+			file, err = c.FormFile("file")
+		}
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "No image uploaded. Make sure to send file as 'image' or 'file'"})
 			return
 		}
 

@@ -76,6 +76,8 @@ func RegisterRoutes(r *gin.Engine) {
 	uploadRoute.Use(middlewares.AuthMiddleware(), debounce, middlewares.GeneralRateLimiter()) // require login
 	{
 		uploadRoute.POST("/image", middlewares.RoleMiddleware("owner", "admin"), controllers.UploadImage)
+		uploadRoute.POST("/", middlewares.RoleMiddleware("owner", "admin"), controllers.UploadImage)
+		uploadRoute.POST("", middlewares.RoleMiddleware("owner", "admin"), controllers.UploadImage)
 	}
 
 	// Transactions

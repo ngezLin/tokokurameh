@@ -61,7 +61,7 @@ class ItemRepository {
       return await remoteDataSource.uploadImage(bytes, filename);
     } catch (e) {
       debugPrint('[ItemRepository] uploadImage failed: $e');
-      return null;
+      rethrow;
     }
   }
 
