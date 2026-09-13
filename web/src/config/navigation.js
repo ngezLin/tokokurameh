@@ -1,11 +1,8 @@
 import {
   LayoutDashboard,
-  Wallet,
   Box,
   History,
-  CalendarCheck,
   FileText,
-  CalendarClock,
 } from "lucide-react";
 
 export const navigationItems = [
@@ -13,42 +10,24 @@ export const navigationItems = [
     label: "Dashboard",
     path: "/dashboard",
     icon: <LayoutDashboard />,
-    roles: ["owner"],
+    roles: ["owner", "admin"],
   },
   {
-    label: "Sesi Kas",
-    path: "/cash-sessions",
-    icon: <Wallet />,
-    roles: ["admin", "owner"],
-  },
-  {
-    label: "Stok Barang",
+    label: "Edit Barang",
     path: "/items",
     icon: <Box />,
     roles: ["admin", "owner"],
   },
   {
-    label: "Tagihan PO",
-    path: "/po-bills",
-    icon: <CalendarClock />,
+    label: "Audit Stok",
+    path: "/logs",
+    icon: <FileText />,
     roles: ["admin", "owner"],
   },
   {
-    label: "Riwayat",
+    label: "Riwayat Transaksi",
     path: "/history",
     icon: <History />,
     roles: ["admin", "owner"],
-  },
-  {
-    label: "Mutasi Stok",
-    path: "/logs",
-    icon: <FileText />,
-    roles: ["owner"],
-  },
-  {
-    label: "Presensi",
-    path: "/attendance",
-    icon: <CalendarCheck />,
-    roles: ["owner"],
   },
 ];

@@ -1,19 +1,17 @@
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import PageTransition from "../components/common/PageTransition";
 import Layout from "../components/Layout";
 import ProtectedRoute from "./ProtectedRoute";
 
-// Pages
+// Pages (4 Core Features)
 import Dashboard from "../pages/Dashboard";
 import Items from "../pages/Items";
-import POBills from "../pages/POBills";
 import History from "../pages/History";
-import Attendance from "../pages/Attendance";
 import Logs from "../pages/Logs";
-import CashSessions from "../pages/CashSessions";
+
+// Auth & Errors
 import Login from "../pages/Login";
-import LandingPage from "../pages/LandingPage";
 import Unauthorized from "../pages/Unauthorized";
 import NotFound from "../pages/NotFound";
 
@@ -23,15 +21,8 @@ export default function AppRoutes() {
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
-        {/* Public Routes */}
-        <Route
-          path="/"
-          element={
-            <PageTransition>
-              <LandingPage />
-            </PageTransition>
-          }
-        />
+        {/* Public & Auth Routes */}
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route
           path="/login"
           element={
@@ -49,11 +40,11 @@ export default function AppRoutes() {
           }
         />
 
-        {/* Private Routes */}
+        {/* 1. Dashboard */}
         <Route
           path="/dashboard"
           element={
-            <ProtectedRoute roles={["owner"]}>
+            <ProtectedRoute roles={["owner", "admin"]}>
               <Layout>
                 <PageTransition>
                   <Dashboard />
@@ -62,18 +53,8 @@ export default function AppRoutes() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/cash-sessions"
-          element={
-            <ProtectedRoute roles={["admin", "owner"]}>
-              <Layout>
-                <PageTransition>
-                  <CashSessions />
-                </PageTransition>
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
+
+        {/* 2. Item Edit / Stok Barang */}
         <Route
           path="/items"
           element={
@@ -86,18 +67,23 @@ export default function AppRoutes() {
             </ProtectedRoute>
           }
         />
+
+        {/* 3. Item Audit / Mutasi Stok */}
         <Route
-          path="/po-bills"
+          path="/logs"
           element={
             <ProtectedRoute roles={["admin", "owner"]}>
               <Layout>
                 <PageTransition>
-                  <POBills />
+                  <Logs />
                 </PageTransition>
               </Layout>
             </ProtectedRoute>
           }
         />
+        <Route path="/audit" element={<Navigate to="/logs" replace />} />
+
+        {/* 4. History Transaction */}
         <Route
           path="/history"
           element={
@@ -110,30 +96,11 @@ export default function AppRoutes() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/logs"
-          element={
-            <ProtectedRoute roles={["owner"]}>
-              <Layout>
-                <PageTransition>
-                  <Logs />
-                </PageTransition>
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/attendance"
-          element={
-            <ProtectedRoute roles={["owner"]}>
-              <Layout>
-                <PageTransition>
-                  <Attendance />
-                </PageTransition>
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
+
+        {/* Deprecated/Removed Route Redirects */}
+        <Route path="/cash-sessions" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/po-bills" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/attendance" element={<Navigate to="/dashboard" replace />} />
 
         {/* 404 */}
         <Route

@@ -27,12 +27,7 @@ export default function Login() {
       }
 
       toast.success(`Welcome back, ${user.username || "User"}!`);
-
-      if (user.role === "admin") {
-        navigate("/cash-sessions");
-      } else {
-        navigate("/dashboard");
-      }
+      navigate("/dashboard");
     } catch (err) {
       toast.error(
         err.response?.data?.error ||
