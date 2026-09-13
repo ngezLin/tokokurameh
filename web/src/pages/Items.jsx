@@ -222,14 +222,19 @@ export default function Items() {
   };
 
   return (
-    <div className="p-4 sm:p-6 bg-gray-950 min-h-screen text-gray-100">
-      <h1 className="text-2xl sm:text-3xl font-bold mb-6 text-white tracking-tight">
-        Manajemen Inventori
-      </h1>
+    <div className="p-4 sm:p-6 bg-[#f5f5f7] min-h-screen text-gray-800">
+      <div className="mb-6">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+          Stok Barang & Inventori
+        </h1>
+        <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
+          Kelola katalog produk, harga jual, dan persediaan gudang.
+        </p>
+      </div>
 
       <div className="flex flex-col sm:flex-row gap-2 mb-4">
         <Button
-          variant="success"
+          variant="primary"
           icon={Plus}
           onClick={handleAdd}
           className="w-full sm:w-auto"
@@ -237,7 +242,7 @@ export default function Items() {
           Tambah Item
         </Button>
         <Button
-          variant="primary"
+          variant="ghost"
           icon={FileUp}
           onClick={() => setIsImportModalOpen(true)}
           className="w-full sm:w-auto"
@@ -245,42 +250,42 @@ export default function Items() {
           Import Excel
         </Button>
         <Button
-          variant="purple"
+          variant="ghost"
           icon={FileDown}
           onClick={handleExport}
           disabled={exporting || totalItems === 0}
           loading={exporting}
           className="w-full sm:w-auto"
         >
-          {exporting ? "Exporting..." : "Export CSV"}
+          {exporting ? "Mengunduh..." : "Export CSV"}
         </Button>
       </div>
 
       <div className="mb-4">
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="w-4 h-4 text-gray-500" />
+            <Search className="w-4 h-4 text-gray-400" />
           </div>
           <input
             type="text"
             placeholder="Cari item berdasarkan nama..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="bg-gray-900 border border-white/10 rounded-xl w-full pl-10 pr-3 py-2.5 text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500/50 outline-none transition-all"
+            className="bg-white border border-gray-300 rounded-lg w-full pl-9 pr-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-colors shadow-sm"
           />
         </div>
-        <p className="text-sm text-gray-400 mt-1">Total: {totalItems} items</p>
+        <p className="text-xs text-gray-500 mt-1 font-medium">Total: {totalItems} item terdaftar</p>
       </div>
 
-      {error && <p className="text-red-600 mb-2">{error}</p>}
+      {error && <p className="text-red-600 text-sm mb-2">{error}</p>}
 
       {loading ? (
-        <div className="flex justify-center items-center py-8">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="flex justify-center items-center py-12">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600"></div>
         </div>
       ) : items.length === 0 ? (
-        <div className="text-center py-8">
-          <p className="text-gray-500">
+        <div className="text-center py-12 bg-white border border-gray-200 rounded-lg shadow-sm">
+          <p className="text-gray-400 text-sm">
             {searchQuery
               ? "Tidak ada item yang cocok dengan pencarian"
               : "Belum ada item"}

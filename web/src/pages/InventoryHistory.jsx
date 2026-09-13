@@ -123,16 +123,20 @@ export default function InventoryHistory() {
   };
 
   return (
-    <div className="p-4 sm:p-6 bg-gray-950 min-h-screen text-gray-100">
-      <h1 className="text-2xl font-bold mb-6 text-white tracking-tight">
-        Inventory History
-      </h1>
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900 tracking-tight mb-1">
+          Inventory History
+        </h1>
+        <p className="text-sm text-gray-500">
+          Track inventory stock movements and balance adjustments.
+        </p>
+      </div>
 
       {/* Filters */}
-      {/* Filters Overlay */}
-      <div className="relative z-30 bg-gray-900/50 backdrop-blur-sm p-6 rounded-2xl shadow-xl mb-8 grid grid-cols-1 md:grid-cols-5 gap-6 items-end border border-white/5">
+      <div className="relative z-30 bg-white p-5 rounded-lg shadow-sm grid grid-cols-1 md:grid-cols-5 gap-4 items-end border border-gray-200">
         <div>
-          <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 ml-1">
+          <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
             Item
           </label>
           <SearchableSelect
@@ -140,7 +144,6 @@ export default function InventoryHistory() {
             value={Number(selectedItem)}
             onChange={(val) => {
               setSelectedItem(val);
-              // Find name to persist label
               const item = items.find((i) => i.id === val);
               if (item) setSelectedItemLabel(item.name);
               setCurrentPage(1);
@@ -156,11 +159,11 @@ export default function InventoryHistory() {
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 ml-1">
+          <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
             Type
           </label>
           <select
-            className="w-full bg-gray-800 border-gray-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-blue-500/50 outline-none transition-all"
+            className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
             value={type}
             onChange={(e) => {
               setType(e.target.value);
@@ -176,24 +179,24 @@ export default function InventoryHistory() {
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 ml-1">
+          <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
             Start Date
           </label>
           <input
             type="date"
-            className="w-full bg-gray-800 border-gray-700 rounded-xl px-4 py-2 text-white focus:ring-2 focus:ring-blue-500/50 outline-none transition-all"
+            className="w-full bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-sm text-gray-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 ml-1">
+          <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
             End Date
           </label>
           <input
             type="date"
-            className="w-full bg-gray-800 border-gray-700 rounded-xl px-4 py-2 text-white focus:ring-2 focus:ring-blue-500/50 outline-none transition-all"
+            className="w-full bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-sm text-gray-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
           />
@@ -202,7 +205,7 @@ export default function InventoryHistory() {
         <div>
           <button
             onClick={handleClearFilters}
-            className="w-full bg-gray-800 border border-gray-700 hover:bg-gray-700 text-gray-300 font-bold py-2.5 px-4 rounded-xl transition-all active:scale-95"
+            className="w-full bg-gray-100 border border-gray-300 hover:bg-gray-200 text-gray-700 font-semibold py-2 px-4 rounded-lg text-sm transition-colors"
           >
             Clear Filters
           </button>
@@ -210,37 +213,37 @@ export default function InventoryHistory() {
       </div>
 
       {/* Table */}
-      <div className="bg-gray-900/50 backdrop-blur-sm rounded-2xl shadow-xl border border-white/5 overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-800">
-          <thead className="bg-black/20">
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-100">
+          <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                 Date
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                 Item
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                 Type
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                 Change
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                 Final Stock
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                 Reference
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                 Note
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                 User
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-800/50">
+          <tbody className="divide-y divide-gray-100 text-sm">
             {loading ? (
               <tr>
                 <td
@@ -272,46 +275,46 @@ export default function InventoryHistory() {
               logs.map((log) => (
                 <tr
                   key={log.id}
-                  className="hover:bg-white/5 transition-colors group"
+                  className="hover:bg-gray-50/80 transition-colors"
                 >
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                  <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-600">
                     {new Date(log.created_at).toLocaleString("id-ID")}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-white group-hover:text-blue-400 transition-colors">
+                  <td className="px-6 py-3 whitespace-nowrap text-sm font-semibold text-gray-900">
                     {log.item?.name || "-"}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm">
+                  <td className="px-6 py-3 whitespace-nowrap text-sm">
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] uppercase font-black border ${
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider border ${
                         log.type === "sale"
-                          ? "bg-blue-500/10 text-blue-400 border-blue-500/20"
+                          ? "bg-blue-50 text-blue-700 border-blue-200"
                           : log.type === "restock"
-                            ? "bg-green-500/10 text-green-400 border-green-500/20"
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                             : log.type === "adjustment"
-                              ? "bg-purple-500/10 text-purple-400 border-purple-500/20"
+                              ? "bg-purple-50 text-purple-700 border-purple-200"
                               : log.type === "refund"
-                                ? "bg-orange-500/10 text-orange-400 border-orange-500/20"
-                                : "bg-gray-500/10 text-gray-400 border-gray-500/20"
+                                ? "bg-orange-50 text-orange-700 border-orange-200"
+                                : "bg-gray-100 text-gray-700 border-gray-200"
                       }`}
                     >
                       {log.type}
                     </span>
                   </td>
                   <td
-                    className={`px-6 py-4 whitespace-nowrap text-sm font-bold ${log.change > 0 ? "text-green-500" : "text-red-500"}`}
+                    className={`px-6 py-3 whitespace-nowrap text-sm font-bold ${log.change > 0 ? "text-emerald-600" : "text-red-600"}`}
                   >
                     {log.change > 0 ? `+${log.change}` : log.change}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-white font-mono">
+                  <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-900 font-mono">
                     {log.final_stock}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">
+                  <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-500 font-mono">
                     {log.reference_id || "-"}
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-400 max-w-xs truncate">
+                  <td className="px-6 py-3 text-sm text-gray-600 max-w-xs truncate">
                     {log.note || "-"}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-500">
                     {log.user ? log.user.username : "-"}
                   </td>
                 </tr>
@@ -323,16 +326,16 @@ export default function InventoryHistory() {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-8 bg-gray-900/40 p-4 rounded-2xl border border-white/5">
-          <p className="text-xs text-gray-500 font-medium uppercase tracking-widest pl-2">
-            Page <span className="text-gray-300">{currentPage}</span> of{" "}
-            <span className="text-gray-300">{totalPages}</span>
+        <div className="flex items-center justify-between mt-6 bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
+          <p className="text-xs text-gray-500 font-medium uppercase tracking-wider pl-2">
+            Page <span className="text-gray-900 font-bold">{currentPage}</span> of{" "}
+            <span className="text-gray-900 font-bold">{totalPages}</span>
           </p>
           <div className="flex gap-2">
             <button
               onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
-              className="px-4 py-2 bg-gray-950 border border-white/10 rounded-xl text-gray-400 hover:text-white disabled:opacity-30 transition-all font-bold text-sm"
+              className="px-3 py-1.5 bg-gray-100 border border-gray-200 rounded-md text-gray-700 hover:bg-gray-200 disabled:opacity-40 transition-all font-semibold text-xs"
             >
               Prev
             </button>
@@ -341,7 +344,7 @@ export default function InventoryHistory() {
                 setCurrentPage((prev) => Math.min(prev + 1, totalPages))
               }
               disabled={currentPage === totalPages}
-              className="px-4 py-2 bg-gray-950 border border-white/10 rounded-xl text-gray-400 hover:text-white disabled:opacity-30 transition-all font-bold text-sm"
+              className="px-3 py-1.5 bg-gray-100 border border-gray-200 rounded-md text-gray-700 hover:bg-gray-200 disabled:opacity-40 transition-all font-semibold text-xs"
             >
               Next
             </button>

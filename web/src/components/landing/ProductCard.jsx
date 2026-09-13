@@ -22,13 +22,13 @@ export default function ProductCard({ item }) {
 
   return (
     <motion.div
-      whileHover={{ y: -12, scale: 1.02 }}
-      transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      className="group bg-gray-900/40 backdrop-blur-md rounded-3xl overflow-hidden border border-white/5 hover:border-blue-500/30 transition-all duration-300 shadow-xl hover:shadow-blue-500/10"
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.2 }}
+      className="group bg-white rounded-lg overflow-hidden border border-gray-200 hover:border-red-400 hover:shadow-md transition-all flex flex-col"
       role="article"
       aria-label={item?.name || "Produk"}
     >
-      <div className="relative overflow-hidden">
+      <div className="relative overflow-hidden bg-gray-50 aspect-square">
         <img
           src={
             item?.image_url
@@ -38,19 +38,19 @@ export default function ProductCard({ item }) {
               : placeholder
           }
           alt={item?.name || "Produk"}
-          className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-110"
+          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
-        {/* subtle overlay on hover */}
-        <div className="pointer-events-none absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
       </div>
-      <div className="p-6">
-        <h3 className="font-bold text-xl mb-2 text-white line-clamp-1 group-hover:text-blue-400 transition-colors">
-          {item?.name}
-        </h3>
-        <p className="text-gray-400 text-sm mb-4 line-clamp-2 leading-relaxed h-10">
-          {renderDescription(item?.description)}
-        </p>
-        <p className="font-bold text-blue-400 text-2xl tracking-tight">
+      <div className="p-4 flex-1 flex flex-col justify-between">
+        <div>
+          <h3 className="font-semibold text-sm mb-1 text-gray-900 line-clamp-2 group-hover:text-red-600 transition-colors">
+            {item?.name}
+          </h3>
+          <p className="text-gray-500 text-xs mb-3 line-clamp-1">
+            {renderDescription(item?.description)}
+          </p>
+        </div>
+        <p className="font-bold text-red-600 text-base tracking-tight">
           Rp {(item?.price ?? 0).toLocaleString("id-ID")}
         </p>
       </div>

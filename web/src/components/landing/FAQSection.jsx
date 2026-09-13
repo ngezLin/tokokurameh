@@ -29,13 +29,13 @@ export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState(null);
 
   return (
-    <section className="bg-slate-50 py-24 sm:py-32">
+    <section className="bg-gray-50 py-24 sm:py-32">
       <div className="max-w-3xl mx-auto px-6">
         <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mb-4">
+          <h2 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight mb-4">
             Pertanyaan yang Sering Diajukan
           </h2>
-          <p className="text-slate-500 text-lg">
+          <p className="text-gray-500 text-lg">
             Informasi lengkap seputar layanan dan produk Klampis Depo.
           </p>
         </div>
@@ -44,18 +44,18 @@ export default function FAQSection() {
           {faqs.map((faq, index) => (
             <div
               key={index}
-              className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm"
+              className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm"
             >
               <button
                 onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                className="w-full flex items-center justify-between p-6 text-left hover:bg-slate-50 transition-colors"
+                className="w-full flex items-center justify-between p-6 text-left hover:bg-gray-50 transition-colors"
               >
-                <span className="font-bold text-slate-900 text-lg">
+                <span className="font-bold text-gray-900 text-lg">
                   {faq.question}
                 </span>
                 <ChevronDown
-                  className={`w-5 h-5 text-slate-400 transition-transform duration-300 ${
-                    openIndex === index ? "rotate-180" : ""
+                  className={`w-5 h-5 text-gray-400 transition-transform duration-300 ${
+                    openIndex === index ? "rotate-180 text-red-600" : ""
                   }`}
                 />
               </button>
@@ -67,7 +67,7 @@ export default function FAQSection() {
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.3, ease: "easeInOut" }}
                   >
-                    <div className="p-6 pt-0 text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50">
+                    <div className="p-6 pt-0 text-gray-600 leading-relaxed border-t border-gray-100 bg-gray-50/50">
                       {faq.answer}
                     </div>
                   </motion.div>

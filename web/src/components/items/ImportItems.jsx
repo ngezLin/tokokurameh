@@ -42,25 +42,25 @@ export default function ImportItems({ onImport }) {
   };
 
   return (
-    <div className="p-4 border rounded bg-white shadow-sm">
-      <label className="block mb-2 font-medium">
-        Import Excel (.xlsx / .xls)
+    <div className="p-4 border border-gray-200 rounded-lg bg-white">
+      <label className="block mb-2 text-xs font-semibold text-gray-700">
+        File Excel (.xlsx / .xls)
       </label>
       <input
         type="file"
         accept=".xlsx, .xls"
         onChange={handleFileChange}
-        className="mb-3"
+        className="mb-4 text-xs text-gray-700 block w-full file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200"
       />
 
       <button
         onClick={handleImport}
-        className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+        className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg shadow-sm text-sm transition-colors"
       >
-        Import
+        Mulai Import Data
       </button>
 
-      {error && <p className="text-red-600 mt-2">{error}</p>}
+      {error && <p className="text-red-600 text-xs font-medium mt-2">{error}</p>}
     </div>
   );
 }

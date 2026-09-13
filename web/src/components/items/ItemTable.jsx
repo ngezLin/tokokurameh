@@ -8,98 +8,94 @@ export default function ItemTable({ items, onEdit, onDelete }) {
     }).format(value);
 
   return (
-    <div className="w-full">
-      <table className="w-full text-sm sm:text-base border-collapse">
+    <div className="w-full bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+      <table className="w-full text-sm border-collapse">
         <thead className="hidden sm:table-header-group">
-          <tr className="bg-gray-900 text-gray-300">
-            <th className="border border-gray-800 p-2 text-left">ID</th>
-            <th className="border border-gray-800 p-2 text-left">Name</th>
-            <th className="border border-gray-800 p-2 text-center w-24">
-              Kelola Stok?
-            </th>
-            <th className="border border-gray-800 p-2 text-center w-20">
-              Stock
-            </th>
-            <th className="border border-gray-800 p-2 text-left">Buy Price</th>
-            <th className="border border-gray-800 p-2 text-left">Price</th>
-            <th className="border border-gray-800 p-2 text-center w-32">
-              Actions
-            </th>
+          <tr className="bg-gray-50 border-b border-gray-200 text-gray-600 text-xs uppercase font-bold tracking-wider">
+            <th className="p-3 text-left w-16">ID</th>
+            <th className="p-3 text-left">Nama Produk</th>
+            <th className="p-3 text-center w-28">Kelola Stok</th>
+            <th className="p-3 text-center w-24">Stok</th>
+            <th className="p-3 text-left">Harga Modal</th>
+            <th className="p-3 text-left">Harga Jual</th>
+            <th className="p-3 text-center w-36">Aksi</th>
           </tr>
         </thead>
-        <tbody className="block sm:table-row-group">
+        <tbody className="block sm:table-row-group divide-y divide-gray-100">
           {items.map((it) => (
             <tr
               key={it.id}
-              className="block sm:table-row bg-gray-900 border border-gray-800 sm:border-0 mb-4 sm:mb-0 rounded-lg sm:rounded-none shadow-sm sm:shadow-none hover:bg-gray-800/50 transition-colors"
+              className="block sm:table-row bg-white hover:bg-red-50/20 transition-colors"
             >
-              <td className="flex justify-between sm:table-cell sm:border border-gray-800 p-2 border-b sm:border-b-0">
+              <td className="flex justify-between sm:table-cell p-3 sm:text-center text-gray-500 font-medium">
                 <span className="font-semibold sm:hidden text-gray-400">
                   ID
                 </span>
-                <span className="text-right sm:text-center">{it.id}</span>
+                <span>{it.id}</span>
               </td>
-              <td className="flex justify-between sm:table-cell sm:border border-gray-800 p-2 border-b sm:border-b-0 break-words">
+              <td className="flex justify-between sm:table-cell p-3 break-words">
                 <span className="font-semibold sm:hidden text-gray-400">
-                  Name
+                  Nama
                 </span>
-                <span className="text-right sm:text-left font-medium max-w-[200px] sm:max-w-xs text-white">
+                <span className="text-right sm:text-left font-semibold text-gray-900">
                   {it.name}
                 </span>
               </td>
-              <td className="flex justify-between items-center sm:table-cell sm:border border-gray-800 p-2 border-b sm:border-b-0">
+              <td className="flex justify-between items-center sm:table-cell p-3">
                 <span className="font-semibold sm:hidden text-gray-400">
-                  Kelola Stok?
+                  Kelola Stok
                 </span>
                 <span className="text-right sm:text-center">
                   {it.is_stock_managed ? (
-                    <span className="bg-green-900/30 text-green-400 text-xs font-medium px-2.5 py-0.5 rounded border border-green-800/50">
+                    <span className="bg-emerald-50 text-emerald-700 text-xs font-semibold px-2 py-0.5 rounded border border-emerald-200">
                       Ya
                     </span>
                   ) : (
-                    <span className="bg-gray-800 text-gray-400 text-xs font-medium px-2.5 py-0.5 rounded border border-gray-700">
+                    <span className="bg-gray-100 text-gray-600 text-xs font-medium px-2 py-0.5 rounded border border-gray-200">
                       Tidak
                     </span>
                   )}
                 </span>
               </td>
-              <td className="flex justify-between sm:table-cell sm:border border-gray-800 p-2 border-b sm:border-b-0 text-white">
+              <td className="flex justify-between sm:table-cell p-3 text-gray-800 font-medium">
                 <span className="font-semibold sm:hidden text-gray-400">
-                  Stock
+                  Stok
                 </span>
-                <span className="text-right sm:text-center">
+                <span className="text-right sm:text-center font-bold">
                   {it.is_stock_managed ? it.stock : "-"}
                 </span>
               </td>
-              <td className="flex justify-between sm:table-cell sm:border border-gray-800 p-2 border-b sm:border-b-0 text-white">
+              <td className="flex justify-between sm:table-cell p-3 text-gray-600 font-medium">
                 <span className="font-semibold sm:hidden text-gray-400">
-                  Buy Price
+                  Harga Modal
                 </span>
                 <span className="text-right sm:text-left whitespace-nowrap">
                   {formatCurrency(it.buy_price)}
                 </span>
               </td>
-              <td className="flex justify-between sm:table-cell sm:border border-gray-800 p-2 border-b sm:border-b-0 text-white">
+              <td className="flex justify-between sm:table-cell p-3 text-gray-900 font-bold">
                 <span className="font-semibold sm:hidden text-gray-400">
-                  Price
+                  Harga Jual
                 </span>
-                <span className="text-right sm:text-left whitespace-nowrap">
+                <span className="text-right sm:text-left whitespace-nowrap text-red-600">
                   {formatCurrency(it.price)}
                 </span>
               </td>
-              <td className="flex justify-end sm:table-cell sm:border border-gray-800 p-2 space-x-2 sm:text-center">
-                <button
-                  onClick={() => onEdit(it)}
-                  className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1.5 sm:px-2 sm:py-1 rounded text-sm sm:text-sm shadow-sm"
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={() => onDelete(it.id)}
-                  className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 sm:px-2 sm:py-1 rounded text-sm sm:text-sm shadow-sm"
-                >
-                  Delete
-                </button>
+              <td className="flex justify-end sm:table-cell p-3 sm:text-center">
+                <div className="flex items-center sm:justify-center gap-1.5">
+                  <button
+                    onClick={() => onEdit(it)}
+                    className="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-semibold px-2.5 py-1 rounded text-xs transition-colors"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => onDelete(it.id)}
+                    className="bg-red-50 hover:bg-red-600 hover:text-white text-red-600 border border-red-200 font-semibold px-2.5 py-1 rounded text-xs transition-colors"
+                  >
+                    Hapus
+                  </button>
+                </div>
               </td>
             </tr>
           ))}

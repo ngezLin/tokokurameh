@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   LayoutDashboard,
 } from "lucide-react";
-import Button from "./common/Button";
 
 export default function Sidebar({ onToggleCollapse }) {
   const navigate = useNavigate();
@@ -30,10 +29,10 @@ export default function Sidebar({ onToggleCollapse }) {
   };
 
   const linkClass = ({ isActive }) =>
-    `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group relative ${
+    `flex items-center gap-3 px-4 py-2.5 rounded-lg transition-colors group relative ${
       isActive
-        ? "bg-blue-600/10 text-blue-400 font-bold"
-        : "text-slate-400 hover:bg-white/[0.03] hover:text-white"
+        ? "bg-red-50 text-red-600 font-bold border-l-4 border-red-600 rounded-l-none"
+        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
     }`;
 
   return (
@@ -42,7 +41,7 @@ export default function Sidebar({ onToggleCollapse }) {
       <button
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Buka menu navigasi"
-        className="md:hidden fixed top-4 left-4 z-50 bg-slate-900/80 backdrop-blur-lg text-white p-2.5 rounded-xl border border-white/10 shadow-2xl hover:bg-slate-800 transition-all active:scale-95"
+        className="md:hidden fixed top-4 left-4 z-50 bg-white text-gray-800 p-2.5 rounded-lg border border-gray-200 shadow-md hover:bg-gray-50 transition-all active:scale-95"
       >
         <Menu className="w-5 h-5" />
       </button>
@@ -51,13 +50,13 @@ export default function Sidebar({ onToggleCollapse }) {
       {isOpen && (
         <div
           onClick={() => setIsOpen(false)}
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+          className="fixed inset-0 bg-black/40 z-40 md:hidden"
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-screen z-50 bg-slate-950/50 backdrop-blur-2xl border-r border-white/5 flex flex-col transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]
+        className={`fixed top-0 left-0 h-screen z-50 bg-white border-r border-gray-200 flex flex-col transition-all duration-300 shadow-sm
           ${isCollapsed ? "w-20" : "w-64"}
           ${isOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0
         `}
@@ -66,48 +65,45 @@ export default function Sidebar({ onToggleCollapse }) {
           onClick={() =>
             window.innerWidth >= 768 ? handleCollapse() : setIsOpen(false)
           }
-          className="flex items-center justify-center py-8 border-b border-white/[0.03] group transition-all"
+          className="flex items-center justify-center py-6 border-b border-gray-100 group transition-all"
         >
           {isCollapsed ? (
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-500/20">
+            <div className="w-10 h-10 rounded-lg bg-red-600 flex items-center justify-center shadow-sm">
               <LayoutDashboard className="w-5 h-5 text-white" />
             </div>
           ) : (
             <div className="flex items-center gap-3 px-6 w-full">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-500/20 flex-shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-red-600 flex items-center justify-center shadow-sm flex-shrink-0">
                 <LayoutDashboard className="w-5 h-5 text-white" />
               </div>
               <div className="flex flex-col items-start overflow-hidden">
-                <span className="font-black text-white text-lg tracking-tight whitespace-nowrap">
+                <span className="font-black text-gray-900 text-lg tracking-tight whitespace-nowrap">
                   KLAMPIS DEPO
                 </span>
-                <span className="text-[10px] font-bold text-blue-500 uppercase tracking-[0.2em] leading-none">
+                <span className="text-[10px] font-bold text-red-600 uppercase tracking-[0.2em] leading-none">
                   Warehouse
                 </span>
               </div>
-              <ChevronLeft className="ml-auto w-4 h-4 opacity-30 group-hover:opacity-100 hidden md:block transition-opacity" />
+              <ChevronLeft className="ml-auto w-4 h-4 text-gray-400 group-hover:text-gray-600 hidden md:block transition-colors" />
             </div>
           )}
         </button>
 
         {/* Navigation Links */}
-        <div className="flex-1 overflow-y-auto py-6 px-3 flex flex-col justify-between scrollbar-hide">
+        <div className="flex-1 overflow-y-auto py-4 px-3 flex flex-col justify-between scrollbar-hide">
           <div>
-            <nav className="space-y-1.5">
+            <nav className="space-y-1">
               {navigationItems.map((item) => {
                 if (item.roles && !item.roles.includes(role)) return null;
                 return (
                   <NavLink key={item.path} to={item.path} className={linkClass}>
                     {({ isActive }) => (
                       <>
-                        <div className="transition-transform duration-200">
+                        <div className={`transition-transform duration-150 ${isActive ? "text-red-600" : "text-gray-500 group-hover:text-gray-800"}`}>
                           {item.icon}
                         </div>
                         {!isCollapsed && (
                           <span className="text-sm tracking-wide">{item.label}</span>
-                        )}
-                        {isActive && (
-                          <div className="absolute left-0 w-1 h-6 bg-blue-500 rounded-r-full" />
                         )}
                       </>
                     )}
@@ -118,20 +114,20 @@ export default function Sidebar({ onToggleCollapse }) {
           </div>
 
           {/* Bottom User Info + Logout */}
-          <div className="space-y-3 px-2">
+          <div className="space-y-3 px-2 pt-4 border-t border-gray-100">
             {role && (
               <div
-                className={`flex items-center gap-3 p-3 bg-white/[0.03] border border-white/[0.05] rounded-2xl transition-all ${isCollapsed ? "justify-center px-0 bg-transparent border-transparent" : ""}`}
+                className={`flex items-center gap-3 p-2.5 bg-gray-50 border border-gray-200 rounded-lg transition-all ${isCollapsed ? "justify-center px-0 bg-transparent border-transparent" : ""}`}
               >
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center text-slate-300 flex-shrink-0 shadow-lg border border-white/5">
-                  <UserCircle className="w-6 h-6" />
+                <div className="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0 border border-red-100">
+                  <UserCircle className="w-5 h-5" />
                 </div>
                 {!isCollapsed && (
                   <div className="flex flex-col min-w-0">
-                    <span className="text-[10px] font-black text-blue-500 uppercase tracking-widest leading-none mb-1">
+                    <span className="text-[10px] font-bold text-red-600 uppercase tracking-wider leading-none mb-0.5">
                       {role === "owner" ? "Administrator" : "Warehouse Staff"}
                     </span>
-                    <span className="font-bold text-white truncate text-sm">
+                    <span className="font-bold text-gray-900 truncate text-xs">
                       {role.charAt(0).toUpperCase() + role.slice(1)}
                     </span>
                   </div>
@@ -139,15 +135,13 @@ export default function Sidebar({ onToggleCollapse }) {
               </div>
             )}
 
-            <Button
-              variant="danger"
-              size="md"
-              icon={LogOut}
+            <button
               onClick={handleLogout}
-              className={`w-full ${isCollapsed ? "p-0 rounded-xl justify-center h-12" : "rounded-2xl h-12 justify-center"} bg-rose-500/10 border-rose-500/20 text-rose-500 hover:bg-rose-500 hover:text-white transition-all duration-300`}
+              className={`w-full flex items-center gap-2 font-semibold text-xs text-red-600 bg-red-50 hover:bg-red-600 hover:text-white border border-red-200 rounded-lg transition-colors duration-150 ${isCollapsed ? "p-2 justify-center" : "px-3 py-2.5 justify-center"}`}
             >
+              <LogOut className="w-4 h-4" />
               {!isCollapsed && "Keluar Akun"}
-            </Button>
+            </button>
           </div>
         </div>
       </aside>

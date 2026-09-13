@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { attendanceService } from "../services/attendanceService";
 import { userService } from "../services/userService";
+import { Users } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function Attendance() {
@@ -73,7 +74,7 @@ export default function Attendance() {
 
       // Refresh data
       fetchTodayAttendance();
-      toast("Attendance recorded successfully!");
+      toast.success("Presensi berhasil dicatat!");
     } catch (err) {
       setError(err.response?.data?.error || "Failed to create attendance");
       console.error(err);
@@ -85,7 +86,7 @@ export default function Attendance() {
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleString("id-ID", {
       year: "numeric",
-      month: "long",
+      month: "short",
       day: "numeric",
       hour: "2-digit",
       minute: "2-digit",
@@ -94,12 +95,12 @@ export default function Attendance() {
 
   const getStatusBadge = (status) => {
     const styles = {
-      present: "bg-green-900/30 text-green-400 border border-green-800/50",
-      absent: "bg-red-900/30 text-red-400 border border-red-800/50",
-      sick: "bg-yellow-900/30 text-yellow-400 border border-yellow-800/50",
-      leave: "bg-blue-900/30 text-blue-400 border border-blue-800/50",
+      present: "bg-emerald-50 text-emerald-700 border border-emerald-200",
+      absent: "bg-red-50 text-red-700 border border-red-200",
+      sick: "bg-amber-50 text-amber-700 border border-amber-200",
+      leave: "bg-blue-50 text-blue-700 border border-blue-200",
     };
-    return styles[status] || "bg-gray-800 text-gray-400 border border-gray-700";
+    return styles[status] || "bg-gray-100 text-gray-700 border border-gray-200";
   };
 
   useEffect(() => {
@@ -110,7 +111,6 @@ export default function Attendance() {
         const data = await userService.getUsers();
         if (isMounted) setUsers(data || []);
       } catch (err) {
-        // Keep existing error UX; only show if not an admin is already handled by your filter
         console.error("Failed to fetch users:", err);
         if (isMounted) setError("Failed to load users");
       }
@@ -123,32 +123,41 @@ export default function Attendance() {
   }, []);
 
   return (
-    <div className="p-4 sm:p-6 bg-gray-950 min-h-screen text-gray-100">
-      <h1 className="text-3xl font-bold mb-6 text-white tracking-tight">
-        Attendance Management
-      </h1>
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      <div>
+        <div className="flex items-center gap-3 mb-1">
+          <div className="p-2 rounded-lg bg-red-50 border border-red-100 text-red-600">
+            <Users className="w-6 h-6" />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
+            Presensi Karyawan
+          </h1>
+        </div>
+        <p className="text-sm text-gray-500">
+          Catat kehadiran pegawai dan pantau riwayat presensi harian.
+        </p>
+      </div>
 
       {/* Create Attendance Form */}
-      <div className="bg-gray-900/50 backdrop-blur-sm rounded-2xl shadow-xl p-6 mb-8 border border-white/5">
-        <h2 className="text-xl font-semibold mb-6 text-white flex items-center gap-2">
-          <span className="h-2 w-2 bg-blue-500 rounded-full animate-pulse" />
-          Record Attendance
+      <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
+        <h2 className="text-base font-bold mb-4 text-gray-900">
+          Catat Kehadiran Baru
         </h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-bold text-gray-400 mb-2 ml-1">
-                Employee
+              <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                Karyawan
               </label>
               <select
                 value={formData.user_id}
                 onChange={(e) =>
                   setFormData({ ...formData, user_id: e.target.value })
                 }
-                className="w-full bg-gray-800 border-gray-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-blue-500/50 outline-none transition-all"
+                className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
                 required
               >
-                <option value="">Select Employee</option>
+                <option value="">Pilih Karyawan</option>
                 {users.map((user) => (
                   <option key={user.id} value={user.id}>
                     {user.username} ({user.role})
@@ -158,27 +167,27 @@ export default function Attendance() {
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-gray-400 mb-2 ml-1">
-                Status
+              <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                Status Kehadiran
               </label>
               <select
                 value={formData.status}
                 onChange={(e) =>
                   setFormData({ ...formData, status: e.target.value })
                 }
-                className="w-full bg-gray-800 border-gray-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-blue-500/50 outline-none transition-all"
+                className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
                 required
               >
-                <option value="present">Present</option>
-                <option value="absent">Absent</option>
-                <option value="sick">Sick</option>
-                <option value="leave">Leave</option>
+                <option value="present">Hadir (Present)</option>
+                <option value="absent">Absen (Absent)</option>
+                <option value="sick">Sakit (Sick)</option>
+                <option value="leave">Izin / Cuti (Leave)</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-gray-400 mb-2 ml-1">
-                Note
+              <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                Catatan (Opsional)
               </label>
               <input
                 type="text"
@@ -186,8 +195,8 @@ export default function Attendance() {
                 onChange={(e) =>
                   setFormData({ ...formData, note: e.target.value })
                 }
-                placeholder="Optional note"
-                className="w-full bg-gray-800 border-gray-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-blue-500/50 outline-none transition-all"
+                placeholder="Contoh: Izin terlambat"
+                className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
               />
             </div>
           </div>
@@ -195,115 +204,114 @@ export default function Attendance() {
           <button
             type="submit"
             disabled={loading || users.length === 0 || !formData.user_id}
-            className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg text-sm font-semibold transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? "Recording..." : "Record Attendance"}
+            {loading ? "Menyimpan..." : "Simpan Presensi"}
           </button>
         </form>
         {error && !error.includes("not logged in as admin") && (
-          <div className="mt-4 bg-red-500/10 text-red-400 p-3 rounded-xl border border-red-500/20">
+          <div className="mt-4 bg-red-50 text-red-700 p-3 rounded-lg border border-red-200 text-sm">
             {error}
           </div>
         )}
         {users.length === 0 && (
-          <p className="mt-2 text-sm text-gray-500">
-            No users found. Make sure you are logged in as admin and have users
-            available.
+          <p className="mt-2 text-xs text-gray-500">
+            Tidak ada data user. Pastikan Anda masuk sebagai akun dengan izin yang sesuai.
           </p>
         )}
       </div>
 
       {/* Tabs */}
-      <div className="bg-gray-900/50 backdrop-blur-sm rounded-2xl shadow-xl border border-white/5 overflow-hidden">
-        <div className="border-b border-gray-800">
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div className="border-b border-gray-200 bg-gray-50/50">
           <div className="flex">
             <button
               onClick={() => setActiveTab("today")}
-              className={`px-8 py-4 font-bold text-sm uppercase tracking-wider transition-all ${
+              className={`px-6 py-3 font-semibold text-xs uppercase tracking-wider transition-all border-b-2 ${
                 activeTab === "today"
-                  ? "bg-blue-600/10 text-blue-400 border-b-2 border-blue-500"
-                  : "text-gray-500 hover:text-gray-300 hover:bg-white/5"
+                  ? "border-red-600 text-red-600 bg-white font-bold"
+                  : "border-transparent text-gray-500 hover:text-gray-900"
               }`}
             >
-              Today
+              Hari Ini
             </button>
             <button
               onClick={() => setActiveTab("history")}
-              className={`px-8 py-4 font-bold text-sm uppercase tracking-wider transition-all ${
+              className={`px-6 py-3 font-semibold text-xs uppercase tracking-wider transition-all border-b-2 ${
                 activeTab === "history"
-                  ? "bg-blue-600/10 text-blue-400 border-b-2 border-blue-500"
-                  : "text-gray-500 hover:text-gray-300 hover:bg-white/5"
+                  ? "border-red-600 text-red-600 bg-white font-bold"
+                  : "border-transparent text-gray-500 hover:text-gray-900"
               }`}
             >
-              History
+              Riwayat
             </button>
           </div>
         </div>
 
         <div className="p-6">
           {loading ? (
-            <div className="text-center py-8 text-gray-500">Loading...</div>
+            <div className="text-center py-8 text-gray-500 text-sm">Memuat data...</div>
           ) : activeTab === "today" ? (
             <div>
-              <h3 className="text-lg font-bold mb-6 text-white flex items-center justify-between">
-                <span>Today's Roster</span>
-                <span className="bg-blue-600/20 text-blue-400 text-xs px-3 py-1 rounded-full">
-                  {todayAttendance.length} Records
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-base font-bold text-gray-900">
+                  Daftar Hadir Hari Ini
+                </h3>
+                <span className="bg-red-50 text-red-600 border border-red-200 text-xs px-2.5 py-0.5 rounded-full font-semibold">
+                  {todayAttendance.length} Data
                 </span>
-              </h3>
+              </div>
               {todayAttendance.length === 0 ? (
-                <p className="text-gray-500 text-center py-12 italic">
-                  No attendance records for today
+                <p className="text-gray-500 text-center py-12 text-sm italic">
+                  Belum ada catatan presensi untuk hari ini
                 </p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-gray-900/50 text-gray-400">
+                  <table className="w-full text-left">
+                    <thead className="bg-gray-50 text-gray-600 border-b border-gray-200">
                       <tr>
-                        <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-widest">
-                          Employee
+                        <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
+                          Karyawan
                         </th>
-                        <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-widest">
+                        <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
                           Role
                         </th>
-                        <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-widest">
+                        <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
                           Status
                         </th>
-                        <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-widest">
-                          Note
+                        <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
+                          Catatan
                         </th>
-                        <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-widest">
-                          Time
+                        <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
+                          Waktu
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-800">
+                    <tbody className="divide-y divide-gray-100 text-sm">
                       {todayAttendance.map((record) => (
                         <tr
                           key={record.id}
-                          className="hover:bg-white/5 transition-colors"
+                          className="hover:bg-gray-50/80 transition-colors"
                         >
-                          <td className="px-4 py-3">
+                          <td className="px-6 py-3 font-medium text-gray-900">
                             {record.user?.username || "-"}
                           </td>
-                          <td className="px-4 py-3">
-                            <span className="capitalize">
-                              {record.user?.role || "-"}
-                            </span>
+                          <td className="px-6 py-3 text-gray-600 capitalize">
+                            {record.user?.role || "-"}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-6 py-3">
                             <span
-                              className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusBadge(
+                              className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${getStatusBadge(
                                 record.status,
                               )}`}
                             >
                               {record.status}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-gray-600">
+                          <td className="px-6 py-3 text-gray-600">
                             {record.note || "-"}
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-500">
+                          <td className="px-6 py-3 text-gray-500 text-xs">
                             {formatDate(record.created_at)}
                           </td>
                         </tr>
@@ -315,62 +323,65 @@ export default function Attendance() {
             </div>
           ) : (
             <div>
-              <h3 className="text-lg font-semibold mb-4">
-                Attendance History ({allAttendance.length})
-              </h3>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-base font-bold text-gray-900">
+                  Riwayat Presensi
+                </h3>
+                <span className="bg-gray-100 text-gray-600 border border-gray-200 text-xs px-2.5 py-0.5 rounded-full font-semibold">
+                  {allAttendance.length} Data
+                </span>
+              </div>
               {allAttendance.length === 0 ? (
-                <p className="text-gray-500 text-center py-8">
-                  No attendance history
+                <p className="text-gray-500 text-center py-12 text-sm italic">
+                  Tidak ada riwayat presensi
                 </p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-gray-900/50 text-gray-400">
+                  <table className="w-full text-left">
+                    <thead className="bg-gray-50 text-gray-600 border-b border-gray-200">
                       <tr>
-                        <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-widest">
-                          Date
+                        <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
+                          Tanggal
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-widest">
-                          Employee
+                        <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
+                          Karyawan
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-widest">
+                        <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
                           Role
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-widest">
+                        <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
                           Status
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-widest">
-                          Note
+                        <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
+                          Catatan
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-800">
+                    <tbody className="divide-y divide-gray-100 text-sm">
                       {allAttendance.map((record) => (
                         <tr
                           key={record.id}
-                          className="hover:bg-white/5 transition-colors"
+                          className="hover:bg-gray-50/80 transition-colors"
                         >
-                          <td className="px-4 py-3 text-sm">
+                          <td className="px-6 py-3 text-gray-900 font-medium text-xs">
                             {formatDate(record.date)}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-6 py-3 text-gray-900 font-medium">
                             {record.user?.username || "-"}
                           </td>
-                          <td className="px-4 py-3">
-                            <span className="capitalize">
-                              {record.user?.role || "-"}
-                            </span>
+                          <td className="px-6 py-3 text-gray-600 capitalize">
+                            {record.user?.role || "-"}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-6 py-3">
                             <span
-                              className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusBadge(
+                              className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${getStatusBadge(
                                 record.status,
                               )}`}
                             >
                               {record.status}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-gray-600">
+                          <td className="px-6 py-3 text-gray-600">
                             {record.note || "-"}
                           </td>
                         </tr>

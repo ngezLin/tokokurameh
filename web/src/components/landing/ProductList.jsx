@@ -22,33 +22,24 @@ export default function ProductList({ items }) {
   };
 
   return (
-    <section className="max-w-7xl mx-auto px-6 py-24 sm:py-32">
-      <h2 className="text-4xl font-bold mb-12 text-center text-white tracking-tight">
-        Produk{" "}
-        <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">
-          Terbaru
-        </span>
+    <section className="max-w-7xl mx-auto px-6 py-16 sm:py-20">
+      <h2 className="text-3xl font-extrabold mb-8 text-center text-gray-900 tracking-tight">
+        Produk <span className="text-red-600">Pilihan</span>
       </h2>
 
       <div className="flex justify-center mb-8">
-        {/* motion input for subtle focus scale */}
-        <motion.input
+        <input
           type="text"
-          placeholder="Cari produk kebanggaan..."
+          placeholder="Cari produk bangunan..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          whileFocus={{
-            scale: 1.02,
-            boxShadow: "0 0 20px rgba(59, 130, 246, 0.2)",
-          }}
-          transition={{ type: "spring", stiffness: 250, damping: 18 }}
-          className="w-full max-w-lg px-6 py-4 bg-gray-900 border-white/10 border rounded-2xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all font-medium"
+          className="w-full max-w-md px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all font-medium text-sm shadow-sm"
           aria-label="Cari produk"
         />
       </div>
 
       {filteredItems.length === 0 ? (
-        <p className="text-center text-gray-500 py-20 italic text-lg">
+        <p className="text-center text-gray-500 py-16 italic text-base">
           Produk tidak tersedia saat ini.
         </p>
       ) : (
@@ -57,7 +48,7 @@ export default function ProductList({ items }) {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.15 }}
-          className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8"
+          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"
         >
           {filteredItems.map((item) => (
             <motion.div key={item.id} variants={itemVar}>

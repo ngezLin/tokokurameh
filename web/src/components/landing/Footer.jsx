@@ -1,39 +1,33 @@
-import { motion } from "framer-motion";
-
 export default function Footer() {
   return (
-    <motion.footer
-      className="bg-black text-gray-500 py-12 border-t border-white/5"
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.4 }}
+    <footer
+      className="bg-gray-100 text-gray-600 py-8 border-t border-gray-200"
     >
-      <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
-        <p className="text-sm">
-          © {new Date().getFullYear()} KlampisDepo. Crafted for excellence.
+      <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+        <p className="text-xs text-gray-500">
+          © {new Date().getFullYear()} UD. Klampis Depo. Toko Bahan Bangunan Surabaya.
         </p>
-        <div className="space-x-4">
+        <div className="flex gap-6 text-xs font-semibold">
           <a
             href="https://wa.me/6285100549376"
-            className="hover:text-white transition-colors"
+            className="text-gray-600 hover:text-red-600 transition-colors"
           >
             WhatsApp
           </a>
           <a
             href="https://www.instagram.com/depoklampis/"
-            className="hover:text-white transition-colors"
+            className="text-gray-600 hover:text-red-600 transition-colors"
           >
             Instagram
           </a>
           <a
             href="https://www.tokopedia.com/klampisdepo"
-            className="hover:text-white transition-colors"
+            className="text-gray-600 hover:text-red-600 transition-colors"
           >
             Tokopedia
           </a>
         </div>
       </div>
-    </motion.footer>
+    </footer>
   );
 }

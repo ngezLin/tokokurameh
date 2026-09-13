@@ -1,5 +1,3 @@
-import { motion } from "framer-motion";
-
 export default function Input({
   label,
   icon: Icon,
@@ -12,39 +10,35 @@ export default function Input({
   return (
     <div className={`space-y-1.5 ${containerClassName}`}>
       {label && (
-        <label className="block text-sm font-semibold text-gray-300 ml-1">
+        <label className="block text-xs font-semibold text-gray-700 ml-0.5 mb-1">
           {label}
         </label>
       )}
       <div className="relative group">
         {Icon && (
-          <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-            <Icon className="h-5 w-5 text-gray-500 group-focus-within:text-blue-500 transition-colors" />
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Icon className="h-4 w-4 text-gray-400 group-focus-within:text-red-500 transition-colors" />
           </div>
         )}
         <input
           type={type}
           className={`
-            block w-full ${Icon ? "pl-11" : "pl-4"} pr-4 py-3 bg-white/5 border 
-            ${error ? "border-red-500/50" : "border-white/10"} 
-            rounded-2xl text-white placeholder-gray-500 
+            block w-full ${Icon ? "pl-9" : "px-3"} pr-3 py-2 bg-white border 
+            ${error ? "border-red-400" : "border-gray-300"} 
+            rounded-lg text-gray-900 placeholder-gray-400 
             focus:outline-none focus:ring-2 
-            ${error ? "focus:ring-red-500/30 focus:border-red-500/50" : "focus:ring-blue-500/30 focus:border-blue-500/50"} 
-            transition-all text-sm font-medium
-            disabled:opacity-50 disabled:cursor-not-allowed
+            ${error ? "focus:ring-red-500/20 focus:border-red-500" : "focus:ring-red-500/20 focus:border-red-500"} 
+            transition-colors text-sm
+            disabled:bg-gray-100 disabled:cursor-not-allowed
             ${className}
           `}
           {...props}
         />
       </div>
       {error && (
-        <motion.p
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-red-400 text-xs font-medium ml-1"
-        >
+        <p className="text-red-600 text-xs font-medium mt-1">
           {error}
-        </motion.p>
+        </p>
       )}
     </div>
   );

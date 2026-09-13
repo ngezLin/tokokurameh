@@ -125,9 +125,9 @@ export default function CashSessions() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen bg-[#0a0a0a]">
-        <div className="animate-spin rounded-full h-10 w-10 border-4 border-blue-500 border-t-transparent"></div>
-        <p className="mt-4 text-gray-500 font-medium italic">
+      <div className="flex flex-col items-center justify-center min-h-[60vh]">
+        <div className="animate-spin rounded-full h-8 w-8 border-3 border-red-600 border-t-transparent"></div>
+        <p className="mt-3 text-sm text-gray-500">
           Menyiapkan manajemen kas...
         </p>
       </div>
@@ -135,13 +135,17 @@ export default function CashSessions() {
   }
 
   return (
-    <div className="p-4 sm:p-6 bg-[#0a0a0a] min-h-screen text-gray-100 max-w-5xl mx-auto animate-in fade-in duration-700">
-      <div className="mb-10">
-        <h1 className="text-3xl font-black text-white tracking-tight flex items-center gap-3">
-          <Wallet className="text-blue-500 w-8 h-8" />
-          Manajemen Sesi Kas
-        </h1>
-        <p className="text-gray-500 mt-1 font-medium italic">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
+      <div>
+        <div className="flex items-center gap-3 mb-1">
+          <div className="p-2 rounded-lg bg-red-50 border border-red-100 text-red-600">
+            <Wallet className="w-6 h-6" />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
+            Manajemen Sesi Kas
+          </h1>
+        </div>
+        <p className="text-sm text-gray-500">
           Buka atau tutup sesi kasir untuk melacak mutasi dana.
         </p>
       </div>
@@ -150,37 +154,36 @@ export default function CashSessions() {
         <Card
           title="Buka Sesi Baru"
           subtitle="Mulai sesi transaksi dengan modal awal"
-          className="mb-12 border-white/5 shadow-2xl"
         >
           <div className="max-w-md">
             {session && session.status === "closed" && (
-              <div className="mb-8 p-4 bg-yellow-900/10 border border-yellow-500/20 rounded-2xl text-yellow-500 flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 flex items-start gap-3">
+                <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-600" />
                 <div className="text-sm">
-                  <p className="font-black uppercase tracking-wider mb-1">
+                  <p className="font-bold uppercase tracking-wider mb-0.5">
                     Sesi Sebelumnya Selesai
                   </p>
-                  <p className="opacity-80">
+                  <p className="text-xs text-amber-700">
                     Silakan masukkan modal awal baru untuk mulai berjualan lagi.
                   </p>
                 </div>
               </div>
             )}
 
-            <form onSubmit={handleOpenSession} className="space-y-6">
+            <form onSubmit={handleOpenSession} className="space-y-4">
               <div>
-                <label className="block text-gray-400 text-xs font-black uppercase tracking-widest mb-3">
+                <label className="block text-gray-700 text-xs font-semibold uppercase tracking-wider mb-2">
                   Modal Awal (Tunai)
                 </label>
                 <div className="relative group">
-                  <span className="absolute left-4 top-3.5 text-gray-500 font-bold group-focus-within:text-blue-500 transition-colors">
+                  <span className="absolute left-3.5 top-2.5 text-gray-500 font-bold group-focus-within:text-red-600 transition-colors">
                     Rp
                   </span>
                   <input
                     type="number"
                     value={inputCash}
                     onChange={(e) => setInputCash(e.target.value)}
-                    className="w-full bg-gray-900 text-white border border-white/10 rounded-2xl py-3.5 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all font-mono text-lg"
+                    className="w-full bg-white text-gray-900 border border-gray-300 rounded-lg py-2.5 pl-11 pr-4 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all font-mono text-base"
                     placeholder="0"
                     required
                     min="0"
@@ -192,7 +195,7 @@ export default function CashSessions() {
                 type="submit"
                 loading={loadingAction}
                 fullWidth
-                size="lg"
+                size="md"
                 icon={CheckCircle2}
               >
                 Buka Sesi Sekarang
@@ -201,26 +204,27 @@ export default function CashSessions() {
           </div>
         </Card>
       ) : (
-        <div className="space-y-8 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card
             title="Sesi Aktif"
             subtitle={`Dimulai ${new Date(session.OpenedAt).toLocaleString("id-ID")}`}
-            className="border-green-500/10 shadow-green-500/5"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="space-y-4">
               <StatCard
                 label="Modal Awal"
                 value={formatCurrency(session.OpeningCash)}
                 icon={Banknote}
-                colorClass="text-emerald-400"
+                colorClass="text-emerald-600"
               />
-              <div className="p-6 bg-white/5 rounded-2xl border border-white/5 flex flex-col justify-center">
-                <p className="text-gray-500 text-xs font-black uppercase tracking-widest mb-1 text-center">
-                  Status
-                </p>
-                <div className="flex items-center justify-center gap-2 text-green-400 font-black text-xl">
-                  <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></span>
-                  RUNNING
+              <div className="p-4 bg-emerald-50 rounded-lg border border-emerald-200 flex items-center justify-between">
+                <div>
+                  <p className="text-gray-500 text-xs font-semibold uppercase tracking-wider">
+                    Status Kasir
+                  </p>
+                  <div className="flex items-center gap-2 text-emerald-700 font-bold text-lg mt-0.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    AKTIF BERJALAN
+                  </div>
                 </div>
               </div>
             </div>
@@ -229,22 +233,21 @@ export default function CashSessions() {
           <Card
             title="Tutup Sesi"
             subtitle="Hitung uang fisik di laci saat ini"
-            className="border-red-500/10 shadow-red-500/5"
           >
-            <form onSubmit={handleCloseSession} className="max-w-md space-y-6">
+            <form onSubmit={handleCloseSession} className="space-y-4">
               <div>
-                <label className="block text-gray-400 text-xs font-black uppercase tracking-widest mb-3">
+                <label className="block text-gray-700 text-xs font-semibold uppercase tracking-wider mb-2">
                   Uang Tunai Akhir (Fisik)
                 </label>
                 <div className="relative group">
-                  <span className="absolute left-4 top-3.5 text-gray-500 font-bold group-focus-within:text-red-500 transition-colors">
+                  <span className="absolute left-3.5 top-2.5 text-gray-500 font-bold group-focus-within:text-red-600 transition-colors">
                     Rp
                   </span>
                   <input
                     type="number"
                     value={inputCash}
                     onChange={(e) => setInputCash(e.target.value)}
-                    className="w-full bg-gray-900 text-white border border-white/10 rounded-2xl py-3.5 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-red-500/50 transition-all font-mono text-lg"
+                    className="w-full bg-white text-gray-900 border border-gray-300 rounded-lg py-2.5 pl-11 pr-4 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all font-mono text-base"
                     placeholder="Total uang kas"
                     required
                     min="0"
@@ -257,7 +260,7 @@ export default function CashSessions() {
                 variant="danger"
                 loading={loadingAction}
                 fullWidth
-                size="lg"
+                size="md"
                 icon={Calculator}
               >
                 Tutup Sesi & Hitung
@@ -270,65 +273,64 @@ export default function CashSessions() {
       {session && session.status === "closed" && (
         <Card
           title="Ringkasan Penutupan"
-          className="mb-12 animate-in slide-in-from-bottom-4 duration-500 border-blue-500/20 shadow-blue-500/5"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <StatCard
               label="Modal Awal"
               value={formatCurrency(session.OpeningCash)}
               icon={Banknote}
-              colorClass="text-gray-400"
+              colorClass="text-gray-700"
             />
             <StatCard
               label="Uang Masuk"
               value={formatCurrency(session.TotalCashIn)}
               icon={CheckCircle2}
-              colorClass="text-emerald-400"
+              colorClass="text-emerald-600"
             />
             <StatCard
               label="Total Kembali"
               value={formatCurrency(session.TotalChange)}
               icon={AlertTriangle}
-              colorClass="text-amber-400"
+              colorClass="text-amber-600"
             />
 
-            <div className="sm:col-span-2 lg:col-span-3 h-px bg-white/5 my-2"></div>
+            <div className="sm:col-span-2 lg:col-span-3 h-px bg-gray-100 my-1"></div>
 
             <StatCard
               label="Estimasi Sistem"
               value={formatCurrency(session.ExpectedCash)}
               icon={Calculator}
-              colorClass="text-blue-400"
+              colorClass="text-blue-600"
             />
             <StatCard
               label="Uang Fisik"
               value={formatCurrency(session.ClosingCash || 0)}
               icon={Banknote}
-              colorClass="text-white"
+              colorClass="text-gray-900"
             />
 
             <div
-              className={`p-6 rounded-2xl border ${session.Difference === 0 ? "bg-emerald-900/10 border-emerald-500/20 text-emerald-400" : "bg-red-900/10 border-red-500/20 text-red-400"}`}
+              className={`p-5 rounded-lg border ${session.Difference === 0 ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-red-50 border-red-200 text-red-800"}`}
             >
-              <p className="text-xs font-black uppercase tracking-widest mb-1 opacity-60">
+              <p className="text-xs font-semibold uppercase tracking-wider mb-1 opacity-70">
                 Selisih
               </p>
-              <p className="text-3xl font-black font-mono">
+              <p className="text-2xl font-bold font-mono">
                 {formatCurrency(session.Difference || 0)}
               </p>
               {session.Difference !== undefined && session.Difference !== 0 && (
-                <p className="text-xs mt-2 font-medium italic opacity-80">
+                <p className="text-xs mt-1 font-medium">
                   {session.Difference > 0
-                    ? "⚠️ Ada kelebihan uang di kasir"
-                    : "⚠️ Ada kekurangan uang di kasir"}
+                    ? "Ada kelebihan uang di kasir"
+                    : "Ada kekurangan uang di kasir"}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="mt-8 flex justify-end">
+          <div className="mt-6 flex justify-end">
             <Button
-              variant="ghost"
+              variant="secondary"
               onClick={() => {
                 setSession(null);
                 fetchHistory();
@@ -340,15 +342,17 @@ export default function CashSessions() {
         </Card>
       )}
 
-      <div className="mt-16">
-        <h2 className="text-2xl font-black text-white mb-8 flex items-center gap-3">
-          <History className="text-blue-400 w-6 h-6" />
-          Riwayat Sesi
-        </h2>
+      <div className="space-y-4">
+        <div className="flex items-center gap-2">
+          <History className="text-red-600 w-5 h-5" />
+          <h2 className="text-lg font-bold text-gray-900">
+            Riwayat Sesi
+          </h2>
+        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="relative group">
-            <CalendarDays className="absolute left-3 top-3 text-gray-500 group-focus-within:text-blue-500 transition-colors w-4 h-4" />
+            <CalendarDays className="absolute left-3 top-2.5 text-gray-400 group-focus-within:text-red-600 transition-colors w-4 h-4" />
             <input
               type="date"
               value={startDate}
@@ -356,11 +360,11 @@ export default function CashSessions() {
                 setStartDate(e.target.value);
                 setPage(1);
               }}
-              className="w-full bg-gray-900 text-white border border-white/5 rounded-xl py-2.5 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              className="w-full bg-white text-gray-900 border border-gray-300 rounded-lg py-2 pl-9 pr-3 text-sm focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
             />
           </div>
           <div className="relative group">
-            <CalendarDays className="absolute left-3 top-3 text-gray-500 group-focus-within:text-blue-500 transition-colors w-4 h-4" />
+            <CalendarDays className="absolute left-3 top-2.5 text-gray-400 group-focus-within:text-red-600 transition-colors w-4 h-4" />
             <input
               type="date"
               value={endDate}
@@ -368,48 +372,48 @@ export default function CashSessions() {
                 setEndDate(e.target.value);
                 setPage(1);
               }}
-              className="w-full bg-gray-900 text-white border border-white/5 rounded-xl py-2.5 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              className="w-full bg-white text-gray-900 border border-gray-300 rounded-lg py-2 pl-9 pr-3 text-sm focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
             />
           </div>
         </div>
 
-        <Card className="px-0 py-0 overflow-hidden border-white/5 shadow-2xl">
+        <Card className="p-0 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
-                <tr className="bg-white/5 text-gray-500 border-b border-white/5">
-                  <th className="px-6 py-4 text-xs font-black uppercase tracking-widest">
+                <tr className="bg-gray-50 text-gray-600 border-b border-gray-200">
+                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
                     Waktu Buka
                   </th>
-                  <th className="px-6 py-4 text-xs font-black uppercase tracking-widest">
+                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
                     Waktu Tutup
                   </th>
-                  <th className="px-6 py-4 text-xs font-black uppercase tracking-widest text-right">
+                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-right">
                     Modal
                   </th>
-                  <th className="px-6 py-4 text-xs font-black uppercase tracking-widest text-right">
+                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-right">
                     Uang Akhir
                   </th>
-                  <th className="px-6 py-4 text-xs font-black uppercase tracking-widest text-right">
+                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-right">
                     Selisih
                   </th>
-                  <th className="px-6 py-4 text-xs font-black uppercase tracking-widest text-center">
+                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-center">
                     Status
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-gray-100 text-sm">
                 {historyLoading ? (
                   <tr>
-                    <td colSpan="6" className="text-center py-12">
-                      <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-500 border-t-transparent"></div>
+                    <td colSpan="6" className="text-center py-10">
+                      <div className="inline-block animate-spin rounded-full h-6 w-6 border-2 border-red-600 border-t-transparent"></div>
                     </td>
                   </tr>
                 ) : history.length === 0 ? (
                   <tr>
                     <td
                       colSpan="6"
-                      className="text-center py-12 text-gray-600 italic"
+                      className="text-center py-10 text-gray-500 text-xs italic"
                     >
                       Tidak ada riwayat sesi ditemukan
                     </td>
@@ -418,33 +422,33 @@ export default function CashSessions() {
                   history.map((item) => (
                     <tr
                       key={item.ID}
-                      className="hover:bg-white/5 transition-colors group"
+                      className="hover:bg-gray-50/80 transition-colors"
                     >
-                      <td className="px-6 py-4 text-sm font-medium">
+                      <td className="px-6 py-3 font-medium text-gray-900">
                         {formatDate(item.OpenedAt)}
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-400">
+                      <td className="px-6 py-3 text-gray-600">
                         {item.ClosedAt ? formatDate(item.ClosedAt) : "-"}
                       </td>
-                      <td className="px-6 py-4 text-right font-mono text-sm">
+                      <td className="px-6 py-3 text-right font-mono text-gray-700">
                         {formatCurrency(item.OpeningCash)}
                       </td>
-                      <td className="px-6 py-4 text-right font-mono text-sm">
+                      <td className="px-6 py-3 text-right font-mono text-gray-700">
                         {item.ClosingCash
                           ? formatCurrency(item.ClosingCash)
                           : "-"}
                       </td>
                       <td
-                        className={`px-6 py-4 text-right font-black font-mono text-sm ${!item.Difference ? "text-gray-500" : item.Difference === 0 ? "text-green-500" : "text-red-500"}`}
+                        className={`px-6 py-3 text-right font-bold font-mono ${!item.Difference ? "text-gray-500" : item.Difference === 0 ? "text-emerald-600" : "text-red-600"}`}
                       >
                         {item.Difference !== undefined &&
                         item.Difference !== null
                           ? formatCurrency(item.Difference)
                           : "-"}
                       </td>
-                      <td className="px-6 py-4 text-center">
+                      <td className="px-6 py-3 text-center">
                         <span
-                          className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase border ${item.Status === "open" ? "bg-green-500/10 text-green-500 border-green-500/20" : "bg-gray-800 text-gray-500 border-white/5"}`}
+                          className={`px-2.5 py-1 rounded-md text-xs font-semibold uppercase tracking-wider border ${item.Status === "open" ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-gray-100 text-gray-600 border-gray-200"}`}
                         >
                           {item.Status === "open" ? "AKTIF" : "SELESAI"}
                         </span>
@@ -457,7 +461,7 @@ export default function CashSessions() {
           </div>
 
           {totalPages > 1 && (
-            <div className="px-6 py-4 border-t border-white/5 flex justify-between items-center bg-white/5">
+            <div className="px-6 py-3 border-t border-gray-200 flex justify-between items-center bg-gray-50">
               <Button
                 variant="ghost"
                 size="sm"
@@ -466,7 +470,7 @@ export default function CashSessions() {
               >
                 Prev
               </Button>
-              <span className="text-xs font-black text-gray-500 uppercase tracking-widest">
+              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                 Hal {page} / {totalPages}
               </span>
               <Button

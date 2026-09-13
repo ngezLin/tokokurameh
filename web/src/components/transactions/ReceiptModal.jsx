@@ -69,14 +69,14 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
   });
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/80 backdrop-blur-sm z-50 p-4">
-      <div className="bg-gray-900 border border-white/10 p-8 rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto relative">
+    <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50 p-4">
+      <div className="bg-white border border-gray-200 p-6 rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto relative">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-500 hover:text-white transition-colors"
+          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
         >
           <svg
-            className="w-6 h-6"
+            className="w-5 h-5"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -92,39 +92,39 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
 
         <div
           ref={componentRef}
-          className="text-sm font-mono text-gray-100 bg-gray-950 p-6 rounded-2xl border border-dashed border-gray-700"
+          className="text-xs font-mono text-gray-800 bg-[#fafafa] p-5 rounded-lg border border-dashed border-gray-300"
         >
-          <div className="text-center mb-6">
-            <h2 className="font-black text-2xl tracking-tighter text-white mb-1 uppercase">
+          <div className="text-center mb-5">
+            <h2 className="font-bold text-xl tracking-tight text-gray-900 mb-1 uppercase">
               UD. KLAMPIS DEPO
             </h2>
-            <div className="w-12 h-1 bg-blue-500 mx-auto rounded-full mb-3" />
-            <p className="text-gray-400 text-xs tracking-widest uppercase">
+            <div className="w-10 h-1 bg-red-600 mx-auto rounded mb-2" />
+            <p className="text-gray-500 text-[10px] tracking-widest uppercase">
               Official Transaction Receipt
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-y-2 mb-6 text-xs border-b border-gray-800 pb-4">
-            <span className="text-gray-500 uppercase font-bold">
+          <div className="grid grid-cols-2 gap-y-1.5 mb-5 text-xs border-b border-gray-200 pb-3">
+            <span className="text-gray-500 uppercase font-semibold">
               Receipt ID
             </span>
-            <span className="text-right text-blue-400 font-bold">
+            <span className="text-right text-red-600 font-bold">
               #{transaction.id}
             </span>
-            <span className="text-gray-500 uppercase font-bold">Date</span>
-            <span className="text-right">{formattedDate}</span>
-            <span className="text-gray-500 uppercase font-bold">Status</span>
+            <span className="text-gray-500 uppercase font-semibold">Date</span>
+            <span className="text-right text-gray-700">{formattedDate}</span>
+            <span className="text-gray-500 uppercase font-semibold">Status</span>
             <span className="text-right">
               <StatusBadge status={transaction.status} size="xs" />
             </span>
           </div>
 
-          <div className="space-y-3 mb-6">
-            <div className="flex justify-between items-center text-xs text-gray-500 font-bold uppercase tracking-widest">
+          <div className="space-y-2 mb-5">
+            <div className="flex justify-between items-center text-[10px] text-gray-400 font-semibold uppercase tracking-wider">
               <span>Item Description</span>
               <span>Subtotal</span>
             </div>
-            <div className="space-y-4">
+            <div className="space-y-3">
               {items.length > 0 ? (
                 items.map((it, idx) => (
                   <div
@@ -132,46 +132,46 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
                     className="flex justify-between items-start gap-4"
                   >
                     <div className="flex-1">
-                      <p className="text-white font-bold leading-tight">
+                      <p className="text-gray-900 font-semibold leading-tight">
                         {it.item?.name || "-"}
                       </p>
                       <p className="text-[10px] text-gray-500 mt-0.5">
                         {it.quantity} units x Rp {it.price?.toLocaleString()}
                       </p>
                     </div>
-                    <span className="text-gray-300 font-medium shrink-0">
+                    <span className="text-gray-700 font-medium shrink-0">
                       Rp {(it.price * it.quantity)?.toLocaleString()}
                     </span>
                   </div>
                 ))
               ) : (
-                <p className="text-center py-4 text-gray-600 italic">
+                <p className="text-center py-3 text-gray-400 italic">
                   No line items recorded
                 </p>
               )}
             </div>
           </div>
 
-          <div className="border-t border-gray-800 pt-4 space-y-2 mb-6">
-            <div className="flex justify-between text-gray-400">
+          <div className="border-t border-gray-200 pt-3 space-y-1.5 mb-5">
+            <div className="flex justify-between text-gray-600">
               <span>Subtotal</span>
               <span>Rp {itemsTotal.toLocaleString()}</span>
             </div>
             {transaction.discount > 0 && (
-              <div className="flex justify-between text-red-400">
+              <div className="flex justify-between text-red-600">
                 <span>Discount</span>
                 <span>-Rp {transaction.discount.toLocaleString()}</span>
               </div>
             )}
-            <div className="flex justify-between text-white font-black text-lg pt-1">
+            <div className="flex justify-between text-gray-900 font-bold text-base pt-1">
               <span>TOTAL DUE</span>
-              <span className="text-blue-400">
+              <span className="text-red-600">
                 Rp {transaction.total?.toLocaleString() || 0}
               </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-1 text-[10px] text-gray-500 mb-6 font-medium">
+          <div className="grid grid-cols-2 gap-1 text-[10px] text-gray-500 mb-5 font-medium">
             <span>Payment: {transaction.payment_type || "Cash"}</span>
             {transaction.payment && (
               <span className="text-right">
@@ -186,8 +186,8 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
             )}
           </div>
 
-          <div className="text-center pt-4 border-t border-gray-800">
-            <p className="text-[10px] text-gray-500 leading-relaxed uppercase tracking-widest">
+          <div className="text-center pt-3 border-t border-gray-200">
+            <p className="text-[10px] text-gray-400 leading-relaxed uppercase tracking-wider">
               Thank you for choosing KlampisDepo.
               <br />
               Please visit us again!
@@ -195,14 +195,14 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 mt-8">
+        <div className="grid grid-cols-2 gap-3 mt-6">
           <button
             onClick={handlePrintReceipt}
             disabled={!device}
-            className={`px-4 py-3 rounded-2xl flex items-center justify-center gap-2 text-sm font-bold transition-all active:scale-95 ${
+            className={`px-4 py-2.5 rounded-lg flex items-center justify-center gap-2 text-sm font-semibold transition-all ${
               device
-                ? "bg-green-600 text-white shadow-lg shadow-green-600/20 hover:bg-green-700"
-                : "bg-gray-800 text-gray-600 border border-white/5 cursor-not-allowed"
+                ? "bg-red-600 text-white hover:bg-red-700 shadow-sm"
+                : "bg-gray-100 text-gray-400 cursor-not-allowed"
             }`}
           >
             🖨️ Print Receipt
@@ -210,7 +210,7 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
 
           <button
             onClick={handleDownloadPDF}
-            className="bg-gray-800 hover:bg-gray-700 text-white px-4 py-3 rounded-2xl text-sm font-bold active:scale-95 transition-all border border-white/5"
+            className="bg-white hover:bg-gray-50 text-gray-700 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all border border-gray-300 shadow-sm"
           >
             💾 Download PDF
           </button>

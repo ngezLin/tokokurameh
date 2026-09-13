@@ -1,9 +1,14 @@
 const styles = {
-  completed: "bg-green-500/10 text-green-400 border-green-500/20",
-  refunded: "bg-red-500/10 text-red-400 border-red-500/20",
-  pending: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
-  cancelled: "bg-gray-500/10 text-gray-400 border-gray-500/20",
-  draft: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+  completed: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  refunded: "bg-red-50 text-red-700 border-red-200",
+  pending: "bg-amber-50 text-amber-700 border-amber-200",
+  cancelled: "bg-gray-100 text-gray-600 border-gray-200",
+  draft: "bg-blue-50 text-blue-700 border-blue-200",
+  paid: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  present: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  sick: "bg-amber-50 text-amber-700 border-amber-200",
+  absent: "bg-red-50 text-red-700 border-red-200",
+  leave: "bg-blue-50 text-blue-700 border-blue-200",
 };
 
 export default function StatusBadge({ status, size = "sm" }) {

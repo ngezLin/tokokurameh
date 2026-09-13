@@ -109,14 +109,18 @@ export default function History() {
   };
 
   return (
-    <div className="p-4 sm:p-6 bg-[#0a0a0a] min-h-screen text-gray-100 max-w-7xl mx-auto animate-in fade-in duration-700">
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-white tracking-tight flex items-center gap-3">
-            <HistoryIcon className="text-blue-500 w-8 h-8" />
-            Riwayat Transaksi
-          </h1>
-          <p className="text-gray-500 mt-1 font-medium italic">
+          <div className="flex items-center gap-3 mb-1">
+            <div className="p-2 rounded-lg bg-red-50 border border-red-100 text-red-600">
+              <HistoryIcon className="w-6 h-6" />
+            </div>
+            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
+              Riwayat Transaksi
+            </h1>
+          </div>
+          <p className="text-sm text-gray-500">
             Lacak dan kelola semua transaksi penjualan Anda.
           </p>
         </div>
@@ -124,76 +128,76 @@ export default function History() {
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative group">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Calendar className="w-4 h-4 text-gray-500 group-focus-within:text-blue-500 transition-colors" />
+              <Calendar className="w-4 h-4 text-gray-400 group-focus-within:text-red-600 transition-colors" />
             </div>
             <input
               type="date"
               value={filterDate}
               onChange={handleDateChange}
-              className="bg-gray-900 border border-white/10 text-white pl-10 pr-3 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/50 transition-all hover:bg-gray-800"
+              className="bg-white border border-gray-300 text-gray-800 pl-9 pr-3 py-2 rounded-lg text-sm outline-none focus:ring-1 focus:ring-red-500 focus:border-red-500 transition-all"
             />
           </div>
           {filterDate && (
-            <Button variant="ghost" onClick={clearFilter} className="h-[46px]">
+            <Button variant="ghost" onClick={clearFilter} className="h-9">
               Semua Waktu
             </Button>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard
           label="Omzet Halaman Ini"
           value={formatCurrency(stats.revenue)}
           icon={DollarSign}
-          colorClass="text-green-400"
+          colorClass="text-emerald-600"
         />
         <StatCard
           label="Selesai"
           value={`${stats.completed} Trx`}
           icon={CheckCircle2}
-          colorClass="text-blue-400"
+          colorClass="text-blue-600"
         />
         <StatCard
           label="Refund"
           value={`${stats.refunded} Trx`}
           icon={Undo2}
-          colorClass="text-red-400"
+          colorClass="text-red-600"
         />
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-24 bg-white/5 rounded-3xl border border-white/5 border-dashed">
-          <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-gray-500 mt-4 font-medium italic">
+        <div className="flex flex-col items-center justify-center py-20 bg-white rounded-lg border border-gray-200">
+          <div className="w-8 h-8 border-3 border-red-600 border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-gray-500 mt-3 text-sm">
             Mengambil data transaksi...
           </p>
         </div>
       ) : (
-        <Card className="px-0 py-0 overflow-hidden border-white/10 shadow-2xl">
+        <Card className="p-0 overflow-hidden">
           {/* Desktop Table View */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left">
               <thead>
-                <tr className="bg-white/5 text-gray-400 border-b border-white/5">
-                  <th className="px-6 py-4 text-xs font-black uppercase tracking-widest">
+                <tr className="bg-gray-50 text-gray-600 border-b border-gray-200">
+                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
                     ID
                   </th>
-                  <th className="px-6 py-4 text-xs font-black uppercase tracking-widest">
+                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="px-6 py-4 text-xs font-black uppercase tracking-widest">
+                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
                     Total
                   </th>
-                  <th className="px-6 py-4 text-xs font-black uppercase tracking-widest">
+                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
                     Waktu
                   </th>
-                  <th className="px-6 py-4 text-xs font-black uppercase tracking-widest text-right">
+                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-right">
                     Aksi
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-gray-100 text-sm text-gray-700">
                 {transactions.map((trx) => {
                   const dateObj =
                     typeof trx.created_at === "number"
@@ -211,27 +215,27 @@ export default function History() {
                   return (
                     <tr
                       key={trx.id}
-                      className="hover:bg-white/5 transition-colors group"
+                      className="hover:bg-gray-50/80 transition-colors group"
                     >
-                      <td className="px-6 py-4 font-mono text-xs text-gray-500 group-hover:text-blue-400 transition-colors">
+                      <td className="px-6 py-3 font-mono text-xs text-gray-500 group-hover:text-red-600 transition-colors">
                         #{trx.id}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-6 py-3">
                         <StatusBadge status={trx.status} />
                       </td>
-                      <td className="px-6 py-4">
-                        <span className="font-bold text-white">
+                      <td className="px-6 py-3">
+                        <span className="font-bold text-gray-900">
                           Rp {trx.total?.toLocaleString() || 0}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-400">
+                      <td className="px-6 py-3 text-sm text-gray-600">
                         {formattedDate}
                       </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-2">
+                      <td className="px-6 py-3 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
                           <button
                             title="Detail"
-                            className="p-2 bg-blue-600/10 hover:bg-blue-600 text-blue-500 hover:text-white rounded-lg transition-all active:scale-90"
+                            className="p-1.5 bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 rounded-md transition-colors"
                             onClick={() => viewDetails(trx)}
                           >
                             <Eye className="w-4 h-4" />
@@ -239,7 +243,7 @@ export default function History() {
                           {trx.status === "completed" && (
                             <button
                               title="Refund"
-                              className="p-2 bg-red-600/10 hover:bg-red-600 text-red-500 hover:text-white rounded-lg transition-all active:scale-90"
+                              className="p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-md transition-colors"
                               onClick={() => setRefundTarget(trx.id)}
                             >
                               <Undo2 className="w-4 h-4" />
@@ -256,7 +260,7 @@ export default function History() {
 
           {/* Mobile Card View */}
           <div className="md:hidden">
-            <div className="divide-y divide-white/5">
+            <div className="divide-y divide-gray-100">
               {transactions.map((trx) => {
                 const dateObj =
                   typeof trx.created_at === "number"
@@ -274,9 +278,9 @@ export default function History() {
                 return (
                   <div
                     key={trx.id}
-                    className="p-4 hover:bg-white/5 transition-colors"
+                    className="p-4 hover:bg-gray-50 transition-colors"
                   >
-                    <div className="flex justify-between items-start mb-3">
+                    <div className="flex justify-between items-start mb-2">
                       <div className="flex flex-col gap-1">
                         <span className="font-mono text-xs text-gray-500">
                           #{trx.id}
@@ -284,17 +288,17 @@ export default function History() {
                         <StatusBadge status={trx.status} />
                       </div>
                       <div className="text-right">
-                        <div className="font-bold text-white text-lg">
+                        <div className="font-bold text-gray-900 text-base">
                           Rp {trx.total?.toLocaleString() || 0}
                         </div>
-                        <div className="text-[10px] text-gray-500 font-medium">
+                        <div className="text-xs text-gray-500">
                           {formattedDate}
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 mt-2">
+                    <div className="flex items-center gap-2 mt-3">
                       <button
-                        className="flex-1 py-2 px-3 bg-blue-600/10 text-blue-500 hover:bg-blue-600 hover:text-white rounded-lg transition-all active:scale-95 flex items-center justify-center gap-2 text-xs font-bold"
+                        className="flex-1 py-1.5 px-3 bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-md transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold"
                         onClick={() => viewDetails(trx)}
                       >
                         <Eye className="w-4 h-4" />
@@ -302,7 +306,7 @@ export default function History() {
                       </button>
                       {trx.status === "completed" && (
                         <button
-                          className="flex-1 py-2 px-3 bg-red-600/10 text-red-500 hover:bg-red-600 hover:text-white rounded-lg transition-all active:scale-95 flex items-center justify-center gap-2 text-xs font-bold"
+                          className="flex-1 py-1.5 px-3 bg-red-50 text-red-600 hover:bg-red-100 rounded-md transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold"
                           onClick={() => setRefundTarget(trx.id)}
                         >
                           <Undo2 className="w-4 h-4" />
@@ -317,16 +321,16 @@ export default function History() {
           </div>
 
           {transactions.length === 0 && (
-            <div className="py-24 text-center">
-              <HistoryIcon className="w-12 h-12 text-gray-800 mx-auto mb-4 opacity-20" />
-              <p className="text-gray-500 font-medium italic">
+            <div className="py-16 text-center">
+              <HistoryIcon className="w-10 h-10 text-gray-300 mx-auto mb-3" />
+              <p className="text-gray-500 text-sm">
                 Tidak ada transaksi yang ditemukan
               </p>
             </div>
           )}
 
           {totalPages > 1 && (
-            <div className="px-6 py-4 bg-white/5 border-t border-white/5">
+            <div className="px-6 py-3 bg-gray-50 border-t border-gray-200">
               <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}

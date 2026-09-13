@@ -16,19 +16,19 @@ export default function MapSection() {
         backgroundPosition: "center",
       }}
     >
-      <div className="absolute inset-0 bg-white/90 backdrop-blur-sm"></div>
+      <div className="absolute inset-0 bg-white/95"></div>
       <div className="relative max-w-6xl mx-auto px-6 text-center">
         <motion.h2
-          className="text-4xl font-black mb-6 text-slate-900 tracking-tight"
+          className="text-4xl font-black mb-6 text-gray-900 tracking-tight"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
           variants={fadeUp}
         >
-          Mampir ke <span className="text-green-600">Toko Kami</span>
+          Mampir ke <span className="text-red-600">Toko Kami</span>
         </motion.h2>
         <motion.p
-          className="text-slate-500 mb-12 text-lg max-w-2xl mx-auto"
+          className="text-gray-500 mb-12 text-lg max-w-2xl mx-auto"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
@@ -37,7 +37,7 @@ export default function MapSection() {
           Lebih enak kalau lihat barangnya langsung. Datang saja ke UD. Klampis Depo di Jl. Klampis Harapan No. G-168, Surabaya. Kami buka setiap hari!
         </motion.p>
         <motion.div
-          className="rounded-3xl overflow-hidden shadow-2xl border border-slate-200 max-w-5xl mx-auto"
+          className="rounded-2xl overflow-hidden shadow-md border border-gray-200 max-w-5xl mx-auto"
           initial={{ opacity: 0, scale: 0.98 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, amount: 0.2 }}

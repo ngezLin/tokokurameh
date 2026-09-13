@@ -44,26 +44,26 @@ export default function Pagination({
 
   return (
     <div className="flex flex-col sm:flex-row justify-between items-center mt-4 gap-4">
-      <div className="text-sm text-gray-500">
-        Showing{" "}
-        <span className="text-gray-300 font-medium">
+      <div className="text-xs text-gray-500">
+        Menampilkan{" "}
+        <span className="text-gray-900 font-semibold">
           {currentItemsCount > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}
         </span>{" "}
-        to{" "}
-        <span className="text-gray-300 font-medium">
+        -{" "}
+        <span className="text-gray-900 font-semibold">
           {Math.min(currentPage * itemsPerPage, totalItems)}
         </span>{" "}
-        of <span className="text-gray-300 font-medium">{totalItems}</span> items
+        dari <span className="text-gray-900 font-semibold">{totalItems}</span> item
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <button
           onClick={onPrevious}
           disabled={currentPage === 1}
-          className={`px-3 py-1 rounded-lg border text-sm transition-all ${
+          className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
             currentPage === 1
-              ? "bg-gray-800/50 border-gray-700 text-gray-600 cursor-not-allowed"
-              : "bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700 hover:text-white"
+              ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
+              : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
           }`}
         >
           Previous
@@ -74,7 +74,7 @@ export default function Pagination({
             page === "..." ? (
               <span
                 key={`ellipsis-${index}`}
-                className="px-2 py-1 text-gray-500"
+                className="px-2 py-1 text-xs text-gray-400"
               >
                 ...
               </span>
@@ -82,10 +82,10 @@ export default function Pagination({
               <button
                 key={page}
                 onClick={() => onPageChange(page)}
-                className={`px-3 py-1 rounded-lg border text-sm transition-all ${
+                className={`min-w-[32px] px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
                   currentPage === page
-                    ? "bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-500/20"
-                    : "bg-gray-800 border-gray-700 text-gray-400 hover:bg-gray-700 hover:text-white"
+                    ? "bg-red-600 border-red-600 text-white shadow-sm"
+                    : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
                 }`}
               >
                 {page}
@@ -97,10 +97,10 @@ export default function Pagination({
         <button
           onClick={onNext}
           disabled={currentPage >= totalPages}
-          className={`px-3 py-1 rounded-lg border text-sm transition-all ${
+          className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
             currentPage >= totalPages
-              ? "bg-gray-800/50 border-gray-700 text-gray-600 cursor-not-allowed"
-              : "bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700 hover:text-white"
+              ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
+              : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
           }`}
         >
           Next

@@ -17,21 +17,22 @@ export default function ConfirmDialog({
     <Modal isOpen={isOpen} onClose={onClose} maxWidth="max-w-sm">
       <div className="flex flex-col items-center text-center">
         <div
-          className={`p-3 rounded-2xl mb-4 ${
+          className={`p-3 rounded-full mb-3 ${
             variant === "danger"
-              ? "bg-red-500/10 text-red-400"
-              : "bg-yellow-500/10 text-yellow-400"
+              ? "bg-red-50 text-red-600 border border-red-100"
+              : "bg-amber-50 text-amber-600 border border-amber-100"
           }`}
         >
-          <AlertTriangle className="w-8 h-8" />
+          <AlertTriangle className="w-6 h-6" />
         </div>
 
-        <h3 className="text-lg font-bold text-white mb-2">{title}</h3>
-        <p className="text-sm text-gray-400 mb-6 leading-relaxed">{message}</p>
+        <h3 className="text-base font-bold text-gray-900 mb-1">{title}</h3>
+        <p className="text-sm text-gray-600 mb-5 leading-normal">{message}</p>
 
-        <div className="flex gap-3 w-full">
+        <div className="flex gap-2.5 w-full">
           <Button
             variant="ghost"
+            size="md"
             className="flex-1"
             onClick={onClose}
             disabled={loading}
@@ -40,6 +41,7 @@ export default function ConfirmDialog({
           </Button>
           <Button
             variant={variant === "danger" ? "danger" : "warning"}
+            size="md"
             className="flex-1"
             onClick={onConfirm}
             loading={loading}

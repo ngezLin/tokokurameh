@@ -7,12 +7,12 @@ export default function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 px-6">
-      <div className="p-4 bg-gray-800/50 rounded-2xl mb-4">
-        <Icon className="w-10 h-10 text-gray-600" />
+      <div className="p-3 bg-gray-50 border border-gray-200 rounded-full mb-3">
+        <Icon className="w-8 h-8 text-gray-400" />
       </div>
-      <p className="text-gray-400 font-semibold text-sm">{title}</p>
+      <p className="text-gray-700 font-semibold text-sm">{title}</p>
       {description && (
-        <p className="text-gray-600 text-xs mt-1 text-center max-w-xs">
+        <p className="text-gray-500 text-xs mt-1 text-center max-w-xs">
           {description}
         </p>
       )}

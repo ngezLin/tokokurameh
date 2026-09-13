@@ -24,7 +24,6 @@ import {
   Coins,
   BadgeDollarSign,
   LayoutDashboard,
-  ArrowUpRight,
 } from "lucide-react";
 import StatCard from "../components/common/StatCard";
 import Card from "../components/common/Card";
@@ -103,8 +102,8 @@ export default function Dashboard() {
     );
   }
 
-  const COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
-  const PIE_COLORS = ["#10b981", "#334155"];
+  const COLORS = ["#e60012", "#fa541c", "#fa8c16", "#faad14", "#52c41a"];
+  const PIE_COLORS = ["#52c41a", "#e60012"];
 
   const monthlyCost = Math.max(0, data.monthly_omzet - data.monthly_profit);
   const pieData = [
@@ -113,147 +112,140 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="p-4 sm:p-6 lg:p-10 min-h-screen max-w-7xl mx-auto overflow-hidden">
-      <div className="mb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+    <div className="p-4 sm:p-6 lg:p-8 min-h-screen max-w-7xl mx-auto overflow-hidden">
+      <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-4 mb-2">
-            <div className="p-2.5 rounded-xl bg-blue-600/10 border border-blue-500/20">
-              <LayoutDashboard className="w-8 h-8 text-blue-500" />
+          <div className="flex items-center gap-3 mb-1">
+            <div className="p-2 rounded-lg bg-red-50 border border-red-100 text-red-600">
+              <LayoutDashboard className="w-6 h-6" />
             </div>
-            <h1 className="text-4xl font-black text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
               Dashboard
             </h1>
           </div>
-          <p className="text-slate-500 font-medium italic">
-            Selamat datang kembali. Ringkasan performa bisnis Anda hari ini.
+          <p className="text-gray-500 text-xs sm:text-sm font-medium">
+            Ringkasan performa penjualan dan stok toko Klampis Depo hari ini.
           </p>
         </div>
         
-        <div className="flex items-center gap-3">
-          <div className="px-4 py-2 rounded-xl bg-white/[0.03] border border-white/[0.05] text-xs font-bold text-slate-400 flex items-center gap-2">
+        <div className="flex items-center gap-2">
+          <div className="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-700 shadow-sm flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            Live Updates
+            Data Terkini
           </div>
         </div>
       </div>
 
       {/* SUMMARY CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-8">
         <StatCard
           label="Omzet Hari Ini"
           value={formatCurrency(data.today_omzet)}
           icon={Coins}
-          colorClass="text-blue-400"
+          colorClass="text-red-600"
         />
         <StatCard
           label="Profit Hari Ini"
           value={formatCurrency(data.today_profit)}
           icon={Wallet}
-          colorClass="text-emerald-400"
+          colorClass="text-emerald-600"
         />
         <StatCard
           label="Transaksi Hari Ini"
           value={`${data.today_transactions} Trx`}
           icon={TrendingUp}
-          colorClass="text-amber-400"
+          colorClass="text-amber-600"
         />
         <StatCard
           label="Omzet Bulan Ini"
           value={formatCurrency(data.monthly_omzet)}
           icon={BadgeDollarSign}
-          colorClass="text-violet-400"
+          colorClass="text-red-600"
         />
         <StatCard
           label="Profit Bulan Ini"
           value={formatCurrency(data.monthly_profit)}
           icon={CalendarRange}
-          colorClass="text-indigo-400"
+          colorClass="text-emerald-600"
         />
         <StatCard
           label="Stok Menipis"
           value={data.low_stock}
           icon={AlertCircle}
-          colorClass="text-rose-400"
-          className={data.low_stock > 0 ? "border-rose-500/30 bg-rose-500/5 shadow-[0_0_20px_rgba(244,63,94,0.1)]" : ""}
+          colorClass="text-red-600"
+          className={data.low_stock > 0 ? "border-red-200 bg-red-50/40" : ""}
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card
           title="Barang Terlaris"
-          subtitle="Top 5 items berdasarkan kuantitas"
-          headerAction={
-             <button className="text-[10px] font-bold text-blue-500 uppercase tracking-widest hover:text-blue-400 transition-colors flex items-center gap-1">
-               Lihat Detail <ArrowUpRight className="w-3 h-3" />
-             </button>
-          }
+          subtitle="Top 5 items berdasarkan kuantitas penjualan"
         >
-          <div className="h-80 w-full mt-6">
+          <div className="h-72 w-full mt-4">
             {data.top_selling_items?.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   layout="vertical"
                   data={data.top_selling_items}
-                  margin={{ top: 0, right: 30, left: 20, bottom: 0 }}
+                  margin={{ top: 0, right: 30, left: 10, bottom: 0 }}
                 >
                   <XAxis type="number" hide />
                   <YAxis
                     dataKey="name"
                     type="category"
-                    width={100}
-                    stroke="#64748b"
+                    width={110}
+                    stroke="#6b7280"
                     fontSize={12}
-                    fontWeight={600}
+                    fontWeight={500}
                     tickLine={false}
                     axisLine={false}
                   />
                   <Tooltip
-                    cursor={{ fill: "rgba(255, 255, 255, 0.05)", radius: 10 }}
+                    cursor={{ fill: "rgba(0, 0, 0, 0.04)" }}
                     contentStyle={{
-                      borderRadius: "20px",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      backgroundColor: "rgba(15, 23, 42, 0.9)",
-                      backdropFilter: "blur(10px)",
-                      color: "#f3f4f6",
-                      boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.5)",
+                      borderRadius: "8px",
+                      border: "1px solid #e5e7eb",
+                      backgroundColor: "#ffffff",
+                      color: "#111827",
+                      boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
                       fontSize: "12px",
-                      fontWeight: 700,
-                      padding: "12px 16px",
+                      fontWeight: 600,
+                      padding: "8px 12px",
                     }}
                     formatter={(value) => [value, "Terjual"]}
                   />
                   <Bar
                     dataKey="quantity"
                     name="Quantity"
-                    radius={[0, 8, 8, 0]}
-                    barSize={20}
+                    radius={[0, 4, 4, 0]}
+                    barSize={18}
                   >
                     {data.top_selling_items.map((entry, index) => (
                       <Cell
                         key={`cell-${index}`}
                         fill={COLORS[index % COLORS.length]}
-                        fillOpacity={0.9}
                       />
                     ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="flex flex-col items-center justify-center h-full text-slate-600 space-y-3 italic">
-                <div className="p-4 rounded-full bg-slate-900 border border-white/5">
-                  <Package className="w-10 h-10 opacity-30" />
+              <div className="flex flex-col items-center justify-center h-full text-gray-400 space-y-2">
+                <div className="p-3 rounded-full bg-gray-100">
+                  <Package className="w-8 h-8 text-gray-400" />
                 </div>
-                <p className="text-sm font-medium">Belum ada data penjualan tercatat</p>
+                <p className="text-xs font-medium">Belum ada data penjualan tercatat</p>
               </div>
             )}
           </div>
         </Card>
 
         <Card 
-          title="Peforma Penjualan" 
+          title="Performa Penjualan" 
           subtitle="Profit vs Biaya (Bulan Ini)" 
         >
-          <div className="h-80 w-full mt-6">
+          <div className="h-72 w-full mt-4">
             {data.monthly_omzet > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -261,30 +253,30 @@ export default function Dashboard() {
                     data={pieData}
                     cx="50%"
                     cy="45%"
-                    innerRadius={60}
-                    outerRadius={90}
-                    paddingAngle={5}
+                    innerRadius={55}
+                    outerRadius={85}
+                    paddingAngle={4}
                     dataKey="value"
-                    stroke="none"
+                    stroke="#ffffff"
+                    strokeWidth={2}
                   >
                     {pieData.map((entry, index) => (
                       <Cell 
                         key={`cell-${index}`} 
                         fill={PIE_COLORS[index % PIE_COLORS.length]} 
-                        className="hover:opacity-80 transition-opacity"
                       />
                     ))}
                   </Pie>
                   <Tooltip
                     contentStyle={{
-                      borderRadius: "20px",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      backgroundColor: "rgba(15, 23, 42, 0.9)",
-                      backdropFilter: "blur(10px)",
-                      color: "#f3f4f6",
+                      borderRadius: "8px",
+                      border: "1px solid #e5e7eb",
+                      backgroundColor: "#ffffff",
+                      color: "#111827",
+                      boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
                       fontSize: "12px",
-                      fontWeight: 700,
-                      padding: "12px 16px",
+                      fontWeight: 600,
+                      padding: "8px 12px",
                     }}
                     formatter={(value) => [formatCurrency(value), ""]}
                   />
@@ -293,7 +285,7 @@ export default function Dashboard() {
                     align="center"
                     iconType="circle"
                     formatter={(value) => (
-                      <span className="text-slate-400 font-bold text-xs uppercase tracking-wider ml-2">
+                      <span className="text-gray-700 font-semibold text-xs tracking-wider ml-1">
                         {value}
                       </span>
                     )}
@@ -301,16 +293,16 @@ export default function Dashboard() {
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center bg-white/[0.02] rounded-3xl border border-white/[0.05] border-dashed group hover:bg-white/[0.04] transition-all duration-500">
-                <div className="text-center">
-                  <div className="w-16 h-16 rounded-3xl bg-slate-900 flex items-center justify-center mx-auto mb-4 border border-white/5 group-hover:scale-110 transition-transform duration-500">
-                    <TrendingUp className="w-8 h-8 text-slate-600" />
+              <div className="h-full flex flex-col items-center justify-center bg-gray-50 rounded-lg border border-dashed border-gray-200">
+                <div className="text-center p-4">
+                  <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-2">
+                    <TrendingUp className="w-6 h-6 text-gray-400" />
                   </div>
-                  <p className="text-slate-400 text-sm font-bold tracking-tight">
+                  <p className="text-gray-700 text-xs font-bold">
                     Grafik Riwayat Menunggu Data
                   </p>
-                  <p className="text-slate-600 text-[10px] mt-1 font-medium">
-                    Sistem akan menampilkan tren otomatis setelah transaksi diproses.
+                  <p className="text-gray-500 text-[11px] mt-0.5">
+                    Data grafik akan muncul otomatis setelah ada transaksi.
                   </p>
                 </div>
               </div>

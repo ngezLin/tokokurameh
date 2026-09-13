@@ -213,31 +213,31 @@ export default function POBills() {
     if (diffDays < 0) {
       return {
         label: `Terlambat ${Math.abs(diffDays)} hari`,
-        colorClass: "bg-rose-500/10 text-rose-500 border border-rose-500/20",
+        colorClass: "bg-red-50 text-red-700 border border-red-200",
         isUrgent: true,
       };
     } else if (diffDays === 0) {
       return {
         label: "JATUH TEMPO HARI INI",
-        colorClass: "bg-amber-500/20 text-amber-500 border border-amber-500/30 animate-pulse font-black",
+        colorClass: "bg-amber-100 text-amber-900 border border-amber-300 animate-pulse font-black",
         isUrgent: true,
       };
     } else if (diffDays === 1) {
       return {
         label: "Jatuh tempo besok",
-        colorClass: "bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold",
+        colorClass: "bg-amber-50 text-amber-800 border border-amber-200 font-bold",
         isUrgent: true,
       };
     } else if (diffDays <= 7) {
       return {
         label: `Sisa ${diffDays} hari`,
-        colorClass: "bg-orange-500/10 text-orange-400 border border-orange-500/20",
+        colorClass: "bg-orange-50 text-orange-700 border border-orange-200 font-medium",
         isUrgent: false,
       };
     } else {
       return {
         label: `Sisa ${diffDays} hari`,
-        colorClass: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
+        colorClass: "bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium",
         isUrgent: false,
       };
     }
@@ -301,36 +301,36 @@ export default function POBills() {
 
   if (loading && bills.length === 0) {
     return (
-      <div className="p-4 sm:p-6 lg:p-10 space-y-10 min-h-screen">
+      <div className="p-4 sm:p-6 lg:p-8 space-y-6">
         <div className="flex flex-col gap-2">
-          <Skeleton variant="text" width={280} height={48} sx={{ bgcolor: "rgba(255,255,255,0.03)" }} />
-          <Skeleton variant="text" width={380} height={24} sx={{ bgcolor: "rgba(255,255,255,0.03)" }} />
+          <Skeleton variant="text" width={280} height={40} />
+          <Skeleton variant="text" width={380} height={20} />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Skeleton variant="rounded" height={130} sx={{ bgcolor: "rgba(255,255,255,0.03)", borderRadius: "24px" }} />
-          <Skeleton variant="rounded" height={130} sx={{ bgcolor: "rgba(255,255,255,0.03)", borderRadius: "24px" }} />
-          <Skeleton variant="rounded" height={130} sx={{ bgcolor: "rgba(255,255,255,0.03)", borderRadius: "24px" }} />
+          <Skeleton variant="rounded" height={110} className="rounded-lg" />
+          <Skeleton variant="rounded" height={110} className="rounded-lg" />
+          <Skeleton variant="rounded" height={110} className="rounded-lg" />
         </div>
-        <Skeleton variant="rounded" height={400} sx={{ bgcolor: "rgba(255,255,255,0.03)", borderRadius: "24px" }} />
+        <Skeleton variant="rounded" height={400} className="rounded-lg" />
       </div>
     );
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-10 min-h-screen max-w-7xl mx-auto overflow-hidden">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* Header */}
-      <div className="mb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-4 mb-2">
-            <div className="p-2.5 rounded-xl bg-blue-600/10 border border-blue-500/20">
-              <CalendarClock className="w-8 h-8 text-blue-500" />
+          <div className="flex items-center gap-3 mb-1">
+            <div className="p-2 rounded-lg bg-red-50 border border-red-100 text-red-600">
+              <CalendarClock className="w-6 h-6" />
             </div>
-            <h1 className="text-4xl font-black text-white tracking-tight">
+            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
               Tagihan PO
             </h1>
           </div>
-          <p className="text-slate-500 font-medium italic">
-            Kelola pembayaran produk Purchase Order, pantau sisa hari jatuh tempo, dan simpan foto nota.
+          <p className="text-sm text-gray-500">
+            Kelola pembayaran produk Purchase Order, pantau sisa hari jatuh tempo, dan simpan nota penerimaan.
           </p>
         </div>
 
@@ -340,7 +340,6 @@ export default function POBills() {
             size="md"
             icon={Plus}
             onClick={() => setIsCreateOpen(true)}
-            className="shadow-lg shadow-blue-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
           >
             Tambah Tagihan Baru
           </Button>
@@ -348,42 +347,39 @@ export default function POBills() {
       </div>
 
       {/* Summary Statistics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <StatCard
           label="Total Belum Dibayar"
           value={formatCurrency(totalOutstanding)}
           icon={TrendingUp}
-          colorClass="text-rose-400"
-          className={totalOutstanding > 0 ? "border-rose-500/10 bg-rose-500/[0.01]" : ""}
+          colorClass="text-red-600"
         />
         <StatCard
           label="Terlambat (Overdue)"
           value={`${overdueCount} Tagihan`}
           icon={AlertCircle}
-          colorClass="text-rose-500"
-          className={overdueCount > 0 ? "border-rose-500/30 bg-rose-500/5 shadow-[0_0_20px_rgba(244,63,94,0.05)] animate-pulse" : ""}
+          colorClass="text-red-600"
         />
         <StatCard
           label="Jatuh Tempo 7 Hari Ke Depan"
           value={`${dueSoonCount} Tagihan`}
           icon={Clock}
-          colorClass="text-amber-400"
-          className={dueSoonCount > 0 ? "border-amber-500/20 bg-amber-500/[0.02]" : ""}
+          colorClass="text-amber-600"
         />
       </div>
 
       {/* Main Card View */}
-      <Card className="border border-white/5 bg-slate-950/20 backdrop-blur-2xl">
+      <Card>
         {/* Toolbar & Filters */}
-        <div className="flex flex-col lg:flex-row gap-4 items-center justify-between pb-6 mb-6 border-b border-white/5">
+        <div className="flex flex-col lg:flex-row gap-4 items-center justify-between pb-4 mb-4 border-b border-gray-100">
           {/* Tabs */}
-          <div className="flex bg-slate-900/50 p-1.5 rounded-xl border border-white/5 w-full lg:w-auto">
+          <div className="flex bg-gray-100 p-1 rounded-lg border border-gray-200 w-full lg:w-auto">
             <button
               onClick={() => setActiveTab("pending")}
-              className={`flex-1 lg:flex-initial flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-300 ${
+              className={`flex-1 lg:flex-initial flex items-center justify-center gap-2 px-5 py-2 rounded-md text-xs font-semibold uppercase tracking-wider transition-all ${
                 activeTab === "pending"
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20 font-black"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-red-600 text-white shadow-sm font-bold"
+                  : "text-gray-600 hover:text-gray-900"
               }`}
             >
               <Clock className="w-4 h-4" />
@@ -391,10 +387,10 @@ export default function POBills() {
             </button>
             <button
               onClick={() => setActiveTab("paid")}
-              className={`flex-1 lg:flex-initial flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-300 ${
+              className={`flex-1 lg:flex-initial flex items-center justify-center gap-2 px-5 py-2 rounded-md text-xs font-semibold uppercase tracking-wider transition-all ${
                 activeTab === "paid"
-                  ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20 font-black"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-emerald-600 text-white shadow-sm font-bold"
+                  : "text-gray-600 hover:text-gray-900"
               }`}
             >
               <CheckCircle2 className="w-4 h-4" />
@@ -403,18 +399,18 @@ export default function POBills() {
           </div>
 
           {/* Search and Sort */}
-          <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto items-stretch">
+          <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto items-stretch">
             {/* Search Input */}
             <div className="relative flex-1 sm:w-64">
               <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Search className="h-4 w-4 text-slate-500" />
+                <Search className="h-4 w-4 text-gray-400" />
               </span>
               <input
                 type="text"
                 placeholder="Cari vendor, invoice..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-900/50 border border-white/5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                className="w-full pl-9 pr-4 py-2 rounded-lg bg-white border border-gray-200 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
               />
             </div>
 
@@ -422,7 +418,7 @@ export default function POBills() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="bg-slate-900/50 border border-white/5 text-slate-300 text-sm py-2 px-4 rounded-xl focus:outline-none focus:border-blue-500 transition-all font-medium"
+              className="bg-white border border-gray-200 text-gray-700 text-sm py-2 px-3 rounded-lg focus:outline-none focus:border-red-500 transition-all font-medium"
             >
               <option value="due_date_asc">Tempo Terdekat</option>
               <option value="due_date_desc">Tempo Terjauh</option>
@@ -435,90 +431,90 @@ export default function POBills() {
 
         {/* Table / List Container */}
         {filteredBills.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-slate-500 space-y-4">
-            <div className="p-4 rounded-full bg-slate-900 border border-white/5">
-              <FileText className="w-12 h-12 opacity-20" />
+          <div className="flex flex-col items-center justify-center py-16 text-gray-500 space-y-3">
+            <div className="p-4 rounded-full bg-gray-50 border border-gray-200">
+              <FileText className="w-10 h-10 text-gray-400" />
             </div>
             <div className="text-center">
-              <p className="text-base font-bold text-slate-400">Tidak ada data tagihan</p>
-              <p className="text-xs text-slate-600 mt-1">
+              <p className="text-base font-semibold text-gray-800">Tidak ada data tagihan</p>
+              <p className="text-xs text-gray-500 mt-1">
                 {searchTerm ? "Coba ganti kata kunci pencarian Anda." : "Klik tombol 'Tambah Tagihan Baru' untuk mulai."}
               </p>
             </div>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto -mx-4 sm:-mx-6">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-white/5 text-slate-500 text-[10px] font-black uppercase tracking-widest">
-                  <th className="pb-4 pl-4">Vendor & Invoice</th>
-                  <th className="pb-4">Nominal</th>
-                  <th className="pb-4">Tanggal Terima</th>
-                  <th className="pb-4">Batas Pembayaran</th>
-                  <th className="pb-4 text-center">Nota</th>
-                  <th className="pb-4">Countdown / Status</th>
-                  <th className="pb-4 pr-4 text-right">Aksi</th>
+                <tr className="bg-gray-50 border-b border-gray-200 text-gray-600 text-xs font-semibold uppercase tracking-wider">
+                  <th className="py-3 pl-6">Vendor & Invoice</th>
+                  <th className="py-3 px-4">Nominal</th>
+                  <th className="py-3 px-4">Tanggal Terima</th>
+                  <th className="py-3 px-4">Batas Pembayaran</th>
+                  <th className="py-3 px-4 text-center">Nota</th>
+                  <th className="py-3 px-4">Countdown / Status</th>
+                  <th className="py-3 pr-6 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.02] text-sm font-semibold text-slate-300">
+              <tbody className="divide-y divide-gray-100 text-sm text-gray-700">
                 {filteredBills.map((bill) => {
                   const countdown = getCountdownInfo(bill.due_date);
                   return (
-                    <tr key={bill.id} className="group hover:bg-white/[0.01] transition-colors">
-                      <td className="py-4 pl-4">
+                    <tr key={bill.id} className="hover:bg-gray-50/80 transition-colors">
+                      <td className="py-3 pl-6">
                         <div className="flex flex-col">
-                          <span className="font-bold text-white text-base group-hover:text-blue-400 transition-colors">
+                          <span className="font-semibold text-gray-900 group-hover:text-red-600 transition-colors">
                             {bill.vendor_name}
                           </span>
-                          <span className="text-xs text-slate-500 mt-0.5 font-medium">
+                          <span className="text-xs text-gray-500 mt-0.5">
                             {bill.invoice_number}
                           </span>
                         </div>
                       </td>
-                      <td className="py-4 font-bold text-white">
+                      <td className="py-3 px-4 font-bold text-gray-900">
                         {formatCurrency(bill.amount)}
                       </td>
-                      <td className="py-4 text-slate-400 font-medium">
+                      <td className="py-3 px-4 text-gray-600">
                         {formatDate(bill.received_date)}
                       </td>
-                      <td className="py-4 text-slate-400 font-medium">
+                      <td className="py-3 px-4 text-gray-600">
                         {formatDate(bill.due_date)}
                       </td>
-                      <td className="py-4 text-center">
+                      <td className="py-3 px-4 text-center">
                         {bill.receipt_image ? (
                           <button
                             onClick={() => {
                               setSelectedReceiptUrl(bill.receipt_image);
                               setIsViewerOpen(true);
                             }}
-                            className="p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-blue-600/10 hover:text-blue-400 hover:border-blue-500/20 transition-all duration-200"
+                            className="p-1.5 rounded-lg bg-gray-100 border border-gray-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-gray-600 transition-colors"
                             title="Lihat Foto Nota"
                           >
                             <ImageIcon className="w-4 h-4" />
                           </button>
                         ) : (
-                          <span className="text-slate-600 text-xs italic font-medium">Tidak ada</span>
+                          <span className="text-gray-400 text-xs italic">Tidak ada</span>
                         )}
                       </td>
-                      <td className="py-4">
+                      <td className="py-3 px-4">
                         {bill.status === "paid" ? (
-                          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold uppercase tracking-wider">
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
                             <Check className="w-3.5 h-3.5" />
                             Lunas ({formatDate(bill.paid_date)})
                           </div>
                         ) : (
-                          <div className={`inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider ${countdown.colorClass}`}>
-                            {countdown.isUrgent && <AlertCircle className="w-3.5 h-3.5 mr-1.5 flex-shrink-0" />}
+                          <div className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold ${countdown.colorClass}`}>
+                            {countdown.isUrgent && <AlertCircle className="w-3.5 h-3.5 mr-1 flex-shrink-0" />}
                             {countdown.label}
                           </div>
                         )}
                       </td>
-                      <td className="py-4 pr-4 text-right">
+                      <td className="py-3 pr-6 text-right">
                         <div className="flex items-center justify-end gap-2">
                           {bill.status === "pending" && (
                             <button
                               onClick={() => handleMarkAsPaid(bill.id)}
-                              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-md shadow-emerald-600/10 hover:scale-[1.02] active:scale-[0.98]"
+                              className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors shadow-sm"
                             >
                               Tandai Lunas
                             </button>
@@ -528,7 +524,7 @@ export default function POBills() {
                               setBillToDelete(bill);
                               setIsDeleteOpen(true);
                             }}
-                            className="p-2 rounded-lg text-slate-500 hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
+                            className="p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
                             title="Hapus Tagihan"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -592,31 +588,31 @@ export default function POBills() {
           </div>
 
           {/* Payment Terms Calculator */}
-          <div className="space-y-3 bg-slate-900/50 p-4 rounded-xl border border-white/5">
-            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+          <div className="space-y-3 bg-gray-50 p-4 rounded-lg border border-gray-200">
+            <label className="text-xs font-semibold text-gray-700 uppercase tracking-wider">
               Batas Jatuh Tempo Pembayaran
             </label>
             
             <div className="flex gap-4 mb-2">
-              <label className="flex items-center gap-2 text-xs font-semibold text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
                 <input
                   type="radio"
                   name="due_date_type"
                   value="terms"
                   checked={formValues.due_date_type === "terms"}
                   onChange={handleInputChange}
-                  className="text-blue-500 focus:ring-0 focus:ring-offset-0 bg-slate-950 border-white/10"
+                  className="text-red-600 focus:ring-red-500 border-gray-300"
                 />
                 Hitung dari Tenor (+Hari)
               </label>
-              <label className="flex items-center gap-2 text-xs font-semibold text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
                 <input
                   type="radio"
                   name="due_date_type"
                   value="custom"
                   checked={formValues.due_date_type === "custom"}
                   onChange={handleInputChange}
-                  className="text-blue-500 focus:ring-0 focus:ring-offset-0 bg-slate-950 border-white/10"
+                  className="text-red-600 focus:ring-red-500 border-gray-300"
                 />
                 Pilih Tanggal Manual
               </label>
@@ -630,10 +626,10 @@ export default function POBills() {
                       key={days}
                       type="button"
                       onClick={() => setFormValues((prev) => ({ ...prev, payment_terms: days }))}
-                      className={`px-4 py-2 rounded-lg text-xs font-bold border transition-all duration-200 ${
+                      className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-all ${
                         formValues.payment_terms === days
-                          ? "bg-blue-600/20 text-blue-400 border-blue-500/40"
-                          : "bg-slate-950/40 text-slate-400 border-white/5 hover:text-white"
+                          ? "bg-red-600 text-white border-red-600 shadow-sm"
+                          : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
                       }`}
                     >
                       +{days} Hari
@@ -642,10 +638,10 @@ export default function POBills() {
                   <button
                     type="button"
                     onClick={() => setFormValues((prev) => ({ ...prev, payment_terms: "custom" }))}
-                    className={`px-4 py-2 rounded-lg text-xs font-bold border transition-all duration-200 ${
+                    className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-all ${
                       formValues.payment_terms === "custom"
-                        ? "bg-blue-600/20 text-blue-400 border-blue-500/40"
-                        : "bg-slate-950/40 text-slate-400 border-white/5 hover:text-white"
+                        ? "bg-red-600 text-white border-red-600 shadow-sm"
+                        : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
                     }`}
                   >
                     Custom
@@ -676,9 +672,9 @@ export default function POBills() {
             )}
 
             {/* Live Calculated Due Date Output Preview */}
-            <div className="pt-2 flex items-center justify-between text-xs border-t border-white/5 font-semibold">
-              <span className="text-slate-500">Estimasi Jatuh Tempo:</span>
-              <span className="text-blue-400 text-sm font-bold flex items-center gap-1">
+            <div className="pt-2 flex items-center justify-between text-xs border-t border-gray-200 font-medium">
+              <span className="text-gray-500">Estimasi Jatuh Tempo:</span>
+              <span className="text-red-600 text-sm font-bold flex items-center gap-1">
                 <Calendar className="w-4 h-4" />
                 {formatDate(getCalculatedDueDate()) || "Belum ditentukan"}
               </span>
@@ -687,38 +683,38 @@ export default function POBills() {
 
           {/* Receipt Image Upload */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <label className="text-xs font-semibold text-gray-700 uppercase tracking-wider">
               Foto Nota / Tanda Terima (Opsional)
             </label>
             {formValues.receipt_image ? (
-              <div className="relative group rounded-xl overflow-hidden border border-white/10 aspect-video max-h-48">
+              <div className="relative group rounded-lg overflow-hidden border border-gray-200 aspect-video max-h-48">
                 <img
                   src={`${BASE_URL || ""}${formValues.receipt_image}`}
                   alt="Receipt Preview"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                   <button
                     type="button"
                     onClick={() => setFormValues((prev) => ({ ...prev, receipt_image: "" }))}
-                    className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold transition-colors"
+                    className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-md text-xs font-semibold transition-colors"
                   >
                     Hapus
                   </button>
                 </div>
               </div>
             ) : (
-              <label className="flex flex-col items-center justify-center border-2 border-white/10 border-dashed rounded-xl p-8 hover:bg-white/[0.02] hover:border-white/20 transition-all cursor-pointer">
+              <label className="flex flex-col items-center justify-center border-2 border-gray-300 border-dashed rounded-lg p-6 hover:bg-gray-50 hover:border-red-400 transition-all cursor-pointer">
                 {isUploading ? (
                   <div className="flex flex-col items-center gap-2">
-                    <RefreshCw className="w-8 h-8 text-blue-500 animate-spin" />
-                    <span className="text-xs font-semibold text-slate-400">Mengunggah file...</span>
+                    <RefreshCw className="w-6 h-6 text-red-600 animate-spin" />
+                    <span className="text-xs font-semibold text-gray-500">Mengunggah file...</span>
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center gap-2">
-                    <Upload className="w-8 h-8 text-slate-500" />
-                    <span className="text-xs font-bold text-slate-300">Pilih berkas foto nota</span>
-                    <span className="text-[10px] text-slate-500 font-medium">JPEG, PNG, WEBP hingga 5MB</span>
+                  <div className="flex flex-col items-center gap-1.5">
+                    <Upload className="w-6 h-6 text-gray-400" />
+                    <span className="text-xs font-semibold text-gray-700">Pilih berkas foto nota</span>
+                    <span className="text-[10px] text-gray-400">JPEG, PNG, WEBP hingga 5MB</span>
                   </div>
                 )}
                 <input
@@ -734,7 +730,7 @@ export default function POBills() {
 
           {/* Notes */}
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <label className="text-xs font-semibold text-gray-700 uppercase tracking-wider">
               Catatan Tambahan
             </label>
             <textarea
@@ -743,11 +739,11 @@ export default function POBills() {
               placeholder="e.g. Produk PO Susu Bayi, bayar via transfer Mandiri"
               value={formValues.notes}
               onChange={handleInputChange}
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+              className="w-full px-3 py-2 rounded-lg bg-white border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
             />
           </div>
 
-          <div className="flex gap-4 justify-end pt-4 border-t border-white/5">
+          <div className="flex gap-3 justify-end pt-4 border-t border-gray-100">
             <Button
               type="button"
               variant="secondary"
@@ -760,7 +756,7 @@ export default function POBills() {
               type="submit"
               variant="primary"
               disabled={isSubmitting || isUploading}
-              className="px-6"
+              className="px-5"
             >
               {isSubmitting ? "Menyimpan..." : "Simpan Tagihan"}
             </Button>
@@ -775,11 +771,11 @@ export default function POBills() {
         title="Foto Nota Penerimaan"
         maxWidth="max-w-3xl"
       >
-        <div className="flex items-center justify-center p-2 bg-slate-950 rounded-xl border border-white/5 overflow-hidden">
+        <div className="flex items-center justify-center p-2 bg-gray-50 rounded-lg border border-gray-200 overflow-hidden">
           <img
             src={`${BASE_URL || ""}${selectedReceiptUrl}`}
             alt="Nota Tagihan PO"
-            className="max-h-[70vh] object-contain rounded-lg shadow-2xl"
+            className="max-h-[70vh] object-contain rounded"
           />
         </div>
         <div className="mt-4 flex justify-end">

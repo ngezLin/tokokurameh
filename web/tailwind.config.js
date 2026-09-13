@@ -3,23 +3,19 @@ module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
-      animation: {
-        blob: "blob 7s infinite",
-      },
-      keyframes: {
-        blob: {
-          "0%": {
-            transform: "translate(0px, 0px) scale(1)",
-          },
-          "33%": {
-            transform: "translate(30px, -50px) scale(1.1)",
-          },
-          "66%": {
-            transform: "translate(-20px, 20px) scale(0.9)",
-          },
-          "100%": {
-            transform: "translate(0px, 0px) scale(1)",
-          },
+      colors: {
+        brand: {
+          DEFAULT: "#e60012",
+          50: "#fff1f0",
+          100: "#ffe3e1",
+          200: "#ffc9c6",
+          300: "#ffa29c",
+          400: "#ff6b62",
+          500: "#f03226",
+          600: "#e60012",
+          700: "#cc0010",
+          800: "#a30310",
+          900: "#800812",
         },
       },
     },

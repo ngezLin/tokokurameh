@@ -3,23 +3,25 @@ import { Loader2 } from "lucide-react";
 
 const variants = {
   primary:
-    "bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/20 focus-visible:ring-blue-500",
+    "bg-red-600 hover:bg-red-700 text-white shadow-sm focus-visible:ring-red-500",
   success:
-    "bg-green-600 hover:bg-green-700 text-white shadow-lg shadow-green-600/20 focus-visible:ring-green-500",
+    "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm focus-visible:ring-emerald-500",
   danger:
-    "bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-600/20 focus-visible:ring-red-500",
+    "bg-red-600 hover:bg-red-700 text-white shadow-sm focus-visible:ring-red-500",
   warning:
-    "bg-yellow-500 hover:bg-yellow-600 text-white shadow-lg shadow-yellow-500/20 focus-visible:ring-yellow-500",
+    "bg-amber-500 hover:bg-amber-600 text-white shadow-sm focus-visible:ring-amber-500",
   ghost:
-    "bg-gray-800 hover:bg-gray-700 text-gray-300 border border-white/10 focus-visible:ring-gray-500",
+    "bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 shadow-sm focus-visible:ring-gray-400",
+  outline:
+    "bg-white hover:bg-red-50 text-red-600 border border-red-200 shadow-sm focus-visible:ring-red-500",
   purple:
-    "bg-purple-600 hover:bg-purple-700 text-white shadow-lg shadow-purple-600/20 focus-visible:ring-purple-500",
+    "bg-red-600 hover:bg-red-700 text-white shadow-sm focus-visible:ring-red-500",
 };
 
 const sizes = {
   sm: "px-3 py-1.5 text-xs rounded-lg",
-  md: "px-4 py-2 text-sm rounded-xl",
-  lg: "px-5 py-3 text-sm rounded-xl",
+  md: "px-4 py-2 text-sm rounded-lg",
+  lg: "px-5 py-2.5 text-sm rounded-lg",
 };
 
 export default function Button({
@@ -37,12 +39,12 @@ export default function Button({
 
   return (
     <motion.button
-      whileTap={!isDisabled ? { scale: 0.96 } : undefined}
+      whileTap={!isDisabled ? { scale: 0.98 } : undefined}
       disabled={isDisabled}
       className={`
-        inline-flex items-center justify-center gap-2 font-bold
-        transition-all duration-200
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950
+        inline-flex items-center justify-center gap-2 font-semibold
+        transition-colors duration-150
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white
         ${variants[variant] || variants.primary}
         ${sizes[size] || sizes.md}
         ${isDisabled ? "opacity-50 cursor-not-allowed" : "active:scale-95"}
