@@ -13,6 +13,7 @@ class PrinterSetupDialog extends ConsumerStatefulWidget {
 class _PrinterSetupDialogState extends ConsumerState<PrinterSetupDialog> {
   List<PrinterDevice> _devices = [];
   bool _isScanning = false;
+  String? _connectingAddress;
   final _ipController = TextEditingController();
 
   @override
@@ -29,13 +30,20 @@ class _PrinterSetupDialogState extends ConsumerState<PrinterSetupDialog> {
 
   Future<void> _scan() async {
     setState(() => _isScanning = true);
-    final printer = ref.read(printerServiceProvider);
-    final devices = await printer.scanPrinters();
-    if (mounted) {
-      setState(() {
-        _devices = devices;
-        _isScanning = false;
-      });
+    try {
+      final printer = ref.read(printerServiceProvider);
+      final devices = await printer.scanPrinters();
+      if (mounted) {
+        setState(() {
+          _devices = devices;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error scanning printers: $e');
+    } finally {
+      if (mounted) {
+        setState(() => _isScanning = false);
+      }
     }
   }
 
@@ -169,37 +177,120 @@ class _PrinterSetupDialogState extends ConsumerState<PrinterSetupDialog> {
               ),
 
               if (_devices.isEmpty && !_isScanning)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Text(
-                    'Tidak ada printer ditemukan.\nGunakan IP manual di atas.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[50],
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.grey[200]!),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.info_outline,
+                              size: 18,
+                              color: Colors.blue[700],
+                            ),
+                            const SizedBox(width: 8),
+                            const Text(
+                              'Printer tidak ditemukan?',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Untuk printer Bluetooth (RPP02N):\n'
+                          '1. Pastikan printer menyala dan Bluetooth HP aktif.\n'
+                          '2. Buka Pengaturan Bluetooth HP, cari printer lalu pasangkan / Pair (PIN default: 0000 atau 1234).\n'
+                          '3. Setelah ter-pair di HP, tekan tombol refresh di kanan atas.',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey[700],
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
 
-              ..._devices.map(
-                (device) => ListTile(
+              ..._devices.map((device) {
+                final isThisConnecting = _connectingAddress == device.address;
+                final isThisConnected =
+                    printer.connectedPrinter?.address == device.address;
+
+                return ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 2,
+                  ),
                   leading: Icon(
                     device.type == PrinterConnectionType.bluetooth
                         ? Icons.bluetooth
                         : Icons.wifi,
-                    color: Theme.of(context).primaryColor,
+                    color: isThisConnected
+                        ? const Color(0xFF00AA5B)
+                        : Theme.of(context).primaryColor,
                   ),
-                  title: Text(device.name),
-                  subtitle: Text(device.address),
-                  onTap: () async {
-                    final success = await printer.designatePrinter(
-                      device,
-                      'receipt',
-                    );
-                    if (!context.mounted) return;
-                    if (success) {
-                      showTopSnackBar(context, 'Printer terhubung!');
-                    }
-                  },
-                ),
-              ),
+                  title: Text(
+                    device.name,
+                    style: TextStyle(
+                      fontWeight: isThisConnected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
+                    ),
+                  ),
+                  subtitle: Text(
+                    device.address,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  trailing: isThisConnecting
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : isThisConnected
+                      ? const Icon(
+                          Icons.check_circle,
+                          color: Color(0xFF00AA5B),
+                          size: 20,
+                        )
+                      : const Icon(Icons.chevron_right, color: Colors.grey),
+                  onTap: _connectingAddress != null
+                      ? null
+                      : () async {
+                          setState(() => _connectingAddress = device.address);
+                          final success = await printer.designatePrinter(
+                            device,
+                            'receipt',
+                          );
+                          if (!context.mounted) return;
+                          setState(() => _connectingAddress = null);
+                          if (success) {
+                            showTopSnackBar(
+                              context,
+                              'Printer ${device.name} terhubung!',
+                            );
+                          } else {
+                            showTopSnackBar(
+                              context,
+                              'Gagal terhubung ke ${device.name}: ${printer.lastError ?? "Periksa koneksi printer"}',
+                              backgroundColor: Colors.red[700],
+                            );
+                          }
+                        },
+                );
+              }),
             ],
 
             if (printer.isConnected) ...[

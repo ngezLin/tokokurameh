@@ -33,7 +33,7 @@ class PrinterService extends ChangeNotifier {
   PrinterDevice? get connectedPrinter => _controller.receiptPrinter;
   PrinterDevice? get receiptPrinter => _controller.receiptPrinter;
   PrinterDevice? get kitchenPrinter => _controller.kitchenPrinter;
-  String? get lastError => null;
+  String? get lastError => _controller.lastError;
   bool get isConnected => status == PrinterStatus.connected;
   ReceiptFormatConfig get formatConfig => _controller.formatConfig;
 

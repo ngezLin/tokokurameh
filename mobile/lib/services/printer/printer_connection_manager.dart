@@ -147,25 +147,28 @@ class PrinterConnectionManager implements PrinterAdapter {
     }
 
     final List<PrinterDevice> discovered = [];
-    discovered.add(
-      PrinterDevice(
-        name: 'Masukan IP Manual',
-        address: 'manual',
-        type: PrinterConnectionType.network,
-      ),
-    );
 
     try {
       if (_manager == null) return discovered;
-      final devices = await _manager.scanPrinters(
-        timeout: const Duration(seconds: 4),
-        types: {
-          esc.PrinterConnectionType.bluetooth,
-          esc.PrinterConnectionType.ble,
-          esc.PrinterConnectionType.network,
-          esc.PrinterConnectionType.usb,
-        },
-      );
+      _lastError = null;
+
+      final devices = await _manager
+          .scanPrinters(
+            timeout: const Duration(seconds: 4),
+            types: {
+              esc.PrinterConnectionType.bluetooth,
+              esc.PrinterConnectionType.ble,
+              esc.PrinterConnectionType.network,
+              esc.PrinterConnectionType.usb,
+            },
+          )
+          .timeout(
+            const Duration(seconds: 6),
+            onTimeout: () {
+              debugPrint('Printer scan timed out after 6 seconds');
+              return [];
+            },
+          );
 
       for (final dev in devices) {
         PrinterConnectionType appType = PrinterConnectionType.network;
@@ -185,6 +188,11 @@ class PrinterConnectionManager implements PrinterAdapter {
           address = dev.identifier;
         }
 
+        // Avoid adding duplicate devices
+        if (address.isNotEmpty && discovered.any((d) => d.address == address)) {
+          continue;
+        }
+
         discovered.add(
           PrinterDevice(
             name: dev.name.isEmpty ? 'Unknown Printer' : dev.name,
@@ -195,6 +203,12 @@ class PrinterConnectionManager implements PrinterAdapter {
       }
     } catch (e) {
       debugPrint('Error scanning printers: $e');
+      _lastError = e.toString();
+      if (e.toString().contains('Permission') ||
+          e.toString().contains('denied')) {
+        _lastError =
+            'Izin Bluetooth diperlukan untuk mencari printer. Mohon aktifkan izin Bluetooth di pengaturan HP.';
+      }
     }
 
     return discovered;

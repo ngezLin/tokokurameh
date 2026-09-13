@@ -56,6 +56,7 @@ class PrinterController extends StateNotifier<PrinterStatus> {
   ReceiptFormatConfig formatConfig = ReceiptFormatConfig();
   PrinterDevice? receiptPrinter;
   PrinterDevice? kitchenPrinter;
+  String? get lastError => _connectionManager.lastError;
 
   PrinterController(
     this._repository,
