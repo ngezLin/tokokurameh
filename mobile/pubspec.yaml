@@ -32,7 +32,7 @@ dependencies:
   path: ^1.8.3
 
   # Printer
-  unified_esc_pos_printer: ^3.4.0
+  unified_esc_pos_printer: 3.2.0
 
   # UI & Images
   cached_network_image: ^3.3.0

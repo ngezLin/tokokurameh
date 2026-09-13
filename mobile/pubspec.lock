@@ -667,10 +667,10 @@ packages:
     dependency: transitive
     description:
       name: libserialport_plus
-      sha256: b6e55f5284fe6c4ac18cc309591a532e77fc8a7ab8518b6195948de0d2b31902
+      sha256: "2970dad57c72fc9427af8f3ec1826a301be1a70861fa7e88594e4cc882af5649"
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.1"
+    version: "0.1.2"
   lints:
     dependency: transitive
     description:
@@ -719,14 +719,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.0"
-  native_toolchain_c:
-    dependency: transitive
-    description:
-      name: native_toolchain_c
-      sha256: f9c168717100ae6d9fee9ffb0be379bf1f8b26b0f6bcbd4fdddcd931993a6a72
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.19.2"
   network_info_plus:
     dependency: transitive
     description:
@@ -1120,10 +1112,10 @@ packages:
     dependency: "direct main"
     description:
       name: unified_esc_pos_printer
-      sha256: "430a33968d2fa080bb31df9190d221dcd52f25a083e546debab032737f17cc9c"
+      sha256: "58544b63bdc5787097cc1a76f09669fabfca628c726de5e6290560b60a8df209"
       url: "https://pub.dev"
     source: hosted
-    version: "3.4.0"
+    version: "3.2.0"
   url_launcher_linux:
     dependency: transitive
     description:
