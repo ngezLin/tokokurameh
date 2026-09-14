@@ -1240,125 +1240,89 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                 const Divider(height: 16, color: Color(0xFFE5E7EB)),
 
                 if (isEditing) ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Status Pembayaran',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                          color: Color(0xFF374151),
-                        ),
-                      ),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF3F4F6),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        padding: const EdgeInsets.all(3),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            InkWell(
-                              onTap: () => setState(() => _status = 'pending'),
-                              borderRadius: BorderRadius.circular(16),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _status == 'pending'
-                                      ? const Color(0xFFFEF3C7)
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: _status == 'pending'
-                                      ? Border.all(
-                                          color: const Color(0xFFD97706),
-                                          width: 1.5,
-                                        )
-                                      : null,
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.hourglass_empty,
-                                      size: 14,
-                                      color: _status == 'pending'
-                                          ? const Color(0xFFD97706)
-                                          : const Color(0xFF6B7280),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'Belum Lunas',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: _status == 'pending'
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                        color: _status == 'pending'
-                                            ? const Color(0xFFB45309)
-                                            : const Color(0xFF6B7280),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                  const Text(
+                    'Status Pembayaran',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                      color: Color(0xFF374151),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  RadioGroup<String>(
+                    groupValue: _status,
+                    onChanged: (val) {
+                      if (val != null) {
+                        setState(() => _status = val);
+                      }
+                    },
+                    child: Row(
+                      children: [
+                        InkWell(
+                          onTap: () => setState(() => _status = 'pending'),
+                          borderRadius: BorderRadius.circular(8),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 4,
                             ),
-                            const SizedBox(width: 4),
-                            InkWell(
-                              onTap: () => setState(() => _status = 'paid'),
-                              borderRadius: BorderRadius.circular(16),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Radio<String>(
+                                  value: 'pending',
+                                  activeColor: Color(0xFFD97706),
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  visualDensity: VisualDensity.compact,
                                 ),
-                                decoration: BoxDecoration(
-                                  color: _status == 'paid'
-                                      ? const Color(0xFFE5F7EE)
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: _status == 'paid'
-                                      ? Border.all(
-                                          color: const Color(0xFF00AA5B),
-                                          width: 1.5,
-                                        )
-                                      : null,
+                                SizedBox(width: 6),
+                                Text(
+                                  'Belum Lunas',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF374151),
+                                  ),
                                 ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.check_circle_outline,
-                                      size: 14,
-                                      color: _status == 'paid'
-                                          ? const Color(0xFF00AA5B)
-                                          : const Color(0xFF6B7280),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'Sudah Lunas',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: _status == 'paid'
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                        color: _status == 'paid'
-                                            ? const Color(0xFF008746)
-                                            : const Color(0xFF6B7280),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 24),
+                        InkWell(
+                          onTap: () => setState(() => _status = 'paid'),
+                          borderRadius: BorderRadius.circular(8),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 4,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Radio<String>(
+                                  value: 'paid',
+                                  activeColor: Color(0xFF00AA5B),
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                                SizedBox(width: 6),
+                                Text(
+                                  'Sudah Lunas',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF374151),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 16),
                 ],
