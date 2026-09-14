@@ -32,7 +32,15 @@ class _PrinterSetupDialogState extends ConsumerState<PrinterSetupDialog> {
     setState(() => _isScanning = true);
     try {
       final printer = ref.read(printerServiceProvider);
-      final devices = await printer.scanPrinters();
+      final devices = await printer.scanPrinters(
+        onUpdate: (updatedDevices) {
+          if (mounted) {
+            setState(() {
+              _devices = updatedDevices;
+            });
+          }
+        },
+      );
       if (mounted) {
         setState(() {
           _devices = devices;

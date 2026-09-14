@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'package:unified_esc_pos_printer/src/platform/bluetooth_platform_channel.dart'; // ignore: implementation_imports
 import 'package:unified_esc_pos_printer/unified_esc_pos_printer.dart' as esc;
 import 'printer_adapter.dart';
 
@@ -135,7 +136,10 @@ class PrinterConnectionManager implements PrinterAdapter {
   }
 
   @override
-  Future<List<PrinterDevice>> discover(PrinterConnectionType type) async {
+  Future<List<PrinterDevice>> discover(
+    PrinterConnectionType type, {
+    void Function(List<PrinterDevice> devices)? onUpdate,
+  }) async {
     if (kIsWeb) {
       return [
         PrinterDevice(
@@ -147,59 +151,129 @@ class PrinterConnectionManager implements PrinterAdapter {
     }
 
     final List<PrinterDevice> discovered = [];
+    _lastError = null;
 
+    void notifyUpdate() {
+      onUpdate?.call(List<PrinterDevice>.from(discovered));
+    }
+
+    // 1. Request Bluetooth permissions sequentially first on Android
+    // This avoids the concurrency race in PermissionHandler where simultaneous
+    // BLE + Classic BT permission requests overwrite pendingResult and hang.
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final granted =
+            await BluetoothPlatformChannel.instance.requestBluetoothPermissions();
+        if (!granted) {
+          debugPrint('Bluetooth permissions were not granted');
+          _lastError =
+              'Izin Bluetooth diperlukan untuk mencari printer. Mohon aktifkan izin Bluetooth di pengaturan HP.';
+        }
+      } catch (e) {
+        debugPrint('Error requesting Bluetooth permissions: $e');
+      }
+    }
+
+    // 2. Query bonded (paired) Bluetooth Classic and BLE devices immediately!
+    // Thermal printers like RPP02N are typically paired in Android Bluetooth settings.
+    // Querying bonded devices takes < 50ms and guarantees paired printers show up instantly.
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final bondedClassic =
+            await BluetoothPlatformChannel.instance.getBondedDevices();
+        for (final dev in bondedClassic) {
+          final address = dev['address'] as String? ?? '';
+          if (address.isNotEmpty &&
+              !discovered.any((d) => d.address == address)) {
+            discovered.add(
+              PrinterDevice(
+                name: dev['name'] as String? ?? 'Unknown Printer',
+                address: address,
+                type: PrinterConnectionType.bluetooth,
+              ),
+            );
+          }
+        }
+        if (discovered.isNotEmpty) notifyUpdate();
+      } catch (e) {
+        debugPrint('Error getting bonded Classic Bluetooth devices: $e');
+      }
+
+      try {
+        final bondedBle =
+            await BluetoothPlatformChannel.instance.getBondedBleDevices();
+        for (final dev in bondedBle) {
+          final address = dev['deviceId'] as String? ?? '';
+          if (address.isNotEmpty &&
+              !discovered.any((d) => d.address == address)) {
+            discovered.add(
+              PrinterDevice(
+                name: dev['name'] as String? ?? 'Unknown Printer',
+                address: address,
+                type: PrinterConnectionType.bluetooth,
+              ),
+            );
+          }
+        }
+        if (discovered.isNotEmpty) notifyUpdate();
+      } catch (e) {
+        debugPrint('Error getting bonded BLE devices: $e');
+      }
+    }
+
+    // 3. Scan for active devices (Bluetooth Classic, BLE, USB, Network)
     try {
-      if (_manager == null) return discovered;
-      _lastError = null;
-
-      final devices = await _manager
-          .scanPrinters(
-            timeout: const Duration(seconds: 4),
-            types: {
-              esc.PrinterConnectionType.bluetooth,
-              esc.PrinterConnectionType.ble,
-              esc.PrinterConnectionType.network,
-              esc.PrinterConnectionType.usb,
-            },
-          )
-          .timeout(
-            const Duration(seconds: 6),
-            onTimeout: () {
-              debugPrint('Printer scan timed out after 6 seconds');
-              return [];
-            },
-          );
-
-      for (final dev in devices) {
-        PrinterConnectionType appType = PrinterConnectionType.network;
-        String address = '';
-
-        if (dev is esc.BluetoothPrinterDevice) {
-          appType = PrinterConnectionType.bluetooth;
-          address = dev.address;
-        } else if (dev is esc.BlePrinterDevice) {
-          appType = PrinterConnectionType.bluetooth;
-          address = dev.deviceId;
-        } else if (dev is esc.NetworkPrinterDevice) {
-          appType = PrinterConnectionType.network;
-          address = '${dev.host}:${dev.port}';
-        } else if (dev is esc.UsbPrinterDevice) {
-          appType = PrinterConnectionType.usb;
-          address = dev.identifier;
-        }
-
-        // Avoid adding duplicate devices
-        if (address.isNotEmpty && discovered.any((d) => d.address == address)) {
-          continue;
-        }
-
-        discovered.add(
-          PrinterDevice(
-            name: dev.name.isEmpty ? 'Unknown Printer' : dev.name,
-            address: address,
-            type: appType,
-          ),
+      if (_manager != null) {
+        final scanStream = _manager.scanAll(
+          timeout: const Duration(seconds: 4),
+          types: {
+            esc.PrinterConnectionType.bluetooth,
+            esc.PrinterConnectionType.ble,
+            esc.PrinterConnectionType.usb,
+            esc.PrinterConnectionType.network,
+          },
         );
+
+        await for (final batch in scanStream.timeout(
+          const Duration(seconds: 6),
+          onTimeout: (sink) {
+            debugPrint('Printer scan timed out, closing stream gracefully');
+            sink.close();
+          },
+        )) {
+          bool addedAny = false;
+          for (final dev in batch) {
+            PrinterConnectionType appType = PrinterConnectionType.network;
+            String address = '';
+
+            if (dev is esc.BluetoothPrinterDevice) {
+              appType = PrinterConnectionType.bluetooth;
+              address = dev.address;
+            } else if (dev is esc.BlePrinterDevice) {
+              appType = PrinterConnectionType.bluetooth;
+              address = dev.deviceId;
+            } else if (dev is esc.NetworkPrinterDevice) {
+              appType = PrinterConnectionType.network;
+              address = '${dev.host}:${dev.port}';
+            } else if (dev is esc.UsbPrinterDevice) {
+              appType = PrinterConnectionType.usb;
+              address = dev.identifier;
+            }
+
+            if (address.isNotEmpty &&
+                !discovered.any((d) => d.address == address)) {
+              discovered.add(
+                PrinterDevice(
+                  name: dev.name.isEmpty ? 'Unknown Printer' : dev.name,
+                  address: address,
+                  type: appType,
+                ),
+              );
+              addedAny = true;
+            }
+          }
+          if (addedAny) notifyUpdate();
+        }
       }
     } catch (e) {
       debugPrint('Error scanning printers: $e');

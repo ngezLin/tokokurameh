@@ -51,5 +51,8 @@ abstract class PrinterAdapter {
   Future<bool> printText(String text);
 
   /// Discovers available printers
-  Future<List<PrinterDevice>> discover(PrinterConnectionType type);
+  Future<List<PrinterDevice>> discover(
+    PrinterConnectionType type, {
+    void Function(List<PrinterDevice> devices)? onUpdate,
+  });
 }

@@ -105,8 +105,13 @@ class PrinterController extends StateNotifier<PrinterStatus> {
     await _connectionManager.disconnect();
   }
 
-  Future<List<PrinterDevice>> scanPrinters() async {
-    return await _connectionManager.discover(PrinterConnectionType.network);
+  Future<List<PrinterDevice>> scanPrinters({
+    void Function(List<PrinterDevice> devices)? onUpdate,
+  }) async {
+    return await _connectionManager.discover(
+      PrinterConnectionType.bluetooth,
+      onUpdate: onUpdate,
+    );
   }
 
   Future<bool> connectToPrinter(PrinterDevice device) async {
