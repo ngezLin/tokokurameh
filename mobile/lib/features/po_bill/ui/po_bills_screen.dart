@@ -644,148 +644,273 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                   // Edit / Actions Row
                                   Row(
                                     children: [
-                                      if (bill.status == 'pending') ...[
-                                        TextButton.icon(
-                                          onPressed: () async {
-                                            final success = await ref
-                                                .read(poBillsProvider.notifier)
-                                                .markBillAsPaid(bill.id!);
-                                            if (success && mounted) {
-                                              showTopSnackBar(
-                                                this.context,
-                                                'Tagihan ditandai LUNAS!',
-                                              );
-                                            }
-                                          },
-                                          icon: const Icon(
-                                            Icons.check_circle_outline,
-                                            size: 16,
-                                          ),
-                                          label: const Text(
-                                            'Tandai Lunas',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          style: TextButton.styleFrom(
-                                            foregroundColor: const Color(
-                                              0xFF00AA5B,
-                                            ),
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 4),
-                                      ],
-                                      PopupMenuButton<String>(
-                                        icon: const Icon(
-                                          Icons.more_vert,
-                                          size: 20,
-                                          color: Color(0xFF6B7280),
-                                        ),
-                                        padding: EdgeInsets.zero,
-                                        onSelected: (val) async {
-                                          if (val == 'edit') {
-                                            _openFormBottomSheet(bill);
-                                          } else if (val == 'delete') {
-                                            final confirm = await showDialog<bool>(
-                                              context: context,
-                                              builder: (context) => AlertDialog(
-                                                title: const Text(
-                                                  'Hapus Tagihan?',
-                                                ),
-                                                content: const Text(
-                                                  'Apakah Anda yakin ingin menghapus tagihan PO ini? Tindakan ini tidak dapat dibatalkan.',
-                                                ),
-                                                actions: [
-                                                  TextButton(
-                                                    onPressed: () =>
-                                                        Navigator.of(
-                                                          context,
-                                                        ).pop(false),
-                                                    child: const Text(
-                                                      'Batal',
-                                                      style: TextStyle(
-                                                        color: Colors.grey,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  TextButton(
-                                                    onPressed: () =>
-                                                        Navigator.of(
-                                                          context,
-                                                        ).pop(true),
-                                                    child: const Text(
-                                                      'Hapus',
-                                                      style: TextStyle(
-                                                        color: Colors.red,
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                            if (confirm == true) {
-                                              final success = await ref
-                                                  .read(
-                                                    poBillsProvider.notifier,
-                                                  )
-                                                  .deleteBill(bill.id!);
-                                              if (success && mounted) {
-                                                showTopSnackBar(
-                                                  this.context,
-                                                  'Tagihan berhasil dihapus!',
-                                                );
-                                              }
-                                            }
-                                          }
-                                        },
-                                        itemBuilder: (context) => [
-                                          const PopupMenuItem(
-                                            value: 'edit',
-                                            child: Row(
-                                              children: [
-                                                Icon(
-                                                  Icons.edit_outlined,
-                                                  size: 18,
-                                                  color: Colors.blue,
-                                                ),
-                                                SizedBox(width: 8),
-                                                Text(
-                                                  'Ubah Detail',
-                                                  style: TextStyle(
-                                                    fontSize: 13,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const PopupMenuItem(
-                                            value: 'delete',
-                                            child: Row(
-                                              children: [
-                                                Icon(
-                                                  Icons.delete_outline,
-                                                  size: 18,
-                                                  color: Colors.red,
-                                                ),
-                                                SizedBox(width: 8),
-                                                Text(
-                                                  'Hapus Tagihan',
-                                                  style: TextStyle(
-                                                    fontSize: 13,
-                                                    color: Colors.red,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
+                                       if (bill.status == 'pending') ...[
+                                         TextButton.icon(
+                                           onPressed: () async {
+                                             final confirm = await showDialog<bool>(
+                                               context: context,
+                                               builder: (context) => AlertDialog(
+                                                 title: const Text(
+                                                   'Konfirmasi Pelunasan',
+                                                 ),
+                                                 content: Text(
+                                                   'Tandai tagihan ${bill.invoiceNumber} (${_currencyFormat.format(bill.amount)}) sudah lunas?',
+                                                 ),
+                                                 actions: [
+                                                   TextButton(
+                                                     onPressed: () =>
+                                                         Navigator.of(
+                                                           context,
+                                                         ).pop(false),
+                                                     child: const Text(
+                                                       'Batal',
+                                                       style: TextStyle(
+                                                         color: Colors.grey,
+                                                       ),
+                                                     ),
+                                                   ),
+                                                   ElevatedButton(
+                                                     style: ElevatedButton.styleFrom(
+                                                       backgroundColor:
+                                                           const Color(0xFF00AA5B),
+                                                       elevation: 0,
+                                                     ),
+                                                     onPressed: () =>
+                                                         Navigator.of(
+                                                           context,
+                                                         ).pop(true),
+                                                     child: const Text(
+                                                       'Ya, Tandai Lunas',
+                                                       style: TextStyle(
+                                                         color: Colors.white,
+                                                       ),
+                                                     ),
+                                                   ),
+                                                 ],
+                                               ),
+                                             );
+                                             if (confirm == true) {
+                                               final success = await ref
+                                                   .read(poBillsProvider.notifier)
+                                                   .markBillAsPaid(bill.id!);
+                                               if (success && mounted) {
+                                                 showTopSnackBar(
+                                                   this.context,
+                                                   'Tagihan ditandai LUNAS!',
+                                                 );
+                                               }
+                                             }
+                                           },
+                                           icon: const Icon(
+                                             Icons.check_circle_outline,
+                                             size: 16,
+                                           ),
+                                           label: const Text(
+                                             'Tandai Lunas',
+                                             style: TextStyle(
+                                               fontSize: 12,
+                                               fontWeight: FontWeight.bold,
+                                             ),
+                                           ),
+                                           style: TextButton.styleFrom(
+                                             foregroundColor: const Color(
+                                               0xFF00AA5B,
+                                             ),
+                                             padding: const EdgeInsets.symmetric(
+                                               horizontal: 12,
+                                             ),
+                                           ),
+                                         ),
+                                         const SizedBox(width: 4),
+                                       ],
+                                       PopupMenuButton<String>(
+                                         icon: const Icon(
+                                           Icons.more_vert,
+                                           size: 20,
+                                           color: Color(0xFF6B7280),
+                                         ),
+                                         padding: EdgeInsets.zero,
+                                         onSelected: (val) async {
+                                           if (val == 'mark_unpaid') {
+                                             final confirm = await showDialog<bool>(
+                                               context: context,
+                                               builder: (context) => AlertDialog(
+                                                 title: const Text(
+                                                   'Tandai Belum Lunas?',
+                                                 ),
+                                                 content: Text(
+                                                   'Apakah Anda yakin ingin mengembalikan status tagihan ${bill.invoiceNumber} menjadi Belum Lunas?',
+                                                 ),
+                                                 actions: [
+                                                   TextButton(
+                                                     onPressed: () =>
+                                                         Navigator.of(
+                                                           context,
+                                                         ).pop(false),
+                                                     child: const Text(
+                                                       'Batal',
+                                                       style: TextStyle(
+                                                         color: Colors.grey,
+                                                       ),
+                                                     ),
+                                                   ),
+                                                   TextButton(
+                                                     onPressed: () =>
+                                                         Navigator.of(
+                                                           context,
+                                                         ).pop(true),
+                                                     child: const Text(
+                                                       'Ya, Ubah',
+                                                       style: TextStyle(
+                                                         color: Color(0xFFD97706),
+                                                         fontWeight:
+                                                             FontWeight.bold,
+                                                       ),
+                                                     ),
+                                                   ),
+                                                 ],
+                                               ),
+                                             );
+                                             if (confirm == true) {
+                                               final success = await ref
+                                                   .read(
+                                                     poBillsProvider.notifier,
+                                                   )
+                                                   .updateBill(
+                                                     bill.id!,
+                                                     bill.copyWith(
+                                                       status: 'pending',
+                                                     ),
+                                                   );
+                                               if (success && mounted) {
+                                                 showTopSnackBar(
+                                                   this.context,
+                                                   'Status tagihan dikembalikan ke Belum Lunas.',
+                                                 );
+                                               }
+                                             }
+                                           } else if (val == 'edit') {
+                                             _openFormBottomSheet(bill);
+                                           } else if (val == 'delete') {
+                                             final confirm = await showDialog<bool>(
+                                               context: context,
+                                               builder: (context) => AlertDialog(
+                                                 title: const Text(
+                                                   'Hapus Tagihan?',
+                                                 ),
+                                                 content: const Text(
+                                                   'Apakah Anda yakin ingin menghapus tagihan PO ini? Tindakan ini tidak dapat dibatalkan.',
+                                                 ),
+                                                 actions: [
+                                                   TextButton(
+                                                     onPressed: () =>
+                                                         Navigator.of(
+                                                           context,
+                                                         ).pop(false),
+                                                     child: const Text(
+                                                       'Batal',
+                                                       style: TextStyle(
+                                                         color: Colors.grey,
+                                                       ),
+                                                     ),
+                                                   ),
+                                                   TextButton(
+                                                     onPressed: () =>
+                                                         Navigator.of(
+                                                           context,
+                                                         ).pop(true),
+                                                     child: const Text(
+                                                       'Hapus',
+                                                       style: TextStyle(
+                                                         color: Colors.red,
+                                                         fontWeight:
+                                                             FontWeight.bold,
+                                                       ),
+                                                     ),
+                                                   ),
+                                                 ],
+                                               ),
+                                             );
+                                             if (confirm == true) {
+                                               final success = await ref
+                                                   .read(
+                                                     poBillsProvider.notifier,
+                                                   )
+                                                   .deleteBill(bill.id!);
+                                               if (success && mounted) {
+                                                 showTopSnackBar(
+                                                   this.context,
+                                                   'Tagihan berhasil dihapus!',
+                                                 );
+                                               }
+                                             }
+                                           }
+                                         },
+                                         itemBuilder: (context) => [
+                                           if (bill.status == 'paid')
+                                             const PopupMenuItem(
+                                               value: 'mark_unpaid',
+                                               child: Row(
+                                                 children: [
+                                                   Icon(
+                                                     Icons.undo,
+                                                     size: 18,
+                                                     color: Color(0xFFD97706),
+                                                   ),
+                                                   SizedBox(width: 8),
+                                                   Text(
+                                                     'Tandai Belum Lunas',
+                                                     style: TextStyle(
+                                                       fontSize: 13,
+                                                       color: Color(0xFFD97706),
+                                                       fontWeight:
+                                                           FontWeight.w600,
+                                                     ),
+                                                   ),
+                                                 ],
+                                               ),
+                                             ),
+                                           const PopupMenuItem(
+                                             value: 'edit',
+                                             child: Row(
+                                               children: [
+                                                 Icon(
+                                                   Icons.edit_outlined,
+                                                   size: 18,
+                                                   color: Colors.blue,
+                                                 ),
+                                                 SizedBox(width: 8),
+                                                 Text(
+                                                   'Ubah Detail',
+                                                   style: TextStyle(
+                                                     fontSize: 13,
+                                                   ),
+                                                 ),
+                                               ],
+                                             ),
+                                           ),
+                                           const PopupMenuItem(
+                                             value: 'delete',
+                                             child: Row(
+                                               children: [
+                                                 Icon(
+                                                   Icons.delete_outline,
+                                                   size: 18,
+                                                   color: Colors.red,
+                                                 ),
+                                                 SizedBox(width: 8),
+                                                 Text(
+                                                   'Hapus Tagihan',
+                                                   style: TextStyle(
+                                                     fontSize: 13,
+                                                     color: Colors.red,
+                                                   ),
+                                                 ),
+                                               ],
+                                             ),
+                                           ),
+                                         ],
+                                       ),
                                     ],
                                   ),
                                 ],
@@ -832,10 +957,12 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
   String _receiptImageUrl = '';
   bool _isUploading = false;
   int _selectedTermDays = 30;
+  String _status = 'pending';
 
   @override
   void initState() {
     super.initState();
+    _status = widget.initialBill?.status ?? 'pending';
     _invoiceController = TextEditingController(
       text: widget.initialBill?.invoiceNumber ?? '',
     );
@@ -1022,7 +1149,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
       amount: amount,
       receivedDate: _receivedDate,
       dueDate: _dueDate,
-      status: widget.initialBill?.status ?? 'pending',
+      status: _status,
       receiptImage: _receiptImageUrl,
       notes: _notesController.text.trim(),
     );
@@ -1111,6 +1238,130 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                   ],
                 ),
                 const Divider(height: 16, color: Color(0xFFE5E7EB)),
+
+                if (isEditing) ...[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Status Pembayaran',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                          color: Color(0xFF374151),
+                        ),
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3F4F6),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.all(3),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            InkWell(
+                              onTap: () => setState(() => _status = 'pending'),
+                              borderRadius: BorderRadius.circular(16),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _status == 'pending'
+                                      ? const Color(0xFFFEF3C7)
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: _status == 'pending'
+                                      ? Border.all(
+                                          color: const Color(0xFFD97706),
+                                          width: 1.5,
+                                        )
+                                      : null,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.hourglass_empty,
+                                      size: 14,
+                                      color: _status == 'pending'
+                                          ? const Color(0xFFD97706)
+                                          : const Color(0xFF6B7280),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'Belum Lunas',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: _status == 'pending'
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                        color: _status == 'pending'
+                                            ? const Color(0xFFB45309)
+                                            : const Color(0xFF6B7280),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            InkWell(
+                              onTap: () => setState(() => _status = 'paid'),
+                              borderRadius: BorderRadius.circular(16),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _status == 'paid'
+                                      ? const Color(0xFFE5F7EE)
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: _status == 'paid'
+                                      ? Border.all(
+                                          color: const Color(0xFF00AA5B),
+                                          width: 1.5,
+                                        )
+                                      : null,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.check_circle_outline,
+                                      size: 14,
+                                      color: _status == 'paid'
+                                          ? const Color(0xFF00AA5B)
+                                          : const Color(0xFF6B7280),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'Sudah Lunas',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: _status == 'paid'
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                        color: _status == 'paid'
+                                            ? const Color(0xFF008746)
+                                            : const Color(0xFF6B7280),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                ],
 
                 // Distributor Name
                 const Text(
@@ -1370,69 +1621,99 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
                     _buildTermChip(30, '+30 Hari'),
-                    const SizedBox(width: 6),
                     _buildTermChip(45, '+45 Hari'),
-                    const SizedBox(width: 6),
                     _buildTermChip(60, '+60 Hari'),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: SizedBox(
-                        height: 38,
-                        child: TextFormField(
-                          controller: _customTermController,
-                          keyboardType: TextInputType.number,
-                          style: const TextStyle(fontSize: 12),
-                          decoration: InputDecoration(
-                            hintText: 'Custom Hari',
-                            hintStyle: const TextStyle(fontSize: 11),
-                            prefixText: '+ ',
-                            suffixText: ' Hari',
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 0,
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFD1D5DB),
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              borderSide: const BorderSide(
-                                color: Color(0xFF00AA5B),
-                              ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Text(
+                      'Atau Kustom:',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF6B7280),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 140,
+                      height: 38,
+                      child: TextFormField(
+                        controller: _customTermController,
+                        keyboardType: TextInputType.number,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF111827),
+                        ),
+                        decoration: InputDecoration(
+                          hintText: 'Hari',
+                          hintStyle: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF9CA3AF),
+                          ),
+                          prefixText: '+ ',
+                          prefixStyle: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF00AA5B),
+                          ),
+                          suffixText: ' Hari',
+                          suffixStyle: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF6B7280),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 0,
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFD1D5DB),
                             ),
                           ),
-                          onChanged: (val) {
-                            final trimmed = val.trim();
-                            if (trimmed.isEmpty) {
-                              if (_selectedTermDays != 30 &&
-                                  _selectedTermDays != 45 &&
-                                  _selectedTermDays != 60) {
-                                setState(() {
-                                  _selectedTermDays = 0;
-                                  _dueDate = _receivedDate;
-                                });
-                              }
-                              return;
-                            }
-                            final days = int.tryParse(trimmed);
-                            if (days != null && days >= 0) {
-                              if (days != _selectedTermDays) {
-                                setState(() {
-                                  _selectedTermDays = days;
-                                  _dueDate = _receivedDate.add(
-                                    Duration(days: days),
-                                  );
-                                });
-                              }
-                            }
-                          },
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(
+                              color: Color(0xFF00AA5B),
+                              width: 1.5,
+                            ),
+                          ),
                         ),
+                        onChanged: (val) {
+                          final trimmed = val.trim();
+                          if (trimmed.isEmpty) {
+                            if (_selectedTermDays != 30 &&
+                                _selectedTermDays != 45 &&
+                                _selectedTermDays != 60) {
+                              setState(() {
+                                _selectedTermDays = 0;
+                                _dueDate = _receivedDate;
+                              });
+                            }
+                            return;
+                          }
+                          final days = int.tryParse(trimmed);
+                          if (days != null && days >= 0) {
+                            if (days != _selectedTermDays) {
+                              setState(() {
+                                _selectedTermDays = days;
+                                _dueDate = _receivedDate.add(
+                                  Duration(days: days),
+                                );
+                              });
+                            }
+                          }
+                        },
                       ),
                     ),
                   ],
