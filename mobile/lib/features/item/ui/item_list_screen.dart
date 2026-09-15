@@ -4,7 +4,6 @@ import 'dart:async';
 import '../providers/item_provider.dart';
 import '../../transaction/models/transaction_models.dart';
 import '../../auth/providers/auth_provider.dart';
-import '../../../core/theme/notification_helper.dart';
 
 import 'widgets/item_card.dart';
 import 'widgets/item_form_dialog.dart';
@@ -233,7 +232,6 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
                           canSeeBuyPrice: isOwnerOrAdmin,
                           onEdit: () =>
                               _openItemForm(context, ref, initialItem: item),
-                          onDelete: () => _deleteItem(context, ref, item),
                         );
                       },
                     ),
@@ -261,51 +259,5 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => ItemFormSheet(initialItem: initialItem),
     );
-  }
-
-  void _deleteItem(BuildContext context, WidgetRef ref, ItemModel item) async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Item?'),
-        content: Text(
-          'Delete "${item.name}"? This item will be permanently removed.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm == true && context.mounted) {
-      final itemCrud = ref.read(itemCrudProvider);
-      final success = await itemCrud.deleteItem(item.id);
-
-      if (context.mounted) {
-        if (success) {
-          showTopSnackBar(
-            context,
-            'Item deleted successfully!',
-            backgroundColor: const Color(0xFF00AA5B),
-          );
-          ref.invalidate(paginatedItemsProvider);
-          ref.invalidate(paginatedFilteredItemsProvider);
-        } else {
-          showTopSnackBar(
-            context,
-            'Failed to delete item',
-            backgroundColor: Colors.red[700],
-          );
-        }
-      }
-    }
   }
 }

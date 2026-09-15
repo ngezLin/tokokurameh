@@ -106,36 +106,20 @@ class ItemCard extends StatelessWidget {
                         ),
                         if (item.isStockManaged) ...[
                           const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
+                          Text(
+                            isOutOfStock
+                                ? 'Sold Out'
+                                : (item.stock < 5
+                                      ? 'Stock: ${item.stock} (Low)'
+                                      : 'Stock: ${item.stock}'),
+                            style: TextStyle(
                               color: isOutOfStock
-                                  ? Colors.red.withValues(alpha: 0.1)
+                                  ? Colors.red[700]
                                   : (item.stock < 5
-                                        ? Colors.amber.withValues(alpha: 0.15)
-                                        : const Color(
-                                            0xFF00AA5B,
-                                          ).withValues(alpha: 0.1)),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              isOutOfStock
-                                  ? 'Sold Out'
-                                  : (item.stock < 5
-                                        ? 'Stock: ${item.stock} (Low)'
-                                        : 'Stock: ${item.stock}'),
-                              style: TextStyle(
-                                color: isOutOfStock
-                                    ? Colors.red[700]
-                                    : (item.stock < 5
-                                          ? Colors.amber[900]
-                                          : const Color(0xFF00AA5B)),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
+                                        ? Colors.amber[900]
+                                        : const Color(0xFF00AA5B)),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],

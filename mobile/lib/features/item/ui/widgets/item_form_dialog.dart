@@ -141,6 +141,56 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
     }
   }
 
+  void _deleteItem() async {
+    final item = widget.initialItem;
+    if (item == null) return;
+    
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Item?'),
+        content: Text(
+          'Delete "${item.name}"? This item will be permanently removed.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && context.mounted) {
+      final itemCrud = ref.read(itemCrudProvider);
+      final success = await itemCrud.deleteItem(item.id);
+
+      if (context.mounted) {
+        if (success) {
+          showTopSnackBar(
+            context,
+            'Item deleted successfully!',
+            backgroundColor: const Color(0xFF00AA5B),
+          );
+          ref.invalidate(paginatedItemsProvider);
+          ref.invalidate(paginatedFilteredItemsProvider);
+          Navigator.pop(context); // close the form sheet
+        } else {
+          showTopSnackBar(
+            context,
+            'Failed to delete item',
+            backgroundColor: Colors.red,
+          );
+        }
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.initialItem != null;
@@ -179,9 +229,19 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.pop(context),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isEditing)
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline, color: Colors.red),
+                        onPressed: _deleteItem,
+                      ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
                 ),
               ],
             ),

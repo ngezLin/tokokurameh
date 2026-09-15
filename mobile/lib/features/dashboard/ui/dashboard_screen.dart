@@ -172,8 +172,8 @@ class DashboardScreen extends ConsumerWidget {
               _buildMetricTile(
                 icon: Icons.shopping_bag_outlined,
                 iconColor: const Color(0xFF8B5CF6),
-                title: 'Completed Transactions Today',
-                value: '${stats.todayTransactions} Transactions',
+                title: 'Transactions Today',
+                value: '${stats.todayTransactions} Completed',
               ),
               const SizedBox(height: 12),
 
@@ -187,9 +187,9 @@ class DashboardScreen extends ConsumerWidget {
                     child: _buildWarningTile(
                       context: context,
                       icon: Icons.receipt_long_rounded,
-                      title: 'Bills Due Soon (3 days)!',
+                      title: 'Bills Due in 3 Days',
                       subtitle:
-                          '${bills.length} supplier PO bills approaching due date',
+                          '${bills.length} bills due within 3 days',
                       onTap: () => context.go('/po-bills'),
                       bgColor: const Color(0xFFFFFBEB),
                       borderColor: const Color(0xFFFDE68A),
@@ -209,8 +209,8 @@ class DashboardScreen extends ConsumerWidget {
                 _buildWarningTile(
                   context: context,
                   icon: Icons.warning_amber_rounded,
-                  title: 'Low Stock!',
-                  subtitle: '${stats.lowStock} items have stock below 5 pcs',
+                  title: 'Low Stock',
+                  subtitle: '${stats.lowStock} items below 5 units',
                   onTap: () => context.go('/items'),
                 ),
                 const SizedBox(height: 24),
@@ -234,19 +234,13 @@ class DashboardScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
-                      children: [
-                        Icon(Icons.stars_rounded, color: Color(0xFFFBBF24)),
-                        SizedBox(width: 8),
-                        Text(
-                          'Best Selling Products (Units)',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF111827),
-                          ),
-                        ),
-                      ],
+                    const Text(
+                      'Top Selling Products',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF111827),
+                      ),
                     ),
                     const SizedBox(height: 20),
                     if (stats.topSellingItems.isEmpty)

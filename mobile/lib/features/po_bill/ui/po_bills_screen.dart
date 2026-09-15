@@ -54,7 +54,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
   Map<String, dynamic> _getCountdownInfo(DateTime dueDate, String status) {
     if (status == 'paid') {
       return {
-        'text': 'Lunas',
+        'text': 'Paid',
         'color': const Color(0xFF6B7280),
         'bgColor': const Color(0xFFF3F4F6),
       };
@@ -68,31 +68,31 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
 
     if (difference < 0) {
       return {
-        'text': 'Terlambat ${-difference} hari',
+        'text': '${-difference}d overdue',
         'color': const Color(0xFFDC2626),
         'bgColor': const Color(0xFFFEF2F2),
       };
     } else if (difference == 0) {
       return {
-        'text': 'Jatuh tempo hari ini!',
+        'text': 'Due today',
         'color': const Color(0xFFD97706),
         'bgColor': const Color(0xFFFEF3C7),
       };
     } else if (difference == 1) {
       return {
-        'text': 'Jatuh tempo besok!',
+        'text': 'Due tomorrow',
         'color': const Color(0xFFD97706),
         'bgColor': const Color(0xFFFEF3C7),
       };
     } else if (difference <= 7) {
       return {
-        'text': '$difference hari lagi',
+        'text': 'Due in ${difference}d',
         'color': const Color(0xFFB45309),
         'bgColor': const Color(0xFFFFFBEB),
       };
     } else {
       return {
-        'text': '$difference hari lagi',
+        'text': 'Due in ${difference}d',
         'color': const Color(0xFF047857),
         'bgColor': const Color(0xFFECFDF5),
       };
@@ -192,7 +192,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
       backgroundColor: const Color(0xFFF9FAFB),
       appBar: AppBar(
         title: const Text(
-          'Tagihan Pembelian (PO)',
+          'PO Bills',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
@@ -207,7 +207,12 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),
           child: Container(
-            color: Colors.white,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              border: Border(
+                bottom: BorderSide(color: Color(0xFFE5E7EB)),
+              ),
+            ),
             child: TabBar(
               controller: _tabController,
               indicatorColor: const Color(0xFF00AA5B),
@@ -218,8 +223,8 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                 fontSize: 14,
               ),
               tabs: const [
-                Tab(text: 'Belum Lunas'),
-                Tab(text: 'Lunas'),
+                Tab(text: 'Unpaid'),
+                Tab(text: 'Paid'),
               ],
             ),
           ),
@@ -230,130 +235,131 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
           // ─── Metrics Dashboard Header ───
           if (state.statusFilter == 'pending')
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFE5E7EB)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
               child: Row(
                 children: [
                   Expanded(
-                    flex: 5,
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE5E7EB)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Belum Dibayar',
-                            style: TextStyle(
-                              color: Color(0xFF6B7280),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Total Unpaid',
+                          style: TextStyle(
+                            color: Color(0xFF6B7280),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            _currencyFormat.format(totalUnpaid),
-                            style: const TextStyle(
-                              color: Color(0xFF111827),
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.5,
-                            ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _currencyFormat.format(totalUnpaid),
+                          style: const TextStyle(
+                            color: Color(0xFF111827),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    flex: 3,
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: overdueCount > 0
-                            ? const Color(0xFFFEF2F2)
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
+                  Container(
+                    height: 32,
+                    width: 1,
+                    color: const Color(0xFFE5E7EB),
+                    margin: const EdgeInsets.symmetric(horizontal: 14),
+                  ),
+                  // Overdue
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Overdue',
+                        style: TextStyle(
                           color: overdueCount > 0
-                              ? const Color(0xFFFCA5A5)
-                              : const Color(0xFFE5E7EB),
+                              ? const Color(0xFFDC2626)
+                              : const Color(0xFF6B7280),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Terlambat',
-                            style: TextStyle(
-                              color: overdueCount > 0
-                                  ? const Color(0xFF991B1B)
-                                  : const Color(0xFF6B7280),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
+                      const SizedBox(height: 2),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: overdueCount > 0
+                              ? const Color(0xFFFEF2F2)
+                              : const Color(0xFFF3F4F6),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          '$overdueCount',
+                          style: TextStyle(
+                            color: overdueCount > 0
+                                ? const Color(0xFFDC2626)
+                                : const Color(0xFF374151),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '$overdueCount Bills',
-                            style: TextStyle(
-                              color: overdueCount > 0
-                                  ? const Color(0xFFDC2626)
-                                  : const Color(0xFF111827),
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    flex: 3,
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: dueSoonCount > 0
-                            ? const Color(0xFFFFFBEB)
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
+                  const SizedBox(width: 12),
+                  // Due Soon
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Due Soon',
+                        style: TextStyle(
                           color: dueSoonCount > 0
-                              ? const Color(0xFFFDE68A)
-                              : const Color(0xFFE5E7EB),
+                              ? const Color(0xFFD97706)
+                              : const Color(0xFF6B7280),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Segera Hadir',
-                            style: TextStyle(
-                              color: dueSoonCount > 0
-                                  ? const Color(0xFF92400E)
-                                  : const Color(0xFF6B7280),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
+                      const SizedBox(height: 2),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: dueSoonCount > 0
+                              ? const Color(0xFFFEF3C7)
+                              : const Color(0xFFF3F4F6),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          '$dueSoonCount',
+                          style: TextStyle(
+                            color: dueSoonCount > 0
+                                ? const Color(0xFFD97706)
+                                : const Color(0xFF374151),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '$dueSoonCount Bills',
-                            style: TextStyle(
-                              color: dueSoonCount > 0
-                                  ? const Color(0xFFD97706)
-                                  : const Color(0xFF111827),
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
               ),
@@ -367,7 +373,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
               onChanged: (val) =>
                   ref.read(poBillsProvider.notifier).setSearchQuery(val),
               decoration: InputDecoration(
-                hintText: 'Cari invoice atau distributor...',
+                hintText: 'Search invoice or supplier...',
                 prefixIcon: const Icon(Icons.search, color: Color(0xFF9CA3AF)),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
@@ -419,8 +425,8 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                         const SizedBox(height: 16),
                         Text(
                           state.searchQuery.isNotEmpty
-                              ? 'Tagihan tidak ditemukan'
-                              : 'Belum ada data tagihan',
+                              ? 'No bills found'
+                              : 'No bills recorded yet',
                           style: const TextStyle(
                             fontSize: 16,
                             color: Color(0xFF6B7280),
@@ -523,7 +529,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                         CrossAxisAlignment.start,
                                     children: [
                                       const Text(
-                                        'Jatuh Tempo',
+                                        'Due Date',
                                         style: TextStyle(
                                           color: Color(0xFF9CA3AF),
                                           fontSize: 10,
@@ -544,7 +550,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
                                       const Text(
-                                        'Jumlah Tagihan',
+                                        'Total Amount',
                                         style: TextStyle(
                                           color: Color(0xFF9CA3AF),
                                           fontSize: 10,
@@ -621,7 +627,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                 ),
                                                 SizedBox(width: 4),
                                                 Text(
-                                                  'Lihat Nota',
+                                                  'View Receipt',
                                                   style: TextStyle(
                                                     color: Color(0xFF00AA5B),
                                                     fontSize: 11,
@@ -633,7 +639,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                           ),
                                         )
                                       : const Text(
-                                          'Tidak ada foto nota',
+                                          'No receipt image',
                                           style: TextStyle(
                                             color: Color(0xFF9CA3AF),
                                             fontSize: 11,
@@ -651,10 +657,10 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                context: context,
                                                builder: (context) => AlertDialog(
                                                  title: const Text(
-                                                   'Konfirmasi Pelunasan',
+                                                   'Confirm Payment',
                                                  ),
                                                  content: Text(
-                                                   'Tandai tagihan ${bill.invoiceNumber} (${_currencyFormat.format(bill.amount)}) sudah lunas?',
+                                                   'Mark bill ${bill.invoiceNumber} (${_currencyFormat.format(bill.amount)}) as paid?',
                                                  ),
                                                  actions: [
                                                    TextButton(
@@ -663,7 +669,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                            context,
                                                          ).pop(false),
                                                      child: const Text(
-                                                       'Batal',
+                                                       'Cancel',
                                                        style: TextStyle(
                                                          color: Colors.grey,
                                                        ),
@@ -680,7 +686,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                            context,
                                                          ).pop(true),
                                                      child: const Text(
-                                                       'Ya, Tandai Lunas',
+                                                       'Mark as Paid',
                                                        style: TextStyle(
                                                          color: Colors.white,
                                                        ),
@@ -696,7 +702,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                if (success && mounted) {
                                                  showTopSnackBar(
                                                    this.context,
-                                                   'Tagihan ditandai LUNAS!',
+                                                   'Bill marked as paid',
                                                  );
                                                }
                                              }
@@ -706,7 +712,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                              size: 16,
                                            ),
                                            label: const Text(
-                                             'Tandai Lunas',
+                                             'Mark Paid',
                                              style: TextStyle(
                                                fontSize: 12,
                                                fontWeight: FontWeight.bold,
@@ -736,10 +742,10 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                context: context,
                                                builder: (context) => AlertDialog(
                                                  title: const Text(
-                                                   'Tandai Belum Lunas?',
+                                                   'Mark as Unpaid?',
                                                  ),
                                                  content: Text(
-                                                   'Apakah Anda yakin ingin mengembalikan status tagihan ${bill.invoiceNumber} menjadi Belum Lunas?',
+                                                   'Revert bill ${bill.invoiceNumber} to unpaid status?',
                                                  ),
                                                  actions: [
                                                    TextButton(
@@ -748,7 +754,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                            context,
                                                          ).pop(false),
                                                      child: const Text(
-                                                       'Batal',
+                                                       'Cancel',
                                                        style: TextStyle(
                                                          color: Colors.grey,
                                                        ),
@@ -760,7 +766,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                            context,
                                                          ).pop(true),
                                                      child: const Text(
-                                                       'Ya, Ubah',
+                                                       'Revert',
                                                        style: TextStyle(
                                                          color: Color(0xFFD97706),
                                                          fontWeight:
@@ -785,7 +791,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                if (success && mounted) {
                                                  showTopSnackBar(
                                                    this.context,
-                                                   'Status tagihan dikembalikan ke Belum Lunas.',
+                                                   'Bill status reverted to unpaid',
                                                  );
                                                }
                                              }
@@ -796,10 +802,10 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                context: context,
                                                builder: (context) => AlertDialog(
                                                  title: const Text(
-                                                   'Hapus Tagihan?',
+                                                   'Delete Bill?',
                                                  ),
                                                  content: const Text(
-                                                   'Apakah Anda yakin ingin menghapus tagihan PO ini? Tindakan ini tidak dapat dibatalkan.',
+                                                   'Are you sure you want to delete this bill? This action cannot be undone.',
                                                  ),
                                                  actions: [
                                                    TextButton(
@@ -808,7 +814,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                            context,
                                                          ).pop(false),
                                                      child: const Text(
-                                                       'Batal',
+                                                       'Cancel',
                                                        style: TextStyle(
                                                          color: Colors.grey,
                                                        ),
@@ -820,7 +826,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                            context,
                                                          ).pop(true),
                                                      child: const Text(
-                                                       'Hapus',
+                                                       'Delete',
                                                        style: TextStyle(
                                                          color: Colors.red,
                                                          fontWeight:
@@ -840,7 +846,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                if (success && mounted) {
                                                  showTopSnackBar(
                                                    this.context,
-                                                   'Tagihan berhasil dihapus!',
+                                                   'Bill deleted successfully',
                                                  );
                                                }
                                              }
@@ -859,7 +865,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                    ),
                                                    SizedBox(width: 8),
                                                    Text(
-                                                     'Tandai Belum Lunas',
+                                                     'Mark as Unpaid',
                                                      style: TextStyle(
                                                        fontSize: 13,
                                                        color: Color(0xFFD97706),
@@ -881,7 +887,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                  ),
                                                  SizedBox(width: 8),
                                                  Text(
-                                                   'Ubah Detail',
+                                                   'Edit Details',
                                                    style: TextStyle(
                                                      fontSize: 13,
                                                    ),
@@ -900,7 +906,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                  ),
                                                  SizedBox(width: 8),
                                                  Text(
-                                                   'Hapus Tagihan',
+                                                   'Delete Bill',
                                                    style: TextStyle(
                                                      fontSize: 13,
                                                      color: Colors.red,
@@ -911,8 +917,8 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                            ),
                                          ],
                                        ),
-                                    ],
-                                  ),
+                                     ],
+                                   ),
                                 ],
                               ),
                             ],
@@ -1048,17 +1054,17 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
           _isUploading = false;
         });
         if (mounted) {
-          showTopSnackBar(context, 'Nota berhasil diunggah!');
+          showTopSnackBar(context, 'Receipt uploaded successfully!');
         }
       } else {
-        throw Exception('Format respon tidak sesuai');
+        throw Exception('Invalid response format');
       }
     } catch (e) {
       setState(() => _isUploading = false);
       if (mounted) {
         showTopSnackBar(
           context,
-          'Gagal mengunggah foto nota: $e',
+          'Failed to upload receipt: $e',
           backgroundColor: Colors.red[700],
         );
       }
@@ -1136,7 +1142,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
     if (amount <= 0) {
       showTopSnackBar(
         context,
-        'Jumlah tagihan harus lebih dari 0',
+        'Bill amount must be greater than 0',
         backgroundColor: Colors.red[700],
       );
       return;
@@ -1168,8 +1174,8 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
         showTopSnackBar(
           context,
           widget.initialBill != null
-              ? 'Tagihan berhasil diperbarui!'
-              : 'Tagihan baru berhasil dibuat!',
+              ? 'Bill updated successfully'
+              : 'New bill created successfully',
         );
         widget.onSaved();
         Navigator.of(context).pop();
@@ -1178,7 +1184,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
       if (mounted) {
         showTopSnackBar(
           context,
-          'Gagal menyimpan tagihan PO.',
+          'Failed to save bill.',
           backgroundColor: Colors.red[700],
         );
       }
@@ -1224,7 +1230,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      isEditing ? 'Ubah Tagihan PO' : 'Tambah Tagihan PO',
+                      isEditing ? 'Edit PO Bill' : 'New PO Bill',
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -1241,7 +1247,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
 
                 if (isEditing) ...[
                   const Text(
-                    'Status Pembayaran',
+                    'Payment Status',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
@@ -1278,7 +1284,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                                 ),
                                 SizedBox(width: 6),
                                 Text(
-                                  'Belum Lunas',
+                                  'Unpaid',
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
@@ -1310,7 +1316,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                                 ),
                                 SizedBox(width: 6),
                                 Text(
-                                  'Sudah Lunas',
+                                  'Paid',
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
@@ -1327,9 +1333,9 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                   const SizedBox(height: 16),
                 ],
 
-                // Distributor Name
+                // Distributor / Supplier Name
                 const Text(
-                  'Nama Distributor *',
+                  'Supplier Name *',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -1340,10 +1346,10 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                 TextFormField(
                   controller: _vendorController,
                   validator: (val) => val == null || val.trim().isEmpty
-                      ? 'Nama distributor wajib diisi'
+                      ? 'Supplier name is required'
                       : null,
                   decoration: InputDecoration(
-                    hintText: 'Contoh: PT. Sumber Jaya',
+                    hintText: 'E.g. PT. Sumber Jaya',
                     filled: true,
                     fillColor: const Color(0xFFF9FAFB),
                     contentPadding: const EdgeInsets.symmetric(
@@ -1373,7 +1379,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'No. Invoice (Kosongkan untuk auto)',
+                            'Invoice Number (Optional)',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
@@ -1416,7 +1422,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Jumlah Tagihan (Rp) *',
+                            'Total Amount (Rp) *',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
@@ -1429,7 +1435,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                             keyboardType: TextInputType.number,
                             validator: (val) =>
                                 val == null || val.trim().isEmpty
-                                ? 'Jumlah wajib diisi'
+                                ? 'Amount is required'
                                 : null,
                             decoration: InputDecoration(
                               hintText: 'E.g. 5000000',
@@ -1469,7 +1475,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Tanggal Diterima',
+                            'Received Date',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
@@ -1524,7 +1530,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Tanggal Jatuh Tempo',
+                            'Due Date',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
@@ -1577,7 +1583,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
 
                 // Quick Terms Selector
                 const Text(
-                  'Term Pembayaran',
+                  'Payment Term',
                   style: TextStyle(
                     fontSize: 12,
                     color: Color(0xFF6B7280),
@@ -1589,16 +1595,16 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                   spacing: 8,
                   runSpacing: 6,
                   children: [
-                    _buildTermChip(30, '+30 Hari'),
-                    _buildTermChip(45, '+45 Hari'),
-                    _buildTermChip(60, '+60 Hari'),
+                    _buildTermChip(30, '+30 Days'),
+                    _buildTermChip(45, '+45 Days'),
+                    _buildTermChip(60, '+60 Days'),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
                     const Text(
-                      'Atau Kustom:',
+                      'Or Custom:',
                       style: TextStyle(
                         fontSize: 12,
                         color: Color(0xFF6B7280),
@@ -1619,7 +1625,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                           color: Color(0xFF111827),
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Hari',
+                          hintText: 'Days',
                           hintStyle: const TextStyle(
                             fontSize: 12,
                             color: Color(0xFF9CA3AF),
@@ -1630,7 +1636,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF00AA5B),
                           ),
-                          suffixText: ' Hari',
+                          suffixText: ' Days',
                           suffixStyle: const TextStyle(
                             fontSize: 12,
                             color: Color(0xFF6B7280),
@@ -1686,7 +1692,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
 
                 // Upload Receipt section
                 const Text(
-                  'Foto Nota / Kwitansi',
+                  'Receipt Photo / Bill',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -1767,7 +1773,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                                     ),
                                     SizedBox(height: 4),
                                     Text(
-                                      'Kamera',
+                                      'Camera',
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: Color(0xFF4B5563),
@@ -1802,7 +1808,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                                     ),
                                     SizedBox(height: 4),
                                     Text(
-                                      'Galeri',
+                                      'Gallery',
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: Color(0xFF4B5563),
@@ -1819,7 +1825,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
 
                 // Notes
                 const Text(
-                  'Catatan / Keterangan',
+                  'Notes',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -1832,7 +1838,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                   maxLines: 2,
                   decoration: InputDecoration(
                     hintText:
-                        'E.g. Nota pembelian filter air dari supplier pusat',
+                        'E.g. Water filter purchase from main supplier',
                     filled: true,
                     fillColor: const Color(0xFFF9FAFB),
                     contentPadding: const EdgeInsets.symmetric(
@@ -1868,7 +1874,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                       ),
                     ),
                     child: Text(
-                      isEditing ? 'Perbarui Tagihan' : 'Simpan Tagihan',
+                      isEditing ? 'Update Bill' : 'Save Bill',
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
