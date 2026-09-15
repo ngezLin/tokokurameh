@@ -169,6 +169,7 @@ func (s *itemService) CreateItem(storeID uint, input dtos.CreateItemInput, userI
 	item := models.Item{
 		StoreID:        storeID,
 		Name:           input.Name,
+		SKU:            input.SKU,
 		Description:    input.Description,
 		Stock:          input.Stock,
 		BuyPrice:       input.BuyPrice,
@@ -244,6 +245,9 @@ func (s *itemService) UpdateItem(storeID uint, id string, input dtos.UpdateItemI
 	oldCopy := oldItem
 
 	err := config.DB.Transaction(func(tx *gorm.DB) error {
+		if input.SKU != nil {
+			oldItem.SKU = input.SKU
+		}
 		if input.Description != nil {
 			oldItem.Description = input.Description
 		}

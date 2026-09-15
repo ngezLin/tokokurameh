@@ -11,6 +11,7 @@ type ItemListResponse struct {
 
 type CreateItemInput struct {
 	Name           string  `json:"name" binding:"required"`
+	SKU            *string `json:"sku"`
 	Description    *string `json:"description"`
 	Stock          int     `json:"stock"`
 	IsStockManaged *bool   `json:"is_stock_managed"`
@@ -22,6 +23,7 @@ type CreateItemInput struct {
 
 type UpdateItemInput struct {
 	Name           string  `json:"name"`
+	SKU            *string `json:"sku"`
 	Description    *string `json:"description"`
 	Stock          int     `json:"stock"`
 	IsStockManaged *bool   `json:"is_stock_managed"`
