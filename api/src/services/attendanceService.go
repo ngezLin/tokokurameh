@@ -5,6 +5,7 @@ import (
 	"kd-api/src/config"
 	"kd-api/src/dtos"
 	"kd-api/src/models"
+	"kd-api/src/utils/common"
 	"time"
 )
 
@@ -24,12 +25,12 @@ func NewAttendanceService() AttendanceService {
 }
 
 func (s *attendanceService) CreateAttendance(storeID uint, input dtos.CreateAttendanceInput) (*models.Attendance, error) {
-	targetDate := time.Now().Truncate(24 * time.Hour)
+	targetDate := common.Midnight(time.Now())
 	if input.Date != nil && *input.Date != "" {
 		if parsed, err := time.Parse("2006-01-02", *input.Date); err == nil {
 			targetDate = parsed
 		} else if parsed, err := time.Parse(time.RFC3339, *input.Date); err == nil {
-			targetDate = parsed.Truncate(24 * time.Hour)
+			targetDate = common.Midnight(parsed)
 		}
 	}
 
@@ -92,7 +93,7 @@ func (s *attendanceService) UpdateAttendance(storeID uint, attendanceID uint, in
 		if parsed, err := time.Parse("2006-01-02", *input.Date); err == nil {
 			attendance.Date = parsed
 		} else if parsed, err := time.Parse(time.RFC3339, *input.Date); err == nil {
-			attendance.Date = parsed.Truncate(24 * time.Hour)
+			attendance.Date = common.Midnight(parsed)
 		}
 	}
 
@@ -122,7 +123,7 @@ func (s *attendanceService) DeleteAttendance(storeID uint, attendanceID uint) er
 
 func (s *attendanceService) GetTodayAttendance(storeID uint) ([]models.Attendance, error) {
 	var attendances []models.Attendance
-	today := time.Now().Truncate(24 * time.Hour)
+	today := common.Midnight(time.Now())
 
 	query := config.DB.Preload("User").Where("date = ?", today)
 	if storeID > 0 {

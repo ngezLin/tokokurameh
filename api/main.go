@@ -24,6 +24,15 @@ func main() {
 	// Load env FIRST, ignore error if file doesn't exist
 	_ = godotenv.Load()
 
+	// Force global timezone to Asia/Jakarta (WIB)
+	loc, err := time.LoadLocation("Asia/Jakarta")
+	if err == nil {
+		time.Local = loc
+	} else {
+		// Fallback if OS lacks tzdata
+		time.Local = time.FixedZone("WIB", 7*3600)
+	}
+
 	// Connect DB
 	config.ConnectDatabase()
 
