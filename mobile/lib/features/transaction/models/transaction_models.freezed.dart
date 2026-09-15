@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ItemModel {
 
- int get id; String get name; String? get description; int get stock;@JsonKey(name: 'is_stock_managed') bool get isStockManaged;@JsonKey(name: 'buy_price') double? get buyPrice; double get price;@JsonKey(name: 'image_url') String? get imageUrl;
+ int get id; String get name; String? get sku; String? get description; int get stock;@JsonKey(name: 'is_stock_managed') bool get isStockManaged;@JsonKey(name: 'buy_price') double? get buyPrice; double get price;@JsonKey(name: 'image_url') String? get imageUrl;
 /// Create a copy of ItemModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $ItemModelCopyWith<ItemModel> get copyWith => _$ItemModelCopyWithImpl<ItemModel>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ItemModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.stock, stock) || other.stock == stock)&&(identical(other.isStockManaged, isStockManaged) || other.isStockManaged == isStockManaged)&&(identical(other.buyPrice, buyPrice) || other.buyPrice == buyPrice)&&(identical(other.price, price) || other.price == price)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ItemModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.description, description) || other.description == description)&&(identical(other.stock, stock) || other.stock == stock)&&(identical(other.isStockManaged, isStockManaged) || other.isStockManaged == isStockManaged)&&(identical(other.buyPrice, buyPrice) || other.buyPrice == buyPrice)&&(identical(other.price, price) || other.price == price)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,description,stock,isStockManaged,buyPrice,price,imageUrl);
+int get hashCode => Object.hash(runtimeType,id,name,sku,description,stock,isStockManaged,buyPrice,price,imageUrl);
 
 @override
 String toString() {
-  return 'ItemModel(id: $id, name: $name, description: $description, stock: $stock, isStockManaged: $isStockManaged, buyPrice: $buyPrice, price: $price, imageUrl: $imageUrl)';
+  return 'ItemModel(id: $id, name: $name, sku: $sku, description: $description, stock: $stock, isStockManaged: $isStockManaged, buyPrice: $buyPrice, price: $price, imageUrl: $imageUrl)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $ItemModelCopyWith<$Res>  {
   factory $ItemModelCopyWith(ItemModel value, $Res Function(ItemModel) _then) = _$ItemModelCopyWithImpl;
 @useResult
 $Res call({
- int id, String name, String? description, int stock,@JsonKey(name: 'is_stock_managed') bool isStockManaged,@JsonKey(name: 'buy_price') double? buyPrice, double price,@JsonKey(name: 'image_url') String? imageUrl
+ int id, String name, String? sku, String? description, int stock,@JsonKey(name: 'is_stock_managed') bool isStockManaged,@JsonKey(name: 'buy_price') double? buyPrice, double price,@JsonKey(name: 'image_url') String? imageUrl
 });
 
 
@@ -65,11 +65,12 @@ class _$ItemModelCopyWithImpl<$Res>
 
 /// Create a copy of ItemModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? stock = null,Object? isStockManaged = null,Object? buyPrice = freezed,Object? price = null,Object? imageUrl = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? sku = freezed,Object? description = freezed,Object? stock = null,Object? isStockManaged = null,Object? buyPrice = freezed,Object? price = null,Object? imageUrl = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String,sku: freezed == sku ? _self.sku : sku // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,stock: null == stock ? _self.stock : stock // ignore: cast_nullable_to_non_nullable
 as int,isStockManaged: null == isStockManaged ? _self.isStockManaged : isStockManaged // ignore: cast_nullable_to_non_nullable
 as bool,buyPrice: freezed == buyPrice ? _self.buyPrice : buyPrice // ignore: cast_nullable_to_non_nullable
@@ -160,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  int stock, @JsonKey(name: 'is_stock_managed')  bool isStockManaged, @JsonKey(name: 'buy_price')  double? buyPrice,  double price, @JsonKey(name: 'image_url')  String? imageUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String? sku,  String? description,  int stock, @JsonKey(name: 'is_stock_managed')  bool isStockManaged, @JsonKey(name: 'buy_price')  double? buyPrice,  double price, @JsonKey(name: 'image_url')  String? imageUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ItemModel() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.stock,_that.isStockManaged,_that.buyPrice,_that.price,_that.imageUrl);case _:
+return $default(_that.id,_that.name,_that.sku,_that.description,_that.stock,_that.isStockManaged,_that.buyPrice,_that.price,_that.imageUrl);case _:
   return orElse();
 
 }
@@ -181,10 +182,10 @@ return $default(_that.id,_that.name,_that.description,_that.stock,_that.isStockM
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  int stock, @JsonKey(name: 'is_stock_managed')  bool isStockManaged, @JsonKey(name: 'buy_price')  double? buyPrice,  double price, @JsonKey(name: 'image_url')  String? imageUrl)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String? sku,  String? description,  int stock, @JsonKey(name: 'is_stock_managed')  bool isStockManaged, @JsonKey(name: 'buy_price')  double? buyPrice,  double price, @JsonKey(name: 'image_url')  String? imageUrl)  $default,) {final _that = this;
 switch (_that) {
 case _ItemModel():
-return $default(_that.id,_that.name,_that.description,_that.stock,_that.isStockManaged,_that.buyPrice,_that.price,_that.imageUrl);case _:
+return $default(_that.id,_that.name,_that.sku,_that.description,_that.stock,_that.isStockManaged,_that.buyPrice,_that.price,_that.imageUrl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +202,10 @@ return $default(_that.id,_that.name,_that.description,_that.stock,_that.isStockM
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String? description,  int stock, @JsonKey(name: 'is_stock_managed')  bool isStockManaged, @JsonKey(name: 'buy_price')  double? buyPrice,  double price, @JsonKey(name: 'image_url')  String? imageUrl)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String? sku,  String? description,  int stock, @JsonKey(name: 'is_stock_managed')  bool isStockManaged, @JsonKey(name: 'buy_price')  double? buyPrice,  double price, @JsonKey(name: 'image_url')  String? imageUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _ItemModel() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.stock,_that.isStockManaged,_that.buyPrice,_that.price,_that.imageUrl);case _:
+return $default(_that.id,_that.name,_that.sku,_that.description,_that.stock,_that.isStockManaged,_that.buyPrice,_that.price,_that.imageUrl);case _:
   return null;
 
 }
@@ -216,11 +217,12 @@ return $default(_that.id,_that.name,_that.description,_that.stock,_that.isStockM
 @JsonSerializable()
 
 class _ItemModel implements ItemModel {
-  const _ItemModel({required this.id, required this.name, this.description, this.stock = 0, @JsonKey(name: 'is_stock_managed') this.isStockManaged = true, @JsonKey(name: 'buy_price') this.buyPrice, required this.price, @JsonKey(name: 'image_url') this.imageUrl});
+  const _ItemModel({required this.id, required this.name, this.sku, this.description, this.stock = 0, @JsonKey(name: 'is_stock_managed') this.isStockManaged = true, @JsonKey(name: 'buy_price') this.buyPrice, required this.price, @JsonKey(name: 'image_url') this.imageUrl});
   factory _ItemModel.fromJson(Map<String, dynamic> json) => _$ItemModelFromJson(json);
 
 @override final  int id;
 @override final  String name;
+@override final  String? sku;
 @override final  String? description;
 @override@JsonKey() final  int stock;
 @override@JsonKey(name: 'is_stock_managed') final  bool isStockManaged;
@@ -241,16 +243,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ItemModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.stock, stock) || other.stock == stock)&&(identical(other.isStockManaged, isStockManaged) || other.isStockManaged == isStockManaged)&&(identical(other.buyPrice, buyPrice) || other.buyPrice == buyPrice)&&(identical(other.price, price) || other.price == price)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ItemModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.sku, sku) || other.sku == sku)&&(identical(other.description, description) || other.description == description)&&(identical(other.stock, stock) || other.stock == stock)&&(identical(other.isStockManaged, isStockManaged) || other.isStockManaged == isStockManaged)&&(identical(other.buyPrice, buyPrice) || other.buyPrice == buyPrice)&&(identical(other.price, price) || other.price == price)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,description,stock,isStockManaged,buyPrice,price,imageUrl);
+int get hashCode => Object.hash(runtimeType,id,name,sku,description,stock,isStockManaged,buyPrice,price,imageUrl);
 
 @override
 String toString() {
-  return 'ItemModel(id: $id, name: $name, description: $description, stock: $stock, isStockManaged: $isStockManaged, buyPrice: $buyPrice, price: $price, imageUrl: $imageUrl)';
+  return 'ItemModel(id: $id, name: $name, sku: $sku, description: $description, stock: $stock, isStockManaged: $isStockManaged, buyPrice: $buyPrice, price: $price, imageUrl: $imageUrl)';
 }
 
 
@@ -261,7 +263,7 @@ abstract mixin class _$ItemModelCopyWith<$Res> implements $ItemModelCopyWith<$Re
   factory _$ItemModelCopyWith(_ItemModel value, $Res Function(_ItemModel) _then) = __$ItemModelCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String name, String? description, int stock,@JsonKey(name: 'is_stock_managed') bool isStockManaged,@JsonKey(name: 'buy_price') double? buyPrice, double price,@JsonKey(name: 'image_url') String? imageUrl
+ int id, String name, String? sku, String? description, int stock,@JsonKey(name: 'is_stock_managed') bool isStockManaged,@JsonKey(name: 'buy_price') double? buyPrice, double price,@JsonKey(name: 'image_url') String? imageUrl
 });
 
 
@@ -278,11 +280,12 @@ class __$ItemModelCopyWithImpl<$Res>
 
 /// Create a copy of ItemModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? stock = null,Object? isStockManaged = null,Object? buyPrice = freezed,Object? price = null,Object? imageUrl = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? sku = freezed,Object? description = freezed,Object? stock = null,Object? isStockManaged = null,Object? buyPrice = freezed,Object? price = null,Object? imageUrl = freezed,}) {
   return _then(_ItemModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String,sku: freezed == sku ? _self.sku : sku // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,stock: null == stock ? _self.stock : stock // ignore: cast_nullable_to_non_nullable
 as int,isStockManaged: null == isStockManaged ? _self.isStockManaged : isStockManaged // ignore: cast_nullable_to_non_nullable
 as bool,buyPrice: freezed == buyPrice ? _self.buyPrice : buyPrice // ignore: cast_nullable_to_non_nullable

@@ -9,6 +9,7 @@ part of 'transaction_models.dart';
 _ItemModel _$ItemModelFromJson(Map<String, dynamic> json) => _ItemModel(
   id: (json['id'] as num).toInt(),
   name: json['name'] as String,
+  sku: json['sku'] as String?,
   description: json['description'] as String?,
   stock: (json['stock'] as num?)?.toInt() ?? 0,
   isStockManaged: json['is_stock_managed'] as bool? ?? true,
@@ -21,6 +22,7 @@ Map<String, dynamic> _$ItemModelToJson(_ItemModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
+      'sku': instance.sku,
       'description': instance.description,
       'stock': instance.stock,
       'is_stock_managed': instance.isStockManaged,

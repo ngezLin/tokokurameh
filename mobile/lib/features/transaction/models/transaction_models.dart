@@ -8,6 +8,7 @@ abstract class ItemModel with _$ItemModel {
   const factory ItemModel({
     required int id,
     required String name,
+    String? sku,
     String? description,
     @Default(0) int stock,
     @JsonKey(name: 'is_stock_managed') @Default(true) bool isStockManaged,

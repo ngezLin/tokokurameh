@@ -18,6 +18,7 @@ class ItemFormSheet extends ConsumerStatefulWidget {
 class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
+  late TextEditingController _skuController;
   late TextEditingController _descriptionController;
   late TextEditingController _stockController;
   late TextEditingController _priceController;
@@ -34,6 +35,9 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
     super.initState();
     _nameController = TextEditingController(
       text: widget.initialItem?.name ?? '',
+    );
+    _skuController = TextEditingController(
+      text: widget.initialItem?.sku ?? '',
     );
     _descriptionController = TextEditingController(
       text: widget.initialItem?.description ?? '',
@@ -81,6 +85,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
     _priceController.removeListener(_onPriceChanged);
     _buyPriceController.removeListener(_onPriceChanged);
     _nameController.dispose();
+    _skuController.dispose();
     _descriptionController.dispose();
     _stockController.dispose();
     _priceController.dispose();
@@ -376,6 +381,15 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                     validator: (v) => v == null || v.trim().isEmpty
                         ? 'Nama wajib diisi'
                         : null,
+                  ),
+                  const SizedBox(height: 12),
+                  // SKU
+                  TextFormField(
+                    controller: _skuController,
+                    decoration: const InputDecoration(
+                      labelText: 'SKU / Barcode',
+                      prefixIcon: Icon(Icons.qr_code_2),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   // Description
@@ -833,6 +847,9 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
     final item = ItemModel(
       id: widget.initialItem?.id ?? 0,
       name: _nameController.text.trim(),
+      sku: _skuController.text.trim().isEmpty
+          ? null
+          : _skuController.text.trim(),
       description: _descriptionController.text.trim().isEmpty
           ? null
           : _descriptionController.text.trim(),

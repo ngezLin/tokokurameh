@@ -51,6 +51,13 @@ class ItemCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 2),
+            if (item.sku != null && item.sku!.trim().isNotEmpty)
+              Text(
+                'SKU: ${item.sku!.trim()}',
+                style: TextStyle(fontSize: 12, color: Colors.grey[800], fontWeight: FontWeight.w500),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             Text(
               (item.description != null && item.description!.trim().isNotEmpty)
                   ? item.description!.trim()
