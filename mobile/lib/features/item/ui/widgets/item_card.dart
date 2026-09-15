@@ -69,7 +69,7 @@ class ItemCard extends StatelessWidget {
             const SizedBox(height: 2),
             if (item.isStockManaged)
               Text(
-                'Stock = ${item.stock}',
+                'Stock: ${item.stock}',
                 style: TextStyle(
                   fontSize: 12,
                   color: item.stock <= 0
