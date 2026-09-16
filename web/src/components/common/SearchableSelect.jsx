@@ -170,7 +170,7 @@ const SearchableSelect = ({
           <div className="max-h-56 overflow-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
             {displayOptions.length === 0 ? (
               <div className="py-6 px-4 text-gray-400 text-center italic text-xs">
-                Tidak ada hasil untuk "{searchTerm}"
+                No results for "{searchTerm}"
               </div>
             ) : (
               <div className="py-1">
@@ -204,7 +204,7 @@ const SearchableSelect = ({
                     {loadingMore ? (
                       <span className="flex items-center justify-center gap-2">
                         <div className="w-3 h-3 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
-                        Memuat...
+                        Loading...
                       </span>
                     ) : (
                       "View More items"

@@ -126,10 +126,10 @@ export default function Logs() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 tracking-tight mb-1">
-          Mutasi Stok Toko
+          Store Stock Mutations
         </h1>
         <p className="text-sm text-gray-500">
-          Pantau riwayat mutasi masuk, keluar, dan penyesuaian stok barang.
+          Monitor stock inflows, outflows, and inventory adjustment history.
         </p>
       </div>
 
@@ -138,7 +138,7 @@ export default function Logs() {
         <div className="relative z-30 bg-white p-5 rounded-lg shadow-sm grid grid-cols-1 md:grid-cols-5 gap-4 items-end border border-gray-200">
           <div>
             <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-              Item / Barang
+              Product / Item
             </label>
             <SearchableSelect
               options={items}
@@ -151,7 +151,7 @@ export default function Logs() {
               }}
               onSearch={handleItemSearch}
               selectedLabel={selectedItemLabel}
-              placeholder="Pilih Item"
+              placeholder="Select Product"
               className="w-full"
               onLoadMore={handleLoadMoreItems}
               hasMore={hasMoreItems}
@@ -161,7 +161,7 @@ export default function Logs() {
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-              Tipe Mutasi
+              Mutation Type
             </label>
             <select
               className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
@@ -171,17 +171,17 @@ export default function Logs() {
                 setCurrentPage(1);
               }}
             >
-              <option value="">Semua Tipe</option>
-              <option value="sale">Penjualan</option>
+              <option value="">All Types</option>
+              <option value="sale">Sale</option>
               <option value="restock">Restock</option>
-              <option value="adjustment">Penyesuaian (Manual)</option>
+              <option value="adjustment">Adjustment (Manual)</option>
               <option value="refund">Refund</option>
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-              Tanggal Mulai
+              Start Date
             </label>
             <input
               type="date"
@@ -193,7 +193,7 @@ export default function Logs() {
 
           <div>
             <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-              Tanggal Akhir
+              End Date
             </label>
             <input
               type="date"
@@ -219,25 +219,25 @@ export default function Logs() {
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Waktu
+                  Time
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Nama Barang
+                  Product Name
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Tipe
+                  Type
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Jumlah Mutasi
+                  Change Amount
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Stok Akhir
+                  Final Stock
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Referensi ID
+                  Reference ID
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  Catatan
+                  Note
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                   User
@@ -248,19 +248,19 @@ export default function Logs() {
               {loading ? (
                 <tr>
                   <td colSpan="8" className="px-6 py-12 text-center text-gray-500 italic">
-                    Memuat data...
+                    Loading data...
                   </td>
                 </tr>
               ) : !selectedItem ? (
                 <tr>
                   <td colSpan="8" className="px-6 py-12 text-center text-gray-500 italic">
-                    Harap pilih barang terlebih dahulu untuk melihat mutasi stok.
+                    Please select a product first to view stock mutations.
                   </td>
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>
                   <td colSpan="8" className="px-6 py-12 text-center text-gray-500 italic">
-                    Tidak ada log mutasi stok untuk barang ini.
+                    No stock mutation logs found for this product.
                   </td>
                 </tr>
               ) : (

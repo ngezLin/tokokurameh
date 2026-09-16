@@ -12,7 +12,7 @@ final logsProvider = FutureProvider.family.autoDispose<String, String>((
     '/health/logs',
     queryParameters: {'type': type},
   );
-  return response.data['logs'] as String? ?? 'Tidak ada log ditemukan.';
+  return response.data['logs'] as String? ?? 'No logs found.';
 });
 
 class LogsScreen extends ConsumerStatefulWidget {
@@ -61,7 +61,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
             onPressed: () => ref.invalidate(logsProvider(_selectedLogType)),
-            tooltip: 'Refresh Log',
+            tooltip: 'Refresh Logs',
           ),
           logsAsync.when(
             data: (logs) => IconButton(
@@ -69,12 +69,10 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: logs));
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Log berhasil disalin ke clipboard!'),
-                  ),
+                  const SnackBar(content: Text('Logs copied to clipboard!')),
                 );
               },
-              tooltip: 'Salin Semua Log',
+              tooltip: 'Copy All Logs',
             ),
             loading: () => const SizedBox.shrink(),
             error: (_, __) => const SizedBox.shrink(),
@@ -147,7 +145,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Cari dalam log...',
+                hintText: 'Search logs...',
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
@@ -201,7 +199,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
 
                 if (logLines.isEmpty) {
                   return const Center(
-                    child: Text('Tidak ada entri log yang cocok.'),
+                    child: Text('No matching log entries found.'),
                   );
                 }
 
@@ -270,7 +268,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                       ),
                       const SizedBox(height: 16),
                       const Text(
-                        'Gagal memuat log server',
+                        'Failed to load server logs',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 18,

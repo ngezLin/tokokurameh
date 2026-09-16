@@ -13,12 +13,12 @@ export default function ItemTable({ items, onEdit, onDelete }) {
         <thead className="hidden sm:table-header-group">
           <tr className="bg-gray-50 border-b border-gray-200 text-gray-600 text-xs uppercase font-bold tracking-wider">
             <th className="p-3 text-left w-16">ID</th>
-            <th className="p-3 text-left">Nama Produk</th>
-            <th className="p-3 text-center w-28">Kelola Stok</th>
-            <th className="p-3 text-center w-24">Stok</th>
-            <th className="p-3 text-left">Harga Modal</th>
-            <th className="p-3 text-left">Harga Jual</th>
-            <th className="p-3 text-center w-36">Aksi</th>
+            <th className="p-3 text-left">Product Name</th>
+            <th className="p-3 text-center w-28">Track Stock</th>
+            <th className="p-3 text-center w-24">Stock</th>
+            <th className="p-3 text-left">Cost Price</th>
+            <th className="p-3 text-left">Selling Price</th>
+            <th className="p-3 text-center w-36">Actions</th>
           </tr>
         </thead>
         <tbody className="block sm:table-row-group divide-y divide-gray-100">
@@ -35,7 +35,7 @@ export default function ItemTable({ items, onEdit, onDelete }) {
               </td>
               <td className="flex justify-between sm:table-cell p-3 break-words">
                 <span className="font-semibold sm:hidden text-gray-400">
-                  Nama
+                  Name
                 </span>
                 <span className="text-right sm:text-left font-semibold text-gray-900">
                   {it.name}
@@ -43,23 +43,23 @@ export default function ItemTable({ items, onEdit, onDelete }) {
               </td>
               <td className="flex justify-between items-center sm:table-cell p-3">
                 <span className="font-semibold sm:hidden text-gray-400">
-                  Kelola Stok
+                  Track Stock
                 </span>
                 <span className="text-right sm:text-center">
                   {it.is_stock_managed ? (
                     <span className="bg-emerald-50 text-emerald-700 text-xs font-semibold px-2 py-0.5 rounded border border-emerald-200">
-                      Ya
+                      Yes
                     </span>
                   ) : (
                     <span className="bg-gray-100 text-gray-600 text-xs font-medium px-2 py-0.5 rounded border border-gray-200">
-                      Tidak
+                      No
                     </span>
                   )}
                 </span>
               </td>
               <td className="flex justify-between sm:table-cell p-3 text-gray-800 font-medium">
                 <span className="font-semibold sm:hidden text-gray-400">
-                  Stok
+                  Stock
                 </span>
                 <span className="text-right sm:text-center font-bold">
                   {it.is_stock_managed ? it.stock : "-"}
@@ -67,7 +67,7 @@ export default function ItemTable({ items, onEdit, onDelete }) {
               </td>
               <td className="flex justify-between sm:table-cell p-3 text-gray-600 font-medium">
                 <span className="font-semibold sm:hidden text-gray-400">
-                  Harga Modal
+                  Cost Price
                 </span>
                 <span className="text-right sm:text-left whitespace-nowrap">
                   {formatCurrency(it.buy_price)}
@@ -75,7 +75,7 @@ export default function ItemTable({ items, onEdit, onDelete }) {
               </td>
               <td className="flex justify-between sm:table-cell p-3 text-gray-900 font-bold">
                 <span className="font-semibold sm:hidden text-gray-400">
-                  Harga Jual
+                  Selling Price
                 </span>
                 <span className="text-right sm:text-left whitespace-nowrap text-red-600">
                   {formatCurrency(it.price)}
@@ -93,7 +93,7 @@ export default function ItemTable({ items, onEdit, onDelete }) {
                     onClick={() => onDelete(it.id)}
                     className="bg-red-50 hover:bg-red-600 hover:text-white text-red-600 border border-red-200 font-semibold px-2.5 py-1 rounded text-xs transition-colors"
                   >
-                    Hapus
+                    Delete
                   </button>
                 </div>
               </td>

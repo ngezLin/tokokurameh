@@ -448,6 +448,15 @@ class AkunScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           _buildDevActionCard(
             context: context,
+            icon: Icons.store_rounded,
+            color: const Color(0xFF8B5CF6), // Purple
+            title: 'Store Management',
+            subtitle: 'Create, update, or remove branch stores',
+            onTap: () => context.push('/stores'),
+          ),
+          const SizedBox(height: 16),
+          _buildDevActionCard(
+            context: context,
             icon: Icons.monitor_heart_outlined,
             color: const Color(0xFF10B981), // Green
             title: 'System Health Check',
@@ -1298,11 +1307,11 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                 ? Center(
                     child: _isScanning
                         ? const Text(
-                            'Mencari printer...',
+                            'Scanning for printers...',
                             style: TextStyle(color: Colors.grey),
                           )
                         : const Text(
-                            'Tidak ada printer ditemukan. Hubungkan manual di bawah.',
+                            'No printers found. Connect manually below.',
                             style: TextStyle(color: Colors.grey, fontSize: 12),
                           ),
                   )
@@ -1456,7 +1465,7 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
           const Divider(),
           const SizedBox(height: 8),
           const Text(
-            'Tambah Printer IP Manual',
+            'Add Manual IP Printer',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
@@ -1497,7 +1506,7 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                 ),
                 icon: const Icon(Icons.add, size: 18),
                 label: const Text(
-                  'Simpan',
+                  'Save',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 onPressed: () async {
@@ -1516,7 +1525,7 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text(
-                              'Printer manual ditambahkan sebagai printer struk',
+                              'Manual printer added as receipt printer',
                             ),
                           ),
                         );
@@ -1588,7 +1597,7 @@ class _ReceiptFormatSettingsSheetState
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                'Kustomisasi Format Struk',
+                'Receipt Format Customization',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -1608,7 +1617,7 @@ class _ReceiptFormatSettingsSheetState
               controller: widget.scrollController,
               children: [
                 const Text(
-                  'Ukuran Kertas',
+                  'Paper Width',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -1628,11 +1637,11 @@ class _ReceiptFormatSettingsSheetState
                   items: const [
                     DropdownMenuItem(
                       value: 32,
-                      child: Text('58mm (32 Karakter)'),
+                      child: Text('58mm (32 Characters)'),
                     ),
                     DropdownMenuItem(
                       value: 48,
-                      child: Text('80mm (48 Karakter)'),
+                      child: Text('80mm (48 Characters)'),
                     ),
                   ],
                   onChanged: (val) {
@@ -1643,7 +1652,7 @@ class _ReceiptFormatSettingsSheetState
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  'Pengaturan Visibilitas',
+                  'Visibility Settings',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -1653,7 +1662,7 @@ class _ReceiptFormatSettingsSheetState
                 const SizedBox(height: 8),
                 SwitchListTile(
                   title: const Text(
-                    'Tampilkan Logo Toko',
+                    'Show Store Logo',
                     style: TextStyle(fontSize: 14),
                   ),
                   value: _showLogo,
@@ -1662,7 +1671,7 @@ class _ReceiptFormatSettingsSheetState
                 ),
                 SwitchListTile(
                   title: const Text(
-                    'Tampilkan Alamat Toko',
+                    'Show Store Address',
                     style: TextStyle(fontSize: 14),
                   ),
                   value: _showAddress,
@@ -1671,7 +1680,7 @@ class _ReceiptFormatSettingsSheetState
                 ),
                 SwitchListTile(
                   title: const Text(
-                    'Tampilkan Telepon Toko',
+                    'Show Store Phone',
                     style: TextStyle(fontSize: 14),
                   ),
                   value: _showPhone,
@@ -1680,7 +1689,7 @@ class _ReceiptFormatSettingsSheetState
                 ),
                 SwitchListTile(
                   title: const Text(
-                    'Tampilkan Catatan Transaksi',
+                    'Show Transaction Notes',
                     style: TextStyle(fontSize: 14),
                   ),
                   value: _showNotes,
@@ -1689,7 +1698,7 @@ class _ReceiptFormatSettingsSheetState
                 ),
                 SwitchListTile(
                   title: const Text(
-                    'Tampilkan Pesan Footer',
+                    'Show Footer Message',
                     style: TextStyle(fontSize: 14),
                   ),
                   value: _showFooter,
@@ -1698,7 +1707,7 @@ class _ReceiptFormatSettingsSheetState
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  'Pesan Header Tambahan',
+                  'Custom Header Message',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -1710,13 +1719,13 @@ class _ReceiptFormatSettingsSheetState
                   controller: _headerController,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
-                    hintText: 'Misal: Selamat Datang!',
+                    hintText: 'e.g. Welcome!',
                     hintStyle: TextStyle(fontSize: 12),
                   ),
                 ),
                 const SizedBox(height: 20),
                 const Text(
-                  'Pesan Footer',
+                  'Custom Footer Message',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -1729,7 +1738,7 @@ class _ReceiptFormatSettingsSheetState
                   maxLines: 3,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
-                    hintText: 'Terima kasih telah berbelanja!',
+                    hintText: 'Thank you for shopping with us!',
                     hintStyle: TextStyle(fontSize: 12),
                   ),
                 ),
@@ -1759,13 +1768,13 @@ class _ReceiptFormatSettingsSheetState
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Format struk berhasil disimpan!'),
+                          content: Text('Receipt format saved successfully!'),
                         ),
                       );
                     }
                   },
                   child: const Text(
-                    'Simpan Pengaturan',
+                    'Save Settings',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -1890,7 +1899,7 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
       if (mounted) {
         showTopSnackBar(
           context,
-          'Gagal memuat riwayat: $e',
+          'Failed to load history: $e',
           backgroundColor: Colors.red[700],
         );
       }
@@ -1946,15 +1955,12 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
                         color: Colors.black87,
                       ),
                       items: const [
-                        DropdownMenuItem(value: '', child: Text('Semua Tipe')),
+                        DropdownMenuItem(value: '', child: Text('All Types')),
                         DropdownMenuItem(
                           value: 'restock',
                           child: Text('Restock'),
                         ),
-                        DropdownMenuItem(
-                          value: 'sale',
-                          child: Text('Penjualan'),
-                        ),
+                        DropdownMenuItem(value: 'sale', child: Text('Sale')),
                         DropdownMenuItem(
                           value: 'adjustment',
                           child: Text('Adjustment'),
@@ -2018,7 +2024,7 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
                         Expanded(
                           child: Text(
                             _selectedDateRange == null
-                                ? 'Pilih Tanggal'
+                                ? 'Select Date'
                                 : '${DateFormat('dd/MM').format(_selectedDateRange!.start)} - ${DateFormat('dd/MM').format(_selectedDateRange!.end)}',
                             style: const TextStyle(
                               fontSize: 12,
@@ -2061,7 +2067,7 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
           child: _logs.isEmpty && _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _logs.isEmpty
-              ? const Center(child: Text('Tidak ada riwayat inventori.'))
+              ? const Center(child: Text('No inventory history.'))
               : ListView.separated(
                   controller: _scrollController,
                   itemCount: _logs.length + (_hasMore ? 1 : 0),
@@ -2156,14 +2162,14 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Tipe: ${type.toUpperCase()}${refId.isNotEmpty ? " ($refId)" : ""}',
+                                'Type: ${type.toUpperCase()}${refId.isNotEmpty ? " ($refId)" : ""}',
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: Colors.grey[600],
                                 ),
                               ),
                               Text(
-                                'Stok Akhir: $finalStock',
+                                'Final Stock: $finalStock',
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
@@ -2174,7 +2180,7 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
                           if (note.isNotEmpty) ...[
                             const SizedBox(height: 4),
                             Text(
-                              'Catatan: $note',
+                              'Note: $note',
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontStyle: FontStyle.italic,
@@ -2187,7 +2193,7 @@ class _GlobalInventoryViewState extends ConsumerState<_GlobalInventoryView> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Oleh: $username',
+                                'By: $username',
                                 style: const TextStyle(
                                   fontSize: 10,
                                   color: Colors.grey,

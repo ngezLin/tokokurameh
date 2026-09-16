@@ -51,7 +51,7 @@ export default function Dashboard() {
         });
       } catch (err) {
         console.error("Error fetching dashboard:", err);
-        toast.error("Gagal mengambil data dashboard");
+        toast.error("Failed to load dashboard data");
       } finally {
         setLoading(false);
       }
@@ -124,14 +124,14 @@ export default function Dashboard() {
             </h1>
           </div>
           <p className="text-gray-500 text-xs sm:text-sm font-medium">
-            Ringkasan performa penjualan dan stok toko Klampis Depo hari ini.
+            Overview of sales performance and store inventory for Tokoku Rameh.
           </p>
         </div>
         
         <div className="flex items-center gap-2">
           <div className="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-700 shadow-sm flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            Data Terkini
+            Live Data
           </div>
         </div>
       </div>
@@ -139,37 +139,37 @@ export default function Dashboard() {
       {/* SUMMARY CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-8">
         <StatCard
-          label="Omzet Hari Ini"
+          label="Today's Revenue"
           value={formatCurrency(data.today_omzet)}
           icon={Coins}
           colorClass="text-red-600"
         />
         <StatCard
-          label="Profit Hari Ini"
+          label="Today's Profit"
           value={formatCurrency(data.today_profit)}
           icon={Wallet}
           colorClass="text-emerald-600"
         />
         <StatCard
-          label="Transaksi Hari Ini"
+          label="Today's Transactions"
           value={`${data.today_transactions} Trx`}
           icon={TrendingUp}
           colorClass="text-amber-600"
         />
         <StatCard
-          label="Omzet Bulan Ini"
+          label="Monthly Revenue"
           value={formatCurrency(data.monthly_omzet)}
           icon={BadgeDollarSign}
           colorClass="text-red-600"
         />
         <StatCard
-          label="Profit Bulan Ini"
+          label="Monthly Profit"
           value={formatCurrency(data.monthly_profit)}
           icon={CalendarRange}
           colorClass="text-emerald-600"
         />
         <StatCard
-          label="Stok Menipis"
+          label="Low Stock Alerts"
           value={data.low_stock}
           icon={AlertCircle}
           colorClass="text-red-600"
@@ -179,8 +179,8 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card
-          title="Barang Terlaris"
-          subtitle="Top 5 items berdasarkan kuantitas penjualan"
+          title="Top Selling Products"
+          subtitle="Top 5 items by sales quantity"
         >
           <div className="h-72 w-full mt-4">
             {data.top_selling_items?.length > 0 ? (
@@ -213,7 +213,7 @@ export default function Dashboard() {
                       fontWeight: 600,
                       padding: "8px 12px",
                     }}
-                    formatter={(value) => [value, "Terjual"]}
+                    formatter={(value) => [value, "Sold"]}
                   />
                   <Bar
                     dataKey="quantity"
@@ -235,15 +235,15 @@ export default function Dashboard() {
                 <div className="p-3 rounded-full bg-gray-100">
                   <Package className="w-8 h-8 text-gray-400" />
                 </div>
-                <p className="text-xs font-medium">Belum ada data penjualan tercatat</p>
+                <p className="text-xs font-medium">No sales data recorded yet</p>
               </div>
             )}
           </div>
         </Card>
 
         <Card 
-          title="Performa Penjualan" 
-          subtitle="Profit vs Biaya (Bulan Ini)" 
+          title="Sales Performance" 
+          subtitle="Profit vs Cost (This Month)" 
         >
           <div className="h-72 w-full mt-4">
             {data.monthly_omzet > 0 ? (
@@ -299,10 +299,10 @@ export default function Dashboard() {
                     <TrendingUp className="w-6 h-6 text-gray-400" />
                   </div>
                   <p className="text-gray-700 text-xs font-bold">
-                    Grafik Riwayat Menunggu Data
+                    Awaiting Data for Chart
                   </p>
                   <p className="text-gray-500 text-[11px] mt-0.5">
-                    Data grafik akan muncul otomatis setelah ada transaksi.
+                    Chart data will appear automatically once transactions are made.
                   </p>
                 </div>
               </div>

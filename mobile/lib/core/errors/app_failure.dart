@@ -12,19 +12,21 @@ sealed class AppFailure {
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
         return TimeoutFailure(
-          userMessage: 'Waktu tunggu habis, periksa koneksi internet Anda.',
+          userMessage:
+              'Connection timed out. Please check your internet connection.',
           debugMessage: e.message,
         );
       case DioExceptionType.connectionError:
         return NetworkFailure(
-          userMessage: 'Koneksi terputus, periksa koneksi internet Anda.',
+          userMessage:
+              'Connection failed. Please check your internet connection.',
           debugMessage: e.message,
         );
       case DioExceptionType.badResponse:
         final statusCode = e.response?.statusCode;
         if (statusCode == 401) {
           return UnauthorizedFailure(
-            userMessage: 'Sesi telah berakhir, silakan login kembali.',
+            userMessage: 'Session has expired. Please sign in again.',
             debugMessage: e.message,
           );
         } else if (statusCode == 400 || statusCode == 422) {
@@ -34,7 +36,7 @@ sealed class AppFailure {
             msg = data['message'].toString();
           }
           return ValidationFailure(
-            userMessage: msg ?? 'Data yang Anda masukkan tidak valid.',
+            userMessage: msg ?? 'The data you entered is invalid.',
             debugMessage: e.message,
           );
         } else if (statusCode == 429) {
@@ -47,34 +49,34 @@ sealed class AppFailure {
             }
           }
           return RateLimitFailure(
-            userMessage: 'Terlalu banyak permintaan. Silakan coba lagi nanti.',
+            userMessage: 'Too many requests. Please try again later.',
             retryAfter: retryAfter,
             debugMessage: e.message,
           );
         } else if (statusCode != null && statusCode >= 500) {
           return ServerFailure(
-            userMessage: 'Server sedang bermasalah, coba lagi nanti.',
+            userMessage: 'Server encountered an error. Please try again later.',
             debugMessage: e.message,
           );
         }
         return UnknownFailure(
-          userMessage: 'Terjadi kesalahan tidak terduga.',
+          userMessage: 'An unexpected error occurred.',
           debugMessage: e.message,
         );
       case DioExceptionType.badCertificate:
         return NetworkFailure(
-          userMessage: 'Koneksi tidak aman.',
+          userMessage: 'Insecure network certificate.',
           debugMessage: e.message,
         );
       case DioExceptionType.cancel:
         return UnknownFailure(
-          userMessage: 'Permintaan dibatalkan.',
+          userMessage: 'Request was cancelled.',
           debugMessage: e.message,
         );
       case DioExceptionType.unknown:
       default:
         return UnknownFailure(
-          userMessage: 'Terjadi kesalahan tidak terduga.',
+          userMessage: 'An unexpected error occurred.',
           debugMessage: e.message,
         );
     }

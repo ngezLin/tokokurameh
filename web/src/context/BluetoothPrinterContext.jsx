@@ -48,7 +48,7 @@ export function BluetoothPrinterProvider({ children }) {
 
   const connectPrinter = async () => {
     if (!navigator.bluetooth) {
-      toast.error("Browser tidak support Bluetooth");
+      toast.error("Browser does not support Bluetooth");
       return;
     }
 
@@ -96,14 +96,14 @@ export function BluetoothPrinterProvider({ children }) {
         } catch (_) {}
       }
 
-      if (!ch) throw new Error("Characteristic tidak ditemukan");
+      if (!ch) throw new Error("Characteristic not found");
 
       setDevice(dev);
       setCharacteristic(ch);
-      toast.success(`Terhubung ke ${dev.name || "Printer"}`);
+      toast.success(`Connected to ${dev.name || "Printer"}`);
     } catch (err) {
       console.error(err);
-      toast.error("Gagal connect printer");
+      toast.error("Failed to connect printer");
     } finally {
       setIsConnecting(false);
     }
@@ -113,12 +113,12 @@ export function BluetoothPrinterProvider({ children }) {
     if (device?.gatt?.connected) device.gatt.disconnect();
     setDevice(null);
     setCharacteristic(null);
-    toast("Printer terputus");
+    toast("Printer disconnected");
   };
 
   const printText = async (text) => {
     if (!characteristic) {
-      toast.error("Printer belum terhubung");
+      toast.error("Printer is not connected");
       return;
     }
 
@@ -135,7 +135,7 @@ export function BluetoothPrinterProvider({ children }) {
       }
     } catch (err) {
       console.error(err);
-      toast.error("Gagal cetak");
+      toast.error("Failed to print");
     }
   };
 
@@ -144,15 +144,19 @@ export function BluetoothPrinterProvider({ children }) {
     let r = "";
 
     // HEADER
-    r += center("UD. KLAMPIS DEPO") + "\n";
+    const storeName =
+      transaction?.store?.name ||
+      transaction?.store_name ||
+      "TOKOKU RAMEH";
+    r += center(storeName.toUpperCase()) + "\n";
     r += center("085100549376 | 085101381453") + "\n";
     r += line() + "\n";
 
     const date = new Date(transaction.created_at || Date.now());
     r += center(
-      date.toLocaleString("id-ID", {
+      date.toLocaleString("en-US", {
         day: "2-digit",
-        month: "2-digit",
+        month: "short",
         year: "numeric",
         hour: "2-digit",
         minute: "2-digit",
@@ -183,39 +187,39 @@ export function BluetoothPrinterProvider({ children }) {
       nameLines.forEach((l) => (r += l + "\n"));
       r +=
         leftRight(
-          `${qty} x ${price.toLocaleString("id-ID")}`,
-          subtotal.toLocaleString("id-ID"),
+          `${qty} x ${price.toLocaleString()}`,
+          subtotal.toLocaleString(),
         ) + "\n";
     });
 
     r += line() + "\n";
 
-    // TOTALS (SAMA DENGAN MODAL)
+    // TOTALS
     const itemsTotal = items.reduce(
       (sum, it) => sum + (it.price || 0) * (it.quantity || 0),
       0,
     );
 
-    r += leftRight("Total", itemsTotal.toLocaleString("id-ID")) + "\n";
+    r += leftRight("Total", itemsTotal.toLocaleString()) + "\n";
 
     if (transaction.discount > 0) {
       r += leftRight(
         "Discount",
-        transaction.discount.toLocaleString("id-ID"),
+        transaction.discount.toLocaleString(),
       ) + "\n";
     }
 
     if (transaction.payment) {
       r += leftRight(
         "Paid",
-        transaction.payment.toLocaleString("id-ID"),
+        transaction.payment.toLocaleString(),
       ) + "\n";
     }
 
     if (transaction.change !== undefined) {
       r += leftRight(
         "Change",
-        transaction.change.toLocaleString("id-ID"),
+        transaction.change.toLocaleString(),
       ) + "\n";
     }
 
@@ -227,7 +231,7 @@ export function BluetoothPrinterProvider({ children }) {
     }
 
     r += line() + "\n";
-    r += center("Terima Kasih") + "\n";
+    r += center("Thank You") + "\n";
     r += center("🙏") + "\n\n\n";
 
     return r;
@@ -235,7 +239,7 @@ export function BluetoothPrinterProvider({ children }) {
 
   const printReceipt = async (data) => {
     await printText(formatReceipt(data));
-    toast.success("Struk dicetak");
+    toast.success("Receipt printed successfully");
   };
 
   return (

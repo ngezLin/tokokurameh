@@ -35,7 +35,7 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
     if (activeSession == null) {
       return const Padding(
         padding: EdgeInsets.all(24.0),
-        child: Center(child: Text('Tidak ada laci kasir aktif.')),
+        child: Center(child: Text('No active cash drawer.')),
       );
     }
 
@@ -68,7 +68,7 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
-                    'Tutup Shift Kasir',
+                    'Close Cashier Shift',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   IconButton(
@@ -89,16 +89,19 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
                 ),
                 child: Column(
                   children: [
-                    _infoRow('Waktu Buka', formattedOpen),
+                    _infoRow('Opened At', formattedOpen),
                     const SizedBox(height: 8),
-                    _infoRow('Modal Awal', _currencyFormat.format(openingCash)),
+                    _infoRow(
+                      'Starting Cash',
+                      _currencyFormat.format(openingCash),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 20),
 
               const Text(
-                'Hitung Uang Laci Fisik (Rp)',
+                'Count Physical Cash in Drawer (Rp)',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               ),
               const SizedBox(height: 8),
@@ -127,13 +130,13 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
                 ),
                 validator: (val) {
                   if (val == null || val.isEmpty) {
-                    return 'Harap masukkan jumlah uang fisik';
+                    return 'Please enter actual cash amount';
                   }
                   if (double.tryParse(val) == null) {
-                    return 'Jumlah harus berupa angka';
+                    return 'Amount must be a number';
                   }
                   if (double.parse(val) < 0) {
-                    return 'Jumlah tidak boleh kurang dari 0';
+                    return 'Amount cannot be less than 0';
                   }
                   return null;
                 },
@@ -161,7 +164,7 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
                         ),
                       )
                     : const Text(
-                        'TUTUP SHIFT SEKARANG',
+                        'CLOSE SHIFT NOW',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
@@ -209,7 +212,7 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
       _showSummaryDialog(closedSession);
     } else {
       final error =
-          ref.read(cashSessionProvider).error ?? 'Gagal menutup shift.';
+          ref.read(cashSessionProvider).error ?? 'Failed to close shift.';
       showTopSnackBar(context, error, backgroundColor: Colors.red[700]);
     }
   }
@@ -230,7 +233,7 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
             Icon(Icons.check_circle, color: Color(0xFF00AA5B)),
             SizedBox(width: 8),
             Text(
-              'Shift Berhasil Ditutup',
+              'Shift Closed Successfully',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
           ],
@@ -239,18 +242,18 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Rangkuman transaksi tunai shift ini:'),
+            const Text('Summary of cash transactions this shift:'),
             const SizedBox(height: 16),
-            _summaryRow('Total Tunai Masuk', _currencyFormat.format(cashIn)),
-            _summaryRow('Total Kembalian', _currencyFormat.format(change)),
+            _summaryRow('Total Cash In', _currencyFormat.format(cashIn)),
+            _summaryRow('Total Change Given', _currencyFormat.format(change)),
             const Divider(),
             _summaryRow(
-              'Uang Laci Ekspektasi',
+              'Expected Drawer Cash',
               _currencyFormat.format(exp),
               isBold: true,
             ),
             _summaryRow(
-              'Uang Laci Fisik',
+              'Actual Physical Cash',
               _currencyFormat.format(actual),
               isBold: true,
             ),
@@ -259,7 +262,7 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  'Selisih Kas',
+                  'Cash Discrepancy',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text(
@@ -283,8 +286,8 @@ class _CloseSessionSheetState extends ConsumerState<CloseSessionSheet> {
                 ),
                 child: Text(
                   diff > 0
-                      ? '*Terdapat selisih lebih uang di laci.'
-                      : '*Terdapat selisih kurang uang di laci.',
+                      ? '*Drawer has an overage.'
+                      : '*Drawer has a shortage.',
                   style: TextStyle(
                     fontSize: 11,
                     color: diff > 0 ? Colors.blue[800] : Colors.red[800],

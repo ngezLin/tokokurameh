@@ -13,7 +13,7 @@ export default function ImportItems({ onImport }) {
 
   const handleImport = () => {
     if (!file) {
-      setError("Pilih file Excel terlebih dahulu");
+      setError("Please select an Excel file first");
       return;
     }
 
@@ -29,7 +29,7 @@ export default function ImportItems({ onImport }) {
       const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
 
       if (!rows.length) {
-        setError("File kosong atau tidak ada data yang bisa dibaca");
+        setError("File is empty or contains no readable data");
         return;
       }
 
@@ -57,7 +57,7 @@ export default function ImportItems({ onImport }) {
         onClick={handleImport}
         className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg shadow-sm text-sm transition-colors"
       >
-        Mulai Import Data
+        Start Importing Data
       </button>
 
       {error && <p className="text-red-600 text-xs font-medium mt-2">{error}</p>}

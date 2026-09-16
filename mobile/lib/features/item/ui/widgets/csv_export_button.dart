@@ -15,7 +15,7 @@ class InventoryCsvExporter {
     try {
       showTopSnackBar(
         context,
-        'Mengunduh data inventoris...',
+        'Downloading inventory data...',
         backgroundColor: const Color(0xFF00AA5B),
       );
 
@@ -29,7 +29,7 @@ class InventoryCsvExporter {
         if (context.mounted) {
           showTopSnackBar(
             context,
-            'Gagal mengakses penyimpanan perangkat.',
+            'Failed to access device storage.',
             backgroundColor: Colors.red[700],
           );
         }
@@ -40,21 +40,21 @@ class InventoryCsvExporter {
         'yyyyMMdd_HHmmss',
       ).format(DateTime.now());
       final String filePath =
-          '${dir.path}/KlampisDepo_Inventory_$timestamp.csv';
+          '${dir.path}/TokokuRameh_Inventory_$timestamp.csv';
       final File file = File(filePath);
       await file.writeAsString(csvData);
 
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(filePath)],
-          subject: 'Ekspor Inventoris KlampisDepo',
+          subject: 'Tokoku Rameh Inventory Export',
         ),
       );
 
       if (context.mounted) {
         showTopSnackBar(
           context,
-          '✅ Inventoris berhasil diekspor!',
+          '✅ Inventory exported successfully!',
           backgroundColor: const Color(0xFF00AA5B),
         );
       }
@@ -62,7 +62,7 @@ class InventoryCsvExporter {
       if (context.mounted) {
         showTopSnackBar(
           context,
-          'Gagal mengekspor inventoris: $e',
+          'Failed to export inventory: $e',
           backgroundColor: Colors.red[700],
         );
       }

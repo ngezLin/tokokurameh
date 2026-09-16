@@ -2,7 +2,7 @@ import { SearchX } from "lucide-react";
 
 export default function EmptyState({
   icon: Icon = SearchX,
-  title = "Tidak ada data",
+  title = "No data found",
   description,
 }) {
   return (

@@ -21,7 +21,7 @@ export default function Login() {
       // Block non-authorized logins (cashier, etc.)
       if (user.role !== "admin" && user.role !== "owner" && user.role !== "dev") {
         localStorage.clear();
-        toast.error("Akses ditolak. Hanya Admin dan Owner yang dapat login ke dashboard web.");
+        toast.error("Access denied. Only Admin and Owner can sign in to the web dashboard.");
         setLoading(false);
         return;
       }
@@ -49,7 +49,7 @@ export default function Login() {
             Tokoku Rameh
           </h1>
           <p className="text-gray-500 text-xs font-medium">
-            Portal Kelola Toko & Inventori
+            Store & Inventory Management Portal
           </p>
         </div>
 
@@ -59,7 +59,7 @@ export default function Login() {
               label="Username"
               icon={User}
               type="text"
-              placeholder="Masukkan username"
+              placeholder="Enter username"
               autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -72,7 +72,7 @@ export default function Login() {
                 label="Password"
                 icon={Lock}
                 type={showPassword ? "text" : "password"}
-                placeholder="Masukkan password"
+                placeholder="Enter password"
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -83,7 +83,7 @@ export default function Login() {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute top-8 right-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
-                aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />
@@ -103,7 +103,7 @@ export default function Login() {
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <>
-                <span>Masuk</span>
+                <span>Sign In</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
@@ -111,7 +111,7 @@ export default function Login() {
         </form>
 
         <p className="mt-8 text-center text-xs text-gray-400">
-          Tokoku Rameh &bull; Sistem Kasir & Inventori
+          Tokoku Rameh &bull; POS & Inventory System
         </p>
       </div>
     </div>

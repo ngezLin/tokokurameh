@@ -80,7 +80,7 @@ func (s *attendanceService) UpdateAttendance(storeID uint, attendanceID uint, in
 		query = query.Where("store_id = ?", storeID)
 	}
 	if err := query.First(&attendance).Error; err != nil {
-		return nil, errors.New("absensi tidak ditemukan")
+		return nil, errors.New("attendance record not found")
 	}
 
 	if input.Status != "" {

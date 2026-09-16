@@ -84,6 +84,9 @@ func (s *storeService) UpdateStore(id uint, input dtos.UpdateStoreInput) (*model
 }
 
 func (s *storeService) DeleteStore(id uint) error {
+	if id == 1 {
+		return errors.New("cannot delete the primary default store")
+	}
 	var store models.Store
 	if err := config.DB.First(&store, id).Error; err != nil {
 		return errors.New("store not found")

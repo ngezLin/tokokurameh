@@ -170,13 +170,13 @@ class CashSessionNotifier extends StateNotifier<CashSessionState> {
       } else {
         state = state.copyWith(
           isLoading: false,
-          error: 'Gagal memuat status kasir: ${e.message}',
+          error: 'Failed to load cashier status: ${e.message}',
         );
       }
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Terjadi kesalahan sistem.',
+        error: 'A system error occurred.',
       );
     } finally {
       _isChecking = false;
@@ -201,13 +201,14 @@ class CashSessionNotifier extends StateNotifier<CashSessionState> {
       }
       return false;
     } on DioException catch (e) {
-      final errorMsg = e.response?.data?['error'] ?? 'Gagal membuka kasir.';
+      final errorMsg =
+          e.response?.data?['error'] ?? 'Failed to open cashier session.';
       state = state.copyWith(isLoading: false, error: errorMsg);
       return false;
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Kesalahan sistem saat membuka kas.',
+        error: 'System error opening cashier session.',
       );
       return false;
     }
@@ -230,13 +231,14 @@ class CashSessionNotifier extends StateNotifier<CashSessionState> {
       state = state.copyWith(isLoading: false);
       return null;
     } on DioException catch (e) {
-      final errorMsg = e.response?.data?['error'] ?? 'Gagal menutup kasir.';
+      final errorMsg =
+          e.response?.data?['error'] ?? 'Failed to close cashier session.';
       state = state.copyWith(isLoading: false, error: errorMsg);
       return null;
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Kesalahan sistem saat menutup kas.',
+        error: 'System error closing cashier session.',
       );
       return null;
     }

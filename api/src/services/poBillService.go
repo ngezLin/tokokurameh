@@ -147,7 +147,7 @@ func (s *poBillService) GetPOBillByID(storeID uint, id uint) (*models.POBill, er
 		query = query.Where("store_id = ?", storeID)
 	}
 	if err := query.First(&bill, id).Error; err != nil {
-		return nil, errors.New("Tagihan PO tidak ditemukan")
+		return nil, errors.New("PO bill not found")
 	}
 	return &bill, nil
 }
@@ -159,7 +159,7 @@ func (s *poBillService) UpdatePOBill(storeID uint, id uint, input dtos.UpdatePOB
 		query = query.Where("store_id = ?", storeID)
 	}
 	if err := query.First(&bill, id).Error; err != nil {
-		return nil, errors.New("Tagihan PO tidak ditemukan")
+		return nil, errors.New("PO bill not found")
 	}
 
 	if input.InvoiceNumber != nil {
@@ -215,11 +215,11 @@ func (s *poBillService) MarkAsPaid(storeID uint, id uint) (*models.POBill, error
 		query = query.Where("store_id = ?", storeID)
 	}
 	if err := query.First(&bill, id).Error; err != nil {
-		return nil, errors.New("Tagihan PO tidak ditemukan")
+		return nil, errors.New("PO bill not found")
 	}
 
 	if bill.Status == "paid" {
-		return nil, errors.New("Tagihan PO sudah lunas")
+		return nil, errors.New("PO bill is already paid")
 	}
 
 	bill.Status = "paid"
@@ -240,7 +240,7 @@ func (s *poBillService) DeletePOBill(storeID uint, id uint) error {
 		query = query.Where("store_id = ?", storeID)
 	}
 	if err := query.First(&bill, id).Error; err != nil {
-		return errors.New("Tagihan PO tidak ditemukan")
+		return errors.New("PO bill not found")
 	}
 
 	if err := config.DB.Delete(&bill).Error; err != nil {

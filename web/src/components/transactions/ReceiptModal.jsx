@@ -18,13 +18,13 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
 
   const handlePrintReceipt = async () => {
     if (!device) {
-      toast.error("Printer belum terhubung");
+      toast.error("Printer is not connected");
       return;
     }
     try {
       await printReceipt({ transaction, type: "completed" });
     } catch (err) {
-      toast.error("Gagal mencetak");
+      toast.error("Failed to print receipt");
     }
   };
 
@@ -45,10 +45,10 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
       pdf.addImage(imgData, "PNG", 0, 0, canvas.width, canvas.height);
       pdf.save(`receipt-${transaction.id}.pdf`);
 
-      toast.success("PDF berhasil diunduh");
+      toast.success("PDF downloaded successfully");
     } catch (error) {
       console.error(error);
-      toast.error("Gagal membuat PDF");
+      toast.error("Failed to generate PDF");
     }
   };
 
@@ -60,9 +60,9 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
   const date = new Date(
     transaction.created_at || transaction.createdAt || Date.now(),
   );
-  const formattedDate = date.toLocaleString("id-ID", {
+  const formattedDate = date.toLocaleString("en-US", {
     day: "2-digit",
-    month: "2-digit",
+    month: "short",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
@@ -96,7 +96,7 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
         >
           <div className="text-center mb-5">
             <h2 className="font-bold text-xl tracking-tight text-gray-900 mb-1 uppercase">
-              UD. KLAMPIS DEPO
+              {transaction.store?.name || transaction.store_name || "TOKOKU RAMEH"}
             </h2>
             <div className="w-10 h-1 bg-red-600 mx-auto rounded mb-2" />
             <p className="text-gray-500 text-[10px] tracking-widest uppercase">
@@ -188,7 +188,7 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
 
           <div className="text-center pt-3 border-t border-gray-200">
             <p className="text-[10px] text-gray-400 leading-relaxed uppercase tracking-wider">
-              Thank you for choosing KlampisDepo.
+              Thank you for your purchase!
               <br />
               Please visit us again!
             </p>

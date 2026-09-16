@@ -1,0 +1,732 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/store_provider.dart';
+import '../../auth/providers/auth_provider.dart';
+import '../../../core/theme/notification_helper.dart';
+
+class StoresScreen extends ConsumerStatefulWidget {
+  const StoresScreen({super.key});
+
+  @override
+  ConsumerState<StoresScreen> createState() => _StoresScreenState();
+}
+
+class _StoresScreenState extends ConsumerState<StoresScreen> {
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _showStoreDialog({StoreModel? store}) {
+    showDialog(
+      context: context,
+      builder: (context) => _StoreFormDialog(store: store),
+    );
+  }
+
+  Future<void> _confirmDelete(StoreModel store) async {
+    if (store.id == 1) {
+      showTopSnackBar(
+        context,
+        'Cannot delete primary default store (Store #1).',
+        backgroundColor: Colors.red[700],
+      );
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: const Row(
+          children: [
+            Icon(Icons.warning_amber_rounded, color: Colors.red, size: 24),
+            SizedBox(width: 8),
+            Text(
+              'Delete Store?',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        content: Text(
+          'Are you sure you want to delete "${store.name}" (ID #${store.id})? '
+          'Staff and transactions linked to this branch may be affected.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      try {
+        await ref.read(storeRepositoryProvider).deleteStore(store.id);
+        if (mounted) {
+          showTopSnackBar(context, 'Store deleted successfully.');
+        }
+      } catch (e) {
+        if (mounted) {
+          showTopSnackBar(
+            context,
+            'Failed to delete store: $e',
+            backgroundColor: Colors.red[700],
+          );
+        }
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final storesAsync = ref.watch(storesProvider);
+    final auth = ref.watch(authProvider);
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        title: const Text(
+          'Store Management',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF0F172A),
+        elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh',
+            onPressed: () => ref.invalidate(storesProvider),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: const Color(0xFF00AA5B),
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add_business_rounded),
+        label: const Text(
+          'Add Store',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        onPressed: () => _showStoreDialog(),
+      ),
+      body: Column(
+        children: [
+          // Search Bar
+          Container(
+            color: Colors.white,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: 'Search store name or address...',
+                prefixIcon: const Icon(Icons.search, size: 20),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear, size: 18),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                      )
+                    : null,
+                filled: true,
+                fillColor: const Color(0xFFF1F5F9),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              onChanged: (val) => setState(() => _searchQuery = val.trim()),
+            ),
+          ),
+
+          // Store list
+          Expanded(
+            child: storesAsync.when(
+              data: (stores) {
+                final filtered = stores.where((s) {
+                  if (_searchQuery.isEmpty) return true;
+                  final q = _searchQuery.toLowerCase();
+                  return s.name.toLowerCase().contains(q) ||
+                      (s.address?.toLowerCase().contains(q) ?? false) ||
+                      (s.phone?.toLowerCase().contains(q) ?? false);
+                }).toList();
+
+                if (filtered.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.store_mall_directory_outlined,
+                          size: 56,
+                          color: Colors.grey[400],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          _searchQuery.isEmpty
+                              ? 'No branch stores registered yet.'
+                              : 'No stores match your search.',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey[600],
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                return RefreshIndicator(
+                  onRefresh: () async => ref.invalidate(storesProvider),
+                  color: const Color(0xFF00AA5B),
+                  child: ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final store = filtered[index];
+                      final isCurrentStore = auth.storeId == store.id;
+                      final isPrimary = store.id == 1;
+
+                      return Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: isCurrentStore
+                                ? const Color(0xFF00AA5B).withOpacity(0.5)
+                                : const Color(0xFFE2E8F0),
+                            width: isCurrentStore ? 1.5 : 1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.02),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    width: 44,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color: const Color(
+                                        0xFF8B5CF6,
+                                      ).withOpacity(0.12),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: const Icon(
+                                      Icons.storefront_rounded,
+                                      color: Color(0xFF8B5CF6),
+                                      size: 24,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                store.name,
+                                                style: const TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Color(0xFF0F172A),
+                                                ),
+                                              ),
+                                            ),
+                                            if (isCurrentStore)
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 2,
+                                                    ),
+                                                margin: const EdgeInsets.only(
+                                                  left: 6,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: const Color(
+                                                    0xFF00AA5B,
+                                                  ).withOpacity(0.12),
+                                                  borderRadius:
+                                                      BorderRadius.circular(6),
+                                                ),
+                                                child: const Text(
+                                                  'Active Store',
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Color(0xFF00AA5B),
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          isPrimary
+                                              ? 'Primary Branch • ID #${store.id}'
+                                              : 'Branch Store • ID #${store.id}',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Colors.blueGrey[600],
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  PopupMenuButton<String>(
+                                    icon: const Icon(
+                                      Icons.more_vert_rounded,
+                                      color: Color(0xFF64748B),
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    onSelected: (val) {
+                                      if (val == 'edit') {
+                                        _showStoreDialog(store: store);
+                                      } else if (val == 'delete') {
+                                        _confirmDelete(store);
+                                      }
+                                    },
+                                    itemBuilder: (context) => [
+                                      const PopupMenuItem(
+                                        value: 'edit',
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              Icons.edit_outlined,
+                                              size: 18,
+                                              color: Color(0xFF334155),
+                                            ),
+                                            SizedBox(width: 8),
+                                            Text('Edit Details'),
+                                          ],
+                                        ),
+                                      ),
+                                      if (!isPrimary)
+                                        const PopupMenuItem(
+                                          value: 'delete',
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                Icons.delete_outline_rounded,
+                                                size: 18,
+                                                color: Colors.red,
+                                              ),
+                                              SizedBox(width: 8),
+                                              Text(
+                                                'Delete Store',
+                                                style: TextStyle(
+                                                  color: Colors.red,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+
+                              if (store.address != null &&
+                                  store.address!.isNotEmpty) ...[
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.location_on_outlined,
+                                      size: 16,
+                                      color: Color(0xFF94A3B8),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        store.address!,
+                                        style: const TextStyle(
+                                          fontSize: 12.5,
+                                          color: Color(0xFF475569),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+
+                              if (store.phone != null &&
+                                  store.phone!.isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.phone_outlined,
+                                      size: 16,
+                                      color: Color(0xFF94A3B8),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      store.phone!,
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        color: Color(0xFF475569),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+
+                              const SizedBox(height: 12),
+                              const Divider(height: 1),
+                              const SizedBox(height: 10),
+
+                              // Bottom tags
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: store.isCashSessionEnabled
+                                          ? const Color(
+                                              0xFF00AA5B,
+                                            ).withOpacity(0.08)
+                                          : Colors.grey.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          store.isCashSessionEnabled
+                                              ? Icons.check_circle_rounded
+                                              : Icons.remove_circle_outline,
+                                          size: 14,
+                                          color: store.isCashSessionEnabled
+                                              ? const Color(0xFF00AA5B)
+                                              : Colors.grey[600],
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          store.isCashSessionEnabled
+                                              ? 'Cash Drawer Tracking ON'
+                                              : 'Cash Drawer Tracking OFF',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: store.isCashSessionEnabled
+                                                ? const Color(0xFF00AA5B)
+                                                : Colors.grey[700],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (err, _) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        size: 48,
+                        color: Colors.red,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Failed to load stores: $err',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () => ref.invalidate(storesProvider),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StoreFormDialog extends ConsumerStatefulWidget {
+  final StoreModel? store;
+  const _StoreFormDialog({this.store});
+
+  @override
+  ConsumerState<_StoreFormDialog> createState() => _StoreFormDialogState();
+}
+
+class _StoreFormDialogState extends ConsumerState<_StoreFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late TextEditingController _nameCtrl;
+  late TextEditingController _addressCtrl;
+  late TextEditingController _phoneCtrl;
+  late bool _isCashSessionEnabled;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: widget.store?.name ?? '');
+    _addressCtrl = TextEditingController(text: widget.store?.address ?? '');
+    _phoneCtrl = TextEditingController(text: widget.store?.phone ?? '');
+    _isCashSessionEnabled = widget.store?.isCashSessionEnabled ?? true;
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _addressCtrl.dispose();
+    _phoneCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isSaving = true);
+
+    final name = _nameCtrl.text.trim();
+    final address = _addressCtrl.text.trim().isEmpty
+        ? null
+        : _addressCtrl.text.trim();
+    final phone = _phoneCtrl.text.trim().isEmpty
+        ? null
+        : _phoneCtrl.text.trim();
+
+    try {
+      final repo = ref.read(storeRepositoryProvider);
+      if (widget.store != null) {
+        await repo.updateStore(
+          id: widget.store!.id,
+          name: name,
+          address: address,
+          phone: phone,
+          isCashSessionEnabled: _isCashSessionEnabled,
+        );
+        if (mounted) {
+          showTopSnackBar(context, 'Store updated successfully!');
+          Navigator.pop(context);
+        }
+      } else {
+        await repo.createStore(
+          name: name,
+          address: address,
+          phone: phone,
+          isCashSessionEnabled: _isCashSessionEnabled,
+        );
+        if (mounted) {
+          showTopSnackBar(context, 'New store created successfully!');
+          Navigator.pop(context);
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        showTopSnackBar(
+          context,
+          'Failed to save store: $e',
+          backgroundColor: Colors.red[700],
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isEditing = widget.store != null;
+
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      title: Row(
+        children: [
+          Icon(
+            isEditing ? Icons.edit_rounded : Icons.add_business_rounded,
+            color: const Color(0xFF00AA5B),
+            size: 24,
+          ),
+          const SizedBox(width: 10),
+          Text(
+            isEditing ? 'Edit Store Details' : 'Add New Branch Store',
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+          ),
+        ],
+      ),
+      content: SizedBox(
+        width: 400,
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextFormField(
+                  controller: _nameCtrl,
+                  decoration: InputDecoration(
+                    labelText: 'Store Name *',
+                    hintText: 'e.g. Tokoku Rameh - Branch 2',
+                    prefixIcon: const Icon(Icons.storefront_rounded, size: 20),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  validator: (val) {
+                    if (val == null || val.trim().isEmpty) {
+                      return 'Store name is required';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _addressCtrl,
+                  maxLines: 2,
+                  decoration: InputDecoration(
+                    labelText: 'Address',
+                    hintText: 'e.g. Jl. Raya Darmo No. 45, Surabaya',
+                    prefixIcon: const Icon(
+                      Icons.location_on_outlined,
+                      size: 20,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _phoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  decoration: InputDecoration(
+                    labelText: 'Phone Number',
+                    hintText: 'e.g. 081234567890',
+                    prefixIcon: const Icon(Icons.phone_outlined, size: 20),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                  ),
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    title: const Text(
+                      'Cash Drawer Tracking',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Track cash shifts & drawer balances for this store',
+                      style: TextStyle(fontSize: 11),
+                    ),
+                    value: _isCashSessionEnabled,
+                    activeThumbColor: const Color(0xFF00AA5B),
+                    onChanged: (val) =>
+                        setState(() => _isCashSessionEnabled = val),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isSaving ? null : () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF00AA5B),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          onPressed: _isSaving ? null : _save,
+          child: _isSaving
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : Text(isEditing ? 'Save Changes' : 'Create Store'),
+        ),
+      ],
+    );
+  }
+}

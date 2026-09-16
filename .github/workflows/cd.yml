@@ -123,8 +123,8 @@ jobs:
             cd /var/www/klampisdepo
 
             # Backup existing image tag for rollback reference if it exists
-            if docker image inspect klampisdepo-backend:latest >/dev/null 2>&1; then
-              docker tag klampisdepo-backend:latest klampisdepo-backend:previous || true
+            if docker image inspect tokokurameh-api:latest >/dev/null 2>&1; then
+              docker tag tokokurameh-api:latest tokokurameh-api:previous || true
             fi
 
             # Rebuild and restart only the backend service

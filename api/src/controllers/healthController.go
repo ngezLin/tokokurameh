@@ -180,7 +180,7 @@ func RestartAPI(c *gin.Context) {
 func RebootServer(c *gin.Context) {
 	if _, err := exec.LookPath("reboot"); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Perintah reboot tidak tersedia di lingkungan container ini. Silakan reboot VPS dari console provider.",
+			"error": "The reboot command is not available in this container environment. Please reboot the VPS from your cloud provider console.",
 		})
 		return
 	}
@@ -198,7 +198,7 @@ func RebootServer(c *gin.Context) {
 func RestartMySQL(c *gin.Context) {
 	if _, err := exec.LookPath("systemctl"); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Perintah systemctl tidak tersedia di container ini. Silakan restart container database 'kd-mysql' melalui Docker CLI.",
+			"error": "The systemctl command is not available in this container. Please restart the 'tokokurameh-mysql' database container via Docker CLI.",
 		})
 		return
 	}
@@ -248,7 +248,7 @@ func GetSystemLogs(c *gin.Context) {
 		}
 
 		c.JSON(http.StatusOK, gin.H{
-			"logs": "Database MySQL berjalan dalam container terpisah. Tidak ada kesalahan database tercatat. (MySQL Status: CONNECTED)",
+			"logs": "MySQL database is running in a dedicated container. No database errors recorded. (MySQL Status: CONNECTED)",
 		})
 		return
 	}

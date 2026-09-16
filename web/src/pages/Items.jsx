@@ -53,7 +53,7 @@ export default function Items() {
         setTotalPages(meta?.total_pages ?? meta?.totalPages ?? 1);
         setTotalItems(meta?.total_items ?? meta?.total ?? 0);
       } catch (err) {
-        setError("Gagal mengambil data items");
+        setError("Failed to load products");
         console.error(err);
         setItems([]);
       } finally {
@@ -82,9 +82,9 @@ export default function Items() {
       await deleteItem(id);
       setDeleteTarget(null);
       fetchItems(currentPage, searchQuery);
-      toast.success("Item berhasil dihapus");
+      toast.success("Product deleted successfully");
     } catch (err) {
-      setError("Gagal menghapus item");
+      setError("Failed to delete product");
       console.error(err);
     }
   };
@@ -99,7 +99,7 @@ export default function Items() {
       setIsModalOpen(false);
       fetchItems(currentPage, searchQuery);
     } catch (err) {
-      setError("Gagal menyimpan item");
+      setError("Failed to save product");
       console.error(err);
     }
   };
@@ -127,11 +127,11 @@ export default function Items() {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
 
-      toast.success("✅ Export berhasil!");
+      toast.success("✅ Export successful!");
     } catch (err) {
-      setError("Gagal mengekspor items");
+      setError("Failed to export products");
       console.error(err);
-      toast.error("❌ Export gagal. Silakan coba lagi.");
+      toast.error("❌ Export failed. Please try again.");
     } finally {
       setExporting(false);
     }
@@ -201,22 +201,22 @@ export default function Items() {
         try {
           await importItems(batch);
           totalSuccess += batch.length;
-          console.log(`✅ Batch ${i + 1} berhasil`);
+          console.log(`✅ Batch ${i + 1} succeeded`);
         } catch (err) {
           console.error(
-            `❌ Gagal upload batch ${i + 1}:`,
+            `❌ Failed to upload batch ${i + 1}:`,
             err.response?.data || err.message,
           );
         }
       }
 
-      toast.success(`✅ Import selesai! Total item berhasil: ${totalSuccess}`);
+      toast.success(`✅ Import completed! Total items imported: ${totalSuccess}`);
       setSearchQuery("");
       setCurrentPage(1);
       fetchItems(1, "");
       setIsImportModalOpen(false);
     } catch (err) {
-      setError("Gagal mengimpor items dari Excel");
+      setError("Failed to import items from Excel");
       console.error(err);
     }
   };
@@ -225,10 +225,10 @@ export default function Items() {
     <div className="p-4 sm:p-6 bg-[#f5f5f7] min-h-screen text-gray-800">
       <div className="mb-6">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-          Stok Barang & Inventori
+          Products & Inventory
         </h1>
         <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
-          Kelola katalog produk, harga jual, dan persediaan gudang.
+          Manage product catalog, selling prices, and warehouse stock.
         </p>
       </div>
 
@@ -239,7 +239,7 @@ export default function Items() {
           onClick={handleAdd}
           className="w-full sm:w-auto"
         >
-          Tambah Item
+          Add Product
         </Button>
         <Button
           variant="ghost"
@@ -257,7 +257,7 @@ export default function Items() {
           loading={exporting}
           className="w-full sm:w-auto"
         >
-          {exporting ? "Mengunduh..." : "Export CSV"}
+          {exporting ? "Downloading..." : "Export CSV"}
         </Button>
       </div>
 
@@ -268,13 +268,13 @@ export default function Items() {
           </div>
           <input
             type="text"
-            placeholder="Cari item berdasarkan nama..."
+            placeholder="Search products by name..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="bg-white border border-gray-300 rounded-lg w-full pl-9 pr-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-colors shadow-sm"
           />
         </div>
-        <p className="text-xs text-gray-500 mt-1 font-medium">Total: {totalItems} item terdaftar</p>
+        <p className="text-xs text-gray-500 mt-1 font-medium">Total: {totalItems} registered products</p>
       </div>
 
       {error && <p className="text-red-600 text-sm mb-2">{error}</p>}
@@ -287,8 +287,8 @@ export default function Items() {
         <div className="text-center py-12 bg-white border border-gray-200 rounded-lg shadow-sm">
           <p className="text-gray-400 text-sm">
             {searchQuery
-              ? "Tidak ada item yang cocok dengan pencarian"
-              : "Belum ada item"}
+              ? "No products matched your search"
+              : "No products found"}
           </p>
         </div>
       ) : (
@@ -329,9 +329,9 @@ export default function Items() {
         isOpen={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => handleDelete(deleteTarget)}
-        title="Hapus Item"
-        message="Apakah Anda yakin ingin menghapus item ini? Stok dan data item akan hilang."
-        confirmText="Ya, Hapus"
+        title="Delete Product"
+        message="Are you sure you want to delete this product? Inventory and product data will be permanently removed."
+        confirmText="Yes, Delete"
         variant="danger"
       />
     </div>

@@ -122,13 +122,13 @@ export default function ItemForm({
           ...prev,
           image_url: res.url,
         }));
-        toast.success("Gambar berhasil di-upload!");
+        toast.success("Image uploaded successfully!");
       } else {
         throw new Error("Invalid response format from server");
       }
     } catch (err) {
       console.error("Image upload error:", err);
-      toast.error("Gagal mengupload gambar");
+      toast.error("Failed to upload image");
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -165,17 +165,17 @@ export default function ItemForm({
                 </div>
                 <div>
                   <h2 className="text-lg font-bold text-gray-900 leading-tight">
-                    {initialData ? "Ubah Data Produk" : "Tambah Produk Baru"}
+                    {initialData ? "Edit Product" : "Add New Product"}
                   </h2>
                   <p className="text-xs text-gray-500">
-                    Lengkapi informasi katalog dan stok barang
+                    Fill in catalog details and stock quantity
                   </p>
                 </div>
               </div>
               <button
                 onClick={onClose}
                 className="p-1.5 hover:bg-gray-100 text-gray-400 hover:text-gray-600 rounded-lg transition-colors"
-                aria-label="Tutup modal"
+                aria-label="Close modal"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -188,26 +188,26 @@ export default function ItemForm({
               <div className="grid grid-cols-1 gap-4">
                 {/* Basic Info */}
                 <Input
-                  label="Nama Produk"
+                  label="Product Name"
                   name="name"
                   icon={Package}
                   value={form.name}
                   onChange={handleChange}
                   error={nameError}
-                  placeholder="Contoh: Semen Gresik 40kg"
+                  placeholder="e.g. Portland Cement 40kg"
                   required
                 />
 
                 <div className="space-y-1">
                   <label className="block text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-                    <Info className="w-3.5 h-3.5 text-gray-400" /> Deskripsi (Opsional)
+                    <Info className="w-3.5 h-3.5 text-gray-400" /> Description (Optional)
                   </label>
                   <textarea
                     name="description"
                     value={form.description || ""}
                     onChange={handleChange}
                     rows={2}
-                    placeholder="Keterangan ukuran, spesifikasi, atau lokasi rak..."
+                    placeholder="Size details, specifications, or shelf location..."
                     className="block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-colors text-sm resize-none"
                   />
                 </div>
@@ -216,10 +216,10 @@ export default function ItemForm({
                 <div className="flex items-center gap-4 bg-gray-50 p-3.5 rounded-lg border border-gray-200">
                   <div className="flex-1 space-y-0.5">
                     <label className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-                      <Box className="w-4 h-4 text-red-600" /> Pantau Stok
+                      <Box className="w-4 h-4 text-red-600" /> Track Stock
                     </label>
                     <p className="text-[11px] text-gray-500">
-                      Aktifkan jika barang memiliki jumlah fisik yang perlu dicatat
+                      Enable if this product has physical stock count to track
                     </p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
@@ -237,7 +237,7 @@ export default function ItemForm({
                 {form.is_stock_managed && (
                   <div>
                     <Input
-                      label="Jumlah Stok Awal"
+                      label="Initial Stock Quantity"
                       name="stock"
                       type="number"
                       icon={Box}
@@ -252,7 +252,7 @@ export default function ItemForm({
                 {/* Pricing Grid */}
                 <div className="grid grid-cols-2 gap-3">
                   <Input
-                    label="Harga Modal (Rp)"
+                    label="Cost Price (Rp)"
                     name="buy_price"
                     type="number"
                     icon={DollarSign}
@@ -262,7 +262,7 @@ export default function ItemForm({
                     required
                   />
                   <Input
-                    label="Harga Jual (Rp)"
+                    label="Selling Price (Rp)"
                     name="price"
                     type="number"
                     icon={DollarSign}
@@ -276,7 +276,7 @@ export default function ItemForm({
                 {/* Image Section */}
                 <div className="space-y-2">
                   <label className="block text-xs font-semibold text-gray-700">
-                    Foto Produk (Opsional)
+                    Product Photo (Optional)
                   </label>
                   <div className="flex flex-col gap-3">
                     {/* Image Preview / Dropzone */}
@@ -294,7 +294,7 @@ export default function ItemForm({
                           />
                           <div className="flex-1 text-left">
                             <p className="text-xs font-bold text-gray-900">
-                              Foto Terunggah
+                              Uploaded Photo
                             </p>
                             <button
                               type="button"
@@ -303,7 +303,7 @@ export default function ItemForm({
                               }
                               className="text-xs text-red-600 font-semibold hover:underline mt-1 block"
                             >
-                              Hapus Foto
+                              Remove Photo
                             </button>
                           </div>
                         </div>
@@ -311,10 +311,10 @@ export default function ItemForm({
                         <div className="flex flex-col items-center text-center">
                           <Camera className="w-6 h-6 text-gray-400 mb-1" />
                           <p className="text-xs font-medium text-gray-600">
-                            Klik untuk unggah foto dari galeri/kamera
+                            Click to upload photo from device
                           </p>
                           <p className="text-[10px] text-gray-400 mt-0.5">
-                            Format JPG, PNG, WEBP (Maks. 2MB)
+                            JPG, PNG, WEBP formats (Max 2MB)
                           </p>
                         </div>
                       )}
@@ -334,7 +334,7 @@ export default function ItemForm({
                         <div className="absolute inset-0 bg-white/80 flex items-center justify-center gap-2">
                           <Loader2 className="w-5 h-5 text-red-600 animate-spin" />
                           <span className="text-xs font-semibold text-gray-800">
-                            Mengunggah foto...
+                            Uploading photo...
                           </span>
                         </div>
                       )}
@@ -345,7 +345,7 @@ export default function ItemForm({
                       name="image_url"
                       value={form.image_url}
                       onChange={handleChange}
-                      placeholder="Atau tempel URL gambar: https://..."
+                      placeholder="Or paste image URL: https://..."
                       className="!py-1.5 !text-xs"
                     />
                   </div>
@@ -359,7 +359,7 @@ export default function ItemForm({
                   onClick={onClose}
                   className="flex-1 py-2 px-4 rounded-lg bg-white border border-gray-300 text-gray-700 font-semibold text-xs hover:bg-gray-50 transition-colors"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   type="submit"
@@ -368,11 +368,11 @@ export default function ItemForm({
                 >
                   {initialData ? (
                     <>
-                      <Box className="w-4 h-4" /> Simpan Perubahan
+                      <Box className="w-4 h-4" /> Save Changes
                     </>
                   ) : (
                     <>
-                      <CheckCircle2 className="w-4 h-4" /> Tambah Produk
+                      <CheckCircle2 className="w-4 h-4" /> Add Product
                     </>
                   )}
                 </button>

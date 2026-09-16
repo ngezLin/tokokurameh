@@ -19,7 +19,7 @@ class HealthScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Status Sistem'),
+        title: const Text('System Status'),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 0,
@@ -49,7 +49,7 @@ class HealthScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Gagal memuat status server',
+                  'Failed to load server status',
                   style: Theme.of(
                     context,
                   ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
@@ -75,12 +75,12 @@ class HealthScreen extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('Restart API?'),
         content: const Text(
-          'Ini akan menghentikan sementara API server dan menyalakannya kembali dalam 1 detik. Transaksi offline yang belum sinkron akan aman di perangkat.',
+          'This will temporarily stop the API server and restart it within 1 second. Unsynchronized offline transactions will remain safe on device.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
@@ -103,15 +103,15 @@ class HealthScreen extends ConsumerWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Sinyal restart dikirim. Menghubungkan ulang...'),
+              content: Text('Restart signal sent. Reconnecting...'),
             ),
           );
         }
       } catch (e) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Sinyal restart terkirim: $e')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Restart signal sent: $e')));
         }
       }
     }
@@ -123,12 +123,12 @@ class HealthScreen extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('Restart MySQL?'),
         content: const Text(
-          'Ini akan menghentikan sementara database MySQL dan menyalakannya kembali dalam 1 detik. Semua koneksi database aktif akan terputus sesaat.',
+          'This will temporarily stop the MySQL database and restart it within 1 second. All active database connections will be briefly interrupted.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
@@ -148,16 +148,14 @@ class HealthScreen extends ConsumerWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text(
-                'Sinyal restart MySQL dikirim. Menghubungkan ulang...',
-              ),
+              content: Text('MySQL restart signal sent. Reconnecting...'),
             ),
           );
         }
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Sinyal restart MySQL terkirim: $e')),
+            SnackBar(content: Text('MySQL restart signal sent: $e')),
           );
         }
       }
@@ -170,12 +168,12 @@ class HealthScreen extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('Reboot VPS Server?'),
         content: const Text(
-          'Ini akan me-reboot seluruh Virtual Private Server. Server akan mati selama sekitar 1 menit. Semua koneksi ke aplikasi akan terputus sementara.',
+          'This will reboot the entire Virtual Private Server. The server will be unavailable for approximately 1 minute. All application connections will be temporarily disconnected.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
@@ -195,9 +193,7 @@ class HealthScreen extends ConsumerWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text(
-                'Sinyal reboot dikirim. Server sedang me-reboot...',
-              ),
+              content: Text('Reboot signal sent. Server is rebooting...'),
             ),
           );
         }
@@ -205,7 +201,7 @@ class HealthScreen extends ConsumerWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text('Sinyal reboot terkirim: $e')));
+          ).showSnackBar(SnackBar(content: Text('Reboot signal sent: $e')));
         }
       }
     }
@@ -258,7 +254,9 @@ class HealthScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                status == 'UP' ? 'Sistem Berjalan Normal' : 'Sistem Bermasalah',
+                status == 'UP'
+                    ? 'System Operating Normally'
+                    : 'System Issues Detected',
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 20,
@@ -279,7 +277,7 @@ class HealthScreen extends ConsumerWidget {
 
         const SizedBox(height: 24),
         const Text(
-          'Detail Layanan',
+          'Service Details',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -303,7 +301,7 @@ class HealthScreen extends ConsumerWidget {
         // Penggunaan Memori MySQL Card
         _buildDetailCard(
           icon: Icons.pie_chart_outline_rounded,
-          title: 'Penggunaan Memori MySQL',
+          title: 'MySQL Memory Usage',
           value: mysqlMemStr,
           valueColor: Colors.orange[800] ?? Colors.orange,
         ),
@@ -313,14 +311,14 @@ class HealthScreen extends ConsumerWidget {
         // Memory Card
         _buildDetailCard(
           icon: Icons.memory_rounded,
-          title: 'Penggunaan Memori API Go',
+          title: 'Go API Memory Usage',
           value: memStr,
           valueColor: Colors.blue,
         ),
 
         const SizedBox(height: 24),
         const Text(
-          'Alat Pemeliharaan (Dev Only)',
+          'Maintenance Tools (Dev Only)',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -348,7 +346,7 @@ class HealthScreen extends ConsumerWidget {
         ElevatedButton.icon(
           icon: const Icon(Icons.storage_rounded, color: Colors.white),
           label: const Text(
-            'Restart Database MySQL',
+            'Restart MySQL Database',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
           ),
           style: ElevatedButton.styleFrom(
@@ -367,7 +365,7 @@ class HealthScreen extends ConsumerWidget {
             color: Colors.white,
           ),
           label: const Text(
-            'Reboot Server VPS',
+            'Reboot VPS Server',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
           ),
           style: ElevatedButton.styleFrom(

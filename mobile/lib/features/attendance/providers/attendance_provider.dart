@@ -71,7 +71,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       if (userId == null) {
         state = state.copyWith(
           isLoading: false,
-          error: 'Sesi user tidak valid.',
+          error: 'Invalid user session.',
         );
         return false;
       }
@@ -88,13 +88,14 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       }
       return false;
     } on DioException catch (e) {
-      final errorMsg = e.response?.data?['error'] ?? 'Gagal absensi.';
+      final errorMsg =
+          e.response?.data?['error'] ?? 'Failed to record attendance.';
       state = state.copyWith(isLoading: false, error: errorMsg);
       return false;
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Kesalahan sistem saat absensi.',
+        error: 'System error recording attendance.',
       );
       return false;
     }

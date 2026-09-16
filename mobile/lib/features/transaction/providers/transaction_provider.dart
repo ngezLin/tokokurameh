@@ -192,22 +192,22 @@ class TransactionNotifier extends StateNotifier<TransactionState> {
       reset();
       return result;
     } on DioException catch (e) {
-      String message = 'Terjadi kesalahan pada server';
+      String message = 'A server error occurred';
       if (e.type == DioExceptionType.connectionError ||
           e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.sendTimeout ||
           e.type == DioExceptionType.receiveTimeout) {
         message =
-            'Koneksi internet bermasalah. Pastikan perangkat online untuk memproses transaksi.';
+            'Network connection issue. Please ensure device is online to process transaction.';
       } else if (e.response != null) {
         final data = e.response?.data;
         if (data is Map && data.containsKey('error')) {
           message = data['error'].toString();
         } else if (e.response?.statusCode == 401) {
-          message = 'Sesi telah berakhir, silakan login kembali.';
+          message = 'Session has expired. Please sign in again.';
         } else if (e.response?.statusCode == 422) {
           message =
-              'Validasi transaksi gagal (stok tidak cukup atau data salah).';
+              'Transaction validation failed (insufficient stock or invalid data).';
         }
       }
       return CheckoutResult(success: false, errorMessage: message);

@@ -63,7 +63,7 @@ class _PrinterSetupDialogState extends ConsumerState<PrinterSetupDialog> {
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text('Pengaturan Printer'),
+          const Text('Printer Settings'),
           IconButton(
             icon: const Icon(Icons.close),
             onPressed: () => Navigator.pop(context),
@@ -104,8 +104,8 @@ class _PrinterSetupDialogState extends ConsumerState<PrinterSetupDialog> {
                   Expanded(
                     child: Text(
                       printer.isConnected
-                          ? 'Terhubung: ${printer.connectedPrinter?.name}'
-                          : 'Belum terhubung',
+                          ? 'Connected: ${printer.connectedPrinter?.name}'
+                          : 'Not connected',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: printer.isConnected
@@ -118,7 +118,7 @@ class _PrinterSetupDialogState extends ConsumerState<PrinterSetupDialog> {
                     TextButton(
                       onPressed: () => printer.disconnect(),
                       child: const Text(
-                        'Putuskan',
+                        'Disconnect',
                         style: TextStyle(color: Colors.red),
                       ),
                     ),
@@ -133,7 +133,7 @@ class _PrinterSetupDialogState extends ConsumerState<PrinterSetupDialog> {
               TextField(
                 controller: _ipController,
                 decoration: InputDecoration(
-                  labelText: 'IP Printer (contoh: 192.168.1.100)',
+                  labelText: 'Printer IP (e.g. 192.168.1.100)',
                   hintText: '192.168.1.100:9100',
                   suffixIcon: IconButton(
                     icon: const Icon(Icons.link),
@@ -151,7 +151,7 @@ class _PrinterSetupDialogState extends ConsumerState<PrinterSetupDialog> {
                         );
                         if (!context.mounted) return;
                         if (success) {
-                          showTopSnackBar(context, 'Printer terhubung!');
+                          showTopSnackBar(context, 'Printer connected!');
                         }
                       }
                     },
@@ -168,7 +168,7 @@ class _PrinterSetupDialogState extends ConsumerState<PrinterSetupDialog> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
-                    'Printer Ditemukan',
+                    'Discovered Printers',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   _isScanning
@@ -206,7 +206,7 @@ class _PrinterSetupDialogState extends ConsumerState<PrinterSetupDialog> {
                             ),
                             const SizedBox(width: 8),
                             const Text(
-                              'Printer tidak ditemukan?',
+                              'Printer not found?',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
@@ -216,10 +216,10 @@ class _PrinterSetupDialogState extends ConsumerState<PrinterSetupDialog> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Untuk printer Bluetooth (RPP02N):\n'
-                          '1. Pastikan printer menyala dan Bluetooth HP aktif.\n'
-                          '2. Buka Pengaturan Bluetooth HP, cari printer lalu pasangkan / Pair (PIN default: 0000 atau 1234).\n'
-                          '3. Setelah ter-pair di HP, tekan tombol refresh di kanan atas.',
+                          'For Bluetooth printers (RPP02N):\n'
+                          '1. Ensure printer is turned on and Bluetooth is active on your device.\n'
+                          '2. Open Bluetooth Settings, pair the printer (default PIN: 0000 or 1234).\n'
+                          '3. Once paired, tap the refresh button in the top right.',
                           style: TextStyle(
                             fontSize: 11,
                             color: Colors.grey[700],
@@ -287,12 +287,12 @@ class _PrinterSetupDialogState extends ConsumerState<PrinterSetupDialog> {
                           if (success) {
                             showTopSnackBar(
                               context,
-                              'Printer ${device.name} terhubung!',
+                              'Printer ${device.name} connected!',
                             );
                           } else {
                             showTopSnackBar(
                               context,
-                              'Gagal terhubung ke ${device.name}: ${printer.lastError ?? "Periksa koneksi printer"}',
+                              'Failed to connect to ${device.name}: ${printer.lastError ?? "Check printer connection"}',
                               backgroundColor: Colors.red[700],
                             );
                           }
@@ -329,8 +329,8 @@ class _PrinterSetupDialogState extends ConsumerState<PrinterSetupDialog> {
                   showTopSnackBar(
                     context,
                     success
-                        ? 'Test print berhasil!'
-                        : 'Gagal print: ${printer.lastError}',
+                        ? 'Test print successful!'
+                        : 'Print failed: ${printer.lastError}',
                     backgroundColor: success ? null : Colors.red[700],
                   );
                 },

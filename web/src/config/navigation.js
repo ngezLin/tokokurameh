@@ -13,19 +13,19 @@ export const navigationItems = [
     roles: ["owner", "admin"],
   },
   {
-    label: "Edit Barang",
+    label: "Products",
     path: "/items",
     icon: <Box />,
     roles: ["admin", "owner"],
   },
   {
-    label: "Audit Stok",
+    label: "Stock Audit",
     path: "/logs",
     icon: <FileText />,
     roles: ["admin", "owner"],
   },
   {
-    label: "Riwayat Transaksi",
+    label: "Transaction History",
     path: "/history",
     icon: <History />,
     roles: ["admin", "owner"],

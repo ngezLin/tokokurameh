@@ -64,7 +64,7 @@ class POBillsNotifier extends StateNotifier<POBillsState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: 'Gagal memuat tagihan PO: $e',
+        error: 'Failed to load PO bills: $e',
       );
     }
   }

@@ -18,7 +18,7 @@ class ReceiptFormatConfig {
     this.showFooter = true,
     this.showNotes = true,
     this.customHeaderMessage = '',
-    this.customFooterMessage = 'Terima kasih telah\nberbelanja!',
+    this.customFooterMessage = 'Thank you for\nyour purchase!',
     this.paperWidth = 32,
   });
 
@@ -64,7 +64,7 @@ class ReceiptFormatConfig {
         showNotes: json['showNotes'] ?? true,
         customHeaderMessage: json['customHeaderMessage'] ?? '',
         customFooterMessage:
-            json['customFooterMessage'] ?? 'Terima kasih telah\nberbelanja!',
+            json['customFooterMessage'] ?? 'Thank you for\nyour purchase!',
         paperWidth: json['paperWidth'] ?? 32,
       );
 }
@@ -136,8 +136,8 @@ class ReceiptFormatter {
     }
     buffer.writeln(_divider('=', width));
     buffer.writeln(_dateFormat.format(date));
-    buffer.writeln('No. Transaksi: #$transactionId');
-    if (cashierName != null) buffer.writeln('Kasir: $cashierName');
+    buffer.writeln('Transaction No: #$transactionId');
+    if (cashierName != null) buffer.writeln('Cashier: $cashierName');
     buffer.writeln(_divider('-', width));
 
     // ─── ITEMS ───────────────────────────
@@ -165,7 +165,7 @@ class ReceiptFormatter {
     );
     if (discount > 0) {
       buffer.writeln(
-        _columns('Diskon', '- ${_currencyFormat.format(discount)}', width),
+        _columns('Discount', '- ${_currencyFormat.format(discount)}', width),
       );
     }
     buffer.writeln(_divider('-', width));
@@ -175,20 +175,18 @@ class ReceiptFormatter {
     // ─── PAYMENT ─────────────────────────
     buffer.writeln(
       _columns(
-        'Bayar (${paymentType.toUpperCase()})',
+        'Payment (${paymentType.toUpperCase()})',
         _currencyFormat.format(paymentAmount),
         width,
       ),
     );
     if (paymentType.toLowerCase() == 'cash' && change > 0) {
-      buffer.writeln(
-        _columns('Kembalian', _currencyFormat.format(change), width),
-      );
+      buffer.writeln(_columns('Change', _currencyFormat.format(change), width));
     }
 
     if (config.showNotes && note != null && note.isNotEmpty) {
       buffer.writeln(_divider('-', width));
-      buffer.writeln('Catatan: $note');
+      buffer.writeln('Note: $note');
     }
 
     buffer.writeln(_divider('=', width));

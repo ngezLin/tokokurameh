@@ -521,6 +521,15 @@ class OwnerHubScreen extends ConsumerWidget {
                       onTap: () => context.push('/audit-logs'),
                     ),
                     _ErpAppTile(
+                      label: 'Stores',
+                      icon: Icons.store_rounded,
+                      gradientColors: const [
+                        Color(0xFF8B5CF6),
+                        Color(0xFF6D28D9),
+                      ],
+                      onTap: () => context.push('/stores'),
+                    ),
+                    _ErpAppTile(
                       label: 'Store Info',
                       icon: Icons.storefront_rounded,
                       gradientColors: const [

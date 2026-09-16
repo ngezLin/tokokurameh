@@ -91,10 +91,10 @@ export default function History() {
       await refundTransaction(id);
       setRefundTarget(null);
       await fetchHistory(currentPage, filterDate);
-      toast.success("Transaksi berhasil di-refund");
+      toast.success("Transaction refunded successfully");
     } catch (err) {
       console.error("Refund failed:", err);
-      toast.error("Gagal melakukan refund");
+      toast.error("Failed to refund transaction");
     }
   };
 
@@ -117,11 +117,11 @@ export default function History() {
               <HistoryIcon className="w-6 h-6" />
             </div>
             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
-              Riwayat Transaksi
+              Transaction History
             </h1>
           </div>
           <p className="text-sm text-gray-500">
-            Lacak dan kelola semua transaksi penjualan Anda.
+            Track and manage all your sales transactions.
           </p>
         </div>
 
@@ -139,7 +139,7 @@ export default function History() {
           </div>
           {filterDate && (
             <Button variant="ghost" onClick={clearFilter} className="h-9">
-              Semua Waktu
+              All Time
             </Button>
           )}
         </div>
@@ -147,13 +147,13 @@ export default function History() {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard
-          label="Omzet Halaman Ini"
+          label="This Page Revenue"
           value={formatCurrency(stats.revenue)}
           icon={DollarSign}
           colorClass="text-emerald-600"
         />
         <StatCard
-          label="Selesai"
+          label="Completed"
           value={`${stats.completed} Trx`}
           icon={CheckCircle2}
           colorClass="text-blue-600"
@@ -170,7 +170,7 @@ export default function History() {
         <div className="flex flex-col items-center justify-center py-20 bg-white rounded-lg border border-gray-200">
           <div className="w-8 h-8 border-3 border-red-600 border-t-transparent rounded-full animate-spin"></div>
           <p className="text-gray-500 mt-3 text-sm">
-            Mengambil data transaksi...
+            Loading transaction data...
           </p>
         </div>
       ) : (
@@ -190,10 +190,10 @@ export default function History() {
                     Total
                   </th>
                   <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
-                    Waktu
+                    Time
                   </th>
                   <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-right">
-                    Aksi
+                    Actions
                   </th>
                 </tr>
               </thead>
@@ -205,7 +205,7 @@ export default function History() {
                       : new Date(trx.created_at);
                   const formattedDate = isNaN(dateObj.getTime())
                     ? "-"
-                    : dateObj.toLocaleString("id-ID", {
+                    : dateObj.toLocaleString("en-US", {
                         day: "2-digit",
                         month: "short",
                         year: "numeric",
@@ -234,7 +234,7 @@ export default function History() {
                       <td className="px-6 py-3 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
-                            title="Detail"
+                            title="Details"
                             className="p-1.5 bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 rounded-md transition-colors"
                             onClick={() => viewDetails(trx)}
                           >
@@ -268,7 +268,7 @@ export default function History() {
                     : new Date(trx.created_at);
                 const formattedDate = isNaN(dateObj.getTime())
                   ? "-"
-                  : dateObj.toLocaleString("id-ID", {
+                  : dateObj.toLocaleString("en-US", {
                       day: "2-digit",
                       month: "short",
                       year: "numeric",
@@ -302,7 +302,7 @@ export default function History() {
                         onClick={() => viewDetails(trx)}
                       >
                         <Eye className="w-4 h-4" />
-                        Detail
+                        Details
                       </button>
                       {trx.status === "completed" && (
                         <button
@@ -324,7 +324,7 @@ export default function History() {
             <div className="py-16 text-center">
               <HistoryIcon className="w-10 h-10 text-gray-300 mx-auto mb-3" />
               <p className="text-gray-500 text-sm">
-                Tidak ada transaksi yang ditemukan
+                No transactions found
               </p>
             </div>
           )}
@@ -356,9 +356,9 @@ export default function History() {
         isOpen={!!refundTarget}
         onClose={() => setRefundTarget(null)}
         onConfirm={() => handleRefund(refundTarget)}
-        title="Konfirmasi Refund"
-        message="Apakah Anda yakin ingin melakukan refund transaksi ini? Aksi ini tidak dapat dibatalkan."
-        confirmText="Ya, Refund"
+        title="Confirm Refund"
+        message="Are you sure you want to refund this transaction? This action cannot be undone."
+        confirmText="Yes, Refund"
         variant="danger"
       />
     </div>

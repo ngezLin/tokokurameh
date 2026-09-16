@@ -18,6 +18,7 @@ import '../../features/attendance/ui/attendance_history_screen.dart';
 import '../../features/cash_session/ui/cash_drawer_screen.dart';
 import '../../features/inventory_logs/ui/audit_logs_screen.dart';
 import '../../features/store/ui/store_info_screen.dart';
+import '../../features/store/ui/stores_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authNotifier = ValueNotifier<AuthState>(ref.read(authProvider));
@@ -42,7 +43,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         final isDev = authState.role == 'dev';
         final isOwner = authState.role == 'owner';
         if (isDev) {
-          final devRoutes = ['/health', '/users', '/akun', '/logs'];
+          final devRoutes = ['/health', '/users', '/akun', '/logs', '/stores'];
           if (!devRoutes.contains(state.matchedLocation)) {
             return '/akun';
           }
@@ -55,6 +56,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             return '/';
           }
           if (state.matchedLocation == '/users' && !isOwner) {
+            return '/';
+          }
+          if (state.matchedLocation == '/stores' && !isOwner) {
             return '/';
           }
           // Non-owners shouldn't access owner hub
@@ -166,6 +170,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             pageBuilder: (context, state) => NoTransitionPage(
               key: state.pageKey,
               child: const StoreInfoScreen(),
+            ),
+          ),
+          GoRoute(
+            path: '/stores',
+            pageBuilder: (context, state) => NoTransitionPage(
+              key: state.pageKey,
+              child: const StoresScreen(),
             ),
           ),
         ],

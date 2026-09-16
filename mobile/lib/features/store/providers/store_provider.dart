@@ -41,3 +41,71 @@ final currentStoreProvider = FutureProvider.autoDispose<StoreModel?>((
   } catch (_) {}
   return null;
 });
+
+class StoreRepository {
+  final Ref ref;
+  StoreRepository(this.ref);
+
+  Future<StoreModel> createStore({
+    required String name,
+    String? address,
+    String? phone,
+    bool isCashSessionEnabled = true,
+  }) async {
+    final dio = ref.read(dioProvider);
+    final response = await dio.post(
+      '/stores/',
+      data: {
+        'name': name,
+        if (address != null && address.isNotEmpty) 'address': address,
+        if (phone != null && phone.isNotEmpty) 'phone': phone,
+        'is_cash_session_enabled': isCashSessionEnabled,
+      },
+    );
+    ref.invalidate(storesProvider);
+    final data = response.data;
+    final map =
+        data is Map<String, dynamic> && data['data'] is Map<String, dynamic>
+        ? data['data'] as Map<String, dynamic>
+        : data as Map<String, dynamic>;
+    return StoreModel.fromJson(map);
+  }
+
+  Future<StoreModel> updateStore({
+    required int id,
+    required String name,
+    String? address,
+    String? phone,
+    bool isCashSessionEnabled = true,
+  }) async {
+    final dio = ref.read(dioProvider);
+    final response = await dio.put(
+      '/stores/$id',
+      data: {
+        'name': name,
+        'address': address,
+        'phone': phone,
+        'is_cash_session_enabled': isCashSessionEnabled,
+      },
+    );
+    ref.invalidate(storesProvider);
+    ref.invalidate(currentStoreProvider);
+    final data = response.data;
+    final map =
+        data is Map<String, dynamic> && data['data'] is Map<String, dynamic>
+        ? data['data'] as Map<String, dynamic>
+        : data as Map<String, dynamic>;
+    return StoreModel.fromJson(map);
+  }
+
+  Future<void> deleteStore(int id) async {
+    final dio = ref.read(dioProvider);
+    await dio.delete('/stores/$id');
+    ref.invalidate(storesProvider);
+    ref.invalidate(currentStoreProvider);
+  }
+}
+
+final storeRepositoryProvider = Provider<StoreRepository>((ref) {
+  return StoreRepository(ref);
+});

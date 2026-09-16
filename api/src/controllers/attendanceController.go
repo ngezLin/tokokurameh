@@ -23,13 +23,13 @@ func CreateAttendance(c *gin.Context) {
 	role := common.GetUserRole(c)
 
 	if userIDPtr == nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Akses tidak sah"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized access"})
 		return
 	}
 
 	// Only owner/admin can create attendance for others
 	if input.UserID != *userIDPtr && role != "owner" && role != "admin" {
-		c.JSON(http.StatusForbidden, gin.H{"error": "Tidak diizinkan membuat absensi untuk karyawan lain"})
+		c.JSON(http.StatusForbidden, gin.H{"error": "Not authorized to create attendance for other employees"})
 		return
 	}
 
@@ -54,7 +54,7 @@ func UpdateAttendance(c *gin.Context) {
 	idParam := c.Param("id")
 	id, err := strconv.ParseUint(idParam, 10, 32)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "ID absensi tidak valid"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid attendance ID"})
 		return
 	}
 
@@ -85,7 +85,7 @@ func DeleteAttendance(c *gin.Context) {
 	idParam := c.Param("id")
 	id, err := strconv.ParseUint(idParam, 10, 32)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "ID absensi tidak valid"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid attendance ID"})
 		return
 	}
 

@@ -40,7 +40,7 @@ export default function Sidebar({ onToggleCollapse }) {
       {/* Toggle button visible on mobile */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Buka menu navigasi"
+        aria-label="Open navigation menu"
         className="md:hidden fixed top-4 left-4 z-50 bg-white text-gray-800 p-2.5 rounded-lg border border-gray-200 shadow-md hover:bg-gray-50 transition-all active:scale-95"
       >
         <Menu className="w-5 h-5" />
@@ -140,7 +140,7 @@ export default function Sidebar({ onToggleCollapse }) {
               className={`w-full flex items-center gap-2 font-semibold text-xs text-red-600 bg-red-50 hover:bg-red-600 hover:text-white border border-red-200 rounded-lg transition-colors duration-150 ${isCollapsed ? "p-2 justify-center" : "px-3 py-2.5 justify-center"}`}
             >
               <LogOut className="w-4 h-4" />
-              {!isCollapsed && "Keluar Akun"}
+              {!isCollapsed && "Sign Out"}
             </button>
           </div>
         </div>

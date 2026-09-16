@@ -125,19 +125,19 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
         if (mounted) {
           showTopSnackBar(
             context,
-            'Gambar berhasil diunggah!',
+            'Image uploaded successfully!',
             backgroundColor: const Color(0xFF00AA5B),
           );
         }
       } else {
-        throw Exception('Gagal mendapatkan URL gambar');
+        throw Exception('Failed to get image URL');
       }
     } catch (e) {
       setState(() => _isUploading = false);
       if (mounted) {
         showTopSnackBar(
           context,
-          'Gagal mengunggah gambar: $e',
+          'Failed to upload image: $e',
           backgroundColor: Colors.red[700],
         );
       }
@@ -226,7 +226,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  isEditing ? 'Edit Item' : 'Tambah Item',
+                  isEditing ? 'Edit Item' : 'Add Item',
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -333,7 +333,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                       child: const Text(
-                                        'Tap untuk ganti foto',
+                                        'Tap to change photo',
                                         style: TextStyle(
                                           color: Colors.white,
                                           fontSize: 11,
@@ -354,14 +354,14 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  'Tambah Foto Item',
+                                  'Add Item Photo',
                                   style: TextStyle(
                                     color: Colors.grey[500],
                                     fontSize: 13,
                                   ),
                                 ),
                                 Text(
-                                  'Kamera, Galeri, atau URL • Maks 2MB',
+                                  'Camera, Gallery, or URL • Max 2MB',
                                   style: TextStyle(
                                     color: Colors.grey[400],
                                     fontSize: 10,
@@ -376,11 +376,11 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                   TextFormField(
                     controller: _nameController,
                     decoration: const InputDecoration(
-                      labelText: 'Nama Item',
+                      labelText: 'Item Name',
                       prefixIcon: Icon(Icons.label_outline),
                     ),
                     validator: (v) => v == null || v.trim().isEmpty
-                        ? 'Nama wajib diisi'
+                        ? 'Name is required'
                         : null,
                   ),
                   const SizedBox(height: 12),
@@ -397,7 +397,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                   TextFormField(
                     controller: _descriptionController,
                     decoration: const InputDecoration(
-                      labelText: 'Deskripsi',
+                      labelText: 'Description',
                       prefixIcon: Icon(Icons.info_outline),
                     ),
                     maxLines: 2,
@@ -410,13 +410,14 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                         child: TextFormField(
                           controller: _buyPriceController,
                           decoration: const InputDecoration(
-                            labelText: 'Harga Beli',
+                            labelText: 'Cost Price',
                             prefixText: 'Rp ',
                           ),
                           keyboardType: TextInputType.number,
                           validator: (v) {
-                            if (v == null || v.isEmpty) return 'Wajib';
-                            if (double.tryParse(v) == null) return 'Angka';
+                            if (v == null || v.isEmpty) return 'Required';
+                            if (double.tryParse(v) == null)
+                              return 'Must be a number';
                             return null;
                           },
                         ),
@@ -426,13 +427,14 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                         child: TextFormField(
                           controller: _priceController,
                           decoration: const InputDecoration(
-                            labelText: 'Harga Jual',
+                            labelText: 'Selling Price',
                             prefixText: 'Rp ',
                           ),
                           keyboardType: TextInputType.number,
                           validator: (v) {
-                            if (v == null || v.isEmpty) return 'Wajib';
-                            if (double.tryParse(v) == null) return 'Angka';
+                            if (v == null || v.isEmpty) return 'Required';
+                            if (double.tryParse(v) == null)
+                              return 'Must be a number';
                             return null;
                           },
                         ),
@@ -477,7 +479,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Perhatian: Harga jual lebih rendah dari harga beli (potensi rugi ${currencyFormat.format(loss)}/item)',
+                                'Warning: Selling price is lower than cost price (potential loss ${currencyFormat.format(loss)}/item)',
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: Color(0xFFC2410C),
@@ -495,13 +497,13 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                   TextFormField(
                     controller: _stockController,
                     decoration: const InputDecoration(
-                      labelText: 'Stok',
+                      labelText: 'Stock',
                       prefixIcon: Icon(Icons.inventory_outlined),
                     ),
                     keyboardType: TextInputType.number,
                     validator: (v) {
-                      if (v == null || v.isEmpty) return 'Wajib';
-                      if (int.tryParse(v) == null) return 'Angka';
+                      if (v == null || v.isEmpty) return 'Required';
+                      if (int.tryParse(v) == null) return 'Must be a number';
                       return null;
                     },
                   ),
@@ -521,7 +523,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'Kelola Stok?',
+                          'Track Stock?',
                           style: TextStyle(fontWeight: FontWeight.w500),
                         ),
                         Switch(
@@ -541,7 +543,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                         Icon(Icons.history, size: 18, color: Colors.grey),
                         SizedBox(width: 6),
                         Text(
-                          'Riwayat Penyesuaian Stok',
+                          'Stock Adjustment History',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
@@ -555,7 +557,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                         ? const Center(child: CircularProgressIndicator())
                         : _stockChanges.isEmpty
                         ? const Text(
-                            'Belum ada riwayat penyesuaian stok manual.',
+                            'No manual stock adjustment history.',
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.grey,
@@ -608,7 +610,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
-                                        'Sumber: ${source.toUpperCase()}',
+                                        'Source: ${source.toUpperCase()}',
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 12,
@@ -625,7 +627,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                                     ],
                                   ),
                                   subtitle: Text(
-                                    'Tanggal: $formattedDate\nKeterangan: ${note ?? "-"}',
+                                    'Date: $formattedDate\nNote: ${note ?? "-"}',
                                     style: const TextStyle(fontSize: 11),
                                   ),
                                 );
@@ -648,9 +650,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                                 color: Colors.white,
                               ),
                             )
-                          : Text(
-                              isEditing ? 'Simpan Perubahan' : 'Tambah Item',
-                            ),
+                          : Text(isEditing ? 'Save Changes' : 'Add Item'),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -672,7 +672,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Ambil Foto via Kamera'),
+              title: const Text('Take Photo via Camera'),
               onTap: () {
                 Navigator.pop(context);
                 _pickAndUploadImage(ImageSource.camera);
@@ -680,7 +680,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Pilih dari Galeri'),
+              title: const Text('Choose from Gallery'),
               onTap: () {
                 Navigator.pop(context);
                 _pickAndUploadImage(ImageSource.gallery);
@@ -688,7 +688,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
             ),
             ListTile(
               leading: const Icon(Icons.link),
-              title: const Text('Masukkan URL Gambar'),
+              title: const Text('Enter Image URL'),
               onTap: () {
                 Navigator.pop(context);
                 _showUrlInputDialog();
@@ -698,7 +698,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
               ListTile(
                 leading: const Icon(Icons.delete_outline, color: Colors.red),
                 title: const Text(
-                  'Hapus Gambar',
+                  'Remove Photo',
                   style: TextStyle(color: Colors.red),
                 ),
                 onTap: () {
@@ -717,7 +717,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
     final url = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('URL Gambar'),
+        title: const Text('Image URL'),
         content: TextField(
           controller: urlController,
           autofocus: true,
@@ -729,7 +729,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
+            child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () {
@@ -741,7 +741,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
               if (val.length > 255) {
                 showTopSnackBar(
                   context,
-                  '⚠️ URL gambar terlalu panjang (maksimal 255 karakter). Silakan gunakan gambar yang diunggah dari kamera/galeri.',
+                  '⚠️ Image URL is too long (max 255 characters). Please use image uploaded from camera/gallery.',
                   backgroundColor: Colors.amber[800],
                 );
                 return;
@@ -749,14 +749,14 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
               if (val.startsWith('data:image/') || val.contains(';base64,')) {
                 showTopSnackBar(
                   context,
-                  '⚠️ Input tidak boleh berupa kode Base64. Harap masukkan URL link gambar yang valid.',
+                  '⚠️ Input cannot be Base64 code. Please enter a valid image URL.',
                   backgroundColor: Colors.amber[800],
                 );
                 return;
               }
               Navigator.pop(context, val);
             },
-            child: const Text('Simpan'),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -792,7 +792,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Konfirmasi Jual Rugi',
+                  'Confirm Selling at a Loss',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -803,7 +803,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Harga jual (${currencyFormat.format(sellPrice)}) lebih rendah dari harga beli (${currencyFormat.format(buyPrice)}).',
+                'Selling price (${currencyFormat.format(sellPrice)}) is lower than cost price (${currencyFormat.format(buyPrice)}).',
               ),
               const SizedBox(height: 10),
               Container(
@@ -814,7 +814,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                   border: Border.all(color: const Color(0xFFFED7AA)),
                 ),
                 child: Text(
-                  'Item ini akan mencatatkan potensi rugi ${currencyFormat.format(lossAmount)} per barang saat terjual.\n\nApakah Anda yakin ingin tetap menyimpan harga ini?',
+                  'This item will incur a potential loss of ${currencyFormat.format(lossAmount)} per item when sold.\n\nAre you sure you want to keep this price?',
                   style: const TextStyle(
                     fontSize: 12.5,
                     color: Color(0xFFC2410C),
@@ -826,7 +826,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Periksa Kembali'),
+              child: const Text('Review'),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -834,7 +834,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Ya, Lanjutkan'),
+              child: const Text('Yes, Proceed'),
             ),
           ],
         ),
@@ -895,7 +895,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
       if (mounted) {
         showTopSnackBar(
           context,
-          'Gagal menyimpan: $e',
+          'Failed to save: $e',
           backgroundColor: Colors.red[700],
         );
       }
