@@ -12,10 +12,14 @@ class ItemRemoteDataSource {
     int pageSize = 20,
     String? search,
     bool missingBuyPrice = false,
+    int? storeId,
   }) async {
     final queryParams = <String, dynamic>{'page': page, 'page_size': pageSize};
     if (missingBuyPrice) {
       queryParams['missing_buy_price'] = 'true';
+    }
+    if (storeId != null && storeId > 0) {
+      queryParams['store_id'] = storeId;
     }
 
     final response = (search == null || search.isEmpty)

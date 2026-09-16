@@ -781,7 +781,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                         fontWeight: FontWeight.bold,
                                         color: Color(0xFF111827),
                                       ),
-                                      maxLines: 1,
+                                      maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
@@ -3230,8 +3230,8 @@ class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
                 }
                 return ListView.separated(
                   itemCount: items.length,
-                  separatorBuilder: (_, __) =>
-                      const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     final item = items[index];
                     final existingIndex = widget.currentItems.indexWhere(
@@ -3242,110 +3242,180 @@ class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
                         ? widget.currentItems[existingIndex].quantity
                         : 0;
 
-                    return ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 4,
-                      ),
-                      leading: Container(
-                        width: 44,
-                        height: 44,
+                    return InkWell(
+                      onTap: () => widget.onItemAdded(item),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF3F4F6),
-                          borderRadius: BorderRadius.circular(8),
+                          color: isAlreadySelected
+                              ? const Color(0xFFF0FDF4)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isAlreadySelected
+                                ? const Color(0xFF00AA5B).withOpacity(0.35)
+                                : const Color(0xFFE2E8F0),
+                            width: isAlreadySelected ? 1.5 : 1,
+                          ),
                         ),
-                        clipBehavior: Clip.antiAlias,
-                        child:
-                            item.imageUrl != null && item.imageUrl!.isNotEmpty
-                            ? ItemImage(
-                                imageUrl: item.imageUrl!,
-                                fit: BoxFit.cover,
-                              )
-                            : const Icon(
-                                Icons.inventory_2_outlined,
-                                color: Color(0xFF9CA3AF),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            // Product Image
+                            Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF1F5F9),
+                                borderRadius: BorderRadius.circular(8),
                               ),
-                      ),
-                      title: Text(
-                        item.name,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                          color: Color(0xFF111827),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: Text(
-                        'Stock: ${item.stock} • Buy Price: ${item.buyPrice != null && item.buyPrice! > 0 ? _currencyFormat.format(item.buyPrice!) : _currencyFormat.format(item.price)}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF6B7280),
-                        ),
-                      ),
-                      trailing: isAlreadySelected
-                          ? Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFE5F7EE),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    'Added ($qty)',
+                              clipBehavior: Clip.antiAlias,
+                              child:
+                                  item.imageUrl != null &&
+                                      item.imageUrl!.isNotEmpty
+                                  ? ItemImage(
+                                      imageUrl: item.imageUrl!,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : const Icon(
+                                      Icons.inventory_2_outlined,
+                                      color: Color(0xFF94A3B8),
+                                      size: 22,
+                                    ),
+                            ),
+                            const SizedBox(width: 12),
+                            // Name, Stock & Buy Price
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    item.name,
                                     style: const TextStyle(
-                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                      color: Color(0xFF0F172A),
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF1F5F9),
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'Stock: ${item.stock}',
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: Color(0xFF475569),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          item.buyPrice != null &&
+                                                  item.buyPrice! > 0
+                                              ? _currencyFormat.format(
+                                                  item.buyPrice!,
+                                                )
+                                              : _currencyFormat.format(
+                                                  item.price,
+                                                ),
+                                          style: const TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.bold,
+                                            color: Color(0xFF00AA5B),
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            // Add / Added Button
+                            if (isAlreadySelected)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFE5F7EE),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      'Added ($qty)',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: Color(0xFF00AA5B),
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  IconButton(
+                                    icon: const Icon(
+                                      Icons.add_circle,
                                       color: Color(0xFF00AA5B),
+                                      size: 22,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                    onPressed: () => widget.onItemAdded(item),
+                                  ),
+                                ],
+                              )
+                            else
+                              SizedBox(
+                                height: 32,
+                                child: ElevatedButton.icon(
+                                  onPressed: () => widget.onItemAdded(item),
+                                  icon: const Icon(Icons.add, size: 14),
+                                  label: const Text(
+                                    'Add',
+                                    style: TextStyle(
+                                      fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 4),
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.add_circle,
-                                    color: Color(0xFF00AA5B),
-                                    size: 22,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF00AA5B),
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 0,
+                                    ),
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
                                   ),
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
-                                  onPressed: () => widget.onItemAdded(item),
-                                ),
-                              ],
-                            )
-                          : OutlinedButton.icon(
-                              onPressed: () => widget.onItemAdded(item),
-                              icon: const Icon(Icons.add, size: 14),
-                              label: const Text(
-                                'Add',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFF00AA5B),
-                                side: const BorderSide(
-                                  color: Color(0xFF00AA5B),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                visualDensity: VisualDensity.compact,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
-                            ),
-                      onTap: () {
-                        widget.onItemAdded(item);
-                      },
+                          ],
+                        ),
+                      ),
                     );
                   },
                 );

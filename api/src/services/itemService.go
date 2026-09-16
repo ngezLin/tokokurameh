@@ -46,10 +46,10 @@ func (s *itemService) GetItems(storeID uint, filter dtos.ItemFilter, role string
 	var items []models.Item
 	var total int64
 
-	query := config.DB.Model(&models.Item{})
-	if storeID > 0 {
-		query = query.Where("store_id = ?", storeID)
+	if storeID == 0 {
+		storeID = 1
 	}
+	query := config.DB.Model(&models.Item{}).Where("store_id = ?", storeID)
 	if filter.MissingBuyPrice {
 		query = query.Where("buy_price IS NULL OR buy_price <= 0")
 	}
@@ -92,10 +92,10 @@ func (s *itemService) SearchItems(storeID uint, filter dtos.ItemFilter, role str
 	var items []models.Item
 	var total int64 = 0
 
-	query := config.DB.Model(&models.Item{})
-	if storeID > 0 {
-		query = query.Where("store_id = ?", storeID)
+	if storeID == 0 {
+		storeID = 1
 	}
+	query := config.DB.Model(&models.Item{}).Where("store_id = ?", storeID)
 	if filter.MissingBuyPrice {
 		query = query.Where("buy_price IS NULL OR buy_price <= 0")
 	}

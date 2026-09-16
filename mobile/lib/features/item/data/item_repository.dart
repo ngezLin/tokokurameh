@@ -12,6 +12,7 @@ class ItemRepository {
     int pageSize = 20,
     String? search,
     bool missingBuyPrice = false,
+    int? storeId,
   }) async {
     try {
       return await remoteDataSource.getItems(
@@ -19,6 +20,7 @@ class ItemRepository {
         pageSize: pageSize,
         search: search,
         missingBuyPrice: missingBuyPrice,
+        storeId: storeId,
       );
     } catch (e) {
       debugPrint('[ItemRepository] Remote fetch failed: $e');

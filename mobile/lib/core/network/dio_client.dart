@@ -91,9 +91,12 @@ final dioProvider = Provider<Dio>((ref) {
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) {
-        final token = ref.read(authProvider).token;
-        if (token != null) {
-          options.headers['Authorization'] = 'Bearer $token';
+        final auth = ref.read(authProvider);
+        if (auth.token != null) {
+          options.headers['Authorization'] = 'Bearer ${auth.token}';
+        }
+        if (auth.storeId != null && auth.storeId! > 0) {
+          options.headers['X-Store-ID'] = auth.storeId.toString();
         }
         return handler.next(options);
       },

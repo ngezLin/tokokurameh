@@ -22,7 +22,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
         if (!JwtDecoder.isExpired(token)) {
           final payload = JwtDecoder.decode(token);
           final username = payload['username'] as String?;
-          final storeId = (payload['store_id'] as num?)?.toInt();
+          final tokenStoreId = (payload['store_id'] as num?)?.toInt();
+          final savedActiveStoreId = await _storage.read(key: 'active_store_id');
+          final storeId = savedActiveStoreId != null
+              ? int.tryParse(savedActiveStoreId) ?? tokenStoreId
+              : tokenStoreId;
           state = AuthState(
             token: token,
             role: payload['role'],
@@ -95,8 +99,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  Future<void> switchActiveStore(int newStoreId) async {
+    if (state.storeId == newStoreId) return;
+    await _storage.write(key: 'active_store_id', value: newStoreId.toString());
+    state = state.copyWith(storeId: newStoreId);
+    ref.read(cashSessionProvider.notifier).checkActiveSession();
+  }
+
   Future<void> logout() async {
     await _storage.delete(key: 'token');
+    await _storage.delete(key: 'active_store_id');
     state = AuthState.unauthenticated();
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../../transaction/models/transaction_models.dart';
 import '../../../core/network/dio_client.dart';
 import '../data/item_remote_data_source.dart';
@@ -46,13 +47,18 @@ final itemRepositoryProvider = Provider<ItemRepository>((ref) {
   return ItemRepository(remoteDataSource: remote);
 });
 
-final itemsProvider = FutureProvider.family<List<ItemModel>, String>((
-  ref,
-  search,
-) async {
-  final repository = ref.read(itemRepositoryProvider);
-  return repository.getItems(search: search, page: 1, pageSize: 100);
-});
+final itemsProvider = FutureProvider.autoDispose
+    .family<List<ItemModel>, String>((ref, search) async {
+      final auth = ref.watch(authProvider);
+      final storeId = auth.storeId;
+      final repository = ref.read(itemRepositoryProvider);
+      return repository.getItems(
+        search: search,
+        page: 1,
+        pageSize: 100,
+        storeId: storeId,
+      );
+    });
 
 final paginatedItemsProvider = StateNotifierProvider.autoDispose
     .family<PaginatedItemsNotifier, PaginatedItemsState, String>((ref, search) {

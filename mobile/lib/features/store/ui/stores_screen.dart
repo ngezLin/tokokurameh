@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/store_provider.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../item/providers/item_provider.dart';
 import '../../../core/theme/notification_helper.dart';
 
 class StoresScreen extends ConsumerStatefulWidget {
@@ -208,6 +209,8 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                       final store = filtered[index];
                       final isCurrentStore = auth.storeId == store.id;
                       final isPrimary = store.id == 1;
+                      final canSwitchStore =
+                          auth.role == 'dev' || auth.role == 'owner';
 
                       return Container(
                         decoration: BoxDecoration(
@@ -318,14 +321,51 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(10),
                                     ),
-                                    onSelected: (val) {
-                                      if (val == 'edit') {
+                                    onSelected: (val) async {
+                                      if (val == 'switch') {
+                                        await ref
+                                            .read(authProvider.notifier)
+                                            .switchActiveStore(store.id);
+                                        ref.invalidate(currentStoreProvider);
+                                        ref.invalidate(itemsProvider);
+                                        ref.invalidate(storesProvider);
+                                        if (context.mounted) {
+                                          showTopSnackBar(
+                                            context,
+                                            'Switched active store to "${store.name}".',
+                                            backgroundColor: const Color(
+                                              0xFF00AA5B,
+                                            ),
+                                          );
+                                        }
+                                      } else if (val == 'edit') {
                                         _showStoreDialog(store: store);
                                       } else if (val == 'delete') {
                                         _confirmDelete(store);
                                       }
                                     },
                                     itemBuilder: (context) => [
+                                      if (!isCurrentStore && canSwitchStore)
+                                        const PopupMenuItem(
+                                          value: 'switch',
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                Icons.swap_horiz_rounded,
+                                                size: 18,
+                                                color: Color(0xFF00AA5B),
+                                              ),
+                                              SizedBox(width: 8),
+                                              Text(
+                                                'Switch to this Store',
+                                                style: TextStyle(
+                                                  color: Color(0xFF00AA5B),
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                       const PopupMenuItem(
                                         value: 'edit',
                                         child: Row(
@@ -459,6 +499,60 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                       ],
                                     ),
                                   ),
+                                  if (!isCurrentStore && canSwitchStore) ...[
+                                    const Spacer(),
+                                    SizedBox(
+                                      height: 28,
+                                      child: OutlinedButton.icon(
+                                        onPressed: () async {
+                                          await ref
+                                              .read(authProvider.notifier)
+                                              .switchActiveStore(store.id);
+                                          ref.invalidate(currentStoreProvider);
+                                          ref.invalidate(itemsProvider);
+                                          ref.invalidate(storesProvider);
+                                          if (context.mounted) {
+                                            showTopSnackBar(
+                                              context,
+                                              'Switched active store to "${store.name}".',
+                                              backgroundColor: const Color(
+                                                0xFF00AA5B,
+                                              ),
+                                            );
+                                          }
+                                        },
+                                        icon: const Icon(
+                                          Icons.swap_horiz_rounded,
+                                          size: 14,
+                                        ),
+                                        label: const Text(
+                                          'Switch',
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        style: OutlinedButton.styleFrom(
+                                          foregroundColor: const Color(
+                                            0xFF00AA5B,
+                                          ),
+                                          side: const BorderSide(
+                                            color: Color(0xFF00AA5B),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 0,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                          ),
+                                          visualDensity: VisualDensity.compact,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ],
