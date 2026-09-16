@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.klampisdepo.app',
-  appName: 'KlampisDepo',
+  appId: 'com.tokokurameh.app',
+  appName: 'Tokoku Rameh',
   webDir: 'build'
 };
 

@@ -46,7 +46,7 @@ export default function Login() {
             <Lock className="w-7 h-7 text-white" />
           </div>
           <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight mb-1">
-            KlampisDepo
+            Tokoku Rameh
           </h1>
           <p className="text-gray-500 text-xs font-medium">
             Portal Kelola Toko & Inventori
@@ -111,7 +111,7 @@ export default function Login() {
         </form>
 
         <p className="mt-8 text-center text-xs text-gray-400">
-          UD. Klampis Depo &bull; Sistem Kasir & Inventori
+          Tokoku Rameh &bull; Sistem Kasir & Inventori
         </p>
       </div>
     </div>

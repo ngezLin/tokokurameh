@@ -78,7 +78,7 @@ export default function Sidebar({ onToggleCollapse }) {
               </div>
               <div className="flex flex-col items-start overflow-hidden">
                 <span className="font-black text-gray-900 text-lg tracking-tight whitespace-nowrap">
-                  KLAMPIS DEPO
+                  TOKOKU RAMEH
                 </span>
                 <span className="text-[10px] font-bold text-red-600 uppercase tracking-[0.2em] leading-none">
                   Warehouse
