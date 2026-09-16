@@ -17,7 +17,6 @@ import '../../features/owner/ui/owner_hub_screen.dart';
 import '../../features/attendance/ui/attendance_history_screen.dart';
 import '../../features/cash_session/ui/cash_drawer_screen.dart';
 import '../../features/inventory_logs/ui/audit_logs_screen.dart';
-import '../../features/store/ui/store_info_screen.dart';
 import '../../features/store/ui/stores_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -169,7 +168,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/store-info',
             pageBuilder: (context, state) => NoTransitionPage(
               key: state.pageKey,
-              child: const StoreInfoScreen(),
+              child: const StoresScreen(),
             ),
           ),
           GoRoute(

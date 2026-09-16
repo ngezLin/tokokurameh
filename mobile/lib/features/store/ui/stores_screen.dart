@@ -4,6 +4,7 @@ import '../providers/store_provider.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../item/providers/item_provider.dart';
 import '../../../core/theme/notification_helper.dart';
+import '../../../services/printer/printer_service.dart';
 
 class StoresScreen extends ConsumerStatefulWidget {
   const StoresScreen({super.key});
@@ -223,174 +224,179 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                       final isPrimary = store.id == 1;
                       final canSwitchStore = auth.role == 'dev';
 
-                      return Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
+                      return Material(
+                        color: Colors.transparent,
+                        child: InkWell(
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: isCurrentStore
-                                ? const Color(0xFF00AA5B).withOpacity(0.5)
-                                : const Color(0xFFE2E8F0),
-                            width: isCurrentStore ? 1.5 : 1,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.02),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
+                          onTap: () => _showStoreDialog(store: store),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: isCurrentStore
+                                    ? const Color(0xFF00AA5B).withOpacity(0.5)
+                                    : const Color(0xFFE2E8F0),
+                                width: isCurrentStore ? 1.5 : 1,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.02),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Container(
-                                    width: 44,
-                                    height: 44,
-                                    decoration: BoxDecoration(
-                                      color: const Color(
-                                        0xFF8B5CF6,
-                                      ).withOpacity(0.12),
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: const Icon(
-                                      Icons.storefront_rounded,
-                                      color: Color(0xFF8B5CF6),
-                                      size: 24,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        width: 44,
+                                        height: 44,
+                                        decoration: BoxDecoration(
+                                          color: const Color(
+                                            0xFF8B5CF6,
+                                          ).withOpacity(0.12),
+                                          borderRadius: BorderRadius.circular(10),
+                                        ),
+                                        child: const Icon(
+                                          Icons.storefront_rounded,
+                                          color: Color(0xFF8B5CF6),
+                                          size: 24,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
-                                            Expanded(
-                                              child: Text(
-                                                store.name,
-                                                style: const TextStyle(
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Color(0xFF0F172A),
-                                                ),
-                                              ),
-                                            ),
-                                            if (isCurrentStore)
-                                              Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 8,
-                                                      vertical: 2,
+                                            Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    store.name,
+                                                    style: const TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight: FontWeight.bold,
+                                                      color: Color(0xFF0F172A),
                                                     ),
-                                                margin: const EdgeInsets.only(
-                                                  left: 6,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: const Color(
-                                                    0xFF00AA5B,
-                                                  ).withOpacity(0.12),
-                                                  borderRadius:
-                                                      BorderRadius.circular(6),
-                                                ),
-                                                child: const Text(
-                                                  'Active Store',
-                                                  style: TextStyle(
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.bold,
-                                                    color: Color(0xFF00AA5B),
                                                   ),
                                                 ),
-                                              ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          isPrimary
-                                              ? 'Primary Branch • ID #${store.id}'
-                                              : 'Branch Store • ID #${store.id}',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.blueGrey[600],
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  PopupMenuButton<String>(
-                                    icon: const Icon(
-                                      Icons.more_vert_rounded,
-                                      color: Color(0xFF64748B),
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    onSelected: (val) async {
-                                      if (val == 'switch') {
-                                        await ref
-                                            .read(authProvider.notifier)
-                                            .switchActiveStore(store.id);
-                                        ref.invalidate(currentStoreProvider);
-                                        ref.invalidate(itemsProvider);
-                                        ref.invalidate(storesProvider);
-                                        if (context.mounted) {
-                                          showTopSnackBar(
-                                            context,
-                                            'Switched active store to "${store.name}".',
-                                            backgroundColor: const Color(
-                                              0xFF00AA5B,
+                                                if (isCurrentStore)
+                                                  Container(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 8,
+                                                          vertical: 2,
+                                                        ),
+                                                    margin: const EdgeInsets.only(
+                                                      left: 6,
+                                                    ),
+                                                    decoration: BoxDecoration(
+                                                      color: const Color(
+                                                        0xFF00AA5B,
+                                                      ).withOpacity(0.12),
+                                                      borderRadius:
+                                                          BorderRadius.circular(6),
+                                                    ),
+                                                    child: const Text(
+                                                      'Active Store',
+                                                      style: TextStyle(
+                                                        fontSize: 11,
+                                                        fontWeight: FontWeight.bold,
+                                                        color: Color(0xFF00AA5B),
+                                                      ),
+                                                    ),
+                                                  ),
+                                              ],
                                             ),
-                                          );
-                                        }
-                                      } else if (val == 'edit') {
-                                        _showStoreDialog(store: store);
-                                      } else if (val == 'delete') {
-                                        _confirmDelete(store);
-                                      }
-                                    },
-                                    itemBuilder: (context) => [
-                                      if (!isCurrentStore && canSwitchStore)
-                                        const PopupMenuItem(
-                                          value: 'switch',
-                                          child: Row(
-                                            children: [
-                                              Icon(
-                                                Icons.swap_horiz_rounded,
-                                                size: 18,
-                                                color: Color(0xFF00AA5B),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              isPrimary
+                                                  ? 'Primary Branch • ID #${store.id}'
+                                                  : 'Branch Store • ID #${store.id}',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.blueGrey[600],
+                                                fontWeight: FontWeight.w500,
                                               ),
-                                              SizedBox(width: 8),
-                                              Text(
-                                                'Switch to this Store',
-                                                style: TextStyle(
-                                                  color: Color(0xFF00AA5B),
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      const PopupMenuItem(
-                                        value: 'edit',
-                                        child: Row(
-                                          children: [
-                                            Icon(
-                                              Icons.edit_outlined,
-                                              size: 18,
-                                              color: Color(0xFF334155),
                                             ),
-                                            SizedBox(width: 8),
-                                            Text('Edit Details'),
                                           ],
                                         ),
                                       ),
+                                      PopupMenuButton<String>(
+                                        icon: const Icon(
+                                          Icons.more_vert_rounded,
+                                          color: Color(0xFF64748B),
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(10),
+                                        ),
+                                        onSelected: (val) async {
+                                          if (val == 'switch') {
+                                            await ref
+                                                .read(authProvider.notifier)
+                                                .switchActiveStore(store.id);
+                                            ref.invalidate(currentStoreProvider);
+                                            ref.invalidate(itemsProvider);
+                                            ref.invalidate(storesProvider);
+                                            if (context.mounted) {
+                                              showTopSnackBar(
+                                                context,
+                                                'Switched active store to "${store.name}".',
+                                                backgroundColor: const Color(
+                                                  0xFF00AA5B,
+                                                ),
+                                              );
+                                            }
+                                          } else if (val == 'edit') {
+                                            _showStoreDialog(store: store);
+                                          } else if (val == 'delete') {
+                                            _confirmDelete(store);
+                                          }
+                                        },
+                                        itemBuilder: (context) => [
+                                          if (!isCurrentStore && canSwitchStore)
+                                            const PopupMenuItem(
+                                              value: 'switch',
+                                              child: Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons.swap_horiz_rounded,
+                                                    size: 18,
+                                                    color: Color(0xFF00AA5B),
+                                                  ),
+                                                  SizedBox(width: 8),
+                                                  Text(
+                                                    'Switch to this Store',
+                                                    style: TextStyle(
+                                                      color: Color(0xFF00AA5B),
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          const PopupMenuItem(
+                                            value: 'edit',
+                                            child: Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.storefront_outlined,
+                                                  size: 18,
+                                                  color: Color(0xFF334155),
+                                                ),
+                                                SizedBox(width: 8),
+                                                Text('Store Information'),
+                                              ],
+                                            ),
+                                          ),
                                       if (!isPrimary && auth.role == 'dev')
                                         const PopupMenuItem(
                                           value: 'delete',
@@ -466,54 +472,47 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                               const Divider(height: 1),
                               const SizedBox(height: 10),
 
-                              // Bottom tags
+                              // Bottom actions
                               Row(
                                 children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 3,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: store.isCashSessionEnabled
-                                          ? const Color(
-                                              0xFF00AA5B,
-                                            ).withOpacity(0.08)
-                                          : Colors.grey.withOpacity(0.1),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          store.isCashSessionEnabled
-                                              ? Icons.check_circle_rounded
-                                              : Icons.remove_circle_outline,
-                                          size: 14,
-                                          color: store.isCashSessionEnabled
-                                              ? const Color(0xFF00AA5B)
-                                              : Colors.grey[600],
+                                  SizedBox(
+                                    height: 30,
+                                    child: OutlinedButton.icon(
+                                      onPressed: () =>
+                                          _showStoreDialog(store: store),
+                                      icon: const Icon(
+                                        Icons.storefront_outlined,
+                                        size: 15,
+                                      ),
+                                      label: const Text(
+                                        'Store Info',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
                                         ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          store.isCashSessionEnabled
-                                              ? 'Cash Drawer Tracking ON'
-                                              : 'Cash Drawer Tracking OFF',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
-                                            color: store.isCashSessionEnabled
-                                                ? const Color(0xFF00AA5B)
-                                                : Colors.grey[700],
-                                          ),
+                                      ),
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor:
+                                            const Color(0xFF8B5CF6),
+                                        side: const BorderSide(
+                                          color: Color(0xFF8B5CF6),
                                         ),
-                                      ],
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 0,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(6),
+                                        ),
+                                        visualDensity: VisualDensity.compact,
+                                      ),
                                     ),
                                   ),
                                   if (!isCurrentStore && canSwitchStore) ...[
                                     const Spacer(),
                                     SizedBox(
-                                      height: 28,
+                                      height: 30,
                                       child: OutlinedButton.icon(
                                         onPressed: () async {
                                           await ref
@@ -555,9 +554,8 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                             vertical: 0,
                                           ),
                                           shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              6,
-                                            ),
+                                            borderRadius:
+                                                BorderRadius.circular(6),
                                           ),
                                           visualDensity: VisualDensity.compact,
                                         ),
@@ -569,7 +567,9 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                             ],
                           ),
                         ),
-                      );
+                      ),
+                    ),
+                  );
                     },
                   ),
                 );
@@ -664,8 +664,18 @@ class _StoreFormDialogState extends ConsumerState<_StoreFormDialog> {
           phone: phone,
           isCashSessionEnabled: _isCashSessionEnabled,
         );
+        // Also update local printer receipt profile if this is the active store or user's store
+        final auth = ref.read(authProvider);
+        if (auth.storeId == widget.store!.id || auth.role != 'dev') {
+          final printer = ref.read(printerServiceProvider);
+          printer.storeName = name;
+          printer.storeAddress = address;
+          printer.storePhone = phone;
+        }
+        ref.invalidate(storesProvider);
+        ref.invalidate(currentStoreProvider);
         if (mounted) {
-          showTopSnackBar(context, 'Store updated successfully!');
+          showTopSnackBar(context, 'Store information saved successfully!');
           Navigator.pop(context);
         }
       } else {
@@ -684,6 +694,8 @@ class _StoreFormDialogState extends ConsumerState<_StoreFormDialog> {
           phone: phone,
           isCashSessionEnabled: _isCashSessionEnabled,
         );
+        ref.invalidate(storesProvider);
+        ref.invalidate(currentStoreProvider);
         if (mounted) {
           showTopSnackBar(context, 'New store created successfully!');
           Navigator.pop(context);
@@ -713,13 +725,13 @@ class _StoreFormDialogState extends ConsumerState<_StoreFormDialog> {
       title: Row(
         children: [
           Icon(
-            isEditing ? Icons.edit_rounded : Icons.add_business_rounded,
+            isEditing ? Icons.storefront_rounded : Icons.add_business_rounded,
             color: const Color(0xFF00AA5B),
             size: 24,
           ),
           const SizedBox(width: 10),
           Text(
-            isEditing ? 'Edit Store Details' : 'Add New Branch Store',
+            isEditing ? 'Store Information' : 'Add New Branch Store',
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
           ),
         ],
@@ -777,37 +789,6 @@ class _StoreFormDialogState extends ConsumerState<_StoreFormDialog> {
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                  ),
-                  child: SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    title: const Text(
-                      'Cash Drawer Tracking',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                      ),
-                    ),
-                    subtitle: const Text(
-                      'Track cash shifts & drawer balances for this store',
-                      style: TextStyle(fontSize: 11),
-                    ),
-                    value: _isCashSessionEnabled,
-                    activeThumbColor: const Color(0xFF00AA5B),
-                    onChanged: (val) =>
-                        setState(() => _isCashSessionEnabled = val),
                   ),
                 ),
               ],
