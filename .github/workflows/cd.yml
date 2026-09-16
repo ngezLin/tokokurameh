@@ -112,15 +112,15 @@ jobs:
             --exclude '.env' \
             --exclude 'uploads' \
             --exclude 'tmp' \
-            api/ ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/klampisdepo/api/
+            api/ ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/tokokurameh/api/
 
-          scp docker-compose.yml ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/klampisdepo/docker-compose.yml
+          scp docker-compose.yml ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/tokokurameh/docker-compose.yml
 
       - name: Rebuild and Restart Backend
         run: |
           ssh -i ~/.ssh/id_ed25519 ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} << 'EOF'
             set -e
-            cd /var/www/klampisdepo
+            cd /var/www/tokokurameh
 
             # Backup existing image tag for rollback reference if it exists
             if docker image inspect tokokurameh-api:latest >/dev/null 2>&1; then
@@ -135,7 +135,7 @@ jobs:
         run: |
           ssh -i ~/.ssh/id_ed25519 ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} << 'EOF'
             set -e
-            cd /var/www/klampisdepo
+            cd /var/www/tokokurameh
 
             echo "Waiting for backend container to report healthy..."
             HEALTHY=0

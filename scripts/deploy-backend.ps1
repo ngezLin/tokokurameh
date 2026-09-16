@@ -22,7 +22,7 @@ $ErrorActionPreference = "Stop"
 
 $ProjectRoot = Resolve-Path "$PSScriptRoot\.."
 $SshHost = "kd-vps"
-$RemoteDir = "/var/www/klampisdepo"
+$RemoteDir = "/var/www/tokokurameh"
 $ImageTag = "tokokurameh-api:latest"
 $TempImageArchive = "$ProjectRoot\backend-image.tar"
 
