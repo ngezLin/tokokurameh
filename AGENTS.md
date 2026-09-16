@@ -5,15 +5,14 @@
 - Always create a new branch with appropriate semantic prefix before implementing changes or replacing old code:
   - `feat/...` for new features
   - `fix/...` for bug fixes
-  - `refactor/...` when changing old code with new code or restructuring
+  - `refactor/...` when replacing old code with new code or restructuring
   - `chore/...` for build/maintenance
+  - `docs/...` for documentation
 - Commit with clear conventional commit messages (e.g. `feat: ...`, `fix: ...`, `refactor: ...`).
 
 ## 2. CI/CD Verification
 - Always ensure GitHub Actions CI/CD workflows (`ci.yml`, `cd.yml`) pass:
-  ```powershell
-  gh run list --limit 5
-  ```
+  - Check at https://github.com/ngezLin/klampisdepo/actions
 - Before pushing, make sure local checks pass:
   - Go backend: `go vet ./...` & `go test ./...`
   - Flutter mobile: `flutter analyze` & `flutter test`
