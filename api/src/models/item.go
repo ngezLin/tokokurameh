@@ -10,7 +10,7 @@ type Item struct {
 	ID             uint           `gorm:"primaryKey" json:"id"`
 	StoreID        uint           `gorm:"not null;index;uniqueIndex:idx_store_item_name" json:"store_id"`
 	Name           string         `gorm:"type:varchar(100);not null;uniqueIndex:idx_store_item_name" json:"name"`
-	SKU            *string        `gorm:"type:varchar(50);index" json:"sku,omitempty"`
+	SKU            *string        `gorm:"type:varchar(255);index" json:"sku,omitempty"`
 	Description    *string        `gorm:"type:text" json:"description,omitempty"`
 	Stock          int            `gorm:"not null;default:0" json:"stock"`
 	IsStockManaged *bool          `gorm:"not null;default:true" json:"is_stock_managed"`

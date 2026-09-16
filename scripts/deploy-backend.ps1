@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-    Deploys the Klampis Depo Go backend to the production VPS using Method B (Local Docker Build).
+    Deploys the Tokoku Rameh Go backend to the production VPS using Method B (Local Docker Build).
 .DESCRIPTION
     1. Validates local Docker Desktop and SSH connectivity.
     2. Runs an automated database safety backup directly on the VPS.
     3. Compiles the production Linux AMD64 Docker image locally.
     4. Compresses and transfers the image to the VPS Docker daemon.
-    5. Recreates and restarts the kd-backend container with zero downtime.
+    5. Recreates and restarts the tokokurameh-backend container with zero downtime.
     6. Verifies container health and public ping status.
 .EXAMPLE
     .\scripts\deploy-backend.ps1
@@ -27,7 +27,7 @@ $ImageTag = "tokokurameh-api:latest"
 $TempImageArchive = "$ProjectRoot\backend-image.tar"
 
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "  Klampis Depo - Production Backend Deployment (Method B)" -ForegroundColor Cyan
+Write-Host "  Tokoku Rameh - Production Backend Deployment (Method B)" -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
 # --- 1. Pre-Flight Checks ---
@@ -59,7 +59,7 @@ try {
 if (-not $SkipBackup) {
     Write-Host "`n[2/6] Performing database safety backup on VPS..." -ForegroundColor Yellow
     try {
-        $backupCmd = "cd $RemoteDir && source .env && docker exec kd-mysql mysqldump -u`$DB_USER -p`$DB_PASS `$DB_NAME > $RemoteDir/backup_pre_deploy.sql && ls -lh $RemoteDir/backup_pre_deploy.sql"
+        $backupCmd = "cd $RemoteDir && source .env && docker exec tokokurameh-mysql mysqldump -u`$DB_USER -p`$DB_PASS `$DB_NAME > $RemoteDir/backup_pre_deploy.sql && ls -lh $RemoteDir/backup_pre_deploy.sql"
         ssh $SshHost $backupCmd
         Write-Host "  [OK] Database safely backed up to $RemoteDir/backup_pre_deploy.sql" -ForegroundColor Green
     } catch {

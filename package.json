@@ -1,7 +1,7 @@
 {
-  "name": "klampis-depo",
+  "name": "tokoku-rameh",
   "version": "1.0.0",
-  "description": "Klampis Depo Monorepo",
+  "description": "Tokoku Rameh Monorepo",
   "scripts": {
     "start": "concurrently \"npm run start:api\" \"npm run start:web\"",
     "start:api": "cd api && go run main.go",

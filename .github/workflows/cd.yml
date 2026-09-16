@@ -140,9 +140,9 @@ jobs:
             echo "Waiting for backend container to report healthy..."
             HEALTHY=0
             for i in $(seq 1 12); do
-              STATUS=$(docker inspect --format='{{json .State.Health.Status}}' kd-backend 2>/dev/null || echo '"unknown"')
+              STATUS=$(docker inspect --format='{{json .State.Health.Status}}' tokokurameh-backend 2>/dev/null || echo '"unknown"')
               if [ "$STATUS" = '"healthy"' ]; then
-                echo "kd-backend container is healthy!"
+                echo "tokokurameh-backend container is healthy!"
                 HEALTHY=1
                 break
               fi

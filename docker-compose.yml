@@ -3,7 +3,7 @@ version: '3.8'
 services:
   db:
     image: mysql:8.0
-    container_name: kd-mysql
+    container_name: tokokurameh-mysql
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
@@ -20,14 +20,14 @@ services:
       retries: 5
       start_period: 30s
     networks:
-      - kd-network
+      - tokokurameh-network
 
   backend:
     build:
       context: ./api
       dockerfile: Dockerfile
     image: tokokurameh-api:latest
-    container_name: kd-backend
+    container_name: tokokurameh-backend
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:8080"
@@ -51,13 +51,13 @@ services:
       retries: 3
       start_period: 5s
     networks:
-      - kd-network
+      - tokokurameh-network
 
   frontend:
     build:
       context: ./web
       dockerfile: Dockerfile
-    container_name: kd-frontend
+    container_name: tokokurameh-frontend
     restart: unless-stopped
     ports:
       - "80:80"
@@ -69,18 +69,18 @@ services:
     depends_on:
       - backend
     networks:
-      - kd-network
+      - tokokurameh-network
 
   certbot:
     image: certbot/certbot
-    container_name: kd-certbot
+    container_name: tokokurameh-certbot
     volumes:
       - certbot_etc:/etc/letsencrypt
       - certbot_var:/var/lib/letsencrypt
       - webroot:/var/www/certbot
     entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
     networks:
-      - kd-network
+      - tokokurameh-network
 
 volumes:
   db_data:
@@ -90,5 +90,5 @@ volumes:
   webroot:
 
 networks:
-  kd-network:
+  tokokurameh-network:
     driver: bridge
