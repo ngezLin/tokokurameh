@@ -1628,9 +1628,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
   }
 
   void _addOrIncrementItem(ItemModel selectedItem) {
-    final existingIndex = _items.indexWhere(
-      (i) => i.itemId == selectedItem.id,
-    );
+    final existingIndex = _items.indexWhere((i) => i.itemId == selectedItem.id);
     if (existingIndex >= 0) {
       setState(() {
         final current = _items[existingIndex];
@@ -1660,8 +1658,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
         );
 
         // If amount is empty or 0, auto-fill it
-        final currentAmt =
-            double.tryParse(_amountController.text.trim()) ?? 0;
+        final currentAmt = double.tryParse(_amountController.text.trim()) ?? 0;
         if (currentAmt == 0) {
           _amountController.text = _itemsTotalAmount.toStringAsFixed(0);
         }
