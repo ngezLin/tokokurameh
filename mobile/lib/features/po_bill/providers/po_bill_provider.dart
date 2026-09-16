@@ -101,6 +101,7 @@ class POBillsNotifier extends StateNotifier<POBillsState> {
       final data = bill.toJson();
       data['received_date'] = _formatDateYmd(bill.receivedDate);
       data['due_date'] = _formatDateYmd(bill.dueDate);
+      data['items'] = bill.items.map((e) => e.toJson()).toList();
       await _dio.post('/po-bills/', data: data);
       await loadBills();
       return true;
@@ -115,6 +116,7 @@ class POBillsNotifier extends StateNotifier<POBillsState> {
       final data = bill.toJson();
       data['received_date'] = _formatDateYmd(bill.receivedDate);
       data['due_date'] = _formatDateYmd(bill.dueDate);
+      data['items'] = bill.items.map((e) => e.toJson()).toList();
       await _dio.put('/po-bills/$id', data: data);
       await loadBills();
       return true;
@@ -130,6 +132,17 @@ class POBillsNotifier extends StateNotifier<POBillsState> {
       await loadBills();
       return true;
     } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> receiveBill(int id) async {
+    try {
+      await _dio.put('/po-bills/$id/receive');
+      await loadBills();
+      return true;
+    } catch (e) {
+      debugPrint('Error receiving PO Bill: $e');
       return false;
     }
   }

@@ -134,6 +134,7 @@ func RegisterRoutes(r *gin.Engine) {
 		poBills.GET("/:id", controllers.GetPOBillByID)
 		poBills.PUT("/:id", controllers.UpdatePOBill)
 		poBills.PUT("/:id/pay", controllers.MarkAsPaid)
+		poBills.PUT("/:id/receive", controllers.ReceivePOBill)
 		poBills.DELETE("/:id", controllers.DeletePOBill)
 	}
 

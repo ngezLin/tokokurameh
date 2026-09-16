@@ -18,6 +18,7 @@ type POBillService interface {
 	GetPOBillByID(storeID uint, id uint) (*models.POBill, error)
 	UpdatePOBill(storeID uint, id uint, input dtos.UpdatePOBillInput) (*models.POBill, error)
 	MarkAsPaid(storeID uint, id uint) (*models.POBill, error)
+	ReceivePOBill(storeID uint, id uint) (*models.POBill, error)
 	DeletePOBill(storeID uint, id uint) error
 }
 
@@ -27,15 +28,81 @@ func NewPOBillService() POBillService {
 	return &poBillService{}
 }
 
+func (s *poBillService) processPOBillStockIncrement(tx *gorm.DB, bill *models.POBill) error {
+	if bill.IsReceived {
+		return nil
+	}
+
+	if len(bill.Items) == 0 {
+		tx.Where("po_bill_id = ?", bill.ID).Find(&bill.Items)
+	}
+
+	for _, pItem := range bill.Items {
+		var catalogItem models.Item
+		if err := tx.Where("id = ? AND store_id = ?", pItem.ItemID, bill.StoreID).First(&catalogItem).Error; err != nil {
+			continue // Item may have been removed from store catalog
+		}
+
+		newStock := catalogItem.Stock + pItem.Quantity
+		catalogItem.Stock = newStock
+		if pItem.CostPrice > 0 {
+			catalogItem.BuyPrice = pItem.CostPrice
+		}
+
+		if err := tx.Save(&catalogItem).Error; err != nil {
+			return err
+		}
+
+		invLog := models.InventoryLog{
+			StoreID:     bill.StoreID,
+			ItemID:      pItem.ItemID,
+			Change:      pItem.Quantity,
+			FinalStock:  newStock,
+			Type:        "restock",
+			ReferenceID: bill.InvoiceNumber,
+			Note:        "PO Restock: " + bill.VendorName,
+		}
+		if err := tx.Create(&invLog).Error; err != nil {
+			return err
+		}
+	}
+
+	now := time.Now()
+	bill.IsReceived = true
+	bill.ReceivedAt = &now
+	return tx.Save(bill).Error
+}
+
+func (s *poBillService) checkAndProcessDueBills(storeID uint) {
+	now := time.Now()
+	today := time.Date(now.Year(), now.Month(), now.Day(), 23, 59, 59, 999999999, now.Location())
+
+	var dueBills []models.POBill
+	query := config.DB.Preload("Items").
+		Where("is_received = ? AND received_date <= ?", false, today)
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	query.Find(&dueBills)
+
+	for i := range dueBills {
+		if len(dueBills[i].Items) > 0 {
+			_ = config.DB.Transaction(func(tx *gorm.DB) error {
+				return s.processPOBillStockIncrement(tx, &dueBills[i])
+			})
+		}
+	}
+}
+
 func (s *poBillService) CreatePOBill(storeID uint, input dtos.CreatePOBillInput) (*models.POBill, error) {
 	receivedDate, err := time.Parse("2006-01-02", input.ReceivedDate)
 	if err != nil {
-		return nil, errors.New("Format received_date harus YYYY-MM-DD")
+		return nil, errors.New("received_date format must be YYYY-MM-DD")
 	}
 
 	dueDate, err := time.Parse("2006-01-02", input.DueDate)
 	if err != nil {
-		return nil, errors.New("Format due_date harus YYYY-MM-DD")
+		return nil, errors.New("due_date format must be YYYY-MM-DD")
 	}
 
 	var bill models.POBill
@@ -57,6 +124,7 @@ func (s *poBillService) CreatePOBill(storeID uint, input dtos.CreatePOBillInput)
 			Status:        "pending",
 			ReceiptImage:  input.ReceiptImage,
 			Notes:         input.Notes,
+			IsReceived:    false,
 		}
 
 		if err := tx.Create(&bill).Error; err != nil {
@@ -66,6 +134,44 @@ func (s *poBillService) CreatePOBill(storeID uint, input dtos.CreatePOBillInput)
 		if input.InvoiceNumber == "" {
 			bill.InvoiceNumber = "PO-" + strconv.FormatUint(uint64(bill.ID), 10)
 			if err := tx.Save(&bill).Error; err != nil {
+				return err
+			}
+		}
+
+		// Create PO Bill items if provided
+		var billItems []models.POBillItem
+		for _, itemInput := range input.Items {
+			var catalogItem models.Item
+			if err := tx.Where("id = ? AND store_id = ?", itemInput.ItemID, storeID).First(&catalogItem).Error; err != nil {
+				return errors.New("Product not found in this store")
+			}
+
+			itemName := itemInput.ItemName
+			if itemName == "" {
+				itemName = catalogItem.Name
+			}
+
+			subtotal := float64(itemInput.Quantity) * itemInput.CostPrice
+			pItem := models.POBillItem{
+				POBillID:  bill.ID,
+				ItemID:    itemInput.ItemID,
+				ItemName:  itemName,
+				Quantity:  itemInput.Quantity,
+				CostPrice: itemInput.CostPrice,
+				Subtotal:  subtotal,
+			}
+			if err := tx.Create(&pItem).Error; err != nil {
+				return err
+			}
+			billItems = append(billItems, pItem)
+		}
+		bill.Items = billItems
+
+		// D-Day check: if received_date <= today, automatically restock!
+		now := time.Now()
+		today := time.Date(now.Year(), now.Month(), now.Day(), 23, 59, 59, 999999999, now.Location())
+		if !receivedDate.After(today) && len(billItems) > 0 {
+			if err := s.processPOBillStockIncrement(tx, &bill); err != nil {
 				return err
 			}
 		}
@@ -81,6 +187,9 @@ func (s *poBillService) CreatePOBill(storeID uint, input dtos.CreatePOBillInput)
 }
 
 func (s *poBillService) GetPOBills(storeID uint, filter dtos.POBillFilter) (*dtos.POBillListResponse, error) {
+	// Auto-process any pending bills whose D-Day (received_date) has arrived
+	s.checkAndProcessDueBills(storeID)
+
 	if filter.Page < 1 {
 		filter.Page = 1
 	}
@@ -120,6 +229,8 @@ func (s *poBillService) GetPOBills(storeID uint, filter dtos.POBillFilter) (*dto
 	}
 
 	if err := query.
+		Preload("Items").
+		Preload("Items.Item").
 		Order(orderClause).
 		Offset(p.Offset).
 		Limit(p.PageSize).
@@ -142,7 +253,7 @@ func (s *poBillService) GetPOBills(storeID uint, filter dtos.POBillFilter) (*dto
 
 func (s *poBillService) GetPOBillByID(storeID uint, id uint) (*models.POBill, error) {
 	var bill models.POBill
-	query := config.DB
+	query := config.DB.Preload("Items").Preload("Items.Item")
 	if storeID > 0 {
 		query = query.Where("store_id = ?", storeID)
 	}
@@ -152,15 +263,42 @@ func (s *poBillService) GetPOBillByID(storeID uint, id uint) (*models.POBill, er
 	return &bill, nil
 }
 
-func (s *poBillService) UpdatePOBill(storeID uint, id uint, input dtos.UpdatePOBillInput) (*models.POBill, error) {
+func (s *poBillService) ReceivePOBill(storeID uint, id uint) (*models.POBill, error) {
 	var bill models.POBill
-	query := config.DB
+	query := config.DB.Preload("Items")
 	if storeID > 0 {
 		query = query.Where("store_id = ?", storeID)
 	}
 	if err := query.First(&bill, id).Error; err != nil {
 		return nil, errors.New("PO bill not found")
 	}
+
+	if bill.IsReceived {
+		return nil, errors.New("PO bill items have already been received")
+	}
+
+	err := config.DB.Transaction(func(tx *gorm.DB) error {
+		return s.processPOBillStockIncrement(tx, &bill)
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &bill, nil
+}
+
+func (s *poBillService) UpdatePOBill(storeID uint, id uint, input dtos.UpdatePOBillInput) (*models.POBill, error) {
+	var bill models.POBill
+	query := config.DB.Preload("Items")
+	if storeID > 0 {
+		query = query.Where("store_id = ?", storeID)
+	}
+	if err := query.First(&bill, id).Error; err != nil {
+		return nil, errors.New("PO bill not found")
+	}
+
+	var receivedDateChanged bool
+	var newReceivedDate time.Time
 
 	if input.InvoiceNumber != nil {
 		bill.InvoiceNumber = *input.InvoiceNumber
@@ -172,16 +310,18 @@ func (s *poBillService) UpdatePOBill(storeID uint, id uint, input dtos.UpdatePOB
 		bill.Amount = *input.Amount
 	}
 	if input.ReceivedDate != nil {
-		receivedDate, err := time.Parse("2006-01-02", *input.ReceivedDate)
+		parsedDate, err := time.Parse("2006-01-02", *input.ReceivedDate)
 		if err != nil {
-			return nil, errors.New("Format received_date harus YYYY-MM-DD")
+			return nil, errors.New("received_date format must be YYYY-MM-DD")
 		}
-		bill.ReceivedDate = receivedDate
+		bill.ReceivedDate = parsedDate
+		receivedDateChanged = true
+		newReceivedDate = parsedDate
 	}
 	if input.DueDate != nil {
 		dueDate, err := time.Parse("2006-01-02", *input.DueDate)
 		if err != nil {
-			return nil, errors.New("Format due_date harus YYYY-MM-DD")
+			return nil, errors.New("due_date format must be YYYY-MM-DD")
 		}
 		bill.DueDate = dueDate
 	}
@@ -201,7 +341,70 @@ func (s *poBillService) UpdatePOBill(storeID uint, id uint, input dtos.UpdatePOB
 		}
 	}
 
-	if err := config.DB.Save(&bill).Error; err != nil {
+	err := config.DB.Transaction(func(tx *gorm.DB) error {
+		// Update items if provided and not yet received
+		if input.Items != nil {
+			if bill.IsReceived {
+				return errors.New("Cannot modify items for an already received PO bill")
+			}
+
+			// Delete old items
+			if err := tx.Where("po_bill_id = ?", bill.ID).Delete(&models.POBillItem{}).Error; err != nil {
+				return err
+			}
+
+			var billItems []models.POBillItem
+			for _, itemInput := range *input.Items {
+				var catalogItem models.Item
+				if err := tx.Where("id = ? AND store_id = ?", itemInput.ItemID, storeID).First(&catalogItem).Error; err != nil {
+					return errors.New("Product not found in this store")
+				}
+
+				itemName := itemInput.ItemName
+				if itemName == "" {
+					itemName = catalogItem.Name
+				}
+
+				subtotal := float64(itemInput.Quantity) * itemInput.CostPrice
+				pItem := models.POBillItem{
+					POBillID:  bill.ID,
+					ItemID:    itemInput.ItemID,
+					ItemName:  itemName,
+					Quantity:  itemInput.Quantity,
+					CostPrice: itemInput.CostPrice,
+					Subtotal:  subtotal,
+				}
+				if err := tx.Create(&pItem).Error; err != nil {
+					return err
+				}
+				billItems = append(billItems, pItem)
+			}
+			bill.Items = billItems
+		}
+
+		if err := tx.Save(&bill).Error; err != nil {
+			return err
+		}
+
+		// If unreceived and receivedDate changed or items changed, check if D-day has arrived
+		if !bill.IsReceived && len(bill.Items) > 0 {
+			checkDate := bill.ReceivedDate
+			if receivedDateChanged {
+				checkDate = newReceivedDate
+			}
+			now := time.Now()
+			today := time.Date(now.Year(), now.Month(), now.Day(), 23, 59, 59, 999999999, now.Location())
+			if !checkDate.After(today) {
+				if err := s.processPOBillStockIncrement(tx, &bill); err != nil {
+					return err
+				}
+			}
+		}
+
+		return nil
+	})
+
+	if err != nil {
 		return nil, err
 	}
 
@@ -210,7 +413,7 @@ func (s *poBillService) UpdatePOBill(storeID uint, id uint, input dtos.UpdatePOB
 
 func (s *poBillService) MarkAsPaid(storeID uint, id uint) (*models.POBill, error) {
 	var bill models.POBill
-	query := config.DB
+	query := config.DB.Preload("Items")
 	if storeID > 0 {
 		query = query.Where("store_id = ?", storeID)
 	}
