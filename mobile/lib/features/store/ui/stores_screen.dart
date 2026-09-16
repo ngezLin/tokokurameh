@@ -30,6 +30,16 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
   }
 
   Future<void> _confirmDelete(StoreModel store) async {
+    final role = ref.read(authProvider).role;
+    if (role != 'dev') {
+      showTopSnackBar(
+        context,
+        'Only platform administrators can delete branch stores.',
+        backgroundColor: Colors.red[700],
+      );
+      return;
+    }
+
     if (store.id == 1) {
       showTopSnackBar(
         context,
@@ -115,16 +125,18 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFF00AA5B),
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_business_rounded),
-        label: const Text(
-          'Add Store',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        onPressed: () => _showStoreDialog(),
-      ),
+      floatingActionButton: auth.role == 'dev'
+          ? FloatingActionButton.extended(
+              backgroundColor: const Color(0xFF00AA5B),
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.add_business_rounded),
+              label: const Text(
+                'Add Store',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              onPressed: () => _showStoreDialog(),
+            )
+          : null,
       body: Column(
         children: [
           // Search Bar
@@ -209,8 +221,7 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                       final store = filtered[index];
                       final isCurrentStore = auth.storeId == store.id;
                       final isPrimary = store.id == 1;
-                      final canSwitchStore =
-                          auth.role == 'dev' || auth.role == 'owner';
+                      final canSwitchStore = auth.role == 'dev';
 
                       return Container(
                         decoration: BoxDecoration(
@@ -380,7 +391,7 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                           ],
                                         ),
                                       ),
-                                      if (!isPrimary)
+                                      if (!isPrimary && auth.role == 'dev')
                                         const PopupMenuItem(
                                           value: 'delete',
                                           child: Row(
@@ -658,6 +669,15 @@ class _StoreFormDialogState extends ConsumerState<_StoreFormDialog> {
           Navigator.pop(context);
         }
       } else {
+        final auth = ref.read(authProvider);
+        if (auth.role != 'dev') {
+          showTopSnackBar(
+            context,
+            'Only platform administrators can create branch stores.',
+            backgroundColor: Colors.red[700],
+          );
+          return;
+        }
         await repo.createStore(
           name: name,
           address: address,

@@ -22,14 +22,18 @@ class AuthNotifier extends StateNotifier<AuthState> {
         if (!JwtDecoder.isExpired(token)) {
           final payload = JwtDecoder.decode(token);
           final username = payload['username'] as String?;
+          final role = payload['role'];
           final tokenStoreId = (payload['store_id'] as num?)?.toInt();
           final savedActiveStoreId = await _storage.read(key: 'active_store_id');
-          final storeId = savedActiveStoreId != null
+          final storeId = (role == 'dev' && savedActiveStoreId != null)
               ? int.tryParse(savedActiveStoreId) ?? tokenStoreId
               : tokenStoreId;
+          if (role != 'dev' && savedActiveStoreId != null) {
+            await _storage.delete(key: 'active_store_id');
+          }
           state = AuthState(
             token: token,
-            role: payload['role'],
+            role: role,
             username: username,
             userId: (payload['user_id'] as num?)?.toInt(),
             storeId: storeId,
@@ -71,6 +75,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
       await _storage.write(key: 'token', value: token);
 
+      if (role != 'dev') {
+        await _storage.delete(key: 'active_store_id');
+      }
+
       state = AuthState(
         token: token,
         role: role,
@@ -100,6 +108,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   Future<void> switchActiveStore(int newStoreId) async {
+    if (state.role != 'dev') return;
     if (state.storeId == newStoreId) return;
     await _storage.write(key: 'active_store_id', value: newStoreId.toString());
     state = state.copyWith(storeId: newStoreId);

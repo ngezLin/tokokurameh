@@ -64,8 +64,8 @@ func GetStoreID(c *gin.Context) *uint {
 
 func ResolveStoreID(c *gin.Context) uint {
 	userRole := GetUserRole(c)
-	// If the user is dev or owner, allow query param and X-Store-ID to override their default store
-	if userRole == "dev" || userRole == "owner" {
+	// ONLY dev (platform superadmin) is allowed to switch or override store across clients
+	if userRole == "dev" {
 		if q := c.Query("store_id"); q != "" {
 			if val, err := strconv.ParseUint(q, 10, 32); err == nil && val > 0 {
 				return uint(val)
@@ -78,18 +78,9 @@ func ResolveStoreID(c *gin.Context) uint {
 		}
 	}
 
+	// All other roles (owner, admin, cashier) are strictly locked to their assigned store
 	if sid := GetStoreID(c); sid != nil && *sid > 0 {
 		return *sid
-	}
-	if q := c.Query("store_id"); q != "" {
-		if val, err := strconv.ParseUint(q, 10, 32); err == nil && val > 0 {
-			return uint(val)
-		}
-	}
-	if h := c.GetHeader("X-Store-ID"); h != "" {
-		if val, err := strconv.ParseUint(h, 10, 32); err == nil && val > 0 {
-			return uint(val)
-		}
 	}
 	return 1
 }

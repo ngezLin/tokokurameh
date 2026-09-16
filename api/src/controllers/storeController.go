@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"kd-api/src/dtos"
+	"kd-api/src/models"
 	"kd-api/src/services"
 	"kd-api/src/utils/common"
 
@@ -43,6 +44,20 @@ func UpdateCurrentStore(c *gin.Context) {
 
 func GetStores(c *gin.Context) {
 	service := services.NewStoreService()
+	userRole := common.GetUserRole(c)
+
+	// Non-dev users (owner, admin, cashier) only see their own store
+	if userRole != "dev" {
+		storeID := common.ResolveStoreID(c)
+		store, err := service.GetStoreByID(storeID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+		c.JSON(http.StatusOK, dtos.StoreListResponse{Data: []models.Store{*store}})
+		return
+	}
+
 	stores, err := service.GetStores()
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -60,6 +75,15 @@ func GetStoreByID(c *gin.Context) {
 		return
 	}
 
+	userRole := common.GetUserRole(c)
+	if userRole != "dev" {
+		currentStoreID := common.ResolveStoreID(c)
+		if uint(id) != currentStoreID {
+			c.JSON(http.StatusForbidden, gin.H{"error": "Access denied to other stores"})
+			return
+		}
+	}
+
 	service := services.NewStoreService()
 	store, err := service.GetStoreByID(uint(id))
 	if err != nil {
@@ -71,6 +95,11 @@ func GetStoreByID(c *gin.Context) {
 }
 
 func CreateStore(c *gin.Context) {
+	if common.GetUserRole(c) != "dev" {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Only platform administrators can create client stores"})
+		return
+	}
+
 	var input dtos.CreateStoreInput
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -95,6 +124,15 @@ func UpdateStore(c *gin.Context) {
 		return
 	}
 
+	userRole := common.GetUserRole(c)
+	if userRole != "dev" {
+		currentStoreID := common.ResolveStoreID(c)
+		if uint(id) != currentStoreID {
+			c.JSON(http.StatusForbidden, gin.H{"error": "You can only update your own store"})
+			return
+		}
+	}
+
 	var input dtos.UpdateStoreInput
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -112,6 +150,11 @@ func UpdateStore(c *gin.Context) {
 }
 
 func DeleteStore(c *gin.Context) {
+	if common.GetUserRole(c) != "dev" {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Only platform administrators can delete client stores"})
+		return
+	}
+
 	idStr := c.Param("id")
 	id, err := strconv.ParseUint(idStr, 10, 32)
 	if err != nil {

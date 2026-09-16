@@ -148,7 +148,7 @@ func RegisterRoutes(r *gin.Engine) {
 		cash.POST("/close", controllers.CloseCashSession)
 	}
 
-	// Stores (owner & dev only for modifications, authenticated users can read list)
+	// Stores (dev only for creation/deletion, dev & owner for update, authenticated users can read their store)
 	stores := r.Group("/stores")
 	stores.Use(middlewares.AuthMiddleware(), debounce, middlewares.GeneralRateLimiter())
 	{
@@ -156,8 +156,8 @@ func RegisterRoutes(r *gin.Engine) {
 		stores.GET("/current", controllers.GetCurrentStore)
 		stores.PUT("/current", middlewares.RoleMiddleware("owner", "admin", "dev"), controllers.UpdateCurrentStore)
 		stores.GET("/:id", controllers.GetStoreByID)
-		stores.POST("/", middlewares.RoleMiddleware("owner", "dev"), controllers.CreateStore)
+		stores.POST("/", middlewares.RoleMiddleware("dev"), controllers.CreateStore)
 		stores.PUT("/:id", middlewares.RoleMiddleware("owner", "dev"), controllers.UpdateStore)
-		stores.DELETE("/:id", middlewares.RoleMiddleware("owner", "dev"), controllers.DeleteStore)
+		stores.DELETE("/:id", middlewares.RoleMiddleware("dev"), controllers.DeleteStore)
 	}
 }
