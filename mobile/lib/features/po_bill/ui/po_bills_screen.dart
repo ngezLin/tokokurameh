@@ -3388,29 +3388,20 @@ class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
                               )
                             else
                               SizedBox(
+                                width: 60,
                                 height: 32,
-                                child: ElevatedButton.icon(
+                                child: ElevatedButton(
                                   onPressed: () => widget.onItemAdded(item),
-                                  icon: const Icon(Icons.add, size: 14),
-                                  label: const Text(
-                                    'Add',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF00AA5B),
                                     foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 0,
-                                    ),
+                                    padding: EdgeInsets.zero,
                                     elevation: 0,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(6),
                                     ),
                                   ),
+                                  child: const Icon(Icons.add, size: 18),
                                 ),
                               ),
                           ],

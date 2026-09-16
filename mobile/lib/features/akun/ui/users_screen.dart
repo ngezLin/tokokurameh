@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/users_provider.dart';
 import '../../store/providers/store_provider.dart';
@@ -275,14 +275,13 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
     int? callerStoreId,
     UserModel? user,
   }) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => _UserFormSheet(
-        user: user,
-        callerRole: callerRole,
-        callerStoreId: callerStoreId,
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => _UserFormPage(
+          user: user,
+          callerRole: callerRole,
+          callerStoreId: callerStoreId,
+        ),
       ),
     );
   }
@@ -549,22 +548,22 @@ class _UserCard extends StatelessWidget {
   }
 }
 
-class _UserFormSheet extends ConsumerStatefulWidget {
+class _UserFormPage extends ConsumerStatefulWidget {
   final UserModel? user;
   final String callerRole;
   final int? callerStoreId;
 
-  const _UserFormSheet({
+  const _UserFormPage({
     this.user,
     required this.callerRole,
     this.callerStoreId,
   });
 
   @override
-  ConsumerState<_UserFormSheet> createState() => _UserFormSheetState();
+  ConsumerState<_UserFormPage> createState() => _UserFormPageState();
 }
 
-class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
+class _UserFormPageState extends ConsumerState<_UserFormPage> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _usernameCtrl;
   late TextEditingController _passwordCtrl;
@@ -594,13 +593,20 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
   }
 
   List<String> get _allowedRoles {
+    List<String> roles;
     if (widget.callerRole == 'dev') {
-      return const ['cashier', 'admin', 'owner', 'dev'];
+      roles = ['cashier', 'admin', 'owner', 'dev'];
+    } else if (_isStoreLocked) {
+      roles = ['cashier', 'admin', 'owner'];
+    } else {
+      roles = ['cashier', 'admin', 'owner'];
     }
-    if (_isStoreLocked) {
-      return const ['cashier', 'admin'];
+    // Always include the existing user's role so the dropdown is never blank
+    final existingRole = widget.user?.role;
+    if (existingRole != null && !roles.contains(existingRole)) {
+      roles = [existingRole, ...roles];
     }
-    return const ['cashier', 'admin', 'owner'];
+    return roles;
   }
 
   Future<void> _submit() async {
@@ -670,46 +676,23 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context);
     final storesAsync = ref.watch(storesProvider);
 
-    return Container(
-      padding: EdgeInsets.only(
-        bottom: mediaQuery.viewInsets.bottom + 16,
-        left: 20,
-        right: 20,
-        top: 16,
+    return Scaffold(
+      backgroundColor: const Color(0xFFF9FAFB),
+      appBar: AppBar(
+        title: Text(widget.user != null ? 'Edit Staff Member' : 'Add New Staff'),
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+        elevation: 0,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Form(
+          key: _formKey,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Container(
-                  width: 48,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                widget.user != null ? 'Edit Staff Member' : 'Add New Staff',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 6),
               Text(
                 'Assign staff credentials, role, and branch store access.',
                 style: TextStyle(fontSize: 13, color: Colors.grey[600]),
@@ -903,12 +886,12 @@ class _UserFormSheetState extends ConsumerState<_UserFormSheet> {
                       if (_selectedRole == 'owner' || _selectedRole == 'dev')
                         const DropdownMenuItem<int?>(
                           value: null,
-                          child: Text('🌐 All Stores (Global Access)'),
+                          child: Text('ðŸŒ All Stores (Global Access)'),
                         ),
                       ...stores.map(
                         (s) => DropdownMenuItem<int?>(
                           value: s.id,
-                          child: Text('🏪 ${s.name}'),
+                          child: Text('ðŸª ${s.name}'),
                         ),
                       ),
                     ];
