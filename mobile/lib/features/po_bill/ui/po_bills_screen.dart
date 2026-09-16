@@ -920,6 +920,67 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                     ),
                                   ),
                                 ),
+                              ] else ...[
+                                const SizedBox(height: 8),
+                                InkWell(
+                                  onTap: () => _openFormBottomSheet(bill),
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF9FAFB),
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: const Color(0xFFE5E7EB),
+                                      ),
+                                    ),
+                                    child: const Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              Icons.inventory_2_outlined,
+                                              size: 14,
+                                              color: Color(0xFF9CA3AF),
+                                            ),
+                                            SizedBox(width: 6),
+                                            Text(
+                                              'No products attached',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w500,
+                                                color: Color(0xFF9CA3AF),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        Row(
+                                          children: [
+                                            Text(
+                                              '+ Attach Products',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.bold,
+                                                color: Color(0xFF00AA5B),
+                                              ),
+                                            ),
+                                            SizedBox(width: 2),
+                                            Icon(
+                                              Icons.chevron_right,
+                                              size: 14,
+                                              color: Color(0xFF00AA5B),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ],
                               const Divider(
                                 height: 24,
@@ -1190,6 +1251,8 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                             _confirmReceiveGoods(bill);
                                           } else if (val == 'view_items') {
                                             _showBillItemsSheet(bill);
+                                          } else if (val == 'attach_items') {
+                                            _openFormBottomSheet(bill);
                                           } else if (val == 'mark_unpaid') {
                                             final confirm = await showDialog<bool>(
                                               context: context,
@@ -1347,6 +1410,29 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                                     'View Products',
                                                     style: TextStyle(
                                                       fontSize: 13,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          if (bill.items.isEmpty)
+                                            const PopupMenuItem(
+                                              value: 'attach_items',
+                                              child: Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons.add_shopping_cart,
+                                                    size: 18,
+                                                    color: Color(0xFF00AA5B),
+                                                  ),
+                                                  SizedBox(width: 8),
+                                                  Text(
+                                                    'Attach Products',
+                                                    style: TextStyle(
+                                                      fontSize: 13,
+                                                      color: Color(0xFF00AA5B),
+                                                      fontWeight:
+                                                          FontWeight.w600,
                                                     ),
                                                   ),
                                                 ],
@@ -1541,63 +1627,64 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
     showTopSnackBar(context, 'Total amount updated from products list');
   }
 
+  void _addOrIncrementItem(ItemModel selectedItem) {
+    final existingIndex = _items.indexWhere(
+      (i) => i.itemId == selectedItem.id,
+    );
+    if (existingIndex >= 0) {
+      setState(() {
+        final current = _items[existingIndex];
+        final newQty = current.quantity + 1;
+        _items[existingIndex] = current.copyWith(
+          quantity: newQty,
+          subtotal: newQty * current.costPrice,
+        );
+      });
+    } else {
+      final double initialCost =
+          (selectedItem.buyPrice != null && selectedItem.buyPrice! > 0)
+          ? selectedItem.buyPrice!
+          : selectedItem.price;
+      setState(() {
+        _items.add(
+          POBillItemModel(
+            itemId: selectedItem.id,
+            itemName: selectedItem.name,
+            quantity: 1,
+            costPrice: initialCost,
+            subtotal: initialCost,
+          ),
+        );
+        _costControllers.add(
+          TextEditingController(text: initialCost.toStringAsFixed(0)),
+        );
+
+        // If amount is empty or 0, auto-fill it
+        final currentAmt =
+            double.tryParse(_amountController.text.trim()) ?? 0;
+        if (currentAmt == 0) {
+          _amountController.text = _itemsTotalAmount.toStringAsFixed(0);
+        }
+      });
+    }
+  }
+
   Future<void> _openProductPicker() async {
-    final selectedItem = await showModalBottomSheet<ItemModel>(
+    await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => _ProductPickerSheet(
-        alreadySelectedItemIds: _items.map((i) => i.itemId).toList(),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheetState) => _ProductPickerSheet(
+          currentItems: _items,
+          onItemAdded: (item) {
+            _addOrIncrementItem(item);
+            setSheetState(() {});
+          },
+        ),
       ),
     );
-
-    if (selectedItem != null) {
-      final existingIndex = _items.indexWhere(
-        (i) => i.itemId == selectedItem.id,
-      );
-      if (existingIndex >= 0) {
-        setState(() {
-          final current = _items[existingIndex];
-          final newQty = current.quantity + 1;
-          _items[existingIndex] = current.copyWith(
-            quantity: newQty,
-            subtotal: newQty * current.costPrice,
-          );
-        });
-        if (mounted) {
-          showTopSnackBar(
-            context,
-            'Increased quantity for ${selectedItem.name}',
-          );
-        }
-      } else {
-        final double initialCost =
-            (selectedItem.buyPrice != null && selectedItem.buyPrice! > 0)
-            ? selectedItem.buyPrice!
-            : selectedItem.price;
-        setState(() {
-          _items.add(
-            POBillItemModel(
-              itemId: selectedItem.id,
-              itemName: selectedItem.name,
-              quantity: 1,
-              costPrice: initialCost,
-              subtotal: initialCost,
-            ),
-          );
-          _costControllers.add(
-            TextEditingController(text: initialCost.toStringAsFixed(0)),
-          );
-
-          // If amount is empty or 0, auto-fill it
-          final currentAmt =
-              double.tryParse(_amountController.text.trim()) ?? 0;
-          if (currentAmt == 0) {
-            _amountController.text = _itemsTotalAmount.toStringAsFixed(0);
-          }
-        });
-      }
-    }
+    setState(() {});
   }
 
   void _removeItem(int index) {
@@ -2362,37 +2449,68 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
-                      vertical: 20,
+                      vertical: 24,
                       horizontal: 16,
                     ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF9FAFB),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: const Color(0xFFE5E7EB)),
                     ),
                     child: Column(
                       children: [
-                        Icon(
-                          Icons.inventory_2_outlined,
-                          size: 32,
-                          color: Colors.grey[400],
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFE5F7EE),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.inventory_2_outlined,
+                            size: 28,
+                            color: Color(0xFF00AA5B),
+                          ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 10),
                         const Text(
                           'No products added yet',
                           style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1F2937),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Attach products from your inventory catalog to automatically update their stock when goods arrive.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
                             color: Color(0xFF6B7280),
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        const Text(
-                          'Add items to automatically restock them when goods arrive',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF9CA3AF),
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: _openProductPicker,
+                          icon: const Icon(Icons.add_shopping_cart, size: 18),
+                          label: const Text(
+                            'Select Products to Add',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF00AA5B),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
                         ),
                       ],
@@ -2956,9 +3074,13 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
 
 // ─── Sub-widget: Product Picker Sheet ───
 class _ProductPickerSheet extends ConsumerStatefulWidget {
-  final List<int> alreadySelectedItemIds;
+  final List<POBillItemModel> currentItems;
+  final ValueChanged<ItemModel> onItemAdded;
 
-  const _ProductPickerSheet({this.alreadySelectedItemIds = const []});
+  const _ProductPickerSheet({
+    required this.currentItems,
+    required this.onItemAdded,
+  });
 
   @override
   ConsumerState<_ProductPickerSheet> createState() =>
@@ -3074,10 +3196,38 @@ class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
             child: itemsAsync.when(
               data: (items) {
                 if (items.isEmpty) {
-                  return const Center(
-                    child: Text(
-                      'No products found',
-                      style: TextStyle(color: Color(0xFF6B7280)),
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.inventory_2_outlined,
+                          size: 44,
+                          color: Colors.grey[350],
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          _searchQuery.isNotEmpty
+                              ? 'No products matching "$_searchQuery"'
+                              : 'No products in store catalog yet',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF4B5563),
+                          ),
+                        ),
+                        if (_searchQuery.isEmpty) ...[
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Add items in Item Management first to attach them here.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF9CA3AF),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   );
                 }
@@ -3087,8 +3237,13 @@ class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
                       const Divider(height: 1, color: Color(0xFFF3F4F6)),
                   itemBuilder: (context, index) {
                     final item = items[index];
-                    final isAlreadySelected = widget.alreadySelectedItemIds
-                        .contains(item.id);
+                    final existingIndex = widget.currentItems.indexWhere(
+                      (i) => i.itemId == item.id,
+                    );
+                    final isAlreadySelected = existingIndex >= 0;
+                    final qty = isAlreadySelected
+                        ? widget.currentItems[existingIndex].quantity
+                        : 0;
 
                     return ListTile(
                       contentPadding: const EdgeInsets.symmetric(
@@ -3132,25 +3287,67 @@ class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
                         ),
                       ),
                       trailing: isAlreadySelected
-                          ? const Chip(
-                              label: Text(
-                                'Added',
+                          ? Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFE5F7EE),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    'Added ($qty)',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Color(0xFF00AA5B),
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.add_circle,
+                                    color: Color(0xFF00AA5B),
+                                    size: 22,
+                                  ),
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                  onPressed: () => widget.onItemAdded(item),
+                                ),
+                              ],
+                            )
+                          : OutlinedButton.icon(
+                              onPressed: () => widget.onItemAdded(item),
+                              icon: const Icon(Icons.add, size: 14),
+                              label: const Text(
+                                'Add',
                                 style: TextStyle(
-                                  fontSize: 11,
-                                  color: Color(0xFF00AA5B),
+                                  fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              backgroundColor: Color(0xFFE5F7EE),
-                              visualDensity: VisualDensity.compact,
-                              padding: EdgeInsets.zero,
-                            )
-                          : const Icon(
-                              Icons.add_circle_outline,
-                              color: Color(0xFF00AA5B),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: const Color(0xFF00AA5B),
+                                side: const BorderSide(
+                                  color: Color(0xFF00AA5B),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                visualDensity: VisualDensity.compact,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
                             ),
                       onTap: () {
-                        Navigator.of(context).pop(item);
+                        widget.onItemAdded(item);
                       },
                     );
                   },
@@ -3165,6 +3362,31 @@ class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
                 child: Text(
                   'Failed to load products: $err',
                   style: const TextStyle(color: Colors.red),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            height: 44,
+            child: ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF00AA5B),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: Text(
+                widget.currentItems.isEmpty
+                    ? 'Done'
+                    : 'Done (${widget.currentItems.fold<int>(0, (s, i) => s + i.quantity)} units added)',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                  color: Colors.white,
                 ),
               ),
             ),

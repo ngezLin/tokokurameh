@@ -4,7 +4,7 @@ type POBillItemInput struct {
 	ItemID    uint    `json:"item_id" binding:"required"`
 	ItemName  string  `json:"item_name"`
 	Quantity  int     `json:"quantity" binding:"required,gt=0"`
-	CostPrice float64 `json:"cost_price" binding:"required,gte=0"`
+	CostPrice float64 `json:"cost_price" binding:"gte=0"`
 }
 
 type CreatePOBillInput struct {
