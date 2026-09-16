@@ -69,8 +69,7 @@ class PrinterService extends ChangeNotifier {
 
   Future<List<PrinterDevice>> scanPrinters({
     void Function(List<PrinterDevice> devices)? onUpdate,
-  }) =>
-      _controller.scanPrinters(onUpdate: onUpdate);
+  }) => _controller.scanPrinters(onUpdate: onUpdate);
 
   Future<bool> connectToPrinter(PrinterDevice device) =>
       _controller.connectToPrinter(device);

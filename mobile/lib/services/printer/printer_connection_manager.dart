@@ -162,8 +162,8 @@ class PrinterConnectionManager implements PrinterAdapter {
     // BLE + Classic BT permission requests overwrite pendingResult and hang.
     if (defaultTargetPlatform == TargetPlatform.android) {
       try {
-        final granted =
-            await BluetoothPlatformChannel.instance.requestBluetoothPermissions();
+        final granted = await BluetoothPlatformChannel.instance
+            .requestBluetoothPermissions();
         if (!granted) {
           debugPrint('Bluetooth permissions were not granted');
           _lastError =
@@ -179,8 +179,8 @@ class PrinterConnectionManager implements PrinterAdapter {
     // Querying bonded devices takes < 50ms and guarantees paired printers show up instantly.
     if (defaultTargetPlatform == TargetPlatform.android) {
       try {
-        final bondedClassic =
-            await BluetoothPlatformChannel.instance.getBondedDevices();
+        final bondedClassic = await BluetoothPlatformChannel.instance
+            .getBondedDevices();
         for (final dev in bondedClassic) {
           final address = dev['address'] as String? ?? '';
           if (address.isNotEmpty &&
@@ -200,8 +200,8 @@ class PrinterConnectionManager implements PrinterAdapter {
       }
 
       try {
-        final bondedBle =
-            await BluetoothPlatformChannel.instance.getBondedBleDevices();
+        final bondedBle = await BluetoothPlatformChannel.instance
+            .getBondedBleDevices();
         for (final dev in bondedBle) {
           final address = dev['deviceId'] as String? ?? '';
           if (address.isNotEmpty &&

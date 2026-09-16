@@ -188,8 +188,7 @@ class DashboardScreen extends ConsumerWidget {
                       context: context,
                       icon: Icons.receipt_long_rounded,
                       title: 'Bills Due in 3 Days',
-                      subtitle:
-                          '${bills.length} bills due within 3 days',
+                      subtitle: '${bills.length} bills due within 3 days',
                       onTap: () => context.go('/po-bills'),
                       bgColor: const Color(0xFFFFFBEB),
                       borderColor: const Color(0xFFFDE68A),

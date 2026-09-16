@@ -36,9 +36,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
     _nameController = TextEditingController(
       text: widget.initialItem?.name ?? '',
     );
-    _skuController = TextEditingController(
-      text: widget.initialItem?.sku ?? '',
-    );
+    _skuController = TextEditingController(text: widget.initialItem?.sku ?? '');
     _descriptionController = TextEditingController(
       text: widget.initialItem?.description ?? '',
     );
@@ -149,7 +147,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
   void _deleteItem() async {
     final item = widget.initialItem;
     if (item == null) return;
-    
+
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -239,7 +237,10 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                   children: [
                     if (isEditing)
                       IconButton(
-                        icon: const Icon(Icons.delete_outline, color: Colors.red),
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          color: Colors.red,
+                        ),
                         onPressed: _deleteItem,
                       ),
                     IconButton(

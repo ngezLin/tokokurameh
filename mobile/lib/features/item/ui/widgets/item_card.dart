@@ -40,10 +40,7 @@ class ItemCard extends StatelessWidget {
         ),
         title: Text(
           item.name,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -54,7 +51,11 @@ class ItemCard extends StatelessWidget {
             if (item.sku != null && item.sku!.trim().isNotEmpty)
               Text(
                 'SKU: ${item.sku!.trim()}',
-                style: TextStyle(fontSize: 12, color: Colors.grey[800], fontWeight: FontWeight.w500),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey[800],
+                  fontWeight: FontWeight.w500,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -75,7 +76,9 @@ class ItemCard extends StatelessWidget {
                   color: item.stock <= 0
                       ? Colors.red[700]
                       : (item.stock < 5 ? Colors.amber[900] : Colors.grey[700]),
-                  fontWeight: item.stock < 5 ? FontWeight.w600 : FontWeight.normal,
+                  fontWeight: item.stock < 5
+                      ? FontWeight.w600
+                      : FontWeight.normal,
                 ),
               )
             else

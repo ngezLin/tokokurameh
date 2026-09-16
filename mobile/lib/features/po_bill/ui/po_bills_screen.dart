@@ -209,9 +209,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
           child: Container(
             decoration: const BoxDecoration(
               color: Colors.white,
-              border: Border(
-                bottom: BorderSide(color: Color(0xFFE5E7EB)),
-              ),
+              border: Border(bottom: BorderSide(color: Color(0xFFE5E7EB))),
             ),
             child: TabBar(
               controller: _tabController,
@@ -650,275 +648,282 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                   // Edit / Actions Row
                                   Row(
                                     children: [
-                                       if (bill.status == 'pending') ...[
-                                         TextButton.icon(
-                                           onPressed: () async {
-                                             final confirm = await showDialog<bool>(
-                                               context: context,
-                                               builder: (context) => AlertDialog(
-                                                 title: const Text(
-                                                   'Confirm Payment',
-                                                 ),
-                                                 content: Text(
-                                                   'Mark bill ${bill.invoiceNumber} (${_currencyFormat.format(bill.amount)}) as paid?',
-                                                 ),
-                                                 actions: [
-                                                   TextButton(
-                                                     onPressed: () =>
-                                                         Navigator.of(
-                                                           context,
-                                                         ).pop(false),
-                                                     child: const Text(
-                                                       'Cancel',
-                                                       style: TextStyle(
-                                                         color: Colors.grey,
-                                                       ),
-                                                     ),
-                                                   ),
-                                                   ElevatedButton(
-                                                     style: ElevatedButton.styleFrom(
-                                                       backgroundColor:
-                                                           const Color(0xFF00AA5B),
-                                                       elevation: 0,
-                                                     ),
-                                                     onPressed: () =>
-                                                         Navigator.of(
-                                                           context,
-                                                         ).pop(true),
-                                                     child: const Text(
-                                                       'Mark as Paid',
-                                                       style: TextStyle(
-                                                         color: Colors.white,
-                                                       ),
-                                                     ),
-                                                   ),
-                                                 ],
-                                               ),
-                                             );
-                                             if (confirm == true) {
-                                               final success = await ref
-                                                   .read(poBillsProvider.notifier)
-                                                   .markBillAsPaid(bill.id!);
-                                               if (success && mounted) {
-                                                 showTopSnackBar(
-                                                   this.context,
-                                                   'Bill marked as paid',
-                                                 );
-                                               }
-                                             }
-                                           },
-                                           icon: const Icon(
-                                             Icons.check_circle_outline,
-                                             size: 16,
-                                           ),
-                                           label: const Text(
-                                             'Mark Paid',
-                                             style: TextStyle(
-                                               fontSize: 12,
-                                               fontWeight: FontWeight.bold,
-                                             ),
-                                           ),
-                                           style: TextButton.styleFrom(
-                                             foregroundColor: const Color(
-                                               0xFF00AA5B,
-                                             ),
-                                             padding: const EdgeInsets.symmetric(
-                                               horizontal: 12,
-                                             ),
-                                           ),
-                                         ),
-                                         const SizedBox(width: 4),
-                                       ],
-                                       PopupMenuButton<String>(
-                                         icon: const Icon(
-                                           Icons.more_vert,
-                                           size: 20,
-                                           color: Color(0xFF6B7280),
-                                         ),
-                                         padding: EdgeInsets.zero,
-                                         onSelected: (val) async {
-                                           if (val == 'mark_unpaid') {
-                                             final confirm = await showDialog<bool>(
-                                               context: context,
-                                               builder: (context) => AlertDialog(
-                                                 title: const Text(
-                                                   'Mark as Unpaid?',
-                                                 ),
-                                                 content: Text(
-                                                   'Revert bill ${bill.invoiceNumber} to unpaid status?',
-                                                 ),
-                                                 actions: [
-                                                   TextButton(
-                                                     onPressed: () =>
-                                                         Navigator.of(
-                                                           context,
-                                                         ).pop(false),
-                                                     child: const Text(
-                                                       'Cancel',
-                                                       style: TextStyle(
-                                                         color: Colors.grey,
-                                                       ),
-                                                     ),
-                                                   ),
-                                                   TextButton(
-                                                     onPressed: () =>
-                                                         Navigator.of(
-                                                           context,
-                                                         ).pop(true),
-                                                     child: const Text(
-                                                       'Revert',
-                                                       style: TextStyle(
-                                                         color: Color(0xFFD97706),
-                                                         fontWeight:
-                                                             FontWeight.bold,
-                                                       ),
-                                                     ),
-                                                   ),
-                                                 ],
-                                               ),
-                                             );
-                                             if (confirm == true) {
-                                               final success = await ref
-                                                   .read(
-                                                     poBillsProvider.notifier,
-                                                   )
-                                                   .updateBill(
-                                                     bill.id!,
-                                                     bill.copyWith(
-                                                       status: 'pending',
-                                                     ),
-                                                   );
-                                               if (success && mounted) {
-                                                 showTopSnackBar(
-                                                   this.context,
-                                                   'Bill status reverted to unpaid',
-                                                 );
-                                               }
-                                             }
-                                           } else if (val == 'edit') {
-                                             _openFormBottomSheet(bill);
-                                           } else if (val == 'delete') {
-                                             final confirm = await showDialog<bool>(
-                                               context: context,
-                                               builder: (context) => AlertDialog(
-                                                 title: const Text(
-                                                   'Delete Bill?',
-                                                 ),
-                                                 content: const Text(
-                                                   'Are you sure you want to delete this bill? This action cannot be undone.',
-                                                 ),
-                                                 actions: [
-                                                   TextButton(
-                                                     onPressed: () =>
-                                                         Navigator.of(
-                                                           context,
-                                                         ).pop(false),
-                                                     child: const Text(
-                                                       'Cancel',
-                                                       style: TextStyle(
-                                                         color: Colors.grey,
-                                                       ),
-                                                     ),
-                                                   ),
-                                                   TextButton(
-                                                     onPressed: () =>
-                                                         Navigator.of(
-                                                           context,
-                                                         ).pop(true),
-                                                     child: const Text(
-                                                       'Delete',
-                                                       style: TextStyle(
-                                                         color: Colors.red,
-                                                         fontWeight:
-                                                             FontWeight.bold,
-                                                       ),
-                                                     ),
-                                                   ),
-                                                 ],
-                                               ),
-                                             );
-                                             if (confirm == true) {
-                                               final success = await ref
-                                                   .read(
-                                                     poBillsProvider.notifier,
-                                                   )
-                                                   .deleteBill(bill.id!);
-                                               if (success && mounted) {
-                                                 showTopSnackBar(
-                                                   this.context,
-                                                   'Bill deleted successfully',
-                                                 );
-                                               }
-                                             }
-                                           }
-                                         },
-                                         itemBuilder: (context) => [
-                                           if (bill.status == 'paid')
-                                             const PopupMenuItem(
-                                               value: 'mark_unpaid',
-                                               child: Row(
-                                                 children: [
-                                                   Icon(
-                                                     Icons.undo,
-                                                     size: 18,
-                                                     color: Color(0xFFD97706),
-                                                   ),
-                                                   SizedBox(width: 8),
-                                                   Text(
-                                                     'Mark as Unpaid',
-                                                     style: TextStyle(
-                                                       fontSize: 13,
-                                                       color: Color(0xFFD97706),
-                                                       fontWeight:
-                                                           FontWeight.w600,
-                                                     ),
-                                                   ),
-                                                 ],
-                                               ),
-                                             ),
-                                           const PopupMenuItem(
-                                             value: 'edit',
-                                             child: Row(
-                                               children: [
-                                                 Icon(
-                                                   Icons.edit_outlined,
-                                                   size: 18,
-                                                   color: Colors.blue,
-                                                 ),
-                                                 SizedBox(width: 8),
-                                                 Text(
-                                                   'Edit Details',
-                                                   style: TextStyle(
-                                                     fontSize: 13,
-                                                   ),
-                                                 ),
-                                               ],
-                                             ),
-                                           ),
-                                           const PopupMenuItem(
-                                             value: 'delete',
-                                             child: Row(
-                                               children: [
-                                                 Icon(
-                                                   Icons.delete_outline,
-                                                   size: 18,
-                                                   color: Colors.red,
-                                                 ),
-                                                 SizedBox(width: 8),
-                                                 Text(
-                                                   'Delete Bill',
-                                                   style: TextStyle(
-                                                     fontSize: 13,
-                                                     color: Colors.red,
-                                                   ),
-                                                 ),
-                                               ],
-                                             ),
-                                           ),
-                                         ],
-                                       ),
-                                     ],
-                                   ),
+                                      if (bill.status == 'pending') ...[
+                                        TextButton.icon(
+                                          onPressed: () async {
+                                            final confirm = await showDialog<bool>(
+                                              context: context,
+                                              builder: (context) => AlertDialog(
+                                                title: const Text(
+                                                  'Confirm Payment',
+                                                ),
+                                                content: Text(
+                                                  'Mark bill ${bill.invoiceNumber} (${_currencyFormat.format(bill.amount)}) as paid?',
+                                                ),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () =>
+                                                        Navigator.of(
+                                                          context,
+                                                        ).pop(false),
+                                                    child: const Text(
+                                                      'Cancel',
+                                                      style: TextStyle(
+                                                        color: Colors.grey,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  ElevatedButton(
+                                                    style:
+                                                        ElevatedButton.styleFrom(
+                                                          backgroundColor:
+                                                              const Color(
+                                                                0xFF00AA5B,
+                                                              ),
+                                                          elevation: 0,
+                                                        ),
+                                                    onPressed: () =>
+                                                        Navigator.of(
+                                                          context,
+                                                        ).pop(true),
+                                                    child: const Text(
+                                                      'Mark as Paid',
+                                                      style: TextStyle(
+                                                        color: Colors.white,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                            if (confirm == true) {
+                                              final success = await ref
+                                                  .read(
+                                                    poBillsProvider.notifier,
+                                                  )
+                                                  .markBillAsPaid(bill.id!);
+                                              if (success && mounted) {
+                                                showTopSnackBar(
+                                                  this.context,
+                                                  'Bill marked as paid',
+                                                );
+                                              }
+                                            }
+                                          },
+                                          icon: const Icon(
+                                            Icons.check_circle_outline,
+                                            size: 16,
+                                          ),
+                                          label: const Text(
+                                            'Mark Paid',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          style: TextButton.styleFrom(
+                                            foregroundColor: const Color(
+                                              0xFF00AA5B,
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                      ],
+                                      PopupMenuButton<String>(
+                                        icon: const Icon(
+                                          Icons.more_vert,
+                                          size: 20,
+                                          color: Color(0xFF6B7280),
+                                        ),
+                                        padding: EdgeInsets.zero,
+                                        onSelected: (val) async {
+                                          if (val == 'mark_unpaid') {
+                                            final confirm = await showDialog<bool>(
+                                              context: context,
+                                              builder: (context) => AlertDialog(
+                                                title: const Text(
+                                                  'Mark as Unpaid?',
+                                                ),
+                                                content: Text(
+                                                  'Revert bill ${bill.invoiceNumber} to unpaid status?',
+                                                ),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () =>
+                                                        Navigator.of(
+                                                          context,
+                                                        ).pop(false),
+                                                    child: const Text(
+                                                      'Cancel',
+                                                      style: TextStyle(
+                                                        color: Colors.grey,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TextButton(
+                                                    onPressed: () =>
+                                                        Navigator.of(
+                                                          context,
+                                                        ).pop(true),
+                                                    child: const Text(
+                                                      'Revert',
+                                                      style: TextStyle(
+                                                        color: Color(
+                                                          0xFFD97706,
+                                                        ),
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                            if (confirm == true) {
+                                              final success = await ref
+                                                  .read(
+                                                    poBillsProvider.notifier,
+                                                  )
+                                                  .updateBill(
+                                                    bill.id!,
+                                                    bill.copyWith(
+                                                      status: 'pending',
+                                                    ),
+                                                  );
+                                              if (success && mounted) {
+                                                showTopSnackBar(
+                                                  this.context,
+                                                  'Bill status reverted to unpaid',
+                                                );
+                                              }
+                                            }
+                                          } else if (val == 'edit') {
+                                            _openFormBottomSheet(bill);
+                                          } else if (val == 'delete') {
+                                            final confirm = await showDialog<bool>(
+                                              context: context,
+                                              builder: (context) => AlertDialog(
+                                                title: const Text(
+                                                  'Delete Bill?',
+                                                ),
+                                                content: const Text(
+                                                  'Are you sure you want to delete this bill? This action cannot be undone.',
+                                                ),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () =>
+                                                        Navigator.of(
+                                                          context,
+                                                        ).pop(false),
+                                                    child: const Text(
+                                                      'Cancel',
+                                                      style: TextStyle(
+                                                        color: Colors.grey,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TextButton(
+                                                    onPressed: () =>
+                                                        Navigator.of(
+                                                          context,
+                                                        ).pop(true),
+                                                    child: const Text(
+                                                      'Delete',
+                                                      style: TextStyle(
+                                                        color: Colors.red,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                            if (confirm == true) {
+                                              final success = await ref
+                                                  .read(
+                                                    poBillsProvider.notifier,
+                                                  )
+                                                  .deleteBill(bill.id!);
+                                              if (success && mounted) {
+                                                showTopSnackBar(
+                                                  this.context,
+                                                  'Bill deleted successfully',
+                                                );
+                                              }
+                                            }
+                                          }
+                                        },
+                                        itemBuilder: (context) => [
+                                          if (bill.status == 'paid')
+                                            const PopupMenuItem(
+                                              value: 'mark_unpaid',
+                                              child: Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons.undo,
+                                                    size: 18,
+                                                    color: Color(0xFFD97706),
+                                                  ),
+                                                  SizedBox(width: 8),
+                                                  Text(
+                                                    'Mark as Unpaid',
+                                                    style: TextStyle(
+                                                      fontSize: 13,
+                                                      color: Color(0xFFD97706),
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          const PopupMenuItem(
+                                            value: 'edit',
+                                            child: Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.edit_outlined,
+                                                  size: 18,
+                                                  color: Colors.blue,
+                                                ),
+                                                SizedBox(width: 8),
+                                                Text(
+                                                  'Edit Details',
+                                                  style: TextStyle(
+                                                    fontSize: 13,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const PopupMenuItem(
+                                            value: 'delete',
+                                            child: Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.delete_outline,
+                                                  size: 18,
+                                                  color: Colors.red,
+                                                ),
+                                                SizedBox(width: 8),
+                                                Text(
+                                                  'Delete Bill',
+                                                  style: TextStyle(
+                                                    fontSize: 13,
+                                                    color: Colors.red,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ],
                               ),
                             ],
@@ -1837,8 +1842,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                   controller: _notesController,
                   maxLines: 2,
                   decoration: InputDecoration(
-                    hintText:
-                        'E.g. Water filter purchase from main supplier',
+                    hintText: 'E.g. Water filter purchase from main supplier',
                     filled: true,
                     fillColor: const Color(0xFFF9FAFB),
                     contentPadding: const EdgeInsets.symmetric(
