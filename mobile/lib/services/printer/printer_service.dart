@@ -15,7 +15,7 @@ class PrinterService extends ChangeNotifier {
   final Ref _ref;
 
   // Store info for receipts
-  String storeName = 'KlampisDepo';
+  String storeName = 'TokokuRameh';
   String? storeAddress;
   String? storePhone;
   String? cashierName;
@@ -48,7 +48,7 @@ class PrinterService extends ChangeNotifier {
         final data = (response.data is Map && response.data['store'] != null)
             ? response.data['store']
             : response.data;
-        storeName = data['name'] ?? 'KlampisDepo';
+        storeName = data['name'] ?? 'TokokuRameh';
         storeAddress = data['address'];
         storePhone = data['phone'];
         notifyListeners();

@@ -1,6 +1,6 @@
-# Klampis Depo
+# TokokuRameh
 
-This repository contains the Go API backend, React frontend, and mobile Flutter POS for the UD. Klampis Depo application.
+This repository contains the Go API backend, React frontend, and mobile Flutter POS for the TokokuRameh application.
 
 ---
 
@@ -99,13 +99,13 @@ If a deployment encounters runtime issues on the VPS, rollback can be performed 
 ssh -i <your-ssh-key> <user>@<vps-ip>
 
 # 2. Navigate to project root
-cd /var/www/klampisdepo
+cd /var/www/tokokurameh
 
 # 3. View failure logs
 docker compose logs --tail=100 backend
 
 # 4. Rollback to previous image tag (if available)
-docker tag klampisdepo-backend:previous klampisdepo-backend:latest
+docker tag tokokurameh-api:previous tokokurameh-api:latest
 docker compose up -d --no-deps backend
 
 # 5. Verify health

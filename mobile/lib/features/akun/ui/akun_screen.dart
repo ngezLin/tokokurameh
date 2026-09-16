@@ -222,7 +222,7 @@ class AkunScreen extends ConsumerWidget {
             onTap: () {
               showAboutDialog(
                 context: context,
-                applicationName: 'KlampisDepo POS',
+                applicationName: 'TokokuRameh POS',
                 applicationVersion:
                     '${AppInfo.version}\nLast update: ${AppInfo.lastUpdate}',
                 applicationIcon: const Icon(
@@ -230,7 +230,7 @@ class AkunScreen extends ConsumerWidget {
                   size: 48,
                   color: Color(0xFF00AA5B),
                 ),
-                children: [const Text('Point of Sale app for KlampisDepo.')],
+                children: [const Text('Point of Sale app for TokokuRameh.')],
               );
             },
           ),
