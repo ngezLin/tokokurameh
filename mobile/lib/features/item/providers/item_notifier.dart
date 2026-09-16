@@ -34,7 +34,7 @@ class PaginatedItemsState {
   }
 }
 
-enum ItemFilterType { all, missingBuyPrice, lowStock }
+enum ItemFilterType { all, missingBuyPrice }
 
 class PaginatedItemsNotifier extends StateNotifier<PaginatedItemsState> {
   final ItemRepository repository;
@@ -74,10 +74,6 @@ class PaginatedItemsNotifier extends StateNotifier<PaginatedItemsState> {
       if (filterType == ItemFilterType.missingBuyPrice) {
         newItems = newItems
             .where((item) => item.buyPrice == null || item.buyPrice! <= 0)
-            .toList();
-      } else if (filterType == ItemFilterType.lowStock) {
-        newItems = newItems
-            .where((item) => item.isStockManaged && item.stock <= 5)
             .toList();
       }
 

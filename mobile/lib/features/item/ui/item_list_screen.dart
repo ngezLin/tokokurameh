@@ -148,16 +148,6 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
                     },
                   ),
                 ],
-                const SizedBox(width: 8),
-                FilterChip(
-                  label: const Text('Low Stock (≤ 5)'),
-                  showCheckmark: false,
-                  selected: activeFilter == ItemFilterType.lowStock,
-                  onSelected: (selected) {
-                    ref.read(itemManagementFilterProvider.notifier).state =
-                        selected ? ItemFilterType.lowStock : ItemFilterType.all;
-                  },
-                ),
               ],
             ),
           ),

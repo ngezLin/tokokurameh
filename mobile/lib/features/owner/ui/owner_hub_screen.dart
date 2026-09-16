@@ -8,7 +8,6 @@ import '../../dashboard/providers/dashboard_provider.dart';
 import '../../cash_session/providers/cash_session_provider.dart';
 import '../../attendance/providers/attendance_provider.dart';
 import '../../store/providers/store_provider.dart';
-import '../../akun/ui/akun_screen.dart';
 
 class OwnerHubScreen extends ConsumerWidget {
   const OwnerHubScreen({super.key});
@@ -537,15 +536,6 @@ class OwnerHubScreen extends ConsumerWidget {
                         Color(0xFF7E22CE),
                       ],
                       onTap: () => context.push('/store-info'),
-                    ),
-                    _ErpAppTile(
-                      label: 'Printer',
-                      icon: Icons.print_rounded,
-                      gradientColors: const [
-                        Color(0xFFF43F5E),
-                        Color(0xFFBE123C),
-                      ],
-                      onTap: () => AkunScreen.showPrinterSettings(context, ref),
                     ),
                     _ErpAppTile(
                       label: 'Settings',
