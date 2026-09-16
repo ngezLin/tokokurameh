@@ -70,6 +70,7 @@ func ConnectDatabase() {
 		&models.CashSession{},
 		&models.InventoryLog{},
 		&models.POBill{},
+		&models.POBillItem{},
 		&models.Image{},
 	)
 	if err != nil {

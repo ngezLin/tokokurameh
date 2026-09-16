@@ -4,6 +4,22 @@ part 'po_bill.freezed.dart';
 part 'po_bill.g.dart';
 
 @freezed
+abstract class POBillItemModel with _$POBillItemModel {
+  const factory POBillItemModel({
+    int? id,
+    @JsonKey(name: 'po_bill_id') int? poBillId,
+    @JsonKey(name: 'item_id') required int itemId,
+    @JsonKey(name: 'item_name') @Default('') String itemName,
+    @Default(1) int quantity,
+    @JsonKey(name: 'cost_price') required double costPrice,
+    @Default(0.0) double subtotal,
+  }) = _POBillItemModel;
+
+  factory POBillItemModel.fromJson(Map<String, dynamic> json) =>
+      _$POBillItemModelFromJson(json);
+}
+
+@freezed
 abstract class POBillModel with _$POBillModel {
   const factory POBillModel({
     int? id,
@@ -16,6 +32,9 @@ abstract class POBillModel with _$POBillModel {
     @JsonKey(name: 'paid_date') DateTime? paidDate,
     @JsonKey(name: 'receipt_image') @Default('') String receiptImage,
     @Default('') String notes,
+    @JsonKey(name: 'is_received') @Default(false) bool isReceived,
+    @JsonKey(name: 'received_at') DateTime? receivedAt,
+    @Default([]) List<POBillItemModel> items,
     @JsonKey(name: 'created_at') DateTime? createdAt,
     @JsonKey(name: 'updated_at') DateTime? updatedAt,
   }) = _POBillModel;

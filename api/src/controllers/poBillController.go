@@ -115,6 +115,25 @@ func MarkAsPaid(c *gin.Context) {
 	c.JSON(http.StatusOK, bill)
 }
 
+func ReceivePOBill(c *gin.Context) {
+	idStr := c.Param("id")
+	id, err := strconv.ParseUint(idStr, 10, 32)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
+		return
+	}
+
+	storeID := common.ResolveStoreID(c)
+	service := services.NewPOBillService()
+	bill, err := service.ReceivePOBill(storeID, uint(id))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, bill)
+}
+
 func DeletePOBill(c *gin.Context) {
 	idStr := c.Param("id")
 	id, err := strconv.ParseUint(idStr, 10, 32)

@@ -5,6 +5,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:dio/dio.dart';
 import '../providers/po_bill_provider.dart';
 import '../models/po_bill.dart';
+import '../../item/providers/item_provider.dart';
+import '../../transaction/models/transaction_models.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/notification_helper.dart';
 import '../../../core/ui/item_image.dart';
@@ -152,6 +154,307 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
         onSaved: () {
           ref.read(poBillsProvider.notifier).loadBills();
         },
+      ),
+    );
+  }
+
+  Future<void> _confirmReceiveGoods(POBillModel bill) async {
+    final totalUnits = bill.items.fold<int>(0, (sum, i) => sum + i.quantity);
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirm Receive Goods'),
+        content: Text(
+          'Receive goods for invoice ${bill.invoiceNumber.isNotEmpty ? bill.invoiceNumber : bill.vendorName}?\n\n'
+          'This will immediately restock ${bill.items.length} products ($totalUnits units) and update their inventory cost prices.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF00AA5B),
+              elevation: 0,
+            ),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text(
+              'Receive Goods',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      final success = await ref
+          .read(poBillsProvider.notifier)
+          .receiveBill(bill.id!);
+      if (success && mounted) {
+        showTopSnackBar(
+          context,
+          'Goods received and inventory stock updated successfully!',
+        );
+      } else if (mounted) {
+        showTopSnackBar(
+          context,
+          'Failed to receive goods.',
+          backgroundColor: Colors.red[700],
+        );
+      }
+    }
+  }
+
+  void _showBillItemsSheet(POBillModel bill) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.75,
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 48,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        bill.vendorName,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF111827),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (bill.invoiceNumber.isNotEmpty)
+                        Text(
+                          'Inv: ${bill.invoiceNumber}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF6B7280),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close, color: Color(0xFF6B7280)),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: bill.isReceived
+                    ? const Color(0xFFECFDF5)
+                    : const Color(0xFFFFFBEB),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: bill.isReceived
+                      ? const Color(0xFFC2F0D5)
+                      : const Color(0xFFFDE68A),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    bill.isReceived
+                        ? Icons.check_circle_outline
+                        : Icons.local_shipping_outlined,
+                    color: bill.isReceived
+                        ? const Color(0xFF047857)
+                        : const Color(0xFFB45309),
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      bill.isReceived
+                          ? 'Goods and stock received${bill.receivedAt != null ? ' on ${_dateFormat.format(bill.receivedAt!)}' : ''}'
+                          : 'Scheduled arrival: ${_dateFormat.format(bill.receivedDate)} (Stock will be added automatically on arrival date)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: bill.isReceived
+                            ? const Color(0xFF047857)
+                            : const Color(0xFFB45309),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Items Breakdown',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+                color: Color(0xFF374151),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: bill.items.isEmpty
+                  ? const Center(
+                      child: Text(
+                        'No product details attached to this bill.',
+                        style: TextStyle(
+                          color: Color(0xFF9CA3AF),
+                          fontSize: 13,
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      itemCount: bill.items.length,
+                      separatorBuilder: (_, __) =>
+                          const Divider(height: 12, color: Color(0xFFF3F4F6)),
+                      itemBuilder: (context, index) {
+                        final item = bill.items[index];
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF3F4F6),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.inventory_2_outlined,
+                                size: 18,
+                                color: Color(0xFF4B5563),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.itemName.isNotEmpty
+                                        ? item.itemName
+                                        : 'Item #${item.itemId}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13,
+                                      color: Color(0xFF111827),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${item.quantity} pcs × ${_currencyFormat.format(item.costPrice)}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF6B7280),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              _currencyFormat.format(item.subtotal),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                color: Color(0xFF111827),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+            ),
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: Color(0xFFE5E7EB)),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Total (${bill.items.fold<int>(0, (s, i) => s + i.quantity)} units)',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF374151),
+                  ),
+                ),
+                Text(
+                  _currencyFormat.format(
+                    bill.items.fold<double>(0.0, (s, i) => s + i.subtotal),
+                  ),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF00AA5B),
+                  ),
+                ),
+              ],
+            ),
+            if (!bill.isReceived && bill.items.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 44,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    _confirmReceiveGoods(bill);
+                  },
+                  icon: const Icon(
+                    Icons.inventory_2_outlined,
+                    size: 18,
+                    color: Colors.white,
+                  ),
+                  label: const Text(
+                    'Receive Goods Now',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: Colors.white,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF00AA5B),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -512,6 +815,112 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                   color: Color(0xFF6B7280),
                                 ),
                               ),
+                              if (bill.items.isNotEmpty) ...[
+                                const SizedBox(height: 8),
+                                InkWell(
+                                  onTap: () => _showBillItemsSheet(bill),
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF9FAFB),
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: const Color(0xFFE5E7EB),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.inventory_2_outlined,
+                                              size: 14,
+                                              color: Color(0xFF4B5563),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              '${bill.items.length} ${bill.items.length == 1 ? 'item' : 'items'} (${bill.items.fold<int>(0, (s, i) => s + i.quantity)} pcs)',
+                                              style: const TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
+                                                color: Color(0xFF374151),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        Row(
+                                          children: [
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 6,
+                                                    vertical: 2,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: bill.isReceived
+                                                    ? const Color(0xFFECFDF5)
+                                                    : const Color(0xFFFFFBEB),
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(
+                                                    bill.isReceived
+                                                        ? Icons
+                                                              .check_circle_outline
+                                                        : Icons
+                                                              .local_shipping_outlined,
+                                                    size: 11,
+                                                    color: bill.isReceived
+                                                        ? const Color(
+                                                            0xFF047857,
+                                                          )
+                                                        : const Color(
+                                                            0xFFB45309,
+                                                          ),
+                                                  ),
+                                                  const SizedBox(width: 3),
+                                                  Text(
+                                                    bill.isReceived
+                                                        ? 'Received'
+                                                        : 'Pending',
+                                                    style: TextStyle(
+                                                      fontSize: 10,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color: bill.isReceived
+                                                          ? const Color(
+                                                              0xFF047857,
+                                                            )
+                                                          : const Color(
+                                                              0xFFB45309,
+                                                            ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            const SizedBox(width: 2),
+                                            const Icon(
+                                              Icons.chevron_right,
+                                              size: 14,
+                                              color: Color(0xFF9CA3AF),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
                               const Divider(
                                 height: 24,
                                 color: Color(0xFFF3F4F6),
@@ -648,6 +1057,43 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                   // Edit / Actions Row
                                   Row(
                                     children: [
+                                      if (!bill.isReceived &&
+                                          bill.items.isNotEmpty) ...[
+                                        OutlinedButton.icon(
+                                          onPressed: () =>
+                                              _confirmReceiveGoods(bill),
+                                          icon: const Icon(
+                                            Icons.inventory_2_outlined,
+                                            size: 14,
+                                          ),
+                                          label: const Text(
+                                            'Receive',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor: const Color(
+                                              0xFF00AA5B,
+                                            ),
+                                            side: const BorderSide(
+                                              color: Color(0xFF00AA5B),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 4,
+                                            ),
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                      ],
                                       if (bill.status == 'pending') ...[
                                         TextButton.icon(
                                           onPressed: () async {
@@ -740,7 +1186,11 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                         ),
                                         padding: EdgeInsets.zero,
                                         onSelected: (val) async {
-                                          if (val == 'mark_unpaid') {
+                                          if (val == 'receive_goods') {
+                                            _confirmReceiveGoods(bill);
+                                          } else if (val == 'view_items') {
+                                            _showBillItemsSheet(bill);
+                                          } else if (val == 'mark_unpaid') {
                                             final confirm = await showDialog<bool>(
                                               context: context,
                                               builder: (context) => AlertDialog(
@@ -858,6 +1308,50 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                           }
                                         },
                                         itemBuilder: (context) => [
+                                          if (!bill.isReceived &&
+                                              bill.items.isNotEmpty)
+                                            const PopupMenuItem(
+                                              value: 'receive_goods',
+                                              child: Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons.inventory_2_outlined,
+                                                    size: 18,
+                                                    color: Color(0xFF00AA5B),
+                                                  ),
+                                                  SizedBox(width: 8),
+                                                  Text(
+                                                    'Receive Goods',
+                                                    style: TextStyle(
+                                                      fontSize: 13,
+                                                      color: Color(0xFF00AA5B),
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          if (bill.items.isNotEmpty)
+                                            const PopupMenuItem(
+                                              value: 'view_items',
+                                              child: Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons.list_alt_outlined,
+                                                    size: 18,
+                                                    color: Color(0xFF4B5563),
+                                                  ),
+                                                  SizedBox(width: 8),
+                                                  Text(
+                                                    'View Products',
+                                                    style: TextStyle(
+                                                      fontSize: 13,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
                                           if (bill.status == 'paid')
                                             const PopupMenuItem(
                                               value: 'mark_unpaid',
@@ -962,6 +1456,14 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
   late TextEditingController _amountController;
   late TextEditingController _notesController;
   late TextEditingController _customTermController;
+  final NumberFormat _currencyFormat = NumberFormat.currency(
+    locale: 'id_ID',
+    symbol: 'Rp ',
+    decimalDigits: 0,
+  );
+
+  List<POBillItemModel> _items = [];
+  final List<TextEditingController> _costControllers = [];
 
   DateTime _receivedDate = DateTime.now();
   DateTime _dueDate = DateTime.now().add(const Duration(days: 30));
@@ -994,6 +1496,14 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
       _dueDate = widget.initialBill!.dueDate;
       _receiptImageUrl = widget.initialBill!.receiptImage;
 
+      // Initialize items from initial bill
+      _items = widget.initialBill!.items.map((i) => i.copyWith()).toList();
+      for (final item in _items) {
+        _costControllers.add(
+          TextEditingController(text: item.costPrice.toStringAsFixed(0)),
+        );
+      }
+
       // Attempt to calculate selected term days to highlight buttons
       final diff = _dueDate.difference(_receivedDate).inDays;
       _selectedTermDays = diff;
@@ -1015,7 +1525,98 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
     _amountController.dispose();
     _notesController.dispose();
     _customTermController.dispose();
+    for (final c in _costControllers) {
+      c.dispose();
+    }
     super.dispose();
+  }
+
+  double get _itemsTotalAmount =>
+      _items.fold<double>(0.0, (sum, i) => sum + i.subtotal);
+
+  void _syncTotalAmount() {
+    setState(() {
+      _amountController.text = _itemsTotalAmount.toStringAsFixed(0);
+    });
+    showTopSnackBar(context, 'Total amount updated from products list');
+  }
+
+  Future<void> _openProductPicker() async {
+    final selectedItem = await showModalBottomSheet<ItemModel>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => _ProductPickerSheet(
+        alreadySelectedItemIds: _items.map((i) => i.itemId).toList(),
+      ),
+    );
+
+    if (selectedItem != null) {
+      final existingIndex = _items.indexWhere(
+        (i) => i.itemId == selectedItem.id,
+      );
+      if (existingIndex >= 0) {
+        setState(() {
+          final current = _items[existingIndex];
+          final newQty = current.quantity + 1;
+          _items[existingIndex] = current.copyWith(
+            quantity: newQty,
+            subtotal: newQty * current.costPrice,
+          );
+        });
+        if (mounted) {
+          showTopSnackBar(
+            context,
+            'Increased quantity for ${selectedItem.name}',
+          );
+        }
+      } else {
+        final double initialCost =
+            (selectedItem.buyPrice != null && selectedItem.buyPrice! > 0)
+            ? selectedItem.buyPrice!
+            : selectedItem.price;
+        setState(() {
+          _items.add(
+            POBillItemModel(
+              itemId: selectedItem.id,
+              itemName: selectedItem.name,
+              quantity: 1,
+              costPrice: initialCost,
+              subtotal: initialCost,
+            ),
+          );
+          _costControllers.add(
+            TextEditingController(text: initialCost.toStringAsFixed(0)),
+          );
+
+          // If amount is empty or 0, auto-fill it
+          final currentAmt =
+              double.tryParse(_amountController.text.trim()) ?? 0;
+          if (currentAmt == 0) {
+            _amountController.text = _itemsTotalAmount.toStringAsFixed(0);
+          }
+        });
+      }
+    }
+  }
+
+  void _removeItem(int index) {
+    setState(() {
+      _costControllers[index].dispose();
+      _costControllers.removeAt(index);
+      _items.removeAt(index);
+    });
+  }
+
+  void _updateItemQuantity(int index, int newQty) {
+    if (newQty <= 0) return;
+    setState(() {
+      final current = _items[index];
+      _items[index] = current.copyWith(
+        quantity: newQty,
+        subtotal: newQty * current.costPrice,
+      );
+    });
   }
 
   void _updateDueDate(int days) {
@@ -1163,6 +1764,7 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
       status: _status,
       receiptImage: _receiptImageUrl,
       notes: _notesController.text.trim(),
+      items: _items,
     );
 
     bool success;
@@ -1695,6 +2297,437 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
                 ),
                 const SizedBox(height: 16),
 
+                // ─── Products / Items Section (Under Payment Term) ───
+                const Divider(height: 24, color: Color(0xFFE5E7EB)),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Products / Items',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: Color(0xFF111827),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          widget.initialBill?.isReceived == true
+                              ? 'Goods received • Products locked'
+                              : 'Auto-restocked on received date',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: widget.initialBill?.isReceived == true
+                                ? const Color(0xFF047857)
+                                : const Color(0xFF6B7280),
+                            fontWeight: widget.initialBill?.isReceived == true
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (widget.initialBill?.isReceived != true)
+                      OutlinedButton.icon(
+                        onPressed: _openProductPicker,
+                        icon: const Icon(Icons.add, size: 16),
+                        label: const Text(
+                          'Add Product',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF00AA5B),
+                          side: const BorderSide(color: Color(0xFF00AA5B)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+
+                if (_items.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 20,
+                      horizontal: 16,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF9FAFB),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                    ),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.inventory_2_outlined,
+                          size: 32,
+                          color: Colors.grey[400],
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'No products added yet',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF6B7280),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Add items to automatically restock them when goods arrive',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF9CA3AF),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else ...[
+                  ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: _items.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      final item = _items[index];
+                      final isLocked = widget.initialBill?.isReceived == true;
+
+                      return Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF9FAFB),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFE5E7EB)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    item.itemName.isNotEmpty
+                                        ? item.itemName
+                                        : 'Item #${item.itemId}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                      color: Color(0xFF111827),
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                if (!isLocked)
+                                  IconButton(
+                                    icon: const Icon(
+                                      Icons.delete_outline,
+                                      size: 18,
+                                      color: Colors.red,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                    onPressed: () => _removeItem(index),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                // Qty stepper
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Quantity',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: Color(0xFF6B7280),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    if (isLocked)
+                                      Text(
+                                        '${item.quantity} pcs',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13,
+                                          color: Color(0xFF111827),
+                                        ),
+                                      )
+                                    else
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                          border: Border.all(
+                                            color: const Color(0xFFD1D5DB),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            InkWell(
+                                              onTap: item.quantity > 1
+                                                  ? () => _updateItemQuantity(
+                                                      index,
+                                                      item.quantity - 1,
+                                                    )
+                                                  : null,
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 4,
+                                                    ),
+                                                child: Icon(
+                                                  Icons.remove,
+                                                  size: 14,
+                                                  color: item.quantity > 1
+                                                      ? const Color(0xFF374151)
+                                                      : const Color(0xFF9CA3AF),
+                                                ),
+                                              ),
+                                            ),
+                                            Container(
+                                              constraints: const BoxConstraints(
+                                                minWidth: 28,
+                                              ),
+                                              alignment: Alignment.center,
+                                              child: Text(
+                                                '${item.quantity}',
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 13,
+                                                  color: Color(0xFF111827),
+                                                ),
+                                              ),
+                                            ),
+                                            InkWell(
+                                              onTap: () => _updateItemQuantity(
+                                                index,
+                                                item.quantity + 1,
+                                              ),
+                                              child: const Padding(
+                                                padding: EdgeInsets.symmetric(
+                                                  horizontal: 8,
+                                                  vertical: 4,
+                                                ),
+                                                child: Icon(
+                                                  Icons.add,
+                                                  size: 14,
+                                                  color: Color(0xFF374151),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(width: 12),
+                                // Cost Price
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Unit Cost Price (Rp)',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: Color(0xFF6B7280),
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      if (isLocked)
+                                        Text(
+                                          _currencyFormat.format(
+                                            item.costPrice,
+                                          ),
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 13,
+                                            color: Color(0xFF111827),
+                                          ),
+                                        )
+                                      else
+                                        SizedBox(
+                                          height: 36,
+                                          child: TextFormField(
+                                            controller: _costControllers[index],
+                                            keyboardType: TextInputType.number,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                              color: Color(0xFF111827),
+                                            ),
+                                            decoration: InputDecoration(
+                                              filled: true,
+                                              fillColor: Colors.white,
+                                              contentPadding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 0,
+                                                  ),
+                                              prefixText: 'Rp ',
+                                              prefixStyle: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.bold,
+                                                color: Color(0xFF6B7280),
+                                              ),
+                                              enabledBorder: OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                borderSide: const BorderSide(
+                                                  color: Color(0xFFD1D5DB),
+                                                ),
+                                              ),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                borderSide: const BorderSide(
+                                                  color: Color(0xFF00AA5B),
+                                                  width: 1.5,
+                                                ),
+                                              ),
+                                            ),
+                                            onChanged: (val) {
+                                              final cost =
+                                                  double.tryParse(val) ?? 0;
+                                              setState(() {
+                                                _items[index] = _items[index]
+                                                    .copyWith(
+                                                      costPrice: cost,
+                                                      subtotal:
+                                                          cost *
+                                                          _items[index]
+                                                              .quantity,
+                                                    );
+                                              });
+                                            },
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            // Subtotal Row
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Subtotal:',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xFF6B7280),
+                                  ),
+                                ),
+                                Text(
+                                  _currencyFormat.format(item.subtotal),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF00AA5B),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  // Summary and Sync Button
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE5F7EE),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFC2F0D5)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Products Total (${_items.fold<int>(0, (s, i) => s + i.quantity)} pcs):',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFF047857),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              _currencyFormat.format(_itemsTotalAmount),
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF047857),
+                              ),
+                            ),
+                          ],
+                        ),
+                        ElevatedButton.icon(
+                          onPressed: _syncTotalAmount,
+                          icon: const Icon(Icons.sync, size: 14),
+                          label: const Text(
+                            'Apply to Bill Total',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF00AA5B),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            visualDensity: VisualDensity.compact,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+
                 // Upload Receipt section
                 const Text(
                   'Receipt Photo / Bill',
@@ -1916,6 +2949,227 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
         side: BorderSide(
           color: isSelected ? const Color(0xFF00AA5B) : const Color(0xFFD1D5DB),
         ),
+      ),
+    );
+  }
+}
+
+// ─── Sub-widget: Product Picker Sheet ───
+class _ProductPickerSheet extends ConsumerStatefulWidget {
+  final List<int> alreadySelectedItemIds;
+
+  const _ProductPickerSheet({this.alreadySelectedItemIds = const []});
+
+  @override
+  ConsumerState<_ProductPickerSheet> createState() =>
+      _ProductPickerSheetState();
+}
+
+class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  final NumberFormat _currencyFormat = NumberFormat.currency(
+    locale: 'id_ID',
+    symbol: 'Rp ',
+    decimalDigits: 0,
+  );
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final itemsAsync = ref.watch(itemsProvider(_searchQuery));
+
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.75,
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Drag handle
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Select Existing Product',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF111827),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close, color: Color(0xFF6B7280)),
+                onPressed: () => Navigator.of(context).pop(),
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _searchController,
+            onChanged: (val) => setState(() => _searchQuery = val.trim()),
+            decoration: InputDecoration(
+              hintText: 'Search product by name or SKU...',
+              prefixIcon: const Icon(
+                Icons.search,
+                size: 20,
+                color: Color(0xFF9CA3AF),
+              ),
+              suffixIcon: _searchQuery.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(
+                        Icons.clear,
+                        size: 18,
+                        color: Color(0xFF9CA3AF),
+                      ),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _searchQuery = '');
+                      },
+                    )
+                  : null,
+              filled: true,
+              fillColor: const Color(0xFFF9FAFB),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 0,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Color(0xFF00AA5B),
+                  width: 1.5,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: itemsAsync.when(
+              data: (items) {
+                if (items.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      'No products found',
+                      style: TextStyle(color: Color(0xFF6B7280)),
+                    ),
+                  );
+                }
+                return ListView.separated(
+                  itemCount: items.length,
+                  separatorBuilder: (_, __) =>
+                      const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    final isAlreadySelected = widget.alreadySelectedItemIds
+                        .contains(item.id);
+
+                    return ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 4,
+                      ),
+                      leading: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3F4F6),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child:
+                            item.imageUrl != null && item.imageUrl!.isNotEmpty
+                            ? ItemImage(
+                                imageUrl: item.imageUrl!,
+                                fit: BoxFit.cover,
+                              )
+                            : const Icon(
+                                Icons.inventory_2_outlined,
+                                color: Color(0xFF9CA3AF),
+                              ),
+                      ),
+                      title: Text(
+                        item.name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          color: Color(0xFF111827),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        'Stock: ${item.stock} • Buy Price: ${item.buyPrice != null && item.buyPrice! > 0 ? _currencyFormat.format(item.buyPrice!) : _currencyFormat.format(item.price)}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+                      trailing: isAlreadySelected
+                          ? const Chip(
+                              label: Text(
+                                'Added',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Color(0xFF00AA5B),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              backgroundColor: Color(0xFFE5F7EE),
+                              visualDensity: VisualDensity.compact,
+                              padding: EdgeInsets.zero,
+                            )
+                          : const Icon(
+                              Icons.add_circle_outline,
+                              color: Color(0xFF00AA5B),
+                            ),
+                      onTap: () {
+                        Navigator.of(context).pop(item);
+                      },
+                    );
+                  },
+                );
+              },
+              loading: () => const Center(
+                child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF00AA5B)),
+                ),
+              ),
+              error: (err, _) => Center(
+                child: Text(
+                  'Failed to load products: $err',
+                  style: const TextStyle(color: Colors.red),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
