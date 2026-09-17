@@ -144,19 +144,21 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
     );
   }
 
-  void _openFormBottomSheet([POBillModel? initialBill]) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => _POBillFormSheet(
-        initialBill: initialBill,
-        onSaved: () {
-          ref.read(poBillsProvider.notifier).loadBills();
-        },
+  void _openBillFormScreen([POBillModel? initialBill]) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => POBillFormScreen(
+          initialBill: initialBill,
+          onSaved: () {
+            ref.read(poBillsProvider.notifier).loadBills();
+          },
+        ),
       ),
     );
   }
+
+  void _openFormBottomSheet([POBillModel? initialBill]) =>
+      _openBillFormScreen(initialBill);
 
   Future<void> _confirmReceiveGoods(POBillModel bill) async {
     final totalUnits = bill.items.fold<int>(0, (sum, i) => sum + i.quantity);
@@ -207,257 +209,15 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
     }
   }
 
-  void _showBillItemsSheet(POBillModel bill) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.75,
-        ),
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 48,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        bill.vendorName,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF111827),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (bill.invoiceNumber.isNotEmpty)
-                        Text(
-                          'Inv: ${bill.invoiceNumber}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF6B7280),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close, color: Color(0xFF6B7280)),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: bill.isReceived
-                    ? const Color(0xFFECFDF5)
-                    : const Color(0xFFFFFBEB),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: bill.isReceived
-                      ? const Color(0xFFC2F0D5)
-                      : const Color(0xFFFDE68A),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    bill.isReceived
-                        ? Icons.check_circle_outline
-                        : Icons.local_shipping_outlined,
-                    color: bill.isReceived
-                        ? const Color(0xFF047857)
-                        : const Color(0xFFB45309),
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      bill.isReceived
-                          ? 'Goods and stock received${bill.receivedAt != null ? ' on ${_dateFormat.format(bill.receivedAt!)}' : ''}'
-                          : 'Scheduled arrival: ${_dateFormat.format(bill.receivedDate)} (Stock will be added automatically on arrival date)',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: bill.isReceived
-                            ? const Color(0xFF047857)
-                            : const Color(0xFFB45309),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Items Breakdown',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-                color: Color(0xFF374151),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: bill.items.isEmpty
-                  ? const Center(
-                      child: Text(
-                        'No product details attached to this bill.',
-                        style: TextStyle(
-                          color: Color(0xFF9CA3AF),
-                          fontSize: 13,
-                        ),
-                      ),
-                    )
-                  : ListView.separated(
-                      itemCount: bill.items.length,
-                      separatorBuilder: (_, __) =>
-                          const Divider(height: 12, color: Color(0xFFF3F4F6)),
-                      itemBuilder: (context, index) {
-                        final item = bill.items[index];
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF3F4F6),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Icon(
-                                Icons.inventory_2_outlined,
-                                size: 18,
-                                color: Color(0xFF4B5563),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.itemName.isNotEmpty
-                                        ? item.itemName
-                                        : 'Item #${item.itemId}',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13,
-                                      color: Color(0xFF111827),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${item.quantity} pcs × ${_currencyFormat.format(item.costPrice)}',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Color(0xFF6B7280),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Text(
-                              _currencyFormat.format(item.subtotal),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                                color: Color(0xFF111827),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-            ),
-            const SizedBox(height: 12),
-            const Divider(height: 1, color: Color(0xFFE5E7EB)),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Total (${bill.items.fold<int>(0, (s, i) => s + i.quantity)} units)',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF374151),
-                  ),
-                ),
-                Text(
-                  _currencyFormat.format(
-                    bill.items.fold<double>(0.0, (s, i) => s + i.subtotal),
-                  ),
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF00AA5B),
-                  ),
-                ),
-              ],
-            ),
-            if (!bill.isReceived && bill.items.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                height: 44,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    _confirmReceiveGoods(bill);
-                  },
-                  icon: const Icon(
-                    Icons.inventory_2_outlined,
-                    size: 18,
-                    color: Colors.white,
-                  ),
-                  label: const Text(
-                    'Receive Goods Now',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: Colors.white,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00AA5B),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
+  void _showBillDetail(POBillModel bill) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => POBillDetailScreen(bill: bill),
       ),
     );
   }
+
+  void _showBillItemsSheet(POBillModel bill) => _showBillDetail(bill);
 
   @override
   Widget build(BuildContext context) {
@@ -763,9 +523,15 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                             ),
                           ],
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
+                        child: Material(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(16),
+                          child: InkWell(
+                            onTap: () => _showBillDetail(bill),
+                            borderRadius: BorderRadius.circular(16),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               // Header: Vendor & Countdown Badge
@@ -1506,10 +1272,12 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                   ),
                                 ],
                               ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      );
+                      ),
+                    );
                     },
                   ),
           ),
@@ -1524,18 +1292,677 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
   }
 }
 
-// ─── Sub-widget: Form Bottom Sheet ───
-class _POBillFormSheet extends ConsumerStatefulWidget {
+// ─── Sub-widget: PO Bill Detail Screen ───
+class POBillDetailScreen extends ConsumerStatefulWidget {
+  final POBillModel bill;
+
+  const POBillDetailScreen({super.key, required this.bill});
+
+  @override
+  ConsumerState<POBillDetailScreen> createState() => _POBillDetailScreenState();
+}
+
+class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
+  final NumberFormat _currencyFormat = NumberFormat.currency(
+    locale: 'id_ID',
+    symbol: 'Rp ',
+    decimalDigits: 0,
+  );
+  final DateFormat _dateFormat = DateFormat('dd MMM yyyy', 'id_ID');
+
+  void _showImageLightbox(String imageUrl) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(12),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                color: Colors.black,
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InteractiveViewer(
+                minScale: 0.5,
+                maxScale: 4.0,
+                child: ItemImage(
+                  imageUrl: imageUrl,
+                  fit: BoxFit.contain,
+                  width: double.infinity,
+                  height: MediaQuery.of(context).size.height * 0.7,
+                ),
+              ),
+            ),
+            Positioned(
+              top: 12,
+              right: 12,
+              child: CircleAvatar(
+                backgroundColor: Colors.black54,
+                child: IconButton(
+                  icon: const Icon(Icons.close, color: Colors.white),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmReceiveGoods(POBillModel bill) async {
+    final totalUnits = bill.items.fold<int>(0, (sum, i) => sum + i.quantity);
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirm Receive Goods'),
+        content: Text(
+          'Receive goods for invoice ${bill.invoiceNumber.isNotEmpty ? bill.invoiceNumber : bill.vendorName}?\n\n'
+          'This will immediately restock ${bill.items.length} products ($totalUnits units) and update their inventory cost prices.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF00AA5B),
+              elevation: 0,
+            ),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text(
+              'Receive Goods',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      final success = await ref
+          .read(poBillsProvider.notifier)
+          .receiveBill(bill.id!);
+      if (success && mounted) {
+        showTopSnackBar(
+          context,
+          'Goods received and inventory stock updated successfully!',
+        );
+      } else if (mounted) {
+        showTopSnackBar(
+          context,
+          'Failed to receive goods.',
+          backgroundColor: Colors.red[700],
+        );
+      }
+    }
+  }
+
+  Future<void> _markAsPaid(POBillModel bill) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirm Payment'),
+        content: Text(
+          'Mark bill ${bill.invoiceNumber} (${_currencyFormat.format(bill.amount)}) as paid?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF00AA5B),
+              elevation: 0,
+            ),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text(
+              'Mark as Paid',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirm == true) {
+      final success = await ref
+          .read(poBillsProvider.notifier)
+          .markBillAsPaid(bill.id!);
+      if (success && mounted) {
+        showTopSnackBar(
+          context,
+          'Bill marked as paid',
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final billsState = ref.watch(poBillsProvider);
+    final bill = billsState.bills.firstWhere(
+      (b) => b.id == widget.bill.id,
+      orElse: () => widget.bill,
+    );
+
+    final totalUnits = bill.items.fold<int>(0, (s, i) => s + i.quantity);
+    final isPaid = bill.status.toLowerCase() == 'paid';
+    final isOverdue = bill.status.toLowerCase() == 'overdue' ||
+        (!isPaid && bill.dueDate.isBefore(DateTime.now()));
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF9FAFB),
+      appBar: AppBar(
+        title: Text(
+          bill.invoiceNumber.isNotEmpty ? 'Invoice: ${bill.invoiceNumber}' : 'PO Bill Details',
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+            color: Color(0xFF111827),
+          ),
+        ),
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF111827),
+        elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            tooltip: 'Edit Bill',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => POBillFormScreen(
+                    initialBill: bill,
+                    onSaved: () {
+                      ref.read(poBillsProvider.notifier).loadBills();
+                    },
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Vendor & Status Card
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFE5E7EB)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          bill.vendorName,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF111827),
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: isPaid
+                              ? const Color(0xFFECFDF5)
+                              : (isOverdue ? const Color(0xFFFEF2F2) : const Color(0xFFFFFBEB)),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          isPaid ? 'PAID' : (isOverdue ? 'OVERDUE' : 'PENDING'),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: isPaid
+                                ? const Color(0xFF047857)
+                                : (isOverdue ? const Color(0xFFDC2626) : const Color(0xFFB45309)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (bill.invoiceNumber.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'Invoice #${bill.invoiceNumber}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Due Date',
+                            style: TextStyle(fontSize: 11, color: Color(0xFF9CA3AF)),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _dateFormat.format(bill.dueDate),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF374151),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          const Text(
+                            'Total Bill Amount',
+                            style: TextStyle(fontSize: 11, color: Color(0xFF9CA3AF)),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _currencyFormat.format(bill.amount),
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF111827),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // Goods Delivery Status Banner
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: bill.isReceived ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: bill.isReceived ? const Color(0xFFC2F0D5) : const Color(0xFFFDE68A),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    bill.isReceived ? Icons.check_circle_outline : Icons.local_shipping_outlined,
+                    color: bill.isReceived ? const Color(0xFF047857) : const Color(0xFFB45309),
+                    size: 22,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          bill.isReceived ? 'Goods Received' : 'Awaiting Arrival',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: bill.isReceived ? const Color(0xFF047857) : const Color(0xFFB45309),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          bill.isReceived
+                              ? 'Stock added to inventory${bill.receivedAt != null ? ' on ${_dateFormat.format(bill.receivedAt!)}' : ''}'
+                              : 'Scheduled arrival: ${_dateFormat.format(bill.receivedDate)} (Stock will be added automatically on arrival)',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: bill.isReceived ? const Color(0xFF047857) : const Color(0xFFB45309),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Items Breakdown Card
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFE5E7EB)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Items Breakdown',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF111827),
+                        ),
+                      ),
+                      Text(
+                        '${bill.items.length} items ($totalUnits pcs)',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6B7280),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                  const SizedBox(height: 12),
+                  if (bill.items.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24),
+                      child: Center(
+                        child: Text(
+                          'No products attached to this bill.',
+                          style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 13),
+                        ),
+                      ),
+                    )
+                  else
+                    ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: bill.items.length,
+                      separatorBuilder: (_, __) =>
+                          const Divider(height: 16, color: Color(0xFFF3F4F6)),
+                      itemBuilder: (context, index) {
+                        final item = bill.items[index];
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF3F4F6),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.inventory_2_outlined,
+                                size: 18,
+                                color: Color(0xFF4B5563),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.itemName.isNotEmpty
+                                        ? item.itemName
+                                        : 'Item #${item.itemId}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                      color: Color(0xFF111827),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    '${item.quantity} pcs × ${_currencyFormat.format(item.costPrice)}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF6B7280),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              _currencyFormat.format(item.subtotal),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                                color: Color(0xFF111827),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  const SizedBox(height: 12),
+                  const Divider(height: 1, color: Color(0xFFE5E7EB)),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Items Total ($totalUnits units)',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF374151),
+                        ),
+                      ),
+                      Text(
+                        _currencyFormat.format(
+                          bill.items.fold<double>(0.0, (s, i) => s + i.subtotal),
+                        ),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF00AA5B),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            // Receipt Photo Preview
+            if (bill.receiptImage.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Attached Receipt Photo',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF111827),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    GestureDetector(
+                      onTap: () => _showImageLightbox(bill.receiptImage),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            ItemImage(
+                              imageUrl: bill.receiptImage,
+                              height: 180,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                            ),
+                            Container(
+                              margin: const EdgeInsets.all(8),
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.7),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.zoom_in, color: Colors.white, size: 16),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'Tap to zoom',
+                                    style: TextStyle(color: Colors.white, fontSize: 11),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+
+            // Notes
+            if (bill.notes.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Notes',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF374151),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      bill.notes,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF4B5563),
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 80),
+          ],
+        ),
+      ),
+      bottomNavigationBar: (!bill.isReceived && bill.items.isNotEmpty) || (bill.status == 'pending')
+          ? Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(top: BorderSide(color: Color(0xFFE5E7EB))),
+              ),
+              child: SafeArea(
+                child: Row(
+                  children: [
+                    if (!bill.isReceived && bill.items.isNotEmpty)
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: () => _confirmReceiveGoods(bill),
+                          icon: const Icon(Icons.inventory_2_outlined, size: 18, color: Colors.white),
+                          label: const Text(
+                            'Receive Goods',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: Colors.white,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF00AA5B),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (!bill.isReceived && bill.items.isNotEmpty && bill.status == 'pending')
+                      const SizedBox(width: 12),
+                    if (bill.status == 'pending')
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => _markAsPaid(bill),
+                          icon: const Icon(Icons.check_circle_outline, size: 18),
+                          label: const Text(
+                            'Mark Paid',
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF00AA5B),
+                            side: const BorderSide(color: Color(0xFF00AA5B)),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            )
+          : null,
+    );
+  }
+}
+
+// ─── Sub-widget: Form Screen ───
+class POBillFormScreen extends ConsumerStatefulWidget {
   final POBillModel? initialBill;
   final VoidCallback onSaved;
 
-  const _POBillFormSheet({this.initialBill, required this.onSaved});
+  const POBillFormScreen({super.key, this.initialBill, required this.onSaved});
 
   @override
-  ConsumerState<_POBillFormSheet> createState() => _POBillFormSheetState();
+  ConsumerState<POBillFormScreen> createState() => _POBillFormScreenState();
 }
 
-class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
+class _POBillFormScreenState extends ConsumerState<POBillFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _invoiceController;
   late TextEditingController _vendorController;
@@ -1884,57 +2311,30 @@ class _POBillFormSheetState extends ConsumerState<_POBillFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context);
     final isEditing = widget.initialBill != null;
 
-    return Container(
-      padding: EdgeInsets.only(bottom: mediaQuery.viewInsets.bottom),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: Text(
+          isEditing ? 'Edit PO Bill' : 'New PO Bill',
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF111827),
+          ),
+        ),
+        elevation: 0,
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF111827),
       ),
-      child: Container(
-        constraints: BoxConstraints(maxHeight: mediaQuery.size.height * 0.85),
+      body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
               children: [
-                // Drag handle
-                Center(
-                  child: Container(
-                    width: 48,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Title
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      isEditing ? 'Edit PO Bill' : 'New PO Bill',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF111827),
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close, color: Color(0xFF6B7280)),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ],
-                ),
-                const Divider(height: 16, color: Color(0xFFE5E7EB)),
 
                 if (isEditing) ...[
                   const Text(

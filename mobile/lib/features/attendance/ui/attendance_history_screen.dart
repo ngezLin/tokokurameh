@@ -498,25 +498,26 @@ class _AttendanceHistoryScreenState
     BuildContext context, {
     Map<String, dynamic>? initialData,
   }) {
-    showDialog(
-      context: context,
-      builder: (ctx) => _AddEditAttendanceDialog(initialData: initialData),
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (ctx) => AddEditAttendanceScreen(initialData: initialData),
+      ),
     );
   }
 }
 
-class _AddEditAttendanceDialog extends ConsumerStatefulWidget {
+class AddEditAttendanceScreen extends ConsumerStatefulWidget {
   final Map<String, dynamic>? initialData;
 
-  const _AddEditAttendanceDialog({this.initialData});
+  const AddEditAttendanceScreen({super.key, this.initialData});
 
   @override
-  ConsumerState<_AddEditAttendanceDialog> createState() =>
-      _AddEditAttendanceDialogState();
+  ConsumerState<AddEditAttendanceScreen> createState() =>
+      _AddEditAttendanceScreenState();
 }
 
-class _AddEditAttendanceDialogState
-    extends ConsumerState<_AddEditAttendanceDialog> {
+class _AddEditAttendanceScreenState
+    extends ConsumerState<AddEditAttendanceScreen> {
   int? _selectedUserId;
   DateTime _selectedDate = DateTime.now();
   String _selectedStatus = 'present';
@@ -559,6 +560,68 @@ class _AddEditAttendanceDialogState
     );
     if (picked != null) {
       setState(() => _selectedDate = picked);
+    }
+  }
+
+  Future<void> _confirmDelete() async {
+    final rawId = widget.initialData!['id'] ?? widget.initialData!['ID'];
+    final attendanceId = rawId is num
+        ? rawId.toInt()
+        : int.tryParse(rawId?.toString() ?? '') ?? 0;
+    if (attendanceId <= 0) {
+      showTopSnackBar(
+        context,
+        'Cannot delete: Invalid attendance record ID',
+        backgroundColor: Colors.red[700],
+      );
+      return;
+    }
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Attendance'),
+        content: const Text(
+          'Are you sure you want to delete this attendance record?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEF4444),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      setState(() => _isSaving = true);
+      final success = await ref
+          .read(attendanceProvider.notifier)
+          .deleteAttendance(attendanceId);
+      if (success && mounted) {
+        ref.invalidate(attendanceHistoryProvider);
+        ref.invalidate(attendanceProvider);
+        showTopSnackBar(context, 'Attendance record deleted');
+        Navigator.pop(context);
+      } else if (mounted) {
+        setState(() => _isSaving = false);
+        final err =
+            ref.read(attendanceProvider).error ??
+            'Failed to delete attendance';
+        showTopSnackBar(
+          context,
+          err,
+          backgroundColor: Colors.red[700],
+        );
+      }
     }
   }
 
@@ -630,247 +693,212 @@ class _AddEditAttendanceDialogState
         : null;
     final initialUsername = userObj?['username'] as String? ?? 'Staff';
 
-    return AlertDialog(
-      title: Text(isEditing ? 'Edit Attendance' : 'Add Manual Attendance'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        title: Text(
+          isEditing ? 'Edit Attendance' : 'Add Manual Attendance',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF0F172A),
+        elevation: 0,
+        actions: [
+          if (isEditing)
+            IconButton(
+              icon: const Icon(Icons.delete_outline, color: Color(0xFFEF4444)),
+              tooltip: 'Delete Record',
+              onPressed: _isSaving ? null : _confirmDelete,
+            ),
+        ],
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
           children: [
-            // Staff selector
-            const Text(
-              'Staff Member',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 6),
-            if (isEditing)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFCBD5E1)),
-                ),
-                child: Text(
-                  initialUsername,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-              )
-            else
-              DropdownButtonFormField<int>(
-                value: _selectedUserId,
-                decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  hintText: 'Select Staff...',
-                ),
-                items: usersState.users.map((u) {
-                  return DropdownMenuItem<int>(
-                    value: u.id,
-                    child: Text('${u.username} (${u.role.toUpperCase()})'),
-                  );
-                }).toList(),
-                onChanged: (val) => setState(() => _selectedUserId = val),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
               ),
-            const SizedBox(height: 16),
-
-            // Date picker
-            const Text(
-              'Date',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 6),
-            InkWell(
-              onTap: _pickDate,
-              borderRadius: BorderRadius.circular(8),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  border: Border.all(color: const Color(0xFFCBD5E1)),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.calendar_today_rounded,
-                      size: 16,
-                      color: Color(0xFF64748B),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Staff selector
+                  const Text(
+                    'Staff Member',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  if (isEditing)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFCBD5E1)),
+                      ),
                       child: Text(
-                        dateFormat.format(_selectedDate),
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                        initialUsername,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    )
+                  else
+                    DropdownButtonFormField<int>(
+                      value: _selectedUserId,
+                      decoration: InputDecoration(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        hintText: 'Select Staff...',
+                      ),
+                      items: usersState.users.map((u) {
+                        return DropdownMenuItem<int>(
+                          value: u.id,
+                          child: Text('${u.username} (${u.role.toUpperCase()})'),
+                        );
+                      }).toList(),
+                      onChanged: (val) => setState(() => _selectedUserId = val),
+                    ),
+                  const SizedBox(height: 16),
+
+                  // Date picker
+                  const Text(
+                    'Date',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  InkWell(
+                    onTap: _pickDate,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: const Color(0xFFCBD5E1)),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.calendar_today_rounded,
+                            size: 16,
+                            color: Color(0xFF64748B),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              dateFormat.format(_selectedDate),
+                              style: const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          const Icon(Icons.arrow_drop_down, color: Color(0xFF64748B)),
+                        ],
                       ),
                     ),
-                    const Icon(Icons.arrow_drop_down, color: Color(0xFF64748B)),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Status chips
+                  const Text(
+                    'Attendance Status',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      _StatusSelectChip(
+                        label: 'Present',
+                        color: const Color(0xFF10B981),
+                        isSelected: _selectedStatus == 'present',
+                        onTap: () => setState(() => _selectedStatus = 'present'),
+                      ),
+                      const SizedBox(width: 8),
+                      _StatusSelectChip(
+                        label: 'Absent',
+                        color: const Color(0xFFEF4444),
+                        isSelected: _selectedStatus == 'absent',
+                        onTap: () => setState(() => _selectedStatus = 'absent'),
+                      ),
+                      const SizedBox(width: 8),
+                      _StatusSelectChip(
+                        label: 'Off/Leave',
+                        color: const Color(0xFFF59E0B),
+                        isSelected: _selectedStatus == 'off',
+                        onTap: () => setState(() => _selectedStatus = 'off'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Note field
+                  const Text(
+                    'Notes (Optional)',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _noteCtrl,
+                    maxLines: 2,
+                    decoration: InputDecoration(
+                      hintText:
+                          'e.g. Approved leave, sick with note, manual clock-in',
+                      hintStyle: const TextStyle(fontSize: 12),
+                      contentPadding: const EdgeInsets.all(10),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 16),
-
-            // Status chips
-            const Text(
-              'Attendance Status',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                _StatusSelectChip(
-                  label: 'Present',
-                  color: const Color(0xFF10B981),
-                  isSelected: _selectedStatus == 'present',
-                  onTap: () => setState(() => _selectedStatus = 'present'),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF00AA5B),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-                const SizedBox(width: 8),
-                _StatusSelectChip(
-                  label: 'Absent',
-                  color: const Color(0xFFEF4444),
-                  isSelected: _selectedStatus == 'absent',
-                  onTap: () => setState(() => _selectedStatus = 'absent'),
-                ),
-                const SizedBox(width: 8),
-                _StatusSelectChip(
-                  label: 'Off/Leave',
-                  color: const Color(0xFFF59E0B),
-                  isSelected: _selectedStatus == 'off',
-                  onTap: () => setState(() => _selectedStatus = 'off'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Note field
-            const Text(
-              'Notes (Optional)',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _noteCtrl,
-              maxLines: 2,
-              decoration: InputDecoration(
-                hintText:
-                    'e.g. Approved leave, sick with note, manual clock-in',
-                hintStyle: const TextStyle(fontSize: 12),
-                contentPadding: const EdgeInsets.all(10),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
+                onPressed: _isSaving ? null : _save,
+                child: _isSaving
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        isEditing ? 'Update Attendance' : 'Save Attendance',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
               ),
             ),
           ],
         ),
       ),
-      actions: [
-        if (isEditing)
-          TextButton.icon(
-            style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFFEF4444),
-            ),
-            icon: const Icon(Icons.delete_outline, size: 16),
-            label: const Text('Delete'),
-            onPressed: _isSaving
-                ? null
-                : () async {
-                    final rawId =
-                        widget.initialData!['id'] ?? widget.initialData!['ID'];
-                    final attendanceId = rawId is num
-                        ? rawId.toInt()
-                        : int.tryParse(rawId?.toString() ?? '') ?? 0;
-                    if (attendanceId <= 0) {
-                      showTopSnackBar(
-                        context,
-                        'Cannot delete: Invalid attendance record ID',
-                        backgroundColor: Colors.red[700],
-                      );
-                      return;
-                    }
-
-                    final confirm = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: const Text('Delete Attendance'),
-                        content: const Text(
-                          'Are you sure you want to delete this attendance record?',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx, false),
-                            child: const Text('Cancel'),
-                          ),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFEF4444),
-                              foregroundColor: Colors.white,
-                            ),
-                            onPressed: () => Navigator.pop(ctx, true),
-                            child: const Text('Delete'),
-                          ),
-                        ],
-                      ),
-                    );
-
-                    if (confirm == true && context.mounted) {
-                      setState(() => _isSaving = true);
-                      final success = await ref
-                          .read(attendanceProvider.notifier)
-                          .deleteAttendance(attendanceId);
-                      if (success && context.mounted) {
-                        ref.invalidate(attendanceHistoryProvider);
-                        ref.invalidate(attendanceProvider);
-                        showTopSnackBar(context, 'Attendance record deleted');
-                        Navigator.pop(context);
-                      } else if (context.mounted) {
-                        setState(() => _isSaving = false);
-                        final err =
-                            ref.read(attendanceProvider).error ??
-                            'Failed to delete attendance';
-                        showTopSnackBar(
-                          context,
-                          err,
-                          backgroundColor: Colors.red[700],
-                        );
-                      }
-                    }
-                  },
-          ),
-        TextButton(
-          onPressed: _isSaving ? null : () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF00AA5B),
-            foregroundColor: Colors.white,
-          ),
-          onPressed: _isSaving ? null : _save,
-          child: _isSaving
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
-              : Text(isEditing ? 'Update' : 'Save'),
-        ),
-      ],
     );
   }
 }

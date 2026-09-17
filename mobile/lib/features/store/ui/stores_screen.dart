@@ -24,9 +24,10 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
   }
 
   void _showStoreDialog({StoreModel? store}) {
-    showDialog(
-      context: context,
-      builder: (context) => _StoreFormDialog(store: store),
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => StoreFormScreen(store: store),
+      ),
     );
   }
 
@@ -609,15 +610,15 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
   }
 }
 
-class _StoreFormDialog extends ConsumerStatefulWidget {
+class StoreFormScreen extends ConsumerStatefulWidget {
   final StoreModel? store;
-  const _StoreFormDialog({this.store});
+  const StoreFormScreen({super.key, this.store});
 
   @override
-  ConsumerState<_StoreFormDialog> createState() => _StoreFormDialogState();
+  ConsumerState<StoreFormScreen> createState() => _StoreFormScreenState();
 }
 
-class _StoreFormDialogState extends ConsumerState<_StoreFormDialog> {
+class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameCtrl;
   late TextEditingController _addressCtrl;
@@ -720,108 +721,117 @@ class _StoreFormDialogState extends ConsumerState<_StoreFormDialog> {
   Widget build(BuildContext context) {
     final isEditing = widget.store != null;
 
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Row(
-        children: [
-          Icon(
-            isEditing ? Icons.storefront_rounded : Icons.add_business_rounded,
-            color: const Color(0xFF00AA5B),
-            size: 24,
-          ),
-          const SizedBox(width: 10),
-          Text(
-            isEditing ? 'Store Information' : 'Add New Branch Store',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
-          ),
-        ],
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        title: Text(
+          isEditing ? 'Store Information' : 'Add New Branch Store',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF0F172A),
+        elevation: 0,
       ),
-      content: SizedBox(
-        width: 400,
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextFormField(
-                  controller: _nameCtrl,
-                  decoration: InputDecoration(
-                    labelText: 'Store Name *',
-                    hintText: 'e.g. Tokoku Rameh - Branch 2',
-                    prefixIcon: const Icon(Icons.storefront_rounded, size: 20),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextFormField(
+                      controller: _nameCtrl,
+                      decoration: InputDecoration(
+                        labelText: 'Store Name *',
+                        hintText: 'e.g. Tokoku Rameh - Branch 2',
+                        prefixIcon: const Icon(Icons.storefront_rounded, size: 20),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      validator: (val) {
+                        if (val == null || val.trim().isEmpty) {
+                          return 'Store name is required';
+                        }
+                        return null;
+                      },
                     ),
-                  ),
-                  validator: (val) {
-                    if (val == null || val.trim().isEmpty) {
-                      return 'Store name is required';
-                    }
-                    return null;
-                  },
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _addressCtrl,
+                      maxLines: 2,
+                      decoration: InputDecoration(
+                        labelText: 'Address',
+                        hintText: 'e.g. Jl. Raya Darmo No. 45, Surabaya',
+                        prefixIcon: const Icon(
+                          Icons.location_on_outlined,
+                          size: 20,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _phoneCtrl,
+                      keyboardType: TextInputType.phone,
+                      decoration: InputDecoration(
+                        labelText: 'Phone Number',
+                        hintText: 'e.g. 081234567890',
+                        prefixIcon: const Icon(Icons.phone_outlined, size: 20),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _addressCtrl,
-                  maxLines: 2,
-                  decoration: InputDecoration(
-                    labelText: 'Address',
-                    hintText: 'e.g. Jl. Raya Darmo No. 45, Surabaya',
-                    prefixIcon: const Icon(
-                      Icons.location_on_outlined,
-                      size: 20,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _phoneCtrl,
-                  keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(
-                    labelText: 'Phone Number',
-                    hintText: 'e.g. 081234567890',
-                    prefixIcon: const Icon(Icons.phone_outlined, size: 20),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF00AA5B),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                onPressed: _isSaving ? null : _save,
+                child: _isSaving
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        isEditing ? 'Save Changes' : 'Create Store',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: _isSaving ? null : () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF00AA5B),
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-          onPressed: _isSaving ? null : _save,
-          child: _isSaving
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
-              : Text(isEditing ? 'Save Changes' : 'Create Store'),
-        ),
-      ],
     );
   }
 }

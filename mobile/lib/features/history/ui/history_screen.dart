@@ -215,10 +215,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                             ),
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () {
-                              showDialog(
-                                context: context,
-                                builder: (context) =>
-                                    _ReceiptDetailDialog(tx: tx),
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      TransactionDetailScreen(tx: tx),
+                                ),
                               );
                             },
                           ),
@@ -340,9 +341,9 @@ final historyProvider = FutureProvider.family<List<dynamic>, String>((
   }
 });
 
-class _ReceiptDetailDialog extends ConsumerWidget {
+class TransactionDetailScreen extends ConsumerWidget {
   final Map<String, dynamic> tx;
-  const _ReceiptDetailDialog({required this.tx});
+  const TransactionDetailScreen({super.key, required this.tx});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -381,30 +382,61 @@ class _ReceiptDetailDialog extends ConsumerWidget {
 
     return Stack(
       children: [
-        AlertDialog(
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Transaction #$id',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: () => Navigator.pop(context),
+        Scaffold(
+          backgroundColor: const Color(0xFFF8FAFC),
+          appBar: AppBar(
+            title: Text(
+              'Transaction #$id',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            ),
+            backgroundColor: Colors.white,
+            foregroundColor: const Color(0xFF0F172A),
+            elevation: 0,
+            actions: [
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.only(right: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: status == 'refunded'
+                        ? Colors.red.shade50
+                        : const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    status.toUpperCase(),
+                    style: TextStyle(
+                      color: status == 'refunded'
+                          ? Colors.red.shade700
+                          : const Color(0xFF047857),
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
-          content: SizedBox(
-            width: double.maxFinite,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Time: $formattedDate'),
-                  const SizedBox(height: 4),
-                  Row(
+          body: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Time: $formattedDate'),
+                      const SizedBox(height: 4),
+                      Row(
                     children: [
                       const Text('Status: '),
                       Container(
@@ -726,9 +758,12 @@ class _ReceiptDetailDialog extends ConsumerWidget {
                 ],
               ),
             ),
-          ),
+            const SizedBox(height: 24),
+          ],
         ),
-        Positioned(
+      ),
+    ),
+    Positioned(
           left: -9999,
           child: RepaintBoundary(
             key: receiptKey,

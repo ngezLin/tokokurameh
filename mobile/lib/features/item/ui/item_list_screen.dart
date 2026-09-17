@@ -243,11 +243,10 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
     WidgetRef ref, {
     ItemModel? initialItem,
   }) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => ItemFormSheet(initialItem: initialItem),
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => ItemFormSheet(initialItem: initialItem),
+      ),
     );
   }
 }
