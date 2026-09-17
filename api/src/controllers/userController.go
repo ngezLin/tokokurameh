@@ -14,17 +14,16 @@ import (
 func GetUsers(c *gin.Context) {
 	var storeID uint
 	callerRole := common.GetUserRole(c)
-	callerStoreID := common.GetStoreID(c)
 
-	// Only dev or a global owner (store_id == nil) can query across all stores or filter by ?store_id=
-	if callerRole == "dev" || (callerRole == "owner" && callerStoreID == nil) {
+	// Only dev can query across all stores or filter by ?store_id=
+	if callerRole == "dev" {
 		if q := c.Query("store_id"); q != "" {
 			if val, err := strconv.ParseUint(q, 10, 32); err == nil {
 				storeID = uint(val)
 			}
 		}
 	} else {
-		// Scoped owner, admin, or cashier is strictly restricted to their assigned store
+		// Scoped non-dev caller is strictly restricted to their assigned store
 		storeID = common.ResolveStoreID(c)
 	}
 
@@ -40,7 +39,6 @@ func GetUsers(c *gin.Context) {
 
 func CreateUser(c *gin.Context) {
 	callerRole := common.GetUserRole(c)
-	callerStoreID := common.GetStoreID(c)
 
 	var input dtos.CreateUserInput
 	if err := c.ShouldBindJSON(&input); err != nil {
@@ -53,16 +51,16 @@ func CreateUser(c *gin.Context) {
 		return
 	}
 
-	// Scoped owner restriction:
-	// If caller is not dev and has an assigned store (branch owner),
-	// they can ONLY create users for their own store and cannot create global/unassigned users.
-	if callerRole != "dev" && callerStoreID != nil {
-		if input.StoreID != nil && *input.StoreID != *callerStoreID {
+	// Non-dev caller restriction:
+	// They can ONLY create users for their own store and cannot create global/unassigned users.
+	if callerRole != "dev" {
+		assignedStoreID := common.ResolveStoreID(c)
+		if input.StoreID != nil && *input.StoreID != assignedStoreID {
 			c.JSON(http.StatusForbidden, gin.H{"error": "You can only add staff to your assigned store"})
 			return
 		}
 		// Force store assignment to the caller's store
-		input.StoreID = callerStoreID
+		input.StoreID = &assignedStoreID
 	}
 
 	service := services.NewUserService()
@@ -77,7 +75,6 @@ func CreateUser(c *gin.Context) {
 
 func UpdateUser(c *gin.Context) {
 	callerRole := common.GetUserRole(c)
-	callerStoreID := common.GetStoreID(c)
 
 	var input dtos.UpdateUserInput
 	if err := c.ShouldBindJSON(&input); err != nil {
@@ -92,20 +89,21 @@ func UpdateUser(c *gin.Context) {
 
 	service := services.NewUserService()
 
-	// Check permissions if caller is a store-scoped owner
-	if callerRole != "dev" && callerStoreID != nil {
+	// Check permissions if caller is not dev
+	if callerRole != "dev" {
+		assignedStoreID := common.ResolveStoreID(c)
 		existingUser, err := service.GetUserByID(c.Param("id"))
 		if err != nil {
 			c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
 			return
 		}
 		// Target user must belong to caller's store
-		if existingUser.StoreID == nil || *existingUser.StoreID != *callerStoreID {
+		if existingUser.StoreID == nil || *existingUser.StoreID != assignedStoreID {
 			c.JSON(http.StatusForbidden, gin.H{"error": "You can only edit staff from your assigned store"})
 			return
 		}
 		// Cannot move user to another store or set to global
-		if input.StoreID != nil && *input.StoreID != *callerStoreID {
+		if input.StoreID != nil && *input.StoreID != assignedStoreID {
 			c.JSON(http.StatusForbidden, gin.H{"error": "Cannot reassign staff to another store"})
 			return
 		}
@@ -115,7 +113,7 @@ func UpdateUser(c *gin.Context) {
 			return
 		}
 		// Force store ID to caller's store
-		input.StoreID = callerStoreID
+		input.StoreID = &assignedStoreID
 	}
 
 	user, err := service.UpdateUser(c.Param("id"), input)
@@ -129,16 +127,16 @@ func UpdateUser(c *gin.Context) {
 
 func DeleteUser(c *gin.Context) {
 	callerRole := common.GetUserRole(c)
-	callerStoreID := common.GetStoreID(c)
 	service := services.NewUserService()
 
-	if callerRole != "dev" && callerStoreID != nil {
+	if callerRole != "dev" {
+		assignedStoreID := common.ResolveStoreID(c)
 		existingUser, err := service.GetUserByID(c.Param("id"))
 		if err != nil {
 			c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
 			return
 		}
-		if existingUser.StoreID == nil || *existingUser.StoreID != *callerStoreID {
+		if existingUser.StoreID == nil || *existingUser.StoreID != assignedStoreID {
 			c.JSON(http.StatusForbidden, gin.H{"error": "You can only delete staff from your assigned store"})
 			return
 		}

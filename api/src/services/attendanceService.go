@@ -25,6 +25,18 @@ func NewAttendanceService() AttendanceService {
 }
 
 func (s *attendanceService) CreateAttendance(storeID uint, input dtos.CreateAttendanceInput) (*models.Attendance, error) {
+	// Validate employee exists and belongs to the store
+	var targetUser models.User
+	if err := config.DB.Where("id = ?", input.UserID).First(&targetUser).Error; err != nil {
+		return nil, errors.New("employee not found")
+	}
+	if storeID > 0 && (targetUser.StoreID == nil || *targetUser.StoreID != storeID) {
+		return nil, errors.New("employee does not belong to this store")
+	}
+	if storeID == 0 && targetUser.StoreID != nil && *targetUser.StoreID > 0 {
+		storeID = *targetUser.StoreID
+	}
+
 	targetDate := common.Midnight(time.Now())
 	if input.Date != nil && *input.Date != "" {
 		if parsed, err := time.Parse("2006-01-02", *input.Date); err == nil {

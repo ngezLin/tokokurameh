@@ -27,13 +27,23 @@ func CreateAttendance(c *gin.Context) {
 		return
 	}
 
-	// Only owner/admin can create attendance for others
-	if input.UserID != *userIDPtr && role != "owner" && role != "admin" {
+	// Cashiers can only submit their own attendance. Only owner, admin, or dev can create attendance for others.
+	if input.UserID != *userIDPtr && role != "owner" && role != "admin" && role != "dev" {
 		c.JSON(http.StatusForbidden, gin.H{"error": "Not authorized to create attendance for other employees"})
 		return
 	}
 
-	storeID := common.ResolveStoreID(c)
+	var storeID uint
+	if role == "dev" {
+		if q := c.Query("store_id"); q != "" {
+			if val, err := strconv.ParseUint(q, 10, 32); err == nil {
+				storeID = uint(val)
+			}
+		}
+	} else {
+		storeID = common.ResolveStoreID(c)
+	}
+
 	service := services.NewAttendanceService()
 	attendance, err := service.CreateAttendance(storeID, input)
 
@@ -66,7 +76,13 @@ func UpdateAttendance(c *gin.Context) {
 
 	role := common.GetUserRole(c)
 	var storeID uint
-	if role != "owner" && role != "dev" {
+	if role == "dev" {
+		if q := c.Query("store_id"); q != "" {
+			if val, err := strconv.ParseUint(q, 10, 32); err == nil {
+				storeID = uint(val)
+			}
+		}
+	} else {
 		storeID = common.ResolveStoreID(c)
 	}
 
@@ -91,7 +107,13 @@ func DeleteAttendance(c *gin.Context) {
 
 	role := common.GetUserRole(c)
 	var storeID uint
-	if role != "owner" && role != "dev" {
+	if role == "dev" {
+		if q := c.Query("store_id"); q != "" {
+			if val, err := strconv.ParseUint(q, 10, 32); err == nil {
+				storeID = uint(val)
+			}
+		}
+	} else {
 		storeID = common.ResolveStoreID(c)
 	}
 
@@ -108,7 +130,13 @@ func DeleteAttendance(c *gin.Context) {
 func GetTodayAttendance(c *gin.Context) {
 	role := common.GetUserRole(c)
 	var storeID uint
-	if role != "owner" && role != "dev" {
+	if role == "dev" {
+		if q := c.Query("store_id"); q != "" {
+			if val, err := strconv.ParseUint(q, 10, 32); err == nil {
+				storeID = uint(val)
+			}
+		}
+	} else {
 		storeID = common.ResolveStoreID(c)
 	}
 	service := services.NewAttendanceService()
@@ -126,7 +154,13 @@ func GetTodayAttendance(c *gin.Context) {
 func GetAttendanceHistory(c *gin.Context) {
 	role := common.GetUserRole(c)
 	var storeID uint
-	if role != "owner" && role != "dev" {
+	if role == "dev" {
+		if q := c.Query("store_id"); q != "" {
+			if val, err := strconv.ParseUint(q, 10, 32); err == nil {
+				storeID = uint(val)
+			}
+		}
+	} else {
 		storeID = common.ResolveStoreID(c)
 	}
 	service := services.NewAttendanceService()
@@ -141,7 +175,17 @@ func GetAttendanceHistory(c *gin.Context) {
 }
 
 func GetAttendances(c *gin.Context) {
-	storeID := common.ResolveStoreID(c)
+	role := common.GetUserRole(c)
+	var storeID uint
+	if role == "dev" {
+		if q := c.Query("store_id"); q != "" {
+			if val, err := strconv.ParseUint(q, 10, 32); err == nil {
+				storeID = uint(val)
+			}
+		}
+	} else {
+		storeID = common.ResolveStoreID(c)
+	}
 	service := services.NewAttendanceService()
 	attendances, err := service.GetAllAttendances(storeID)
 
