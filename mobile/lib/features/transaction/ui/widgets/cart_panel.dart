@@ -369,197 +369,204 @@ class CartPanel extends ConsumerWidget {
             color: Colors.grey[50],
             border: Border(top: BorderSide(color: Colors.grey[200]!)),
           ),
-          child: Column(
-            children: [
-              // Interactive Tipe Transaksi
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Transaction Type',
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
-                  ),
-                  DropdownButton<String>(
-                    value: transaksi.transactionType,
-                    underline: const SizedBox(),
-                    items: const [
-                      DropdownMenuItem(
-                        value: 'onsite',
-                        child: Text(
-                          'Onsite (Pickup)',
-                          style: TextStyle(fontSize: 14),
-                        ),
-                      ),
-                      DropdownMenuItem(
-                        value: 'deliver',
-                        child: Text('Delivery', style: TextStyle(fontSize: 14)),
-                      ),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) {
-                        ref
-                            .read(transactionProvider.notifier)
-                            .setTransactionType(val);
-                      }
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              // Interactive Notes
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Notes',
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
-                  ),
-                  InkWell(
-                    onTap: () => _editNote(context, ref, transaksi.note ?? ''),
-                    child: Row(
-                      children: [
-                        Container(
-                          constraints: const BoxConstraints(maxWidth: 150),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              children: [
+                // Interactive Tipe Transaksi
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Transaction Type',
+                      style: TextStyle(color: Colors.grey, fontSize: 14),
+                    ),
+                    DropdownButton<String>(
+                      value: transaksi.transactionType,
+                      underline: const SizedBox(),
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'onsite',
                           child: Text(
-                            transaksi.note != null && transaksi.note!.isNotEmpty
-                                ? transaksi.note!
-                                : 'Add Note',
-                            style: TextStyle(
-                              color:
-                                  transaksi.note != null &&
+                            'Onsite (Pickup)',
+                            style: TextStyle(fontSize: 14),
+                          ),
+                        ),
+                        DropdownMenuItem(
+                          value: 'deliver',
+                          child:
+                              Text('Delivery', style: TextStyle(fontSize: 14)),
+                        ),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) {
+                          ref
+                              .read(transactionProvider.notifier)
+                              .setTransactionType(val);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                // Interactive Notes
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Notes',
+                      style: TextStyle(color: Colors.grey, fontSize: 14),
+                    ),
+                    InkWell(
+                      onTap: () =>
+                          _editNote(context, ref, transaksi.note ?? ''),
+                      child: Row(
+                        children: [
+                          Container(
+                            constraints: const BoxConstraints(maxWidth: 150),
+                            child: Text(
+                              transaksi.note != null &&
                                       transaksi.note!.isNotEmpty
-                                  ? Colors.black87
+                                  ? transaksi.note!
+                                  : 'Add Note',
+                              style: TextStyle(
+                                color: transaksi.note != null &&
+                                        transaksi.note!.isNotEmpty
+                                    ? Colors.black87
+                                    : const Color(0xFF00AA5B),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.chevron_right,
+                            size: 16,
+                            color: Color(0xFF00AA5B),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                // Interactive Discount
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Discount',
+                      style: TextStyle(color: Colors.grey, fontSize: 14),
+                    ),
+                    InkWell(
+                      onTap: () =>
+                          _editDiscount(context, ref, transaksi.discount),
+                      child: Row(
+                        children: [
+                          Text(
+                            transaksi.discount > 0
+                                ? '- ${currencyFormat.format(transaksi.discount)}'
+                                : 'Add Discount',
+                            style: TextStyle(
+                              color: transaksi.discount > 0
+                                  ? Colors.red[700]
                                   : const Color(0xFF00AA5B),
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        const Icon(
-                          Icons.chevron_right,
-                          size: 16,
-                          color: Color(0xFF00AA5B),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              // Interactive Discount
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Discount',
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
-                  ),
-                  InkWell(
-                    onTap: () =>
-                        _editDiscount(context, ref, transaksi.discount),
-                    child: Row(
-                      children: [
-                        Text(
-                          transaksi.discount > 0
-                              ? '- ${currencyFormat.format(transaksi.discount)}'
-                              : 'Add Discount',
-                          style: TextStyle(
+                          const SizedBox(width: 4),
+                          Icon(
+                            Icons.chevron_right,
+                            size: 16,
                             color: transaksi.discount > 0
                                 ? Colors.red[700]
                                 : const Color(0xFF00AA5B),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          Icons.chevron_right,
-                          size: 16,
-                          color: transaksi.discount > 0
-                              ? Colors.red[700]
-                              : const Color(0xFF00AA5B),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const Divider(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Subtotal',
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
-                  ),
-                  Text(
-                    currencyFormat.format(transaksi.totalBeforeDiscount),
-                    style: const TextStyle(fontSize: 14),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'TOTAL',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-                  ),
-                  Text(
-                    currencyFormat.format(transaksi.finalTotal),
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
-                      color: Theme.of(context).primaryColor,
+                  ],
+                ),
+                const Divider(height: 24),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Subtotal',
+                      style: TextStyle(color: Colors.grey, fontSize: 14),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        ref.read(transactionProvider.notifier).saveDraft();
-                        if (!isTablet) {
-                          Navigator.pop(context);
-                        }
-                      },
-                      child: const Text('Draft'),
+                    Text(
+                      currencyFormat.format(transaksi.totalBeforeDiscount),
+                      style: const TextStyle(fontSize: 14),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: ElevatedButton(
-                      onPressed: transaksi.cart.isEmpty
-                          ? null
-                          : () {
-                              if (!isTablet) {
-                                Navigator.pop(context);
-                              }
-                              showModalBottomSheet(
-                                context: context,
-                                isScrollControlled: true,
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.vertical(
-                                    top: Radius.circular(20),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'TOTAL',
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                    ),
+                    Text(
+                      currencyFormat.format(transaksi.finalTotal),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 20,
+                        color: Theme.of(context).primaryColor,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          ref.read(transactionProvider.notifier).saveDraft();
+                          if (!isTablet) {
+                            Navigator.pop(context);
+                          }
+                        },
+                        child: const Text('Draft'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: ElevatedButton(
+                        onPressed: transaksi.cart.isEmpty
+                            ? null
+                            : () {
+                                if (!isTablet) {
+                                  Navigator.pop(context);
+                                }
+                                showModalBottomSheet(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  useSafeArea: true,
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.vertical(
+                                      top: Radius.circular(20),
+                                    ),
                                   ),
-                                ),
-                                builder: (context) =>
-                                    const CheckoutSheetContent(),
-                              );
-                            },
-                      child: const Text('PAY'),
+                                  builder: (context) =>
+                                      const CheckoutSheetContent(),
+                                );
+                              },
+                        child: const Text('PAY'),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ],

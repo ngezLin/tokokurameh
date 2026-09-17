@@ -59,14 +59,16 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
       decimalDigits: 0,
     );
 
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: 20,
-        right: 20,
-        top: 20,
-      ),
-      child: SingleChildScrollView(
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+          left: 20,
+          right: 20,
+          top: 20,
+        ),
+        child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -366,7 +368,8 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 
   void _showOpenSessionDialog(BuildContext sheetContext) {

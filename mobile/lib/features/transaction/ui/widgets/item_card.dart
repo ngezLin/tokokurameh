@@ -94,7 +94,9 @@ class ItemCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Row(
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
                       children: [
                         Text(
                           currencyFormat.format(item.price),
@@ -104,8 +106,7 @@ class ItemCard extends StatelessWidget {
                             fontSize: 13,
                           ),
                         ),
-                        if (item.isStockManaged) ...[
-                          const SizedBox(width: 8),
+                        if (item.isStockManaged)
                           Text(
                             isOutOfStock
                                 ? 'Sold Out'
@@ -122,22 +123,17 @@ class ItemCard extends StatelessWidget {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                        ],
                         if (item.description != null &&
-                            item.description!.trim().isNotEmpty) ...[
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              item.description!.trim(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey.shade600,
-                              ),
+                            item.description!.trim().isNotEmpty)
+                          Text(
+                            item.description!.trim(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey.shade600,
                             ),
                           ),
-                        ],
                       ],
                     ),
                   ],
