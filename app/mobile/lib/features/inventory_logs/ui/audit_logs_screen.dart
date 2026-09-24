@@ -173,7 +173,8 @@ class _AuditLogsScreenState extends ConsumerState<AuditLogsScreen> {
                       const SizedBox(width: 8),
                       _TypeChip(
                         label: 'Stock In (IN)',
-                        isSelected: _selectedType == 'restock' || _selectedType == 'IN',
+                        isSelected:
+                            _selectedType == 'restock' || _selectedType == 'IN',
                         color: const Color(0xFF10B981),
                         onTap: () {
                           setState(() => _selectedType = 'restock');
@@ -183,7 +184,8 @@ class _AuditLogsScreenState extends ConsumerState<AuditLogsScreen> {
                       const SizedBox(width: 8),
                       _TypeChip(
                         label: 'Stock Out (SALE)',
-                        isSelected: _selectedType == 'sale' || _selectedType == 'OUT',
+                        isSelected:
+                            _selectedType == 'sale' || _selectedType == 'OUT',
                         color: const Color(0xFF3B82F6),
                         onTap: () {
                           setState(() => _selectedType = 'sale');
@@ -193,7 +195,9 @@ class _AuditLogsScreenState extends ConsumerState<AuditLogsScreen> {
                       const SizedBox(width: 8),
                       _TypeChip(
                         label: 'Adjustment',
-                        isSelected: _selectedType == 'adjustment' || _selectedType == 'ADJUST',
+                        isSelected:
+                            _selectedType == 'adjustment' ||
+                            _selectedType == 'ADJUST',
                         color: const Color(0xFFF59E0B),
                         onTap: () {
                           setState(() => _selectedType = 'adjustment');
@@ -316,13 +320,18 @@ class _AuditLogsScreenState extends ConsumerState<AuditLogsScreen> {
                         final String rawType = (log['type'] ?? '').toString();
                         final String type = rawType.toLowerCase();
                         final num qtyChange =
-                            (log['change'] ?? log['quantity_change'] ?? log['difference'] as num?) ?? 0;
+                            (log['change'] ??
+                                log['quantity_change'] ??
+                                log['difference'] as num?) ??
+                            0;
                         final num newStock =
-                            (log['final_stock'] ?? log['new_stock'] as num?) ?? 0;
+                            (log['final_stock'] ?? log['new_stock'] as num?) ??
+                            0;
                         final num previousStock =
-                            (log['previous_stock'] as num?) ?? (newStock - qtyChange);
-                        final String notes =
-                            (log['note'] ?? log['notes'] ?? '').toString();
+                            (log['previous_stock'] as num?) ??
+                            (newStock - qtyChange);
+                        final String notes = (log['note'] ?? log['notes'] ?? '')
+                            .toString();
                         final String createdAtStr = (log['created_at'] ?? '')
                             .toString();
                         final item = log['item'] as Map<String, dynamic>? ?? {};
@@ -331,12 +340,16 @@ class _AuditLogsScreenState extends ConsumerState<AuditLogsScreen> {
                                 .toString();
 
                         Color typeColor = const Color(0xFF64748B);
-                        if (type == 'in' || type == 'restock') typeColor = const Color(0xFF10B981);
-                        if (type == 'out' || type == 'sale') typeColor = const Color(0xFF3B82F6);
+                        if (type == 'in' || type == 'restock')
+                          typeColor = const Color(0xFF10B981);
+                        if (type == 'out' || type == 'sale')
+                          typeColor = const Color(0xFF3B82F6);
                         if (type == 'adjust' || type == 'adjustment')
                           typeColor = const Color(0xFFF59E0B);
-                        if (type == 'refund') typeColor = const Color(0xFF8B5CF6);
-                        if (type == 'delete') typeColor = const Color(0xFFEF4444);
+                        if (type == 'refund')
+                          typeColor = const Color(0xFF8B5CF6);
+                        if (type == 'delete')
+                          typeColor = const Color(0xFFEF4444);
 
                         return Container(
                           padding: const EdgeInsets.all(14),

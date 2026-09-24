@@ -213,10 +213,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
         actions: [
           if (isEditing)
             IconButton(
-              icon: const Icon(
-                Icons.delete_outline,
-                color: Colors.red,
-              ),
+              icon: const Icon(Icons.delete_outline, color: Colors.red),
               tooltip: 'Delete Item',
               onPressed: _deleteItem,
             ),
@@ -228,405 +225,404 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-                  // Image Section
-                  GestureDetector(
-                    onTap: _showImageOptions,
-                    child: Container(
-                      height: 140,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[50],
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: _previewUrl != null
-                              ? const Color(0xFF00AA5B)
-                              : Colors.grey[300]!,
-                          style: _previewUrl != null
-                              ? BorderStyle.solid
-                              : BorderStyle.none,
-                        ),
-                      ),
-                      child: _isUploading
-                          ? const Center(child: CircularProgressIndicator())
-                          : _previewUrl != null
-                          ? Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(11),
-                                  child: ItemImage(
-                                    imageUrl: _imageUrlController.text.trim(),
-                                    fit: BoxFit.cover,
-                                    errorWidget: const Center(
-                                      child: Icon(
-                                        Icons.broken_image,
-                                        color: Colors.grey,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Positioned(
-                                  top: 8,
-                                  right: 8,
-                                  child: GestureDetector(
-                                    onTap: () => setState(
-                                      () => _imageUrlController.clear(),
-                                    ),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(4),
-                                      decoration: const BoxDecoration(
-                                        color: Colors.red,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(
-                                        Icons.close,
-                                        color: Colors.white,
-                                        size: 16,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Positioned(
-                                  bottom: 8,
-                                  left: 0,
-                                  right: 0,
-                                  child: Center(
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 4,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.black54,
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: const Text(
-                                        'Tap to change photo',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            )
-                          : Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.add_a_photo_outlined,
-                                  size: 36,
-                                  color: Colors.grey[400],
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'Add Item Photo',
-                                  style: TextStyle(
-                                    color: Colors.grey[500],
-                                    fontSize: 13,
-                                  ),
-                                ),
-                                Text(
-                                  'Camera, Gallery, or URL • Max 2MB',
-                                  style: TextStyle(
-                                    color: Colors.grey[400],
-                                    fontSize: 10,
-                                  ),
-                                ),
-                              ],
-                            ),
+              // Image Section
+              GestureDetector(
+                onTap: _showImageOptions,
+                child: Container(
+                  height: 140,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[50],
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: _previewUrl != null
+                          ? const Color(0xFF00AA5B)
+                          : Colors.grey[300]!,
+                      style: _previewUrl != null
+                          ? BorderStyle.solid
+                          : BorderStyle.none,
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  // Name
-                  TextFormField(
-                    controller: _nameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Item Name',
-                      prefixIcon: Icon(Icons.label_outline),
-                    ),
-                    validator: (v) => v == null || v.trim().isEmpty
-                        ? 'Name is required'
-                        : null,
-                  ),
-                  const SizedBox(height: 12),
-                  // SKU
-                  TextFormField(
-                    controller: _skuController,
-                    decoration: const InputDecoration(
-                      labelText: 'SKU / Barcode',
-                      prefixIcon: Icon(Icons.qr_code_2),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  // Description
-                  TextFormField(
-                    controller: _descriptionController,
-                    decoration: const InputDecoration(
-                      labelText: 'Description',
-                      prefixIcon: Icon(Icons.info_outline),
-                    ),
-                    maxLines: 2,
-                  ),
-                  const SizedBox(height: 12),
-                  // Price Row
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _buyPriceController,
-                          decoration: const InputDecoration(
-                            labelText: 'Cost Price',
-                            prefixText: 'Rp ',
-                          ),
-                          keyboardType: TextInputType.number,
-                          validator: (v) {
-                            if (v == null || v.isEmpty) return 'Required';
-                            if (double.tryParse(v) == null)
-                              return 'Must be a number';
-                            return null;
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _priceController,
-                          decoration: const InputDecoration(
-                            labelText: 'Selling Price',
-                            prefixText: 'Rp ',
-                          ),
-                          keyboardType: TextInputType.number,
-                          validator: (v) {
-                            if (v == null || v.isEmpty) return 'Required';
-                            if (double.tryParse(v) == null)
-                              return 'Must be a number';
-                            return null;
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  Builder(
-                    builder: (context) {
-                      final buyVal =
-                          double.tryParse(_buyPriceController.text) ?? 0;
-                      final sellVal =
-                          double.tryParse(_priceController.text) ?? 0;
-                      final isLoss =
-                          buyVal > 0 && sellVal > 0 && sellVal < buyVal;
-                      if (!isLoss) return const SizedBox.shrink();
-
-                      final currencyFormat = NumberFormat.currency(
-                        locale: 'id_ID',
-                        symbol: 'Rp ',
-                        decimalDigits: 0,
-                      );
-                      final loss = buyVal - sellVal;
-
-                      return Container(
-                        margin: const EdgeInsets.only(top: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFF7ED),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFFED7AA)),
-                        ),
-                        child: Row(
+                  child: _isUploading
+                      ? const Center(child: CircularProgressIndicator())
+                      : _previewUrl != null
+                      ? Stack(
+                          fit: StackFit.expand,
                           children: [
-                            const Icon(
-                              Icons.warning_amber_rounded,
-                              size: 18,
-                              color: Color(0xFFC2410C),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(11),
+                              child: ItemImage(
+                                imageUrl: _imageUrlController.text.trim(),
+                                fit: BoxFit.cover,
+                                errorWidget: const Center(
+                                  child: Icon(
+                                    Icons.broken_image,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              ),
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'Warning: Selling price is lower than cost price (potential loss ${currencyFormat.format(loss)}/item)',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFFC2410C),
-                                  fontWeight: FontWeight.w500,
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: GestureDetector(
+                                onTap: () =>
+                                    setState(() => _imageUrlController.clear()),
+                                child: Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.red,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.close,
+                                    color: Colors.white,
+                                    size: 16,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 8,
+                              left: 0,
+                              right: 0,
+                              child: Center(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black54,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Text(
+                                    'Tap to change photo',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ],
+                        )
+                      : Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.add_a_photo_outlined,
+                              size: 36,
+                              color: Colors.grey[400],
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Add Item Photo',
+                              style: TextStyle(
+                                color: Colors.grey[500],
+                                fontSize: 13,
+                              ),
+                            ),
+                            Text(
+                              'Camera, Gallery, or URL • Max 2MB',
+                              style: TextStyle(
+                                color: Colors.grey[400],
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
                         ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  // Stock
-                  TextFormField(
-                    controller: _stockController,
-                    decoration: const InputDecoration(
-                      labelText: 'Stock',
-                      prefixIcon: Icon(Icons.inventory_outlined),
+                ),
+              ),
+              const SizedBox(height: 16),
+              // Name
+              TextFormField(
+                controller: _nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Item Name',
+                  prefixIcon: Icon(Icons.label_outline),
+                ),
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'Name is required' : null,
+              ),
+              const SizedBox(height: 12),
+              // SKU
+              TextFormField(
+                controller: _skuController,
+                decoration: const InputDecoration(
+                  labelText: 'SKU / Barcode',
+                  prefixIcon: Icon(Icons.qr_code_2),
+                ),
+              ),
+              const SizedBox(height: 12),
+              // Description
+              TextFormField(
+                controller: _descriptionController,
+                decoration: const InputDecoration(
+                  labelText: 'Description',
+                  prefixIcon: Icon(Icons.info_outline),
+                ),
+                maxLines: 2,
+              ),
+              const SizedBox(height: 12),
+              // Price Row
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _buyPriceController,
+                      decoration: const InputDecoration(
+                        labelText: 'Cost Price',
+                        prefixText: 'Rp ',
+                      ),
+                      keyboardType: TextInputType.number,
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Required';
+                        if (double.tryParse(v) == null)
+                          return 'Must be a number';
+                        return null;
+                      },
                     ),
-                    keyboardType: TextInputType.number,
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return 'Required';
-                      if (int.tryParse(v) == null) return 'Must be a number';
-                      return null;
-                    },
                   ),
-                  const SizedBox(height: 12),
-                  // Stock Toggle
-                  Container(
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _priceController,
+                      decoration: const InputDecoration(
+                        labelText: 'Selling Price',
+                        prefixText: 'Rp ',
+                      ),
+                      keyboardType: TextInputType.number,
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Required';
+                        if (double.tryParse(v) == null)
+                          return 'Must be a number';
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              Builder(
+                builder: (context) {
+                  final buyVal = double.tryParse(_buyPriceController.text) ?? 0;
+                  final sellVal = double.tryParse(_priceController.text) ?? 0;
+                  final isLoss = buyVal > 0 && sellVal > 0 && sellVal < buyVal;
+                  if (!isLoss) return const SizedBox.shrink();
+
+                  final currencyFormat = NumberFormat.currency(
+                    locale: 'id_ID',
+                    symbol: 'Rp ',
+                    decimalDigits: 0,
+                  );
+                  final loss = buyVal - sellVal;
+
+                  return Container(
+                    margin: const EdgeInsets.only(top: 8),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
+                      horizontal: 12,
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.grey[50],
+                      color: const Color(0xFFFFF7ED),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                      border: Border.all(color: const Color(0xFFFED7AA)),
                     ),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Track Stock?',
-                          style: TextStyle(fontWeight: FontWeight.w500),
+                        const Icon(
+                          Icons.warning_amber_rounded,
+                          size: 18,
+                          color: Color(0xFFC2410C),
                         ),
-                        Switch(
-                          value: _isStockManaged,
-                          activeThumbColor: const Color(0xFF00AA5B),
-                          onChanged: (val) =>
-                              setState(() => _isStockManaged = val),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  if (isEditing) ...[
-                    const Divider(height: 32),
-                    const Row(
-                      children: [
-                        Icon(Icons.history, size: 18, color: Colors.grey),
-                        SizedBox(width: 6),
-                        Text(
-                          'Stock Adjustment History',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    _isLoadingStockChanges
-                        ? const Center(child: CircularProgressIndicator())
-                        : _stockChanges.isEmpty
-                        ? const Text(
-                            'No manual stock adjustment history.',
-                            style: TextStyle(
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Warning: Selling price is lower than cost price (potential loss ${currencyFormat.format(loss)}/item)',
+                            style: const TextStyle(
                               fontSize: 12,
-                              color: Colors.grey,
-                              fontStyle: FontStyle.italic,
-                            ),
-                          )
-                        : Container(
-                            constraints: const BoxConstraints(maxHeight: 180),
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: const Color(0xFFE5E7EB),
-                              ),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: ListView.separated(
-                              shrinkWrap: true,
-                              itemCount: _stockChanges.length,
-                              separatorBuilder: (_, __) =>
-                                  const Divider(height: 1),
-                              itemBuilder: (context, index) {
-                                final log = _stockChanges[index];
-                                final String source = (log['source'] ?? log['reference_id'] ?? log['type'] ?? 'manual').toString();
-                                final int difference =
-                                    ((log['change'] ?? log['difference'] ?? log['quantity_change']) as num?)?.toInt() ?? 0;
-                                final String? note = log['note'] ?? log['notes'];
-                                final String createdAtStr =
-                                    log['created_at'] ?? '';
-                                final String formattedDate =
-                                    createdAtStr.isNotEmpty
-                                    ? DateFormat(
-                                        'dd/MM/yy HH:mm',
-                                      ).format(_parseDateTime(createdAtStr))
-                                    : '-';
-
-                                final isPos = difference > 0;
-                                final Color diffColor = isPos
-                                    ? Colors.green
-                                    : Colors.red;
-                                final String diffStr = isPos
-                                    ? '+$difference'
-                                    : '$difference';
-
-                                return ListTile(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 2,
-                                  ),
-                                  title: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Source: ${source.toUpperCase()}',
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                      Text(
-                                        diffStr,
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 13,
-                                          color: diffColor,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  subtitle: Text(
-                                    'Date: $formattedDate\nNote: ${note ?? "-"}',
-                                    style: const TextStyle(fontSize: 11),
-                                  ),
-                                );
-                              },
+                              color: Color(0xFFC2410C),
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
-                    const SizedBox(height: 16),
-                  ],
-                  // Submit Button
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _isLoading || _isUploading ? null : _submit,
-                      child: _isLoading
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Text(isEditing ? 'Save Changes' : 'Add Item'),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 32),
-                ],
+                  );
+                },
               ),
-            ),
+              const SizedBox(height: 12),
+              // Stock
+              TextFormField(
+                controller: _stockController,
+                decoration: const InputDecoration(
+                  labelText: 'Stock',
+                  prefixIcon: Icon(Icons.inventory_outlined),
+                ),
+                keyboardType: TextInputType.number,
+                validator: (v) {
+                  if (v == null || v.isEmpty) return 'Required';
+                  if (int.tryParse(v) == null) return 'Must be a number';
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+              // Stock Toggle
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.grey[50],
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Track Stock?',
+                      style: TextStyle(fontWeight: FontWeight.w500),
+                    ),
+                    Switch(
+                      value: _isStockManaged,
+                      activeThumbColor: const Color(0xFF00AA5B),
+                      onChanged: (val) => setState(() => _isStockManaged = val),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              if (isEditing) ...[
+                const Divider(height: 32),
+                const Row(
+                  children: [
+                    Icon(Icons.history, size: 18, color: Colors.grey),
+                    SizedBox(width: 6),
+                    Text(
+                      'Stock Adjustment History',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _isLoadingStockChanges
+                    ? const Center(child: CircularProgressIndicator())
+                    : _stockChanges.isEmpty
+                    ? const Text(
+                        'No manual stock adjustment history.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      )
+                    : Container(
+                        constraints: const BoxConstraints(maxHeight: 180),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: const Color(0xFFE5E7EB)),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          itemCount: _stockChanges.length,
+                          separatorBuilder: (_, __) => const Divider(height: 1),
+                          itemBuilder: (context, index) {
+                            final log = _stockChanges[index];
+                            final String source =
+                                (log['source'] ??
+                                        log['reference_id'] ??
+                                        log['type'] ??
+                                        'manual')
+                                    .toString();
+                            final int difference =
+                                ((log['change'] ??
+                                            log['difference'] ??
+                                            log['quantity_change'])
+                                        as num?)
+                                    ?.toInt() ??
+                                0;
+                            final String? note = log['note'] ?? log['notes'];
+                            final String createdAtStr = log['created_at'] ?? '';
+                            final String formattedDate = createdAtStr.isNotEmpty
+                                ? DateFormat(
+                                    'dd/MM/yy HH:mm',
+                                  ).format(_parseDateTime(createdAtStr))
+                                : '-';
+
+                            final isPos = difference > 0;
+                            final Color diffColor = isPos
+                                ? Colors.green
+                                : Colors.red;
+                            final String diffStr = isPos
+                                ? '+$difference'
+                                : '$difference';
+
+                            return ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 2,
+                              ),
+                              title: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Source: ${source.toUpperCase()}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                  Text(
+                                    diffStr,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                      color: diffColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              subtitle: Text(
+                                'Date: $formattedDate\nNote: ${note ?? "-"}',
+                                style: const TextStyle(fontSize: 11),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                const SizedBox(height: 16),
+              ],
+              // Submit Button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _isLoading || _isUploading ? null : _submit,
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(isEditing ? 'Save Changes' : 'Add Item'),
+                ),
+              ),
+              const SizedBox(height: 32),
+            ],
           ),
-        );
-      }
+        ),
+      ),
+    );
+  }
 
   void _showImageOptions() {
     showModalBottomSheet(
@@ -871,8 +867,8 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
         }
         final errorMsg = e is DioException
             ? (e.response?.data is Map
-                ? (e.response?.data['error'] ?? e.message)
-                : e.message)
+                  ? (e.response?.data['error'] ?? e.message)
+                  : e.message)
             : e.toString();
         showTopSnackBar(
           context,

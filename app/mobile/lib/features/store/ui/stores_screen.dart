@@ -26,9 +26,7 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
 
   void _showStoreDialog({StoreModel? store}) {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => StoreFormScreen(store: store),
-      ),
+      MaterialPageRoute(builder: (context) => StoreFormScreen(store: store)),
     );
   }
 
@@ -255,7 +253,8 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Container(
                                         width: 44,
@@ -264,7 +263,9 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                           color: const Color(
                                             0xFF8B5CF6,
                                           ).withOpacity(0.12),
-                                          borderRadius: BorderRadius.circular(10),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
                                         ),
                                         child: const Icon(
                                           Icons.storefront_rounded,
@@ -285,7 +286,8 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                                     store.name,
                                                     style: const TextStyle(
                                                       fontSize: 16,
-                                                      fontWeight: FontWeight.bold,
+                                                      fontWeight:
+                                                          FontWeight.bold,
                                                       color: Color(0xFF0F172A),
                                                     ),
                                                   ),
@@ -297,22 +299,28 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                                           horizontal: 8,
                                                           vertical: 2,
                                                         ),
-                                                    margin: const EdgeInsets.only(
-                                                      left: 6,
-                                                    ),
+                                                    margin:
+                                                        const EdgeInsets.only(
+                                                          left: 6,
+                                                        ),
                                                     decoration: BoxDecoration(
                                                       color: const Color(
                                                         0xFF00AA5B,
                                                       ).withOpacity(0.12),
                                                       borderRadius:
-                                                          BorderRadius.circular(6),
+                                                          BorderRadius.circular(
+                                                            6,
+                                                          ),
                                                     ),
                                                     child: const Text(
                                                       'Active Store',
                                                       style: TextStyle(
                                                         fontSize: 11,
-                                                        fontWeight: FontWeight.bold,
-                                                        color: Color(0xFF00AA5B),
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        color: Color(
+                                                          0xFF00AA5B,
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
@@ -337,24 +345,39 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                                   WrapCrossAlignment.center,
                                               children: [
                                                 Container(
-                                                  padding: const EdgeInsets.symmetric(
-                                                    horizontal: 7,
-                                                    vertical: 2,
-                                                  ),
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 7,
+                                                        vertical: 2,
+                                                      ),
                                                   decoration: BoxDecoration(
                                                     color: store.tier == 'max'
-                                                        ? const Color(0xFF7C3AED).withOpacity(0.12)
+                                                        ? const Color(
+                                                            0xFF7C3AED,
+                                                          ).withOpacity(0.12)
                                                         : store.tier == 'pro'
-                                                            ? const Color(0xFFF59E0B).withOpacity(0.15)
-                                                            : const Color(0xFF64748B).withOpacity(0.12),
+                                                        ? const Color(
+                                                            0xFFF59E0B,
+                                                          ).withOpacity(0.15)
+                                                        : const Color(
+                                                            0xFF64748B,
+                                                          ).withOpacity(0.12),
                                                     borderRadius:
-                                                        BorderRadius.circular(5),
+                                                        BorderRadius.circular(
+                                                          5,
+                                                        ),
                                                     border: Border.all(
                                                       color: store.tier == 'max'
-                                                          ? const Color(0xFF7C3AED).withOpacity(0.4)
+                                                          ? const Color(
+                                                              0xFF7C3AED,
+                                                            ).withOpacity(0.4)
                                                           : store.tier == 'pro'
-                                                              ? const Color(0xFFF59E0B).withOpacity(0.4)
-                                                              : const Color(0xFF64748B).withOpacity(0.25),
+                                                          ? const Color(
+                                                              0xFFF59E0B,
+                                                            ).withOpacity(0.4)
+                                                          : const Color(
+                                                              0xFF64748B,
+                                                            ).withOpacity(0.25),
                                                       width: 0.8,
                                                     ),
                                                   ),
@@ -364,21 +387,30 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                                     children: [
                                                       if (store.tier == 'max')
                                                         const Icon(
-                                                          Icons.workspace_premium,
+                                                          Icons
+                                                              .workspace_premium,
                                                           size: 12,
-                                                          color: Color(0xFF7C3AED),
+                                                          color: Color(
+                                                            0xFF7C3AED,
+                                                          ),
                                                         )
-                                                      else if (store.tier == 'pro')
+                                                      else if (store.tier ==
+                                                          'pro')
                                                         const Icon(
                                                           Icons.stars_rounded,
                                                           size: 12,
-                                                          color: Color(0xFFD97706),
+                                                          color: Color(
+                                                            0xFFD97706,
+                                                          ),
                                                         )
                                                       else
                                                         const Icon(
-                                                          Icons.inventory_2_outlined,
+                                                          Icons
+                                                              .inventory_2_outlined,
                                                           size: 12,
-                                                          color: Color(0xFF64748B),
+                                                          color: Color(
+                                                            0xFF64748B,
+                                                          ),
                                                         ),
                                                       const SizedBox(width: 3),
                                                       Text(
@@ -387,11 +419,20 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                                           fontSize: 10.5,
                                                           fontWeight:
                                                               FontWeight.w800,
-                                                          color: store.tier == 'max'
-                                                              ? const Color(0xFF6D28D9)
-                                                              : store.tier == 'pro'
-                                                                  ? const Color(0xFFB45309)
-                                                                  : const Color(0xFF475569),
+                                                          color:
+                                                              store.tier ==
+                                                                  'max'
+                                                              ? const Color(
+                                                                  0xFF6D28D9,
+                                                                )
+                                                              : store.tier ==
+                                                                    'pro'
+                                                              ? const Color(
+                                                                  0xFFB45309,
+                                                                )
+                                                              : const Color(
+                                                                  0xFF475569,
+                                                                ),
                                                           letterSpacing: 0.4,
                                                         ),
                                                       ),
@@ -400,14 +441,18 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                                 ),
                                                 if (store.isSubscriptionExpired)
                                                   Container(
-                                                    padding: const EdgeInsets.symmetric(
-                                                      horizontal: 6,
-                                                      vertical: 2,
-                                                    ),
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 6,
+                                                          vertical: 2,
+                                                        ),
                                                     decoration: BoxDecoration(
-                                                      color: Colors.red.withOpacity(0.1),
+                                                      color: Colors.red
+                                                          .withOpacity(0.1),
                                                       borderRadius:
-                                                          BorderRadius.circular(5),
+                                                          BorderRadius.circular(
+                                                            5,
+                                                          ),
                                                     ),
                                                     child: const Row(
                                                       mainAxisSize:
@@ -431,7 +476,9 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                                       ],
                                                     ),
                                                   )
-                                                else if (store.subscriptionExpiresAt != null)
+                                                else if (store
+                                                        .subscriptionExpiresAt !=
+                                                    null)
                                                   Text(
                                                     'Exp: ${DateFormat('dd MMM yyyy').format(store.subscriptionExpiresAt!.toLocal())}',
                                                     style: TextStyle(
@@ -469,14 +516,18 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                           color: Color(0xFF64748B),
                                         ),
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(10),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
                                         ),
                                         onSelected: (val) async {
                                           if (val == 'switch') {
                                             await ref
                                                 .read(authProvider.notifier)
                                                 .switchActiveStore(store.id);
-                                            ref.invalidate(currentStoreProvider);
+                                            ref.invalidate(
+                                              currentStoreProvider,
+                                            );
                                             ref.invalidate(itemsProvider);
                                             ref.invalidate(storesProvider);
                                             if (context.mounted) {
@@ -510,7 +561,8 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                                     'Switch to this Store',
                                                     style: TextStyle(
                                                       color: Color(0xFF00AA5B),
-                                                      fontWeight: FontWeight.w600,
+                                                      fontWeight:
+                                                          FontWeight.w600,
                                                     ),
                                                   ),
                                                 ],
@@ -530,179 +582,187 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                               ],
                                             ),
                                           ),
-                                      if (!isPrimary && auth.role == 'dev')
-                                        const PopupMenuItem(
-                                          value: 'delete',
-                                          child: Row(
-                                            children: [
-                                              Icon(
-                                                Icons.delete_outline_rounded,
-                                                size: 18,
-                                                color: Colors.red,
+                                          if (!isPrimary && auth.role == 'dev')
+                                            const PopupMenuItem(
+                                              value: 'delete',
+                                              child: Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons
+                                                        .delete_outline_rounded,
+                                                    size: 18,
+                                                    color: Colors.red,
+                                                  ),
+                                                  SizedBox(width: 8),
+                                                  Text(
+                                                    'Delete Store',
+                                                    style: TextStyle(
+                                                      color: Colors.red,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                              SizedBox(width: 8),
-                                              Text(
-                                                'Delete Store',
-                                                style: TextStyle(
-                                                  color: Colors.red,
-                                                ),
-                                              ),
-                                            ],
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+
+                                  if (store.address != null &&
+                                      store.address!.isNotEmpty) ...[
+                                    const SizedBox(height: 10),
+                                    Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.location_on_outlined,
+                                          size: 16,
+                                          color: Color(0xFF94A3B8),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: Text(
+                                            store.address!,
+                                            style: const TextStyle(
+                                              fontSize: 12.5,
+                                              color: Color(0xFF475569),
+                                            ),
                                           ),
                                         ),
+                                      ],
+                                    ),
+                                  ],
+
+                                  if (store.phone != null &&
+                                      store.phone!.isNotEmpty) ...[
+                                    const SizedBox(height: 6),
+                                    Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.phone_outlined,
+                                          size: 16,
+                                          color: Color(0xFF94A3B8),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          store.phone!,
+                                          style: const TextStyle(
+                                            fontSize: 12.5,
+                                            color: Color(0xFF475569),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+
+                                  const SizedBox(height: 12),
+                                  const Divider(height: 1),
+                                  const SizedBox(height: 10),
+
+                                  // Bottom actions
+                                  Row(
+                                    children: [
+                                      SizedBox(
+                                        height: 30,
+                                        child: OutlinedButton.icon(
+                                          onPressed: () =>
+                                              _showStoreDialog(store: store),
+                                          icon: const Icon(
+                                            Icons.storefront_outlined,
+                                            size: 15,
+                                          ),
+                                          label: const Text(
+                                            'Store Info',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor: const Color(
+                                              0xFF8B5CF6,
+                                            ),
+                                            side: const BorderSide(
+                                              color: Color(0xFF8B5CF6),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 0,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                            ),
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                          ),
+                                        ),
+                                      ),
+                                      if (!isCurrentStore &&
+                                          canSwitchStore) ...[
+                                        const Spacer(),
+                                        SizedBox(
+                                          height: 30,
+                                          child: OutlinedButton.icon(
+                                            onPressed: () async {
+                                              await ref
+                                                  .read(authProvider.notifier)
+                                                  .switchActiveStore(store.id);
+                                              ref.invalidate(
+                                                currentStoreProvider,
+                                              );
+                                              ref.invalidate(itemsProvider);
+                                              ref.invalidate(storesProvider);
+                                              if (context.mounted) {
+                                                showTopSnackBar(
+                                                  context,
+                                                  'Switched active store to "${store.name}".',
+                                                  backgroundColor: const Color(
+                                                    0xFF00AA5B,
+                                                  ),
+                                                );
+                                              }
+                                            },
+                                            icon: const Icon(
+                                              Icons.swap_horiz_rounded,
+                                              size: 14,
+                                            ),
+                                            label: const Text(
+                                              'Switch',
+                                              style: TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                            style: OutlinedButton.styleFrom(
+                                              foregroundColor: const Color(
+                                                0xFF00AA5B,
+                                              ),
+                                              side: const BorderSide(
+                                                color: Color(0xFF00AA5B),
+                                              ),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 10,
+                                                    vertical: 0,
+                                                  ),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                              ),
+                                              visualDensity:
+                                                  VisualDensity.compact,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ],
                               ),
-
-                              if (store.address != null &&
-                                  store.address!.isNotEmpty) ...[
-                                const SizedBox(height: 10),
-                                Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.location_on_outlined,
-                                      size: 16,
-                                      color: Color(0xFF94A3B8),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Expanded(
-                                      child: Text(
-                                        store.address!,
-                                        style: const TextStyle(
-                                          fontSize: 12.5,
-                                          color: Color(0xFF475569),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-
-                              if (store.phone != null &&
-                                  store.phone!.isNotEmpty) ...[
-                                const SizedBox(height: 6),
-                                Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.phone_outlined,
-                                      size: 16,
-                                      color: Color(0xFF94A3B8),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      store.phone!,
-                                      style: const TextStyle(
-                                        fontSize: 12.5,
-                                        color: Color(0xFF475569),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-
-                              const SizedBox(height: 12),
-                              const Divider(height: 1),
-                              const SizedBox(height: 10),
-
-                              // Bottom actions
-                              Row(
-                                children: [
-                                  SizedBox(
-                                    height: 30,
-                                    child: OutlinedButton.icon(
-                                      onPressed: () =>
-                                          _showStoreDialog(store: store),
-                                      icon: const Icon(
-                                        Icons.storefront_outlined,
-                                        size: 15,
-                                      ),
-                                      label: const Text(
-                                        'Store Info',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      style: OutlinedButton.styleFrom(
-                                        foregroundColor:
-                                            const Color(0xFF8B5CF6),
-                                        side: const BorderSide(
-                                          color: Color(0xFF8B5CF6),
-                                        ),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 0,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(6),
-                                        ),
-                                        visualDensity: VisualDensity.compact,
-                                      ),
-                                    ),
-                                  ),
-                                  if (!isCurrentStore && canSwitchStore) ...[
-                                    const Spacer(),
-                                    SizedBox(
-                                      height: 30,
-                                      child: OutlinedButton.icon(
-                                        onPressed: () async {
-                                          await ref
-                                              .read(authProvider.notifier)
-                                              .switchActiveStore(store.id);
-                                          ref.invalidate(currentStoreProvider);
-                                          ref.invalidate(itemsProvider);
-                                          ref.invalidate(storesProvider);
-                                          if (context.mounted) {
-                                            showTopSnackBar(
-                                              context,
-                                              'Switched active store to "${store.name}".',
-                                              backgroundColor: const Color(
-                                                0xFF00AA5B,
-                                              ),
-                                            );
-                                          }
-                                        },
-                                        icon: const Icon(
-                                          Icons.swap_horiz_rounded,
-                                          size: 14,
-                                        ),
-                                        label: const Text(
-                                          'Switch',
-                                          style: TextStyle(
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                        style: OutlinedButton.styleFrom(
-                                          foregroundColor: const Color(
-                                            0xFF00AA5B,
-                                          ),
-                                          side: const BorderSide(
-                                            color: Color(0xFF00AA5B),
-                                          ),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 0,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(6),
-                                          ),
-                                          visualDensity: VisualDensity.compact,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  );
+                      );
                     },
                   ),
                 );
@@ -782,7 +842,9 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
       text: '${widget.store?.maxItems ?? (_tier == 'free' ? 100 : 10000)}',
     );
     _billingCycle = widget.store?.billingCycle;
-    _billingNoteCtrl = TextEditingController(text: widget.store?.billingNote ?? '');
+    _billingNoteCtrl = TextEditingController(
+      text: widget.store?.billingNote ?? '',
+    );
   }
 
   @override
@@ -814,7 +876,8 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
   void _extendSubscription(int months) {
     setState(() {
       final now = DateTime.now();
-      final baseDate = (_subscriptionExpiresAt != null &&
+      final baseDate =
+          (_subscriptionExpiresAt != null &&
               _subscriptionExpiresAt!.isAfter(now))
           ? _subscriptionExpiresAt!
           : now;
@@ -840,8 +903,8 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
 
   Future<void> _pickExpiryDate() async {
     final now = DateTime.now();
-    final initialDate = (_subscriptionExpiresAt != null &&
-            _subscriptionExpiresAt!.isAfter(now))
+    final initialDate =
+        (_subscriptionExpiresAt != null && _subscriptionExpiresAt!.isAfter(now))
         ? _subscriptionExpiresAt!
         : now.add(const Duration(days: 30));
     final picked = await showDatePicker(
@@ -897,7 +960,9 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
           tier: isDev ? _tier : null,
           subscriptionStatus: isDev ? _subscriptionStatus : null,
           subscriptionExpiresAt: isDev ? _subscriptionExpiresAt : null,
-          clearSubscriptionExpiresAt: isDev ? _clearSubscriptionExpiresAt : false,
+          clearSubscriptionExpiresAt: isDev
+              ? _clearSubscriptionExpiresAt
+              : false,
           maxItems: isDev ? maxItems : null,
           billingCycle: isDev ? _billingCycle : null,
           billingNote: isDev ? billingNote : null,
@@ -1017,8 +1082,9 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                   style: TextStyle(
                     fontSize: 10,
                     color: isSelected ? activeColor : const Color(0xFF94A3B8),
-                    fontWeight:
-                        isSelected ? FontWeight.w600 : FontWeight.normal,
+                    fontWeight: isSelected
+                        ? FontWeight.w600
+                        : FontWeight.normal,
                   ),
                 ),
               ],
@@ -1042,14 +1108,14 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
           foregroundColor: isSpecial
               ? const Color(0xFF00AA5B)
               : (icon != null
-                  ? const Color(0xFF8B5CF6)
-                  : const Color(0xFF334155)),
+                    ? const Color(0xFF8B5CF6)
+                    : const Color(0xFF334155)),
           side: BorderSide(
             color: isSpecial
                 ? const Color(0xFF00AA5B)
                 : (icon != null
-                    ? const Color(0xFF8B5CF6).withOpacity(0.5)
-                    : const Color(0xFFCBD5E1)),
+                      ? const Color(0xFF8B5CF6).withOpacity(0.5)
+                      : const Color(0xFFCBD5E1)),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
@@ -1124,8 +1190,10 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                       decoration: InputDecoration(
                         labelText: 'Store Name *',
                         hintText: 'e.g. Tokoku Rameh - Branch 2',
-                        prefixIcon:
-                            const Icon(Icons.storefront_rounded, size: 20),
+                        prefixIcon: const Icon(
+                          Icons.storefront_rounded,
+                          size: 20,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -1160,8 +1228,7 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                       decoration: InputDecoration(
                         labelText: 'Phone Number',
                         hintText: 'e.g. 081234567890',
-                        prefixIcon:
-                            const Icon(Icons.phone_outlined, size: 20),
+                        prefixIcon: const Icon(Icons.phone_outlined, size: 20),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -1367,16 +1434,17 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                         color: _subscriptionExpiresAt == null
                             ? const Color(0xFFF0FDF4)
                             : (_subscriptionExpiresAt!.isBefore(DateTime.now())
-                                ? const Color(0xFFFEF2F2)
-                                : const Color(0xFFF8FAFC)),
+                                  ? const Color(0xFFFEF2F2)
+                                  : const Color(0xFFF8FAFC)),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: _subscriptionExpiresAt == null
                               ? const Color(0xFF86EFAC)
                               : (_subscriptionExpiresAt!.isBefore(
-                                      DateTime.now())
-                                  ? const Color(0xFFFECACA)
-                                  : const Color(0xFFCBD5E1)),
+                                      DateTime.now(),
+                                    )
+                                    ? const Color(0xFFFECACA)
+                                    : const Color(0xFFCBD5E1)),
                         ),
                       ),
                       child: Row(
@@ -1385,16 +1453,18 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                             _subscriptionExpiresAt == null
                                 ? Icons.all_inclusive_rounded
                                 : (_subscriptionExpiresAt!.isBefore(
-                                        DateTime.now())
-                                    ? Icons.error_outline_rounded
-                                    : Icons.calendar_today_rounded),
+                                        DateTime.now(),
+                                      )
+                                      ? Icons.error_outline_rounded
+                                      : Icons.calendar_today_rounded),
                             size: 18,
                             color: _subscriptionExpiresAt == null
                                 ? const Color(0xFF16A34A)
                                 : (_subscriptionExpiresAt!.isBefore(
-                                        DateTime.now())
-                                    ? Colors.red
-                                    : const Color(0xFF3B82F6)),
+                                        DateTime.now(),
+                                      )
+                                      ? Colors.red
+                                      : const Color(0xFF3B82F6)),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -1402,16 +1472,17 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                               _subscriptionExpiresAt == null
                                   ? 'Lifetime (Tanpa batas waktu berakhir)'
                                   : '${DateFormat('dd MMMM yyyy, HH:mm').format(_subscriptionExpiresAt!.toLocal())}'
-                                      '${_subscriptionExpiresAt!.isBefore(DateTime.now()) ? ' (Expired)' : ' (${_subscriptionExpiresAt!.difference(DateTime.now()).inDays + 1} hari lagi)'}',
+                                        '${_subscriptionExpiresAt!.isBefore(DateTime.now()) ? ' (Expired)' : ' (${_subscriptionExpiresAt!.difference(DateTime.now()).inDays + 1} hari lagi)'}',
                               style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
                                 color: _subscriptionExpiresAt == null
                                     ? const Color(0xFF16A34A)
                                     : (_subscriptionExpiresAt!.isBefore(
-                                            DateTime.now())
-                                        ? Colors.red[800]
-                                        : const Color(0xFF1E293B)),
+                                            DateTime.now(),
+                                          )
+                                          ? Colors.red[800]
+                                          : const Color(0xFF1E293B)),
                               ),
                             ),
                           ),
@@ -1471,8 +1542,10 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                         labelText: 'Maksimal Item Produk (Item Limit)',
                         hintText: 'e.g. 100 (Free) atau 10000 (Pro/Max)',
                         suffixText: 'item',
-                        prefixIcon:
-                            const Icon(Icons.inventory_2_outlined, size: 20),
+                        prefixIcon: const Icon(
+                          Icons.inventory_2_outlined,
+                          size: 20,
+                        ),
                         helperText:
                             'Batas kapasitas katalog produk di database toko ini',
                         border: OutlineInputBorder(
@@ -1557,8 +1630,10 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                         labelText: 'Catatan Billing / Bukti Transfer',
                         hintText:
                             'e.g. Transfer BCA Rp 150rb tgl 17/09/2026 ref #TRX-8823',
-                        prefixIcon:
-                            const Icon(Icons.receipt_long_outlined, size: 20),
+                        prefixIcon: const Icon(
+                          Icons.receipt_long_outlined,
+                          size: 20,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -1606,4 +1681,3 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
     );
   }
 }
-

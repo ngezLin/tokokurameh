@@ -614,13 +614,8 @@ class _AddEditAttendanceScreenState
       } else if (mounted) {
         setState(() => _isSaving = false);
         final err =
-            ref.read(attendanceProvider).error ??
-            'Failed to delete attendance';
-        showTopSnackBar(
-          context,
-          err,
-          backgroundColor: Colors.red[700],
-        );
+            ref.read(attendanceProvider).error ?? 'Failed to delete attendance';
+        showTopSnackBar(context, err, backgroundColor: Colors.red[700]);
       }
     }
   }
@@ -765,7 +760,9 @@ class _AddEditAttendanceScreenState
                       items: usersState.users.map((u) {
                         return DropdownMenuItem<int>(
                           value: u.id,
-                          child: Text('${u.username} (${u.role.toUpperCase()})'),
+                          child: Text(
+                            '${u.username} (${u.role.toUpperCase()})',
+                          ),
                         );
                       }).toList(),
                       onChanged: (val) => setState(() => _selectedUserId = val),
@@ -801,10 +798,15 @@ class _AddEditAttendanceScreenState
                           Expanded(
                             child: Text(
                               dateFormat.format(_selectedDate),
-                              style: const TextStyle(fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                          const Icon(Icons.arrow_drop_down, color: Color(0xFF64748B)),
+                          const Icon(
+                            Icons.arrow_drop_down,
+                            color: Color(0xFF64748B),
+                          ),
                         ],
                       ),
                     ),
@@ -823,7 +825,8 @@ class _AddEditAttendanceScreenState
                         label: 'Present',
                         color: const Color(0xFF10B981),
                         isSelected: _selectedStatus == 'present',
-                        onTap: () => setState(() => _selectedStatus = 'present'),
+                        onTap: () =>
+                            setState(() => _selectedStatus = 'present'),
                       ),
                       const SizedBox(width: 8),
                       _StatusSelectChip(

@@ -69,307 +69,318 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
           top: 20,
         ),
         child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Payment Method',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Payment Method',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // Payment type chips
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children:
+                      [
+                        'cash',
+                        'qris',
+                        'transfer',
+                        'debit',
+                        'credit',
+                        'kasbon',
+                      ].map((type) {
+                        final isSelected = state.paymentType == type;
+                        final isKasbon = type == 'kasbon';
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(
+                              isKasbon ? 'KASBON / HUTANG' : type.toUpperCase(),
+                              style: TextStyle(
+                                fontWeight: isSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                                color: isSelected && isKasbon
+                                    ? const Color(0xFFB45309)
+                                    : null,
+                              ),
+                            ),
+                            selected: isSelected,
+                            selectedColor: isKasbon
+                                ? const Color(0xFFFEF3C7)
+                                : null,
+                            onSelected: (val) {
+                              if (val) {
+                                ref
+                                    .read(transactionProvider.notifier)
+                                    .setPaymentType(type);
+                                if (type == 'kasbon') {
+                                  ref
+                                      .read(transactionProvider.notifier)
+                                      .setPaymentAmount(0);
+                                  _paymentAmountController.text = '0';
+                                } else if (type != 'cash') {
+                                  ref
+                                      .read(transactionProvider.notifier)
+                                      .setPaymentAmount(state.finalTotal);
+                                  _paymentAmountController.text = state
+                                      .finalTotal
+                                      .toStringAsFixed(0);
+                                }
+                              }
+                            },
+                          ),
+                        );
+                      }).toList(),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            // Payment type chips
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: ['cash', 'qris', 'transfer', 'debit', 'credit', 'kasbon'].map((
-                  type,
-                ) {
-                  final isSelected = state.paymentType == type;
-                  final isKasbon = type == 'kasbon';
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(
-                        isKasbon ? 'KASBON / HUTANG' : type.toUpperCase(),
-                        style: TextStyle(
-                          fontWeight: isSelected
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                          color: isSelected && isKasbon
-                              ? const Color(0xFFB45309)
-                              : null,
+              ),
+              if (state.paymentType == 'kasbon') ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFBEB),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFFFDE68A)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.info_outline,
+                        color: Color(0xFFD97706),
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Kasbon reduces stock but is not added to incoming cash/revenue. Payment will be collected manually later.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.amber[900],
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
-                      selected: isSelected,
-                      selectedColor: isKasbon ? const Color(0xFFFEF3C7) : null,
-                      onSelected: (val) {
-                        if (val) {
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              // Note text field
+              TextField(
+                controller: _noteController,
+                decoration: InputDecoration(
+                  labelText: state.paymentType == 'kasbon'
+                      ? 'Customer Name / Kasbon Note (Recommended)'
+                      : 'Transaction Note (Optional)',
+                  hintText: state.paymentType == 'kasbon'
+                      ? 'e.g. Pak Budi (08123456789)'
+                      : null,
+                  prefixIcon: const Icon(Icons.notes),
+                ),
+                onChanged: (val) {
+                  ref.read(transactionProvider.notifier).setNote(val);
+                },
+              ),
+              const SizedBox(height: 16),
+              // Discount text field
+              TextField(
+                controller: _discountController,
+                decoration: const InputDecoration(
+                  labelText: 'Additional Discount (Rp)',
+                  prefixIcon: Icon(Icons.discount_outlined),
+                ),
+                keyboardType: TextInputType.number,
+                onChanged: (val) {
+                  final discount = double.tryParse(val) ?? 0;
+                  ref.read(transactionProvider.notifier).setDiscount(discount);
+
+                  // If payment type is not cash, update paymentAmount to finalTotal automatically
+                  if (state.paymentType != 'cash') {
+                    final newTotal = state.totalBeforeDiscount - discount;
+                    ref
+                        .read(transactionProvider.notifier)
+                        .setPaymentAmount(newTotal);
+                    _paymentAmountController.text = newTotal.toStringAsFixed(0);
+                  }
+                },
+              ),
+              const SizedBox(height: 16),
+              // Real cash input field
+              if (state.paymentType == 'cash') ...[
+                TextField(
+                  controller: _paymentAmountController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Cash Received',
+                    prefixText: 'Rp ',
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (val) {
+                    final amt = double.tryParse(val) ?? 0;
+                    ref
+                        .read(transactionProvider.notifier)
+                        .setPaymentAmount(amt);
+                  },
+                ),
+                const SizedBox(height: 12),
+                // Quick payment buttons
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(0, 40),
+                        ),
+                        onPressed: () {
                           ref
                               .read(transactionProvider.notifier)
-                              .setPaymentType(type);
-                          if (type == 'kasbon') {
-                            ref
-                                .read(transactionProvider.notifier)
-                                .setPaymentAmount(0);
-                            _paymentAmountController.text = '0';
-                          } else if (type != 'cash') {
-                            ref
-                                .read(transactionProvider.notifier)
-                                .setPaymentAmount(state.finalTotal);
-                            _paymentAmountController.text = state.finalTotal
-                                .toStringAsFixed(0);
-                          }
-                        }
-                      },
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-            if (state.paymentType == 'kasbon') ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFFBEB),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFFDE68A)),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(
-                      Icons.info_outline,
-                      color: Color(0xFFD97706),
-                      size: 18,
+                              .setPaymentAmount(state.finalTotal);
+                          _paymentAmountController.text = state.finalTotal
+                              .toStringAsFixed(0);
+                        },
+                        child: const Text('Exact'),
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
-                        'Kasbon reduces stock but is not added to incoming cash/revenue. Payment will be collected manually later.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.amber[900],
-                          fontWeight: FontWeight.w500,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(0, 40),
                         ),
+                        onPressed: () {
+                          ref
+                              .read(transactionProvider.notifier)
+                              .setPaymentAmount(50000);
+                          _paymentAmountController.text = '50000';
+                        },
+                        child: const Text('50k'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(0, 40),
+                        ),
+                        onPressed: () {
+                          ref
+                              .read(transactionProvider.notifier)
+                              .setPaymentAmount(100000);
+                          _paymentAmountController.text = '100000';
+                        },
+                        child: const Text('100k'),
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
-            const SizedBox(height: 16),
-            // Note text field
-            TextField(
-              controller: _noteController,
-              decoration: InputDecoration(
-                labelText: state.paymentType == 'kasbon'
-                    ? 'Customer Name / Kasbon Note (Recommended)'
-                    : 'Transaction Note (Optional)',
-                hintText: state.paymentType == 'kasbon'
-                    ? 'e.g. Pak Budi (08123456789)'
-                    : null,
-                prefixIcon: const Icon(Icons.notes),
-              ),
-              onChanged: (val) {
-                ref.read(transactionProvider.notifier).setNote(val);
-              },
-            ),
-            const SizedBox(height: 16),
-            // Discount text field
-            TextField(
-              controller: _discountController,
-              decoration: const InputDecoration(
-                labelText: 'Additional Discount (Rp)',
-                prefixIcon: Icon(Icons.discount_outlined),
-              ),
-              keyboardType: TextInputType.number,
-              onChanged: (val) {
-                final discount = double.tryParse(val) ?? 0;
-                ref.read(transactionProvider.notifier).setDiscount(discount);
-
-                // If payment type is not cash, update paymentAmount to finalTotal automatically
-                if (state.paymentType != 'cash') {
-                  final newTotal = state.totalBeforeDiscount - discount;
-                  ref
-                      .read(transactionProvider.notifier)
-                      .setPaymentAmount(newTotal);
-                  _paymentAmountController.text = newTotal.toStringAsFixed(0);
-                }
-              },
-            ),
-            const SizedBox(height: 16),
-            // Real cash input field
-            if (state.paymentType == 'cash') ...[
-              TextField(
-                controller: _paymentAmountController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Cash Received',
-                  prefixText: 'Rp ',
-                  border: OutlineInputBorder(),
-                ),
-                onChanged: (val) {
-                  final amt = double.tryParse(val) ?? 0;
-                  ref.read(transactionProvider.notifier).setPaymentAmount(amt);
-                },
-              ),
-              const SizedBox(height: 12),
-              // Quick payment buttons
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(0, 40),
-                      ),
-                      onPressed: () {
-                        ref
-                            .read(transactionProvider.notifier)
-                            .setPaymentAmount(state.finalTotal);
-                        _paymentAmountController.text = state.finalTotal
-                            .toStringAsFixed(0);
-                      },
-                      child: const Text('Exact'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(0, 40),
-                      ),
-                      onPressed: () {
-                        ref
-                            .read(transactionProvider.notifier)
-                            .setPaymentAmount(50000);
-                        _paymentAmountController.text = '50000';
-                      },
-                      child: const Text('50k'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(0, 40),
-                      ),
-                      onPressed: () {
-                        ref
-                            .read(transactionProvider.notifier)
-                            .setPaymentAmount(100000);
-                        _paymentAmountController.text = '100000';
-                      },
-                      child: const Text('100k'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            const Divider(height: 32),
-            // Calculations summary
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Total Purchase'),
-                Text(
-                  currencyFormat.format(state.finalTotal),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
               ],
-            ),
-            if (state.paymentType == 'cash') ...[
-              const SizedBox(height: 8),
+              const Divider(height: 32),
+              // Calculations summary
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Change'),
+                  const Text('Total Purchase'),
                   Text(
-                    currencyFormat.format(state.change),
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      color: state.change >= 0 ? Colors.green : Colors.red,
-                    ),
+                    currencyFormat.format(state.finalTotal),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
-            ],
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed:
-                  (state.paymentType == 'cash' && state.change < 0) ||
-                      state.isSubmitting
-                  ? null
-                  : () async {
-                      final sessionState = ref.read(cashSessionProvider);
-                      if (state.paymentType == 'cash' &&
-                          sessionState.isCashSessionEnabled) {
-                        final sessionNotifier = ref.read(
-                          cashSessionProvider.notifier,
-                        );
-                        await sessionNotifier.checkActiveSession();
-                        final updatedSessionState = ref.read(
-                          cashSessionProvider,
-                        );
-                        if (!updatedSessionState.isOpen && context.mounted) {
-                          _showOpenSessionDialog(context);
-                          return;
-                        }
-                      }
-
-                      final notifier = ref.read(transactionProvider.notifier);
-                      final result = await notifier.checkout();
-                      if (result.success && context.mounted) {
-                        ref.invalidate(historyProvider);
-                        ref.invalidate(paginatedHistoryProvider);
-                        ref.invalidate(dashboardStatsProvider);
-                        ref.invalidate(itemsProvider);
-                        Navigator.pop(context); // Close checkout sheet
-                        _showSuccessDialog(context, result);
-                      } else if (context.mounted) {
-                        showTopSnackBar(
-                          context,
-                          result.errorMessage ?? 'Checkout failed.',
-                          backgroundColor: Colors.red[700],
-                        );
-                      }
-                    },
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                backgroundColor: state.paymentType == 'kasbon'
-                    ? const Color(0xFFD97706)
-                    : Theme.of(context).primaryColor,
-                foregroundColor: Colors.white,
-              ),
-              child: state.isSubmitting
-                  ? const CircularProgressIndicator(color: Colors.white)
-                  : Text(
-                      state.paymentType == 'kasbon'
-                          ? 'CONFIRM KASBON'
-                          : 'CONFIRM PAYMENT',
-                      style: const TextStyle(
-                        fontSize: 16,
+              if (state.paymentType == 'cash') ...[
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Change'),
+                    Text(
+                      currencyFormat.format(state.change),
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: state.change >= 0 ? Colors.green : Colors.red,
                       ),
                     ),
-            ),
-            const SizedBox(height: 20),
-          ],
+                  ],
+                ),
+              ],
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed:
+                    (state.paymentType == 'cash' && state.change < 0) ||
+                        state.isSubmitting
+                    ? null
+                    : () async {
+                        final sessionState = ref.read(cashSessionProvider);
+                        if (state.paymentType == 'cash' &&
+                            sessionState.isCashSessionEnabled) {
+                          final sessionNotifier = ref.read(
+                            cashSessionProvider.notifier,
+                          );
+                          await sessionNotifier.checkActiveSession();
+                          final updatedSessionState = ref.read(
+                            cashSessionProvider,
+                          );
+                          if (!updatedSessionState.isOpen && context.mounted) {
+                            _showOpenSessionDialog(context);
+                            return;
+                          }
+                        }
+
+                        final notifier = ref.read(transactionProvider.notifier);
+                        final result = await notifier.checkout();
+                        if (result.success && context.mounted) {
+                          ref.invalidate(historyProvider);
+                          ref.invalidate(paginatedHistoryProvider);
+                          ref.invalidate(dashboardStatsProvider);
+                          ref.invalidate(itemsProvider);
+                          Navigator.pop(context); // Close checkout sheet
+                          _showSuccessDialog(context, result);
+                        } else if (context.mounted) {
+                          showTopSnackBar(
+                            context,
+                            result.errorMessage ?? 'Checkout failed.',
+                            backgroundColor: Colors.red[700],
+                          );
+                        }
+                      },
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  backgroundColor: state.paymentType == 'kasbon'
+                      ? const Color(0xFFD97706)
+                      : Theme.of(context).primaryColor,
+                  foregroundColor: Colors.white,
+                ),
+                child: state.isSubmitting
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : Text(
+                        state.paymentType == 'kasbon'
+                            ? 'CONFIRM KASBON'
+                            : 'CONFIRM PAYMENT',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
   }
 
   void _showOpenSessionDialog(BuildContext sheetContext) {

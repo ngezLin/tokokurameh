@@ -474,333 +474,339 @@ class TransactionDetailScreen extends ConsumerWidget {
                       Text('Time: $formattedDate'),
                       const SizedBox(height: 4),
                       Row(
-                    children: [
-                      const Text('Status: '),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: status == 'refunded'
-                              ? Colors.red[50]
-                              : Colors.green[50],
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          status.toUpperCase(),
-                          style: TextStyle(
-                            color: status == 'refunded'
-                                ? Colors.red
-                                : Colors.green,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Divider(height: 24),
-                  const Text(
-                    'ITEM LIST',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                      color: Colors.grey,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  ...items.map((it) {
-                    final itemObj = it['item'] ?? {};
-                    final String itemName = itemObj['name'] ?? '-';
-                    final int qty = it['quantity'] ?? 1;
-                    final double price = (it['price'] as num).toDouble();
-                    final double subtotal = (it['subtotal'] as num).toDouble();
-
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  itemName,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Text(
-                                  '$qty x ${currencyFormat.format(price)}',
-                                  style: const TextStyle(
-                                    color: Colors.grey,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
+                          const Text('Status: '),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: status == 'refunded'
+                                  ? Colors.red[50]
+                                  : Colors.green[50],
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              status.toUpperCase(),
+                              style: TextStyle(
+                                color: status == 'refunded'
+                                    ? Colors.red
+                                    : Colors.green,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
-                          Text(currencyFormat.format(subtotal)),
                         ],
                       ),
-                    );
-                  }),
-                  const Divider(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('Subtotal'),
-                      Text(currencyFormat.format(itemsTotal)),
-                    ],
-                  ),
-                  if (discount > 0) ...[
-                    const SizedBox(height: 4),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Discount',
-                          style: TextStyle(color: Colors.red),
+                      const Divider(height: 24),
+                      const Text(
+                        'ITEM LIST',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                          color: Colors.grey,
                         ),
-                        Text(
-                          '- ${currencyFormat.format(discount)}',
-                          style: const TextStyle(color: Colors.red),
+                      ),
+                      const SizedBox(height: 8),
+                      ...items.map((it) {
+                        final itemObj = it['item'] ?? {};
+                        final String itemName = itemObj['name'] ?? '-';
+                        final int qty = it['quantity'] ?? 1;
+                        final double price = (it['price'] as num).toDouble();
+                        final double subtotal = (it['subtotal'] as num)
+                            .toDouble();
+
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      itemName,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    Text(
+                                      '$qty x ${currencyFormat.format(price)}',
+                                      style: const TextStyle(
+                                        color: Colors.grey,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Text(currencyFormat.format(subtotal)),
+                            ],
+                          ),
+                        );
+                      }),
+                      const Divider(height: 24),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Subtotal'),
+                          Text(currencyFormat.format(itemsTotal)),
+                        ],
+                      ),
+                      if (discount > 0) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Discount',
+                              style: TextStyle(color: Colors.red),
+                            ),
+                            Text(
+                              '- ${currencyFormat.format(discount)}',
+                              style: const TextStyle(color: Colors.red),
+                            ),
+                          ],
                         ),
                       ],
-                    ),
-                  ],
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'TOTAL',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                      Text(
-                        currencyFormat.format(total),
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          color: Theme.of(context).primaryColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Payment Method: ${paymentType.toUpperCase()}'),
-                      if (paymentType.toLowerCase() == 'kasbon')
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.amber.shade100,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            'KASBON (UNPAID)',
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'TOTAL',
                             style: TextStyle(
-                              color: Colors.amber.shade900,
                               fontWeight: FontWeight.bold,
-                              fontSize: 10,
+                              fontSize: 16,
                             ),
                           ),
+                          Text(
+                            currencyFormat.format(total),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: Theme.of(context).primaryColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Payment Method: ${paymentType.toUpperCase()}'),
+                          if (paymentType.toLowerCase() == 'kasbon')
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.amber.shade100,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                'KASBON (UNPAID)',
+                                style: TextStyle(
+                                  color: Colors.amber.shade900,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      if (paymentAmount != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'Cash Received: ${currencyFormat.format(paymentAmount)}',
                         ),
+                      ],
+                      if (change != null && change > 0) ...[
+                        const SizedBox(height: 4),
+                        Text('Change: ${currencyFormat.format(change)}'),
+                      ],
+                      if (note != null && note.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          'Notes: $note',
+                          style: const TextStyle(
+                            fontStyle: FontStyle.italic,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ],
+                      if (status == 'completed') ...[
+                        const SizedBox(height: 24),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Theme.of(context).primaryColor,
+                              foregroundColor: Colors.white,
+                            ),
+                            icon: const Icon(Icons.print),
+                            label: const Text('PRINT RECEIPT (REPRINT)'),
+                            onPressed: () async {
+                              final printer = ref.read(printerServiceProvider);
+                              if (printer.connectedPrinter != null ||
+                                  printer.receiptPrinter != null) {
+                                final success = await printer.printReceipt(tx);
+                                if (context.mounted) {
+                                  showTopSnackBar(
+                                    context,
+                                    success
+                                        ? 'Receipt printed successfully!'
+                                        : 'Failed to print: ${printer.lastError}',
+                                    backgroundColor: success
+                                        ? null
+                                        : Colors.red[700],
+                                  );
+                                }
+                              } else {
+                                showTopSnackBar(
+                                  context,
+                                  '⚠️ Printer is not connected! Please connect a printer from the Transaction menu.',
+                                  backgroundColor: Colors.amber[800],
+                                );
+                              }
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            icon: const Icon(Icons.share),
+                            label: const Text('SHARE RECEIPT (DIGITAL)'),
+                            onPressed: () async {
+                              try {
+                                final ctx = receiptKey.currentContext;
+                                if (ctx == null) {
+                                  if (context.mounted) {
+                                    await ref
+                                        .read(printerServiceProvider)
+                                        .shareReceipt(tx);
+                                  }
+                                  return;
+                                }
+                                RenderRepaintBoundary boundary =
+                                    ctx.findRenderObject()
+                                        as RenderRepaintBoundary;
+                                ui.Image image = await boundary.toImage(
+                                  pixelRatio: 3.0,
+                                );
+                                ByteData? byteData = await image.toByteData(
+                                  format: ui.ImageByteFormat.png,
+                                );
+                                ui
+                                    .PlatformDispatcher
+                                    .instance
+                                    .views
+                                    .first; // Warm up ui metrics if needed
+                                Uint8List pngBytes = byteData!.buffer
+                                    .asUint8List();
+
+                                final tempDir = await getTemporaryDirectory();
+                                final file = await File(
+                                  '${tempDir.path}/struk_$id.png',
+                                ).create();
+                                await file.writeAsBytes(pngBytes);
+
+                                await SharePlus.instance.share(
+                                  ShareParams(
+                                    files: [XFile(file.path)],
+                                    subject: 'Receipt #$id',
+                                  ),
+                                );
+                              } catch (e) {
+                                debugPrint('Error sharing receipt image: $e');
+                                if (context.mounted) {
+                                  await ref
+                                      .read(printerServiceProvider)
+                                      .shareReceipt(tx);
+                                }
+                              }
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red,
+                              foregroundColor: Colors.white,
+                            ),
+                            icon: const Icon(Icons.undo),
+                            label: const Text('REFUND TRANSACTION'),
+                            onPressed: () async {
+                              final confirm = await showDialog<bool>(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: const Text('Refund Transaction?'),
+                                  content: const Text(
+                                    'Are you sure you want to refund this transaction? This will return items to stock and cannot be undone.',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, false),
+                                      child: const Text('Cancel'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, true),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: Colors.red,
+                                      ),
+                                      child: const Text('Refund'),
+                                    ),
+                                  ],
+                                ),
+                              );
+
+                              if (confirm == true && context.mounted) {
+                                try {
+                                  final dio = ref.read(dioProvider);
+                                  await dio.post('/transactions/$id/refund');
+
+                                  if (context.mounted) {
+                                    Navigator.pop(
+                                      context,
+                                    ); // Close receipt dialog
+                                    showTopSnackBar(
+                                      context,
+                                      'Transaction refunded successfully!',
+                                    );
+                                    // Refresh history list
+                                    ref.invalidate(paginatedHistoryProvider);
+                                  }
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    showTopSnackBar(
+                                      context,
+                                      'Failed to refund: $e',
+                                      backgroundColor: Colors.red[700],
+                                    );
+                                  }
+                                }
+                              }
+                            },
+                          ),
+                        ),
+                      ],
                     ],
                   ),
-                  if (paymentAmount != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      'Cash Received: ${currencyFormat.format(paymentAmount)}',
-                    ),
-                  ],
-                  if (change != null && change > 0) ...[
-                    const SizedBox(height: 4),
-                    Text('Change: ${currencyFormat.format(change)}'),
-                  ],
-                  if (note != null && note.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      'Notes: $note',
-                      style: const TextStyle(
-                        fontStyle: FontStyle.italic,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  ],
-                  if (status == 'completed') ...[
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).primaryColor,
-                          foregroundColor: Colors.white,
-                        ),
-                        icon: const Icon(Icons.print),
-                        label: const Text('PRINT RECEIPT (REPRINT)'),
-                        onPressed: () async {
-                          final printer = ref.read(printerServiceProvider);
-                          if (printer.connectedPrinter != null ||
-                              printer.receiptPrinter != null) {
-                            final success = await printer.printReceipt(tx);
-                            if (context.mounted) {
-                              showTopSnackBar(
-                                context,
-                                success
-                                    ? 'Receipt printed successfully!'
-                                    : 'Failed to print: ${printer.lastError}',
-                                backgroundColor: success
-                                    ? null
-                                    : Colors.red[700],
-                              );
-                            }
-                          } else {
-                            showTopSnackBar(
-                              context,
-                              '⚠️ Printer is not connected! Please connect a printer from the Transaction menu.',
-                              backgroundColor: Colors.amber[800],
-                            );
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        icon: const Icon(Icons.share),
-                        label: const Text('SHARE RECEIPT (DIGITAL)'),
-                        onPressed: () async {
-                          try {
-                            final ctx = receiptKey.currentContext;
-                            if (ctx == null) {
-                              if (context.mounted) {
-                                await ref
-                                    .read(printerServiceProvider)
-                                    .shareReceipt(tx);
-                              }
-                              return;
-                            }
-                            RenderRepaintBoundary boundary =
-                                ctx.findRenderObject() as RenderRepaintBoundary;
-                            ui.Image image = await boundary.toImage(
-                              pixelRatio: 3.0,
-                            );
-                            ByteData? byteData = await image.toByteData(
-                              format: ui.ImageByteFormat.png,
-                            );
-                            ui
-                                .PlatformDispatcher
-                                .instance
-                                .views
-                                .first; // Warm up ui metrics if needed
-                            Uint8List pngBytes = byteData!.buffer.asUint8List();
-
-                            final tempDir = await getTemporaryDirectory();
-                            final file = await File(
-                              '${tempDir.path}/struk_$id.png',
-                            ).create();
-                            await file.writeAsBytes(pngBytes);
-
-                            await SharePlus.instance.share(
-                              ShareParams(
-                                files: [XFile(file.path)],
-                                subject: 'Receipt #$id',
-                              ),
-                            );
-                          } catch (e) {
-                            debugPrint('Error sharing receipt image: $e');
-                            if (context.mounted) {
-                              await ref
-                                  .read(printerServiceProvider)
-                                  .shareReceipt(tx);
-                            }
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red,
-                          foregroundColor: Colors.white,
-                        ),
-                        icon: const Icon(Icons.undo),
-                        label: const Text('REFUND TRANSACTION'),
-                        onPressed: () async {
-                          final confirm = await showDialog<bool>(
-                            context: context,
-                            builder: (context) => AlertDialog(
-                              title: const Text('Refund Transaction?'),
-                              content: const Text(
-                                'Are you sure you want to refund this transaction? This will return items to stock and cannot be undone.',
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () =>
-                                      Navigator.pop(context, false),
-                                  child: const Text('Cancel'),
-                                ),
-                                TextButton(
-                                  onPressed: () => Navigator.pop(context, true),
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: Colors.red,
-                                  ),
-                                  child: const Text('Refund'),
-                                ),
-                              ],
-                            ),
-                          );
-
-                          if (confirm == true && context.mounted) {
-                            try {
-                              final dio = ref.read(dioProvider);
-                              await dio.post('/transactions/$id/refund');
-
-                              if (context.mounted) {
-                                Navigator.pop(context); // Close receipt dialog
-                                showTopSnackBar(
-                                  context,
-                                  'Transaction refunded successfully!',
-                                );
-                                // Refresh history list
-                                ref.invalidate(paginatedHistoryProvider);
-                              }
-                            } catch (e) {
-                              if (context.mounted) {
-                                showTopSnackBar(
-                                  context,
-                                  'Failed to refund: $e',
-                                  backgroundColor: Colors.red[700],
-                                );
-                              }
-                            }
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+                ),
+                const SizedBox(height: 24),
+              ],
             ),
-            const SizedBox(height: 24),
-          ],
+          ),
         ),
-      ),
-    ),
-    Positioned(
+        Positioned(
           left: -9999,
           child: RepaintBoundary(
             key: receiptKey,

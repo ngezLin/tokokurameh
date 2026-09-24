@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/users_provider.dart';
 import '../../store/providers/store_provider.dart';
@@ -681,7 +681,9 @@ class _UserFormPageState extends ConsumerState<_UserFormPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF9FAFB),
       appBar: AppBar(
-        title: Text(widget.user != null ? 'Edit Staff Member' : 'Add New Staff'),
+        title: Text(
+          widget.user != null ? 'Edit Staff Member' : 'Add New Staff',
+        ),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 0,

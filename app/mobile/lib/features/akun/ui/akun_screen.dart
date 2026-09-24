@@ -72,7 +72,10 @@ class AkunScreen extends ConsumerWidget {
                             gradient: LinearGradient(
                               colors: currentStore?.isMax ?? false
                                   ? const [Color(0xFF8B5CF6), Color(0xFF6D28D9)]
-                                  : const [Color(0xFFF59E0B), Color(0xFFD97706)],
+                                  : const [
+                                      Color(0xFFF59E0B),
+                                      Color(0xFFD97706),
+                                    ],
                             ),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: Colors.white, width: 1.5),

@@ -394,8 +394,10 @@ class CartPanel extends ConsumerWidget {
                         ),
                         DropdownMenuItem(
                           value: 'deliver',
-                          child:
-                              Text('Delivery', style: TextStyle(fontSize: 14)),
+                          child: Text(
+                            'Delivery',
+                            style: TextStyle(fontSize: 14),
+                          ),
                         ),
                       ],
                       onChanged: (val) {
@@ -430,7 +432,8 @@ class CartPanel extends ConsumerWidget {
                                   ? transaksi.note!
                                   : 'Add Note',
                               style: TextStyle(
-                                color: transaksi.note != null &&
+                                color:
+                                    transaksi.note != null &&
                                         transaksi.note!.isNotEmpty
                                     ? Colors.black87
                                     : const Color(0xFF00AA5B),
@@ -510,8 +513,10 @@ class CartPanel extends ConsumerWidget {
                   children: [
                     const Text(
                       'TOTAL',
-                      style:
-                          TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 20,
+                      ),
                     ),
                     Text(
                       currencyFormat.format(transaksi.finalTotal),

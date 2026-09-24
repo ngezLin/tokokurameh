@@ -25,100 +25,78 @@ class MockPaginatedItemsNotifier extends StateNotifier<PaginatedItemsState>
 }
 
 void main() {
-  testWidgets('TransactionScreen wraps View Cart button in SafeArea(top: false)',
-      (WidgetTester tester) async {
-    // Set mobile screen size (< 900)
-    tester.view.physicalSize = const Size(400, 800);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() => tester.view.resetPhysicalSize());
+  testWidgets(
+    'TransactionScreen wraps View Cart button in SafeArea(top: false)',
+    (WidgetTester tester) async {
+      // Set mobile screen size (< 900)
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
 
-    const item = ItemModel(
-      id: 1,
-      name: 'Test Item',
-      price: 15000,
-      stock: 10,
-    );
+      const item = ItemModel(id: 1, name: 'Test Item', price: 15000, stock: 10);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          paginatedItemsProvider('').overrideWith(
-            (ref) => MockPaginatedItemsNotifier(
-              PaginatedItemsState(
-                items: const [item],
-                page: 1,
-                hasMore: false,
-                isLoading: false,
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            paginatedItemsProvider('').overrideWith(
+              (ref) => MockPaginatedItemsNotifier(
+                PaginatedItemsState(
+                  items: const [item],
+                  page: 1,
+                  hasMore: false,
+                  isLoading: false,
+                ),
               ),
             ),
-          ),
-          transactionProvider.overrideWith(
-            (ref) => MockTransactionNotifier(
-              TransactionState(
-                cart: const [
-                  CartItem(
-                    item: item,
-                    quantity: 2,
-                  ),
-                ],
+            transactionProvider.overrideWith(
+              (ref) => MockTransactionNotifier(
+                TransactionState(
+                  cart: const [CartItem(item: item, quantity: 2)],
+                ),
               ),
             ),
-          ),
-        ],
-        child: const MaterialApp(
-          home: TransactionScreen(),
+          ],
+          child: const MaterialApp(home: TransactionScreen()),
         ),
-      ),
-    );
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    // Verify "View Cart" button exists
-    final viewCartFinder = find.widgetWithText(ElevatedButton, 'View Cart (1)');
-    expect(viewCartFinder, findsOneWidget);
+      // Verify "View Cart" button exists
+      final viewCartFinder = find.widgetWithText(
+        ElevatedButton,
+        'View Cart (1)',
+      );
+      expect(viewCartFinder, findsOneWidget);
 
-    // Verify that the View Cart button is enclosed in a SafeArea with top == false and bottom == true
-    final safeAreaFinder = find.ancestor(
-      of: viewCartFinder,
-      matching: find.byType(SafeArea),
-    );
-    expect(safeAreaFinder, findsAtLeastNWidgets(1));
+      // Verify that the View Cart button is enclosed in a SafeArea with top == false and bottom == true
+      final safeAreaFinder = find.ancestor(
+        of: viewCartFinder,
+        matching: find.byType(SafeArea),
+      );
+      expect(safeAreaFinder, findsAtLeastNWidgets(1));
 
-    final safeAreaWidget = tester.widget<SafeArea>(safeAreaFinder.first);
-    expect(safeAreaWidget.top, isFalse);
-    expect(safeAreaWidget.bottom, isTrue);
-  });
+      final safeAreaWidget = tester.widget<SafeArea>(safeAreaFinder.first);
+      expect(safeAreaWidget.top, isFalse);
+      expect(safeAreaWidget.bottom, isTrue);
+    },
+  );
 
-  testWidgets('CartPanel wraps bottom action bar in SafeArea(top: false)',
-      (WidgetTester tester) async {
-    const item = ItemModel(
-      id: 1,
-      name: 'Test Item',
-      price: 10000,
-      stock: 5,
-    );
+  testWidgets('CartPanel wraps bottom action bar in SafeArea(top: false)', (
+    WidgetTester tester,
+  ) async {
+    const item = ItemModel(id: 1, name: 'Test Item', price: 10000, stock: 5);
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           transactionProvider.overrideWith(
             (ref) => MockTransactionNotifier(
-              TransactionState(
-                cart: const [
-                  CartItem(
-                    item: item,
-                    quantity: 1,
-                  ),
-                ],
-              ),
+              TransactionState(cart: const [CartItem(item: item, quantity: 1)]),
             ),
           ),
         ],
-        child: const MaterialApp(
-          home: Scaffold(
-            body: CartPanel(),
-          ),
-        ),
+        child: const MaterialApp(home: Scaffold(body: CartPanel())),
       ),
     );
 
@@ -140,43 +118,30 @@ void main() {
     expect(safeAreaWidget.bottom, isTrue);
   });
 
-  testWidgets('CheckoutSheetContent wraps body in SafeArea(top: false)',
-      (WidgetTester tester) async {
-    const item = ItemModel(
-      id: 1,
-      name: 'Test Item',
-      price: 10000,
-      stock: 5,
-    );
+  testWidgets('CheckoutSheetContent wraps body in SafeArea(top: false)', (
+    WidgetTester tester,
+  ) async {
+    const item = ItemModel(id: 1, name: 'Test Item', price: 10000, stock: 5);
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           transactionProvider.overrideWith(
             (ref) => MockTransactionNotifier(
-              TransactionState(
-                cart: const [
-                  CartItem(
-                    item: item,
-                    quantity: 1,
-                  ),
-                ],
-              ),
+              TransactionState(cart: const [CartItem(item: item, quantity: 1)]),
             ),
           ),
         ],
-        child: const MaterialApp(
-          home: Scaffold(
-            body: CheckoutSheetContent(),
-          ),
-        ),
+        child: const MaterialApp(home: Scaffold(body: CheckoutSheetContent())),
       ),
     );
 
     await tester.pumpAndSettle();
 
-    final confirmBtnFinder =
-        find.widgetWithText(ElevatedButton, 'CONFIRM PAYMENT');
+    final confirmBtnFinder = find.widgetWithText(
+      ElevatedButton,
+      'CONFIRM PAYMENT',
+    );
     expect(confirmBtnFinder, findsOneWidget);
 
     final safeAreaFinder = find.ancestor(

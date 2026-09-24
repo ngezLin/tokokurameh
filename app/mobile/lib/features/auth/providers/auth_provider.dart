@@ -24,7 +24,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
           final username = payload['username'] as String?;
           final role = payload['role'];
           final tokenStoreId = (payload['store_id'] as num?)?.toInt();
-          final savedActiveStoreId = await _storage.read(key: 'active_store_id');
+          final savedActiveStoreId = await _storage.read(
+            key: 'active_store_id',
+          );
           final storeId = (role == 'dev' && savedActiveStoreId != null)
               ? int.tryParse(savedActiveStoreId) ?? tokenStoreId
               : tokenStoreId;

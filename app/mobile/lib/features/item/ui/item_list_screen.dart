@@ -73,10 +73,7 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
               onPressed: () {
                 final store = ref.read(currentStoreProvider).valueOrNull;
                 if (store != null && store.isFree) {
-                  UpgradeProSheet.show(
-                    context,
-                    featureName: 'Ekspor Data CSV',
-                  );
+                  UpgradeProSheet.show(context, featureName: 'Ekspor Data CSV');
                 } else {
                   InventoryCsvExporter.exportAndShare(context, ref);
                 }

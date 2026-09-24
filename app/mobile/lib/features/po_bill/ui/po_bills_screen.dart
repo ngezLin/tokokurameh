@@ -211,9 +211,7 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
 
   void _showBillDetail(POBillModel bill) {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => POBillDetailScreen(bill: bill),
-      ),
+      MaterialPageRoute(builder: (context) => POBillDetailScreen(bill: bill)),
     );
   }
 
@@ -532,739 +530,784 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                             child: Padding(
                               padding: const EdgeInsets.all(16),
                               child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Header: Vendor & Countdown Badge
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Expanded(
-                                    child: Text(
-                                      bill.vendorName,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        color: Color(0xFF111827),
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: countdown['bgColor'],
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Text(
-                                      countdown['text'],
-                                      style: TextStyle(
-                                        color: countdown['color'],
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              // Invoice Number
-                              Text(
-                                'Inv: ${bill.invoiceNumber}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF6B7280),
-                                ),
-                              ),
-                              if (bill.items.isNotEmpty) ...[
-                                const SizedBox(height: 8),
-                                InkWell(
-                                  onTap: () => _showBillItemsSheet(bill),
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF9FAFB),
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: const Color(0xFFE5E7EB),
-                                      ),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            const Icon(
-                                              Icons.inventory_2_outlined,
-                                              size: 14,
-                                              color: Color(0xFF4B5563),
-                                            ),
-                                            const SizedBox(width: 6),
-                                            Text(
-                                              '${bill.items.length} ${bill.items.length == 1 ? 'item' : 'items'} (${bill.items.fold<int>(0, (s, i) => s + i.quantity)} pcs)',
-                                              style: const TextStyle(
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w600,
-                                                color: Color(0xFF374151),
-                                              ),
-                                            ),
-                                          ],
+                                  // Header: Vendor & Countdown Badge
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          bill.vendorName,
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            color: Color(0xFF111827),
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                        Row(
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: countdown['bgColor'],
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          countdown['text'],
+                                          style: TextStyle(
+                                            color: countdown['color'],
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  // Invoice Number
+                                  Text(
+                                    'Inv: ${bill.invoiceNumber}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF6B7280),
+                                    ),
+                                  ),
+                                  if (bill.items.isNotEmpty) ...[
+                                    const SizedBox(height: 8),
+                                    InkWell(
+                                      onTap: () => _showBillItemsSheet(bill),
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF9FAFB),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                          border: Border.all(
+                                            color: const Color(0xFFE5E7EB),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
                                           children: [
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 6,
-                                                    vertical: 2,
+                                            Row(
+                                              children: [
+                                                const Icon(
+                                                  Icons.inventory_2_outlined,
+                                                  size: 14,
+                                                  color: Color(0xFF4B5563),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Text(
+                                                  '${bill.items.length} ${bill.items.length == 1 ? 'item' : 'items'} (${bill.items.fold<int>(0, (s, i) => s + i.quantity)} pcs)',
+                                                  style: const TextStyle(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: Color(0xFF374151),
                                                   ),
-                                              decoration: BoxDecoration(
-                                                color: bill.isReceived
-                                                    ? const Color(0xFFECFDF5)
-                                                    : const Color(0xFFFFFBEB),
-                                                borderRadius:
-                                                    BorderRadius.circular(6),
-                                              ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Icon(
-                                                    bill.isReceived
-                                                        ? Icons
-                                                              .check_circle_outline
-                                                        : Icons
-                                                              .local_shipping_outlined,
-                                                    size: 11,
+                                                ),
+                                              ],
+                                            ),
+                                            Row(
+                                              children: [
+                                                Container(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 6,
+                                                        vertical: 2,
+                                                      ),
+                                                  decoration: BoxDecoration(
                                                     color: bill.isReceived
                                                         ? const Color(
-                                                            0xFF047857,
+                                                            0xFFECFDF5,
                                                           )
                                                         : const Color(
-                                                            0xFFB45309,
+                                                            0xFFFFFBEB,
                                                           ),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          6,
+                                                        ),
                                                   ),
-                                                  const SizedBox(width: 3),
-                                                  Text(
-                                                    bill.isReceived
-                                                        ? 'Received'
-                                                        : 'Pending',
-                                                    style: TextStyle(
-                                                      fontSize: 10,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      color: bill.isReceived
-                                                          ? const Color(
-                                                              0xFF047857,
-                                                            )
-                                                          : const Color(
-                                                              0xFFB45309,
-                                                            ),
-                                                    ),
+                                                  child: Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      Icon(
+                                                        bill.isReceived
+                                                            ? Icons
+                                                                  .check_circle_outline
+                                                            : Icons
+                                                                  .local_shipping_outlined,
+                                                        size: 11,
+                                                        color: bill.isReceived
+                                                            ? const Color(
+                                                                0xFF047857,
+                                                              )
+                                                            : const Color(
+                                                                0xFFB45309,
+                                                              ),
+                                                      ),
+                                                      const SizedBox(width: 3),
+                                                      Text(
+                                                        bill.isReceived
+                                                            ? 'Received'
+                                                            : 'Pending',
+                                                        style: TextStyle(
+                                                          fontSize: 10,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          color: bill.isReceived
+                                                              ? const Color(
+                                                                  0xFF047857,
+                                                                )
+                                                              : const Color(
+                                                                  0xFFB45309,
+                                                                ),
+                                                        ),
+                                                      ),
+                                                    ],
                                                   ),
-                                                ],
-                                              ),
-                                            ),
-                                            const SizedBox(width: 2),
-                                            const Icon(
-                                              Icons.chevron_right,
-                                              size: 14,
-                                              color: Color(0xFF9CA3AF),
+                                                ),
+                                                const SizedBox(width: 2),
+                                                const Icon(
+                                                  Icons.chevron_right,
+                                                  size: 14,
+                                                  color: Color(0xFF9CA3AF),
+                                                ),
+                                              ],
                                             ),
                                           ],
                                         ),
-                                      ],
+                                      ),
                                     ),
-                                  ),
-                                ),
-                              ] else ...[
-                                const SizedBox(height: 8),
-                                InkWell(
-                                  onTap: () => _openFormBottomSheet(bill),
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF9FAFB),
+                                  ] else ...[
+                                    const SizedBox(height: 8),
+                                    InkWell(
+                                      onTap: () => _openFormBottomSheet(bill),
                                       borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: const Color(0xFFE5E7EB),
-                                      ),
-                                    ),
-                                    child: const Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Icon(
-                                              Icons.inventory_2_outlined,
-                                              size: 14,
-                                              color: Color(0xFF9CA3AF),
-                                            ),
-                                            SizedBox(width: 6),
-                                            Text(
-                                              'No products attached',
-                                              style: TextStyle(
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w500,
-                                                color: Color(0xFF9CA3AF),
-                                              ),
-                                            ),
-                                          ],
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
                                         ),
-                                        Row(
-                                          children: [
-                                            Text(
-                                              '+ Attach Products',
-                                              style: TextStyle(
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.bold,
-                                                color: Color(0xFF00AA5B),
-                                              ),
-                                            ),
-                                            SizedBox(width: 2),
-                                            Icon(
-                                              Icons.chevron_right,
-                                              size: 14,
-                                              color: Color(0xFF00AA5B),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                              const Divider(
-                                height: 24,
-                                color: Color(0xFFF3F4F6),
-                              ),
-
-                              // Middle: Dates & Amount
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const Text(
-                                        'Due Date',
-                                        style: TextStyle(
-                                          color: Color(0xFF9CA3AF),
-                                          fontSize: 10,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        _dateFormat.format(bill.dueDate),
-                                        style: const TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.bold,
-                                          color: Color(0xFF374151),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      const Text(
-                                        'Total Amount',
-                                        style: TextStyle(
-                                          color: Color(0xFF9CA3AF),
-                                          fontSize: 10,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        _currencyFormat.format(bill.amount),
-                                        style: const TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w800,
-                                          color: Color(0xFF111827),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-
-                              if (bill.notes.isNotEmpty) ...[
-                                const SizedBox(height: 12),
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF9FAFB),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    bill.notes,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: Color(0xFF4B5563),
-                                      fontStyle: FontStyle.italic,
-                                    ),
-                                  ),
-                                ),
-                              ],
-
-                              // Footer actions & Receipt image thumbnail
-                              const Divider(
-                                height: 24,
-                                color: Color(0xFFF3F4F6),
-                              ),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  // Receipt Preview
-                                  bill.receiptImage.isNotEmpty
-                                      ? GestureDetector(
-                                          onTap: () => _showImageLightbox(
-                                            bill.receiptImage,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF9FAFB),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
                                           ),
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 6,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFFE5F7EE),
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              border: Border.all(
-                                                color: const Color(0xFFC2F0D5),
-                                              ),
-                                            ),
-                                            child: const Row(
+                                          border: Border.all(
+                                            color: const Color(0xFFE5E7EB),
+                                          ),
+                                        ),
+                                        child: const Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Row(
                                               children: [
                                                 Icon(
-                                                  Icons.image_outlined,
+                                                  Icons.inventory_2_outlined,
+                                                  size: 14,
+                                                  color: Color(0xFF9CA3AF),
+                                                ),
+                                                SizedBox(width: 6),
+                                                Text(
+                                                  'No products attached',
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w500,
+                                                    color: Color(0xFF9CA3AF),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  '+ Attach Products',
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Color(0xFF00AA5B),
+                                                  ),
+                                                ),
+                                                SizedBox(width: 2),
+                                                Icon(
+                                                  Icons.chevron_right,
                                                   size: 14,
                                                   color: Color(0xFF00AA5B),
                                                 ),
-                                                SizedBox(width: 4),
-                                                Text(
-                                                  'View Receipt',
-                                                  style: TextStyle(
-                                                    color: Color(0xFF00AA5B),
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
                                               ],
                                             ),
-                                          ),
-                                        )
-                                      : const Text(
-                                          'No receipt image',
-                                          style: TextStyle(
-                                            color: Color(0xFF9CA3AF),
-                                            fontSize: 11,
-                                            fontStyle: FontStyle.italic,
-                                          ),
+                                          ],
                                         ),
+                                      ),
+                                    ),
+                                  ],
+                                  const Divider(
+                                    height: 24,
+                                    color: Color(0xFFF3F4F6),
+                                  ),
 
-                                  // Edit / Actions Row
+                                  // Middle: Dates & Amount
                                   Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
-                                      if (!bill.isReceived &&
-                                          bill.items.isNotEmpty) ...[
-                                        OutlinedButton.icon(
-                                          onPressed: () =>
-                                              _confirmReceiveGoods(bill),
-                                          icon: const Icon(
-                                            Icons.inventory_2_outlined,
-                                            size: 14,
-                                          ),
-                                          label: const Text(
-                                            'Receive',
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          const Text(
+                                            'Due Date',
                                             style: TextStyle(
-                                              fontSize: 12,
+                                              color: Color(0xFF9CA3AF),
+                                              fontSize: 10,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            _dateFormat.format(bill.dueDate),
+                                            style: const TextStyle(
+                                              fontSize: 13,
                                               fontWeight: FontWeight.bold,
+                                              color: Color(0xFF374151),
                                             ),
                                           ),
-                                          style: OutlinedButton.styleFrom(
-                                            foregroundColor: const Color(
-                                              0xFF00AA5B,
-                                            ),
-                                            side: const BorderSide(
-                                              color: Color(0xFF00AA5B),
-                                            ),
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                              vertical: 4,
-                                            ),
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
+                                        ],
+                                      ),
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.end,
+                                        children: [
+                                          const Text(
+                                            'Total Amount',
+                                            style: TextStyle(
+                                              color: Color(0xFF9CA3AF),
+                                              fontSize: 10,
                                             ),
                                           ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            _currencyFormat.format(bill.amount),
+                                            style: const TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w800,
+                                              color: Color(0xFF111827),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+
+                                  if (bill.notes.isNotEmpty) ...[
+                                    const SizedBox(height: 12),
+                                    Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFF9FAFB),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        bill.notes,
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          color: Color(0xFF4B5563),
+                                          fontStyle: FontStyle.italic,
                                         ),
-                                        const SizedBox(width: 4),
-                                      ],
-                                      if (bill.status == 'pending') ...[
-                                        TextButton.icon(
-                                          onPressed: () async {
-                                            final confirm = await showDialog<bool>(
-                                              context: context,
-                                              builder: (context) => AlertDialog(
-                                                title: const Text(
-                                                  'Confirm Payment',
-                                                ),
-                                                content: Text(
-                                                  'Mark bill ${bill.invoiceNumber} (${_currencyFormat.format(bill.amount)}) as paid?',
-                                                ),
-                                                actions: [
-                                                  TextButton(
-                                                    onPressed: () =>
-                                                        Navigator.of(
-                                                          context,
-                                                        ).pop(false),
-                                                    child: const Text(
-                                                      'Cancel',
-                                                      style: TextStyle(
-                                                        color: Colors.grey,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  ElevatedButton(
-                                                    style:
-                                                        ElevatedButton.styleFrom(
-                                                          backgroundColor:
-                                                              const Color(
-                                                                0xFF00AA5B,
-                                                              ),
-                                                          elevation: 0,
-                                                        ),
-                                                    onPressed: () =>
-                                                        Navigator.of(
-                                                          context,
-                                                        ).pop(true),
-                                                    child: const Text(
-                                                      'Mark as Paid',
-                                                      style: TextStyle(
-                                                        color: Colors.white,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
+                                      ),
+                                    ),
+                                  ],
+
+                                  // Footer actions & Receipt image thumbnail
+                                  const Divider(
+                                    height: 24,
+                                    color: Color(0xFFF3F4F6),
+                                  ),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      // Receipt Preview
+                                      bill.receiptImage.isNotEmpty
+                                          ? GestureDetector(
+                                              onTap: () => _showImageLightbox(
+                                                bill.receiptImage,
                                               ),
-                                            );
-                                            if (confirm == true) {
-                                              final success = await ref
-                                                  .read(
-                                                    poBillsProvider.notifier,
-                                                  )
-                                                  .markBillAsPaid(bill.id!);
-                                              if (success && mounted) {
-                                                showTopSnackBar(
-                                                  this.context,
-                                                  'Bill marked as paid',
-                                                );
-                                              }
-                                            }
-                                          },
-                                          icon: const Icon(
-                                            Icons.check_circle_outline,
-                                            size: 16,
-                                          ),
-                                          label: const Text(
-                                            'Mark Paid',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          style: TextButton.styleFrom(
-                                            foregroundColor: const Color(
-                                              0xFF00AA5B,
-                                            ),
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 4),
-                                      ],
-                                      PopupMenuButton<String>(
-                                        icon: const Icon(
-                                          Icons.more_vert,
-                                          size: 20,
-                                          color: Color(0xFF6B7280),
-                                        ),
-                                        padding: EdgeInsets.zero,
-                                        onSelected: (val) async {
-                                          if (val == 'receive_goods') {
-                                            _confirmReceiveGoods(bill);
-                                          } else if (val == 'view_items') {
-                                            _showBillItemsSheet(bill);
-                                          } else if (val == 'attach_items') {
-                                            _openFormBottomSheet(bill);
-                                          } else if (val == 'mark_unpaid') {
-                                            final confirm = await showDialog<bool>(
-                                              context: context,
-                                              builder: (context) => AlertDialog(
-                                                title: const Text(
-                                                  'Mark as Unpaid?',
-                                                ),
-                                                content: Text(
-                                                  'Revert bill ${bill.invoiceNumber} to unpaid status?',
-                                                ),
-                                                actions: [
-                                                  TextButton(
-                                                    onPressed: () =>
-                                                        Navigator.of(
-                                                          context,
-                                                        ).pop(false),
-                                                    child: const Text(
-                                                      'Cancel',
-                                                      style: TextStyle(
-                                                        color: Colors.grey,
-                                                      ),
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 6,
+                                                    ),
+                                                decoration: BoxDecoration(
+                                                  color: const Color(
+                                                    0xFFE5F7EE,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                  border: Border.all(
+                                                    color: const Color(
+                                                      0xFFC2F0D5,
                                                     ),
                                                   ),
-                                                  TextButton(
-                                                    onPressed: () =>
-                                                        Navigator.of(
-                                                          context,
-                                                        ).pop(true),
-                                                    child: const Text(
-                                                      'Revert',
+                                                ),
+                                                child: const Row(
+                                                  children: [
+                                                    Icon(
+                                                      Icons.image_outlined,
+                                                      size: 14,
+                                                      color: Color(0xFF00AA5B),
+                                                    ),
+                                                    SizedBox(width: 4),
+                                                    Text(
+                                                      'View Receipt',
                                                       style: TextStyle(
+                                                        color: Color(
+                                                          0xFF00AA5B,
+                                                        ),
+                                                        fontSize: 11,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            )
+                                          : const Text(
+                                              'No receipt image',
+                                              style: TextStyle(
+                                                color: Color(0xFF9CA3AF),
+                                                fontSize: 11,
+                                                fontStyle: FontStyle.italic,
+                                              ),
+                                            ),
+
+                                      // Edit / Actions Row
+                                      Row(
+                                        children: [
+                                          if (!bill.isReceived &&
+                                              bill.items.isNotEmpty) ...[
+                                            OutlinedButton.icon(
+                                              onPressed: () =>
+                                                  _confirmReceiveGoods(bill),
+                                              icon: const Icon(
+                                                Icons.inventory_2_outlined,
+                                                size: 14,
+                                              ),
+                                              label: const Text(
+                                                'Receive',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              style: OutlinedButton.styleFrom(
+                                                foregroundColor: const Color(
+                                                  0xFF00AA5B,
+                                                ),
+                                                side: const BorderSide(
+                                                  color: Color(0xFF00AA5B),
+                                                ),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 4,
+                                                    ),
+                                                visualDensity:
+                                                    VisualDensity.compact,
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 4),
+                                          ],
+                                          if (bill.status == 'pending') ...[
+                                            TextButton.icon(
+                                              onPressed: () async {
+                                                final confirm = await showDialog<bool>(
+                                                  context: context,
+                                                  builder: (context) => AlertDialog(
+                                                    title: const Text(
+                                                      'Confirm Payment',
+                                                    ),
+                                                    content: Text(
+                                                      'Mark bill ${bill.invoiceNumber} (${_currencyFormat.format(bill.amount)}) as paid?',
+                                                    ),
+                                                    actions: [
+                                                      TextButton(
+                                                        onPressed: () =>
+                                                            Navigator.of(
+                                                              context,
+                                                            ).pop(false),
+                                                        child: const Text(
+                                                          'Cancel',
+                                                          style: TextStyle(
+                                                            color: Colors.grey,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      ElevatedButton(
+                                                        style:
+                                                            ElevatedButton.styleFrom(
+                                                              backgroundColor:
+                                                                  const Color(
+                                                                    0xFF00AA5B,
+                                                                  ),
+                                                              elevation: 0,
+                                                            ),
+                                                        onPressed: () =>
+                                                            Navigator.of(
+                                                              context,
+                                                            ).pop(true),
+                                                        child: const Text(
+                                                          'Mark as Paid',
+                                                          style: TextStyle(
+                                                            color: Colors.white,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                );
+                                                if (confirm == true) {
+                                                  final success = await ref
+                                                      .read(
+                                                        poBillsProvider
+                                                            .notifier,
+                                                      )
+                                                      .markBillAsPaid(bill.id!);
+                                                  if (success && mounted) {
+                                                    showTopSnackBar(
+                                                      this.context,
+                                                      'Bill marked as paid',
+                                                    );
+                                                  }
+                                                }
+                                              },
+                                              icon: const Icon(
+                                                Icons.check_circle_outline,
+                                                size: 16,
+                                              ),
+                                              label: const Text(
+                                                'Mark Paid',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              style: TextButton.styleFrom(
+                                                foregroundColor: const Color(
+                                                  0xFF00AA5B,
+                                                ),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 12,
+                                                    ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 4),
+                                          ],
+                                          PopupMenuButton<String>(
+                                            icon: const Icon(
+                                              Icons.more_vert,
+                                              size: 20,
+                                              color: Color(0xFF6B7280),
+                                            ),
+                                            padding: EdgeInsets.zero,
+                                            onSelected: (val) async {
+                                              if (val == 'receive_goods') {
+                                                _confirmReceiveGoods(bill);
+                                              } else if (val == 'view_items') {
+                                                _showBillItemsSheet(bill);
+                                              } else if (val ==
+                                                  'attach_items') {
+                                                _openFormBottomSheet(bill);
+                                              } else if (val == 'mark_unpaid') {
+                                                final confirm = await showDialog<bool>(
+                                                  context: context,
+                                                  builder: (context) => AlertDialog(
+                                                    title: const Text(
+                                                      'Mark as Unpaid?',
+                                                    ),
+                                                    content: Text(
+                                                      'Revert bill ${bill.invoiceNumber} to unpaid status?',
+                                                    ),
+                                                    actions: [
+                                                      TextButton(
+                                                        onPressed: () =>
+                                                            Navigator.of(
+                                                              context,
+                                                            ).pop(false),
+                                                        child: const Text(
+                                                          'Cancel',
+                                                          style: TextStyle(
+                                                            color: Colors.grey,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      TextButton(
+                                                        onPressed: () =>
+                                                            Navigator.of(
+                                                              context,
+                                                            ).pop(true),
+                                                        child: const Text(
+                                                          'Revert',
+                                                          style: TextStyle(
+                                                            color: Color(
+                                                              0xFFD97706,
+                                                            ),
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                );
+                                                if (confirm == true) {
+                                                  final success = await ref
+                                                      .read(
+                                                        poBillsProvider
+                                                            .notifier,
+                                                      )
+                                                      .updateBill(
+                                                        bill.id!,
+                                                        bill.copyWith(
+                                                          status: 'pending',
+                                                        ),
+                                                      );
+                                                  if (success && mounted) {
+                                                    showTopSnackBar(
+                                                      this.context,
+                                                      'Bill status reverted to unpaid',
+                                                    );
+                                                  }
+                                                }
+                                              } else if (val == 'edit') {
+                                                _openFormBottomSheet(bill);
+                                              } else if (val == 'delete') {
+                                                final confirm = await showDialog<bool>(
+                                                  context: context,
+                                                  builder: (context) => AlertDialog(
+                                                    title: const Text(
+                                                      'Delete Bill?',
+                                                    ),
+                                                    content: const Text(
+                                                      'Are you sure you want to delete this bill? This action cannot be undone.',
+                                                    ),
+                                                    actions: [
+                                                      TextButton(
+                                                        onPressed: () =>
+                                                            Navigator.of(
+                                                              context,
+                                                            ).pop(false),
+                                                        child: const Text(
+                                                          'Cancel',
+                                                          style: TextStyle(
+                                                            color: Colors.grey,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      TextButton(
+                                                        onPressed: () =>
+                                                            Navigator.of(
+                                                              context,
+                                                            ).pop(true),
+                                                        child: const Text(
+                                                          'Delete',
+                                                          style: TextStyle(
+                                                            color: Colors.red,
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                );
+                                                if (confirm == true) {
+                                                  final success = await ref
+                                                      .read(
+                                                        poBillsProvider
+                                                            .notifier,
+                                                      )
+                                                      .deleteBill(bill.id!);
+                                                  if (success && mounted) {
+                                                    showTopSnackBar(
+                                                      this.context,
+                                                      'Bill deleted successfully',
+                                                    );
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            itemBuilder: (context) => [
+                                              if (!bill.isReceived &&
+                                                  bill.items.isNotEmpty)
+                                                const PopupMenuItem(
+                                                  value: 'receive_goods',
+                                                  child: Row(
+                                                    children: [
+                                                      Icon(
+                                                        Icons
+                                                            .inventory_2_outlined,
+                                                        size: 18,
+                                                        color: Color(
+                                                          0xFF00AA5B,
+                                                        ),
+                                                      ),
+                                                      SizedBox(width: 8),
+                                                      Text(
+                                                        'Receive Goods',
+                                                        style: TextStyle(
+                                                          fontSize: 13,
+                                                          color: Color(
+                                                            0xFF00AA5B,
+                                                          ),
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              if (bill.items.isNotEmpty)
+                                                const PopupMenuItem(
+                                                  value: 'view_items',
+                                                  child: Row(
+                                                    children: [
+                                                      Icon(
+                                                        Icons.list_alt_outlined,
+                                                        size: 18,
+                                                        color: Color(
+                                                          0xFF4B5563,
+                                                        ),
+                                                      ),
+                                                      SizedBox(width: 8),
+                                                      Text(
+                                                        'View Products',
+                                                        style: TextStyle(
+                                                          fontSize: 13,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              if (bill.items.isEmpty)
+                                                const PopupMenuItem(
+                                                  value: 'attach_items',
+                                                  child: Row(
+                                                    children: [
+                                                      Icon(
+                                                        Icons.add_shopping_cart,
+                                                        size: 18,
+                                                        color: Color(
+                                                          0xFF00AA5B,
+                                                        ),
+                                                      ),
+                                                      SizedBox(width: 8),
+                                                      Text(
+                                                        'Attach Products',
+                                                        style: TextStyle(
+                                                          fontSize: 13,
+                                                          color: Color(
+                                                            0xFF00AA5B,
+                                                          ),
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              if (bill.status == 'paid')
+                                                const PopupMenuItem(
+                                                  value: 'mark_unpaid',
+                                                  child: Row(
+                                                    children: [
+                                                      Icon(
+                                                        Icons.undo,
+                                                        size: 18,
                                                         color: Color(
                                                           0xFFD97706,
                                                         ),
-                                                        fontWeight:
-                                                            FontWeight.bold,
+                                                      ),
+                                                      SizedBox(width: 8),
+                                                      Text(
+                                                        'Mark as Unpaid',
+                                                        style: TextStyle(
+                                                          fontSize: 13,
+                                                          color: Color(
+                                                            0xFFD97706,
+                                                          ),
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              const PopupMenuItem(
+                                                value: 'edit',
+                                                child: Row(
+                                                  children: [
+                                                    Icon(
+                                                      Icons.edit_outlined,
+                                                      size: 18,
+                                                      color: Colors.blue,
+                                                    ),
+                                                    SizedBox(width: 8),
+                                                    Text(
+                                                      'Edit Details',
+                                                      style: TextStyle(
+                                                        fontSize: 13,
                                                       ),
                                                     ),
-                                                  ),
-                                                ],
+                                                  ],
+                                                ),
                                               ),
-                                            );
-                                            if (confirm == true) {
-                                              final success = await ref
-                                                  .read(
-                                                    poBillsProvider.notifier,
-                                                  )
-                                                  .updateBill(
-                                                    bill.id!,
-                                                    bill.copyWith(
-                                                      status: 'pending',
+                                              const PopupMenuItem(
+                                                value: 'delete',
+                                                child: Row(
+                                                  children: [
+                                                    Icon(
+                                                      Icons.delete_outline,
+                                                      size: 18,
+                                                      color: Colors.red,
                                                     ),
-                                                  );
-                                              if (success && mounted) {
-                                                showTopSnackBar(
-                                                  this.context,
-                                                  'Bill status reverted to unpaid',
-                                                );
-                                              }
-                                            }
-                                          } else if (val == 'edit') {
-                                            _openFormBottomSheet(bill);
-                                          } else if (val == 'delete') {
-                                            final confirm = await showDialog<bool>(
-                                              context: context,
-                                              builder: (context) => AlertDialog(
-                                                title: const Text(
-                                                  'Delete Bill?',
-                                                ),
-                                                content: const Text(
-                                                  'Are you sure you want to delete this bill? This action cannot be undone.',
-                                                ),
-                                                actions: [
-                                                  TextButton(
-                                                    onPressed: () =>
-                                                        Navigator.of(
-                                                          context,
-                                                        ).pop(false),
-                                                    child: const Text(
-                                                      'Cancel',
+                                                    SizedBox(width: 8),
+                                                    Text(
+                                                      'Delete Bill',
                                                       style: TextStyle(
-                                                        color: Colors.grey,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  TextButton(
-                                                    onPressed: () =>
-                                                        Navigator.of(
-                                                          context,
-                                                        ).pop(true),
-                                                    child: const Text(
-                                                      'Delete',
-                                                      style: TextStyle(
+                                                        fontSize: 13,
                                                         color: Colors.red,
-                                                        fontWeight:
-                                                            FontWeight.bold,
                                                       ),
                                                     ),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                            if (confirm == true) {
-                                              final success = await ref
-                                                  .read(
-                                                    poBillsProvider.notifier,
-                                                  )
-                                                  .deleteBill(bill.id!);
-                                              if (success && mounted) {
-                                                showTopSnackBar(
-                                                  this.context,
-                                                  'Bill deleted successfully',
-                                                );
-                                              }
-                                            }
-                                          }
-                                        },
-                                        itemBuilder: (context) => [
-                                          if (!bill.isReceived &&
-                                              bill.items.isNotEmpty)
-                                            const PopupMenuItem(
-                                              value: 'receive_goods',
-                                              child: Row(
-                                                children: [
-                                                  Icon(
-                                                    Icons.inventory_2_outlined,
-                                                    size: 18,
-                                                    color: Color(0xFF00AA5B),
-                                                  ),
-                                                  SizedBox(width: 8),
-                                                  Text(
-                                                    'Receive Goods',
-                                                    style: TextStyle(
-                                                      fontSize: 13,
-                                                      color: Color(0xFF00AA5B),
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          if (bill.items.isNotEmpty)
-                                            const PopupMenuItem(
-                                              value: 'view_items',
-                                              child: Row(
-                                                children: [
-                                                  Icon(
-                                                    Icons.list_alt_outlined,
-                                                    size: 18,
-                                                    color: Color(0xFF4B5563),
-                                                  ),
-                                                  SizedBox(width: 8),
-                                                  Text(
-                                                    'View Products',
-                                                    style: TextStyle(
-                                                      fontSize: 13,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          if (bill.items.isEmpty)
-                                            const PopupMenuItem(
-                                              value: 'attach_items',
-                                              child: Row(
-                                                children: [
-                                                  Icon(
-                                                    Icons.add_shopping_cart,
-                                                    size: 18,
-                                                    color: Color(0xFF00AA5B),
-                                                  ),
-                                                  SizedBox(width: 8),
-                                                  Text(
-                                                    'Attach Products',
-                                                    style: TextStyle(
-                                                      fontSize: 13,
-                                                      color: Color(0xFF00AA5B),
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          if (bill.status == 'paid')
-                                            const PopupMenuItem(
-                                              value: 'mark_unpaid',
-                                              child: Row(
-                                                children: [
-                                                  Icon(
-                                                    Icons.undo,
-                                                    size: 18,
-                                                    color: Color(0xFFD97706),
-                                                  ),
-                                                  SizedBox(width: 8),
-                                                  Text(
-                                                    'Mark as Unpaid',
-                                                    style: TextStyle(
-                                                      fontSize: 13,
-                                                      color: Color(0xFFD97706),
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          const PopupMenuItem(
-                                            value: 'edit',
-                                            child: Row(
-                                              children: [
-                                                Icon(
-                                                  Icons.edit_outlined,
-                                                  size: 18,
-                                                  color: Colors.blue,
+                                                  ],
                                                 ),
-                                                SizedBox(width: 8),
-                                                Text(
-                                                  'Edit Details',
-                                                  style: TextStyle(
-                                                    fontSize: 13,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const PopupMenuItem(
-                                            value: 'delete',
-                                            child: Row(
-                                              children: [
-                                                Icon(
-                                                  Icons.delete_outline,
-                                                  size: 18,
-                                                  color: Colors.red,
-                                                ),
-                                                SizedBox(width: 8),
-                                                Text(
-                                                  'Delete Bill',
-                                                  style: TextStyle(
-                                                    fontSize: 13,
-                                                    color: Colors.red,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
+                                              ),
+                                            ],
                                           ),
                                         ],
                                       ),
@@ -1272,12 +1315,10 @@ class _POBillsScreenState extends ConsumerState<POBillsScreen>
                                   ),
                                 ],
                               ),
-                              ],
                             ),
                           ),
                         ),
-                      ),
-                    );
+                      );
                     },
                   ),
           ),
@@ -1434,10 +1475,7 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
           .read(poBillsProvider.notifier)
           .markBillAsPaid(bill.id!);
       if (success && mounted) {
-        showTopSnackBar(
-          context,
-          'Bill marked as paid',
-        );
+        showTopSnackBar(context, 'Bill marked as paid');
       }
     }
   }
@@ -1452,14 +1490,17 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
 
     final totalUnits = bill.items.fold<int>(0, (s, i) => s + i.quantity);
     final isPaid = bill.status.toLowerCase() == 'paid';
-    final isOverdue = bill.status.toLowerCase() == 'overdue' ||
+    final isOverdue =
+        bill.status.toLowerCase() == 'overdue' ||
         (!isPaid && bill.dueDate.isBefore(DateTime.now()));
 
     return Scaffold(
       backgroundColor: const Color(0xFFF9FAFB),
       appBar: AppBar(
         title: Text(
-          bill.invoiceNumber.isNotEmpty ? 'Invoice: ${bill.invoiceNumber}' : 'PO Bill Details',
+          bill.invoiceNumber.isNotEmpty
+              ? 'Invoice: ${bill.invoiceNumber}'
+              : 'PO Bill Details',
           style: const TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 18,
@@ -1519,11 +1560,16 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: isPaid
                               ? const Color(0xFFECFDF5)
-                              : (isOverdue ? const Color(0xFFFEF2F2) : const Color(0xFFFFFBEB)),
+                              : (isOverdue
+                                    ? const Color(0xFFFEF2F2)
+                                    : const Color(0xFFFFFBEB)),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
@@ -1533,7 +1579,9 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
                             fontWeight: FontWeight.bold,
                             color: isPaid
                                 ? const Color(0xFF047857)
-                                : (isOverdue ? const Color(0xFFDC2626) : const Color(0xFFB45309)),
+                                : (isOverdue
+                                      ? const Color(0xFFDC2626)
+                                      : const Color(0xFFB45309)),
                           ),
                         ),
                       ),
@@ -1561,7 +1609,10 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
                         children: [
                           const Text(
                             'Due Date',
-                            style: TextStyle(fontSize: 11, color: Color(0xFF9CA3AF)),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF9CA3AF),
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -1579,7 +1630,10 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
                         children: [
                           const Text(
                             'Total Bill Amount',
-                            style: TextStyle(fontSize: 11, color: Color(0xFF9CA3AF)),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF9CA3AF),
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -1603,17 +1657,25 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: bill.isReceived ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
+                color: bill.isReceived
+                    ? const Color(0xFFECFDF5)
+                    : const Color(0xFFFFFBEB),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: bill.isReceived ? const Color(0xFFC2F0D5) : const Color(0xFFFDE68A),
+                  color: bill.isReceived
+                      ? const Color(0xFFC2F0D5)
+                      : const Color(0xFFFDE68A),
                 ),
               ),
               child: Row(
                 children: [
                   Icon(
-                    bill.isReceived ? Icons.check_circle_outline : Icons.local_shipping_outlined,
-                    color: bill.isReceived ? const Color(0xFF047857) : const Color(0xFFB45309),
+                    bill.isReceived
+                        ? Icons.check_circle_outline
+                        : Icons.local_shipping_outlined,
+                    color: bill.isReceived
+                        ? const Color(0xFF047857)
+                        : const Color(0xFFB45309),
                     size: 22,
                   ),
                   const SizedBox(width: 10),
@@ -1622,11 +1684,15 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          bill.isReceived ? 'Goods Received' : 'Awaiting Arrival',
+                          bill.isReceived
+                              ? 'Goods Received'
+                              : 'Awaiting Arrival',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: bill.isReceived ? const Color(0xFF047857) : const Color(0xFFB45309),
+                            color: bill.isReceived
+                                ? const Color(0xFF047857)
+                                : const Color(0xFFB45309),
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -1636,7 +1702,9 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
                               : 'Scheduled arrival: ${_dateFormat.format(bill.receivedDate)} (Stock will be added automatically on arrival)',
                           style: TextStyle(
                             fontSize: 12,
-                            color: bill.isReceived ? const Color(0xFF047857) : const Color(0xFFB45309),
+                            color: bill.isReceived
+                                ? const Color(0xFF047857)
+                                : const Color(0xFFB45309),
                           ),
                         ),
                       ],
@@ -1689,7 +1757,10 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
                       child: Center(
                         child: Text(
                           'No products attached to this bill.',
-                          style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 13),
+                          style: TextStyle(
+                            color: Color(0xFF9CA3AF),
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     )
@@ -1771,7 +1842,10 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
                       ),
                       Text(
                         _currencyFormat.format(
-                          bill.items.fold<double>(0.0, (s, i) => s + i.subtotal),
+                          bill.items.fold<double>(
+                            0.0,
+                            (s, i) => s + i.subtotal,
+                          ),
                         ),
                         style: const TextStyle(
                           fontSize: 16,
@@ -1823,7 +1897,10 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
                             ),
                             Container(
                               margin: const EdgeInsets.all(8),
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.7),
                                 borderRadius: BorderRadius.circular(8),
@@ -1831,11 +1908,18 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.zoom_in, color: Colors.white, size: 16),
+                                  Icon(
+                                    Icons.zoom_in,
+                                    color: Colors.white,
+                                    size: 16,
+                                  ),
                                   SizedBox(width: 4),
                                   Text(
                                     'Tap to zoom',
-                                    style: TextStyle(color: Colors.white, fontSize: 11),
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -1888,7 +1972,9 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: (!bill.isReceived && bill.items.isNotEmpty) || (bill.status == 'pending')
+      bottomNavigationBar:
+          (!bill.isReceived && bill.items.isNotEmpty) ||
+              (bill.status == 'pending')
           ? Container(
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
@@ -1902,7 +1988,11 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
                       Expanded(
                         child: ElevatedButton.icon(
                           onPressed: () => _confirmReceiveGoods(bill),
-                          icon: const Icon(Icons.inventory_2_outlined, size: 18, color: Colors.white),
+                          icon: const Icon(
+                            Icons.inventory_2_outlined,
+                            size: 18,
+                            color: Colors.white,
+                          ),
                           label: const Text(
                             'Receive Goods',
                             style: TextStyle(
@@ -1921,16 +2011,24 @@ class _POBillDetailScreenState extends ConsumerState<POBillDetailScreen> {
                           ),
                         ),
                       ),
-                    if (!bill.isReceived && bill.items.isNotEmpty && bill.status == 'pending')
+                    if (!bill.isReceived &&
+                        bill.items.isNotEmpty &&
+                        bill.status == 'pending')
                       const SizedBox(width: 12),
                     if (bill.status == 'pending')
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: () => _markAsPaid(bill),
-                          icon: const Icon(Icons.check_circle_outline, size: 18),
+                          icon: const Icon(
+                            Icons.check_circle_outline,
+                            size: 18,
+                          ),
                           label: const Text(
                             'Mark Paid',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: const Color(0xFF00AA5B),
@@ -2335,7 +2433,6 @@ class _POBillFormScreenState extends ConsumerState<POBillFormScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 if (isEditing) ...[
                   const Text(
                     'Payment Status',

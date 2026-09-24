@@ -64,7 +64,8 @@ class StoreModel {
       phone: json['phone'] as String?,
       isCashSessionEnabled: json['is_cash_session_enabled'] as bool? ?? true,
       tier: (json['tier'] as String?)?.toLowerCase() ?? 'free',
-      subscriptionStatus: (json['subscription_status'] as String?)?.toLowerCase() ?? 'active',
+      subscriptionStatus:
+          (json['subscription_status'] as String?)?.toLowerCase() ?? 'active',
       subscriptionExpiresAt: expiresAt,
       maxItems: json['max_items'] is int
           ? json['max_items'] as int

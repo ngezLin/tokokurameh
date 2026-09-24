@@ -27,7 +27,9 @@ class UpgradeProSheet extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Silakan hubungi administrator untuk upgrade ke Pro.'),
+            content: Text(
+              'Silakan hubungi administrator untuk upgrade ke Pro.',
+            ),
           ),
         );
       }
@@ -109,13 +111,15 @@ class UpgradeProSheet extends StatelessWidget {
           _buildBenefitItem(
             icon: Icons.inventory_rounded,
             title: 'Katalog Produk hingga 10.000 Item',
-            desc: 'Tambah produk hingga 10.000 item (batas akun Free: 100 produk).',
+            desc:
+                'Tambah produk hingga 10.000 item (batas akun Free: 100 produk).',
           ),
           const SizedBox(height: 12),
           _buildBenefitItem(
             icon: Icons.fact_check_rounded,
             title: 'Audit Log Stok & Histori Mutasi',
-            desc: 'Pantau rekam jejak keluar masuk dan mutasi stok secara transparan.',
+            desc:
+                'Pantau rekam jejak keluar masuk dan mutasi stok secara transparan.',
           ),
           const SizedBox(height: 12),
           _buildBenefitItem(
@@ -127,7 +131,8 @@ class UpgradeProSheet extends StatelessWidget {
           _buildBenefitItem(
             icon: Icons.badge_outlined,
             title: 'Absensi Karyawan & Multi-Kasir',
-            desc: 'Catat kehadiran staf kasir dan kelola hak akses staf tak terbatas.',
+            desc:
+                'Catat kehadiran staf kasir dan kelola hak akses staf tak terbatas.',
           ),
           const SizedBox(height: 12),
           _buildBenefitItem(

@@ -164,7 +164,8 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                       : ListView.builder(
                           controller: _scrollController,
                           padding: EdgeInsets.only(
-                            bottom: 12 +
+                            bottom:
+                                12 +
                                 (transaksi.cart.isEmpty && !isTablet
                                     ? MediaQuery.paddingOf(context).bottom
                                     : 0),
@@ -219,8 +220,7 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                               ),
                             ),
                             builder: (context) => SizedBox(
-                              height:
-                                  MediaQuery.of(context).size.height * 0.80,
+                              height: MediaQuery.of(context).size.height * 0.80,
                               child: const CartPanel(),
                             ),
                           );
