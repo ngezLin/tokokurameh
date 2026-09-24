@@ -30,7 +30,8 @@ D:\projects\tokokurameh\
 │   ├── web/        ← React web frontend
 │   └── mobile/     ← Flutter mobile app
 ├── deploy/
-│   ├── docker-compose.yml
+│   ├── docker-compose.yml       ← Local dev (has build contexts)
+│   ├── docker-compose.prod.yml  ← VPS production (image-only, no build)
 │   ├── docker-compose.ci.yml
 │   └── scripts/
 │       ├── deploy-backend.ps1

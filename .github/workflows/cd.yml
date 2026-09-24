@@ -137,7 +137,7 @@ jobs:
             "if docker image inspect tokokurameh-api:latest > /dev/null 2>&1; then docker tag tokokurameh-api:latest tokokurameh-api:previous || true; fi"
 
           scp -i ~/.ssh/id_ed25519 \
-            deploy/docker-compose.yml \
+            deploy/docker-compose.prod.yml \
             ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/tokokurameh/docker-compose.yml
 
           ssh -i ~/.ssh/id_ed25519 ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \

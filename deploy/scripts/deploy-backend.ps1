@@ -109,7 +109,7 @@ try {
 # --- 5. Sync Docker Compose & Restart Backend ---
 Write-Host "`n[5/6] Restarting backend container on VPS..." -ForegroundColor Yellow
 try {
-    scp "$DeployDir\docker-compose.yml" "${SshHost}:${RemoteDir}/docker-compose.yml"
+    scp "$DeployDir\docker-compose.prod.yml" "${SshHost}:${RemoteDir}/docker-compose.yml"
     ssh $SshHost "cd $RemoteDir && docker compose up -d --no-deps backend"
     Write-Host "  [OK] Container recreated and started" -ForegroundColor Green
 } catch {
