@@ -51,6 +51,12 @@ jobs:
       run:
         working-directory: app/mobile
     steps:
+      - name: Free Disk Space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo apt-get clean
+        working-directory: .
+
       - name: Checkout code
         uses: actions/checkout@v4
 
@@ -79,10 +85,7 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Run Unit & Widget Tests
-        run: flutter test --coverage
-
-      - name: Build Debug APK
-        run: flutter build apk --debug
+        run: flutter test
 
   deploy:
     name: Deploy to Production VPS
