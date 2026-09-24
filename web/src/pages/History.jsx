@@ -294,6 +294,7 @@ export default function History() {
                       hour: "2-digit",
                       minute: "2-digit",
                     });
+                const paymentMethod = (trx.payment_type || "cash").toLowerCase();
                 return (
                   <div
                     key={trx.id}
