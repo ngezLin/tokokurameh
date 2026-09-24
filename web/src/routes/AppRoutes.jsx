@@ -9,6 +9,7 @@ import Dashboard from "../pages/Dashboard";
 import Items from "../pages/Items";
 import History from "../pages/History";
 import Logs from "../pages/Logs";
+import LandingPage from "../pages/LandingPage";
 
 // Auth & Errors
 import Login from "../pages/Login";
@@ -22,7 +23,14 @@ export default function AppRoutes() {
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         {/* Public & Auth Routes */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route
+          path="/"
+          element={
+            <PageTransition>
+              <LandingPage />
+            </PageTransition>
+          }
+        />
         <Route
           path="/login"
           element={
