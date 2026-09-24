@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"kd-api/src/config"
 	"kd-api/src/dtos"
 	"kd-api/src/models"
 	"kd-api/src/services"
@@ -137,6 +138,29 @@ func UpdateStore(c *gin.Context) {
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
+	}
+
+	if userRole != "dev" {
+		// Protect SaaS fields from being modified by non-dev users
+		input.Tier = nil
+		input.SubscriptionStatus = nil
+		input.SubscriptionExpiresAt = nil
+		input.MaxItems = nil
+		input.BillingCycle = nil
+		input.BillingNote = nil
+	} else if input.Tier != nil {
+		adminUID := common.GetUserID(c)
+		note := "Manual tier update by developer"
+		if input.BillingNote != nil && *input.BillingNote != "" {
+			note = *input.BillingNote
+		}
+		config.DB.Create(&models.SubscriptionLog{
+			StoreID:     uint(id),
+			Tier:        *input.Tier,
+			Action:      "manual_update",
+			Notes:       note,
+			AdminUserID: adminUID,
+		})
 	}
 
 	service := services.NewStoreService()

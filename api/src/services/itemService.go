@@ -165,6 +165,25 @@ func (s *itemService) CreateItem(storeID uint, input dtos.CreateItemInput, userI
 		return nil, ErrItemAlreadyExists
 	}
 
+	// Enforce item limit based on tier (Free: 1,000, Pro/Max: 10,000)
+	var store models.Store
+	if storeID > 0 {
+		if err := config.DB.Select("tier", "max_items").First(&store, storeID).Error; err == nil {
+			var limit int64 = 100
+			if store.Tier == "pro" || store.Tier == "max" {
+				limit = 10000
+			}
+			if store.MaxItems > 0 {
+				limit = int64(store.MaxItems)
+			}
+			var currentItemCount int64
+			config.DB.Model(&models.Item{}).Where("store_id = ?", storeID).Count(&currentItemCount)
+			if currentItemCount >= limit {
+				return nil, ErrItemLimitReached
+			}
+		}
+	}
+
 	defaultStockManaged := true
 	item := models.Item{
 		StoreID:        storeID,
@@ -344,6 +363,25 @@ func (s *itemService) BulkCreateItems(storeID uint, inputs dtos.BulkCreateItemIn
 		}
 		if items[i].ImageURL != nil && *items[i].ImageURL == "" {
 			items[i].ImageURL = nil
+		}
+	}
+
+	// Enforce item limit based on tier (Free: 1,000, Pro/Max: 10,000)
+	var store models.Store
+	if storeID > 0 {
+		if err := config.DB.Select("tier", "max_items").First(&store, storeID).Error; err == nil {
+			var limit int64 = 100
+			if store.Tier == "pro" || store.Tier == "max" {
+				limit = 10000
+			}
+			if store.MaxItems > 0 {
+				limit = int64(store.MaxItems)
+			}
+			var currentItemCount int64
+			config.DB.Model(&models.Item{}).Where("store_id = ?", storeID).Count(&currentItemCount)
+			if currentItemCount+int64(len(items)) > limit {
+				return nil, ErrItemLimitReached
+			}
 		}
 	}
 

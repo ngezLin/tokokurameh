@@ -72,6 +72,7 @@ func ConnectDatabase() {
 		&models.POBill{},
 		&models.POBillItem{},
 		&models.Image{},
+		&models.SubscriptionLog{},
 	)
 	if err != nil {
 		log.Fatal("Failed to migrate database: ", err)
@@ -80,8 +81,8 @@ func ConnectDatabase() {
 	// Forcibly update users role ENUM to include 'dev' because GORM AutoMigrate doesn't modify existing ENUMs
 	db.Exec("ALTER TABLE users MODIFY COLUMN role ENUM('admin','cashier','owner','dev') DEFAULT 'cashier';")
 
-	// Forcibly update transactions payment_type ENUM to include 'kasbon'
-	db.Exec("ALTER TABLE transactions MODIFY COLUMN payment_type ENUM('cash','qris','debit','credit','kasbon') NULL;")
+	// Forcibly update transactions payment_type ENUM to include 'kasbon', 'qris', and 'transfer'
+	db.Exec("ALTER TABLE transactions MODIFY COLUMN payment_type ENUM('cash','qris','transfer','debit','credit','kasbon') NULL;")
 
 	// Multi-store migration: ensure default store exists and assign orphaned data
 	var defaultStore models.Store

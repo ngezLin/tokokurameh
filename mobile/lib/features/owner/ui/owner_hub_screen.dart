@@ -8,6 +8,7 @@ import '../../dashboard/providers/dashboard_provider.dart';
 import '../../cash_session/providers/cash_session_provider.dart';
 import '../../attendance/providers/attendance_provider.dart';
 import '../../store/providers/store_provider.dart';
+import '../../store/ui/widgets/upgrade_pro_sheet.dart';
 
 class OwnerHubScreen extends ConsumerWidget {
   const OwnerHubScreen({super.key});
@@ -73,14 +74,20 @@ class OwnerHubScreen extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              storeDisplayName,
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.blueGrey[600],
-                              ),
-                              overflow: TextOverflow.ellipsis,
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    storeDisplayName,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.blueGrey[600],
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -324,8 +331,16 @@ class OwnerHubScreen extends ConsumerWidget {
                                   title: 'Staff On Duty',
                                   value: '$attendanceCount Clocked In',
                                   subtitle: 'Tap for records',
-                                  onTap: () =>
-                                      context.push('/attendance-history'),
+                                  onTap: () {
+                                    if (currentStore?.isFree ?? false) {
+                                      UpgradeProSheet.show(
+                                        context,
+                                        featureName: 'Absensi Karyawan',
+                                      );
+                                    } else {
+                                      context.push('/attendance-history');
+                                    }
+                                  },
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -345,7 +360,15 @@ class OwnerHubScreen extends ConsumerWidget {
                                       '$pendingBillsCount PO • ${stats.lowStock} Low',
                                   onTap: () {
                                     if (pendingBillsCount > 0) {
-                                      context.push('/po-bills');
+                                      if (currentStore?.isFree ?? false) {
+                                        UpgradeProSheet.show(
+                                          context,
+                                          featureName:
+                                              'Faktur Suplier (PO Bills)',
+                                        );
+                                      } else {
+                                        context.push('/po-bills');
+                                      }
                                     } else {
                                       context.push('/items');
                                     }
@@ -472,7 +495,16 @@ class OwnerHubScreen extends ConsumerWidget {
                         Color(0xFF4338CA),
                       ],
                       badgeCount: poBillsAsync.valueOrNull?.length,
-                      onTap: () => context.push('/po-bills'),
+                      onTap: () {
+                        if (currentStore?.isFree ?? false) {
+                          UpgradeProSheet.show(
+                            context,
+                            featureName: 'Faktur Suplier (PO Bills)',
+                          );
+                        } else {
+                          context.push('/po-bills');
+                        }
+                      },
                     ),
                     _ErpAppTile(
                       label: 'Attendance',
@@ -481,7 +513,16 @@ class OwnerHubScreen extends ConsumerWidget {
                         Color(0xFFF97316),
                         Color(0xFFC2410C),
                       ],
-                      onTap: () => context.push('/attendance-history'),
+                      onTap: () {
+                        if (currentStore?.isFree ?? false) {
+                          UpgradeProSheet.show(
+                            context,
+                            featureName: 'Absensi Karyawan',
+                          );
+                        } else {
+                          context.push('/attendance-history');
+                        }
+                      },
                     ),
                     _ErpAppTile(
                       label: 'Staff Users',
@@ -517,7 +558,16 @@ class OwnerHubScreen extends ConsumerWidget {
                         Color(0xFF64748B),
                         Color(0xFF334155),
                       ],
-                      onTap: () => context.push('/audit-logs'),
+                      onTap: () {
+                        if (currentStore?.isFree ?? false) {
+                          UpgradeProSheet.show(
+                            context,
+                            featureName: 'Audit Log Stok',
+                          );
+                        } else {
+                          context.push('/audit-logs');
+                        }
+                      },
                     ),
                     _ErpAppTile(
                       label: 'Stores',

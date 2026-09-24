@@ -1,19 +1,30 @@
 package dtos
 
-import "kd-api/src/models"
+import (
+	"kd-api/src/models"
+	"time"
+)
 
 type CreateStoreInput struct {
 	Name                 string  `json:"name" binding:"required"`
 	Address              *string `json:"address"`
 	Phone                *string `json:"phone"`
 	IsCashSessionEnabled *bool   `json:"is_cash_session_enabled"`
+	Tier                 *string `json:"tier"`
+	MaxItems             *int    `json:"max_items"`
 }
 
 type UpdateStoreInput struct {
-	Name                 *string `json:"name"`
-	Address              *string `json:"address"`
-	Phone                *string `json:"phone"`
-	IsCashSessionEnabled *bool   `json:"is_cash_session_enabled"`
+	Name                  *string    `json:"name"`
+	Address               *string    `json:"address"`
+	Phone                 *string    `json:"phone"`
+	IsCashSessionEnabled  *bool      `json:"is_cash_session_enabled"`
+	Tier                  *string    `json:"tier"`
+	SubscriptionStatus    *string    `json:"subscription_status"`
+	SubscriptionExpiresAt *time.Time `json:"subscription_expires_at"`
+	MaxItems              *int       `json:"max_items"`
+	BillingCycle          *string    `json:"billing_cycle"`
+	BillingNote           *string    `json:"billing_note"`
 }
 
 type StoreListResponse struct {

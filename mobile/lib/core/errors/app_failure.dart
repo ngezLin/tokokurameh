@@ -53,6 +53,25 @@ sealed class AppFailure {
             retryAfter: retryAfter,
             debugMessage: e.message,
           );
+        } else if (statusCode == 403) {
+          final data = e.response?.data;
+          String? msg;
+          String? code;
+          if (data is Map<String, dynamic>) {
+            msg = data['error']?.toString() ?? data['message']?.toString();
+            code = data['code']?.toString();
+          }
+          if (code == 'ITEM_LIMIT_REACHED' || code == 'UPGRADE_REQUIRED') {
+            return UpgradeRequiredFailure(
+              userMessage: msg ?? 'Fitur ini memerlukan upgrade paket Pro.',
+              code: code,
+              debugMessage: e.message,
+            );
+          }
+          return ForbiddenFailure(
+            userMessage: msg ?? 'Anda tidak memiliki izin untuk tindakan ini.',
+            debugMessage: e.message,
+          );
         } else if (statusCode != null && statusCode >= 500) {
           return ServerFailure(
             userMessage: 'Server encountered an error. Please try again later.',
@@ -89,6 +108,22 @@ class NetworkFailure extends AppFailure {
 
 class UnauthorizedFailure extends AppFailure {
   const UnauthorizedFailure({required super.userMessage, super.debugMessage});
+}
+
+class ForbiddenFailure extends AppFailure {
+  const ForbiddenFailure({required super.userMessage, super.debugMessage});
+}
+
+class UpgradeRequiredFailure extends AppFailure {
+  final String? code;
+  final String? feature;
+
+  const UpgradeRequiredFailure({
+    required super.userMessage,
+    this.code,
+    this.feature,
+    super.debugMessage,
+  });
 }
 
 class ValidationFailure extends AppFailure {

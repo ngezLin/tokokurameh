@@ -91,7 +91,7 @@ class _CheckoutSheetContentState extends ConsumerState<CheckoutSheetContent> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children: ['cash', 'qris', 'debit', 'credit', 'kasbon'].map((
+                children: ['cash', 'qris', 'transfer', 'debit', 'credit', 'kasbon'].map((
                   type,
                 ) {
                   final isSelected = state.paymentType == type;

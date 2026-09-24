@@ -365,10 +365,11 @@ func (s *transactionService) GetTransactionHistory(storeID uint, filter dtos.Tra
 
 	// Support for history by date specifically if Date is set but StartDate isn't
 	if filter.Date != "" && filter.StartDate == "" {
-		start, _ := time.ParseInLocation("2006-01-02", filter.Date, time.Local)
-		startWindow := start.Add(-7 * 24 * time.Hour)
-		endWindow := start.Add(7 * 24 * time.Hour)
-		db = db.Where("created_at >= ? AND created_at < ?", startWindow, endWindow)
+		start, err := time.ParseInLocation("2006-01-02", filter.Date, time.Local)
+		if err == nil {
+			end := start.Add(24 * time.Hour)
+			db = db.Where("created_at >= ? AND created_at < ?", start, end)
+		}
 	}
 
 	if err := db.Count(&total).Error; err != nil {

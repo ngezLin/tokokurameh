@@ -187,6 +187,9 @@ export default function History() {
                     Status
                   </th>
                   <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
+                    Payment
+                  </th>
+                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
                     Total
                   </th>
                   <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
@@ -212,6 +215,7 @@ export default function History() {
                         hour: "2-digit",
                         minute: "2-digit",
                       });
+                  const paymentMethod = (trx.payment_type || "cash").toLowerCase();
                   return (
                     <tr
                       key={trx.id}
@@ -222,6 +226,21 @@ export default function History() {
                       </td>
                       <td className="px-6 py-3">
                         <StatusBadge status={trx.status} />
+                      </td>
+                      <td className="px-6 py-3">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold uppercase border ${
+                            paymentMethod === "qris"
+                              ? "bg-purple-50 text-purple-700 border-purple-200"
+                              : paymentMethod === "transfer"
+                              ? "bg-blue-50 text-blue-700 border-blue-200"
+                              : paymentMethod === "kasbon"
+                              ? "bg-amber-50 text-amber-800 border-amber-200"
+                              : "bg-gray-100 text-gray-700 border-gray-200"
+                          }`}
+                        >
+                          {paymentMethod}
+                        </span>
                       </td>
                       <td className="px-6 py-3">
                         <span className="font-bold text-gray-900">
@@ -285,7 +304,22 @@ export default function History() {
                         <span className="font-mono text-xs text-gray-500">
                           #{trx.id}
                         </span>
-                        <StatusBadge status={trx.status} />
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <StatusBadge status={trx.status} />
+                          <span
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase border ${
+                              paymentMethod === "qris"
+                                ? "bg-purple-50 text-purple-700 border-purple-200"
+                                : paymentMethod === "transfer"
+                                ? "bg-blue-50 text-blue-700 border-blue-200"
+                                : paymentMethod === "kasbon"
+                                ? "bg-amber-50 text-amber-800 border-amber-200"
+                                : "bg-gray-100 text-gray-700 border-gray-200"
+                            }`}
+                          >
+                            {paymentMethod}
+                          </span>
+                        </div>
                       </div>
                       <div className="text-right">
                         <div className="font-bold text-gray-900 text-base">

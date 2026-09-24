@@ -8,6 +8,7 @@
 ### Quick Deployment Summary
 * **Production VPS Host**: `api.klampisdepo.com`
 * **SSH User / Key**: `root` via `C:\Users\vince\.ssh\id_ed25519`
-* **Root Directory**: `/var/www/klampisdepo`
-* **Docker Compose Services**: `kd-backend`, `kd-mysql`, `kd-frontend`, `kd-certbot`
+* **Root Directory**: `/var/www/tokokurameh`
+* **Docker Compose Services**: `tokokurameh-backend`, `tokokurameh-mysql`, `tokokurameh-frontend`, `tokokurameh-certbot`
 * **Public Domain**: `https://api.klampisdepo.com`
+

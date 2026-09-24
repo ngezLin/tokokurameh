@@ -51,6 +51,8 @@ class StoreRepository {
     String? address,
     String? phone,
     bool isCashSessionEnabled = true,
+    String? tier,
+    int? maxItems,
   }) async {
     final dio = ref.read(dioProvider);
     final response = await dio.post(
@@ -60,6 +62,8 @@ class StoreRepository {
         if (address != null && address.isNotEmpty) 'address': address,
         if (phone != null && phone.isNotEmpty) 'phone': phone,
         'is_cash_session_enabled': isCashSessionEnabled,
+        if (tier != null) 'tier': tier,
+        if (maxItems != null) 'max_items': maxItems,
       },
     );
     ref.invalidate(storesProvider);
@@ -77,16 +81,35 @@ class StoreRepository {
     String? address,
     String? phone,
     bool isCashSessionEnabled = true,
+    String? tier,
+    String? subscriptionStatus,
+    DateTime? subscriptionExpiresAt,
+    int? maxItems,
+    String? billingCycle,
+    String? billingNote,
+    bool clearSubscriptionExpiresAt = false,
   }) async {
     final dio = ref.read(dioProvider);
+    final Map<String, dynamic> body = {
+      'name': name,
+      'address': address,
+      'phone': phone,
+      'is_cash_session_enabled': isCashSessionEnabled,
+    };
+    if (tier != null) body['tier'] = tier;
+    if (subscriptionStatus != null) body['subscription_status'] = subscriptionStatus;
+    if (clearSubscriptionExpiresAt) {
+      body['subscription_expires_at'] = null;
+    } else if (subscriptionExpiresAt != null) {
+      body['subscription_expires_at'] = subscriptionExpiresAt.toUtc().toIso8601String();
+    }
+    if (maxItems != null) body['max_items'] = maxItems;
+    if (billingCycle != null) body['billing_cycle'] = billingCycle;
+    if (billingNote != null) body['billing_note'] = billingNote;
+
     final response = await dio.put(
       '/stores/$id',
-      data: {
-        'name': name,
-        'address': address,
-        'phone': phone,
-        'is_cash_session_enabled': isCashSessionEnabled,
-      },
+      data: body,
     );
     ref.invalidate(storesProvider);
     ref.invalidate(currentStoreProvider);

@@ -104,6 +104,13 @@ func CreateItem(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
+		if errors.Is(err, services.ErrItemLimitReached) {
+			c.JSON(http.StatusForbidden, gin.H{
+				"error": err.Error(),
+				"code":  "ITEM_LIMIT_REACHED",
+			})
+			return
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -167,6 +174,13 @@ func BulkCreateItems(c *gin.Context) {
 	items, err := service.BulkCreateItems(storeID, inputs, common.GetUserID(c), c.ClientIP(), common.GetUserRole(c))
 
 	if err != nil {
+		if errors.Is(err, services.ErrItemLimitReached) {
+			c.JSON(http.StatusForbidden, gin.H{
+				"error": err.Error(),
+				"code":  "ITEM_LIMIT_REACHED",
+			})
+			return
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}

@@ -168,6 +168,43 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                                         ),
                                       ),
                                       const SizedBox(width: 6),
+                                    ] else ...[
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: paymentType == 'qris'
+                                              ? Colors.purple.shade50
+                                              : paymentType == 'transfer'
+                                              ? Colors.blue.shade50
+                                              : Colors.grey.shade100,
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                          border: Border.all(
+                                            color: paymentType == 'qris'
+                                                ? Colors.purple.shade200
+                                                : paymentType == 'transfer'
+                                                ? Colors.blue.shade200
+                                                : Colors.grey.shade300,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          paymentType.toUpperCase(),
+                                          style: TextStyle(
+                                            color: paymentType == 'qris'
+                                                ? Colors.purple.shade800
+                                                : paymentType == 'transfer'
+                                                ? Colors.blue.shade800
+                                                : Colors.grey.shade700,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
                                     ],
                                     Container(
                                       padding: const EdgeInsets.symmetric(

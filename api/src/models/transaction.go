@@ -14,7 +14,7 @@ type Transaction struct {
 	Discount        float64           `gorm:"default:0" json:"discount"`
 	Payment         *float64          `json:"payment,omitempty"`
 	Change          *float64          `json:"change,omitempty"`
-	PaymentType     *string           `gorm:"type:enum('cash','qris','debit','credit','kasbon')" json:"payment_type,omitempty"`
+	PaymentType     *string           `gorm:"type:enum('cash','qris','transfer','debit','credit','kasbon')" json:"payment_type,omitempty"`
 	Items           []TransactionItem `json:"items"`
 	Note            *string           `gorm:"type:text" json:"note,omitempty"`
 	TransactionType string            `gorm:"type:enum('onsite','deliver');default:'onsite'" json:"transaction_type"`

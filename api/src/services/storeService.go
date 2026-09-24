@@ -43,11 +43,26 @@ func (s *storeService) CreateStore(input dtos.CreateStoreInput) (*models.Store, 
 		isCashSessionEnabled = *input.IsCashSessionEnabled
 	}
 
+	tier := "free"
+	if input.Tier != nil && *input.Tier != "" {
+		tier = *input.Tier
+	}
+	maxItems := 100
+	if tier == "pro" || tier == "max" {
+		maxItems = 10000
+	}
+	if input.MaxItems != nil && *input.MaxItems > 0 {
+		maxItems = *input.MaxItems
+	}
+
 	store := models.Store{
 		Name:                 input.Name,
 		Address:              input.Address,
 		Phone:                input.Phone,
 		IsCashSessionEnabled: isCashSessionEnabled,
+		Tier:                 tier,
+		SubscriptionStatus:   "active",
+		MaxItems:             maxItems,
 	}
 
 	if err := config.DB.Create(&store).Error; err != nil {
@@ -74,6 +89,24 @@ func (s *storeService) UpdateStore(id uint, input dtos.UpdateStoreInput) (*model
 	}
 	if input.IsCashSessionEnabled != nil {
 		store.IsCashSessionEnabled = *input.IsCashSessionEnabled
+	}
+	if input.Tier != nil {
+		store.Tier = *input.Tier
+	}
+	if input.SubscriptionStatus != nil {
+		store.SubscriptionStatus = *input.SubscriptionStatus
+	}
+	if input.SubscriptionExpiresAt != nil {
+		store.SubscriptionExpiresAt = input.SubscriptionExpiresAt
+	}
+	if input.MaxItems != nil {
+		store.MaxItems = *input.MaxItems
+	}
+	if input.BillingCycle != nil {
+		store.BillingCycle = input.BillingCycle
+	}
+	if input.BillingNote != nil {
+		store.BillingNote = input.BillingNote
 	}
 
 	if err := config.DB.Save(&store).Error; err != nil {

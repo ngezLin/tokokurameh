@@ -1,9 +1,11 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:pos_app/features/transaction/models/transaction_models.dart';
 import 'package:pos_app/features/item/providers/item_provider.dart';
+import 'package:pos_app/features/store/ui/widgets/upgrade_pro_sheet.dart';
 import 'package:pos_app/core/theme/notification_helper.dart';
 import 'package:pos_app/core/ui/item_image.dart';
 
@@ -544,10 +546,10 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                                   const Divider(height: 1),
                               itemBuilder: (context, index) {
                                 final log = _stockChanges[index];
-                                final String source = log['source'] ?? 'manual';
+                                final String source = (log['source'] ?? log['reference_id'] ?? log['type'] ?? 'manual').toString();
                                 final int difference =
-                                    (log['difference'] as num?)?.toInt() ?? 0;
-                                final String? note = log['note'];
+                                    ((log['change'] ?? log['difference'] ?? log['quantity_change']) as num?)?.toInt() ?? 0;
+                                final String? note = log['note'] ?? log['notes'];
                                 final String createdAtStr =
                                     log['created_at'] ?? '';
                                 final String formattedDate =
@@ -856,9 +858,25 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
       }
     } catch (e) {
       if (mounted) {
+        if (e is DioException && e.response?.statusCode == 403) {
+          final data = e.response?.data;
+          final code = data is Map ? data['code'] : null;
+          if (code == 'ITEM_LIMIT_REACHED' || code == 'UPGRADE_REQUIRED') {
+            UpgradeProSheet.show(
+              context,
+              featureName: 'Katalog Produk (> 100)',
+            );
+            return;
+          }
+        }
+        final errorMsg = e is DioException
+            ? (e.response?.data is Map
+                ? (e.response?.data['error'] ?? e.message)
+                : e.message)
+            : e.toString();
         showTopSnackBar(
           context,
-          'Failed to save: $e',
+          'Failed to save: $errorMsg',
           backgroundColor: Colors.red[700],
         );
       }

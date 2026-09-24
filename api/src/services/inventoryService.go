@@ -2,6 +2,8 @@ package services
 
 import (
 	"fmt"
+	"strings"
+
 	"kd-api/src/config"
 	"kd-api/src/dtos"
 	"kd-api/src/models"
@@ -40,7 +42,17 @@ func (s *inventoryService) GetInventoryHistory(storeID uint, filter dtos.Invento
 	}
 
 	if filter.Type != "" {
-		db = db.Where("type = ?", filter.Type)
+		filterType := strings.ToLower(filter.Type)
+		switch filterType {
+		case "in", "restock":
+			db = db.Where("type = ?", "restock")
+		case "out", "sale":
+			db = db.Where("type = ?", "sale")
+		case "adjust", "adjustment":
+			db = db.Where("type = ?", "adjustment")
+		default:
+			db = db.Where("type = ?", filterType)
+		}
 	}
 
 	if err := db.Count(&total).Error; err != nil {

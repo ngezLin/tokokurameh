@@ -34,7 +34,7 @@ class ItemRepository {
       return true;
     } catch (e) {
       debugPrint('[ItemRepository] createItem failed: $e');
-      return false;
+      rethrow;
     }
   }
 
@@ -44,7 +44,7 @@ class ItemRepository {
       return true;
     } catch (e) {
       debugPrint('[ItemRepository] updateItem failed: $e');
-      return false;
+      rethrow;
     }
   }
 

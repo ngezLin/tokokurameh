@@ -1,6 +1,6 @@
-# Mobile Build Skills & Runbook (Flutter / Android)
+# Mobile Build Skills & Runbook (Flutter / Android) - Tokoku Rameh
 
-This guide documents the exact environment prerequisites, code generation procedures, multi-drive troubleshooting, build commands, and pre-push verification checklist for the **Klampis Depo** Flutter mobile app (`mobile`).
+This guide documents the exact environment prerequisites, code generation procedures, multi-drive troubleshooting, build commands, and pre-push verification checklist for the **Tokoku Rameh** Flutter mobile app (`mobile`).
 
 ---
 
@@ -35,7 +35,7 @@ flutter doctor -v
 
 ### The Solution:
 1. **Unify Pub Cache on Drive `D:`**:
-   Always execute `flutter pub get` and build commands with `$env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"`.
+   Always execute `flutter pub get` and build commands with `$env:PUB_CACHE="D:\projects\tokokurameh\.pub-cache"`.
 2. **Gradle In-Process & Non-Incremental Flags**:
    Ensure `mobile/android/gradle.properties` contains:
    ```properties
@@ -51,8 +51,8 @@ flutter doctor -v
 Whenever models, database tables, or providers change, run the build runner to regenerate `*.freezed.dart` and `*.g.dart` files:
 
 ```powershell
-cd d:\projects\klampisdepo\mobile
-$env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
+cd d:\projects\tokokurameh\mobile
+$env:PUB_CACHE="D:\projects\tokokurameh\.pub-cache"
 dart run build_runner build --delete-conflicting-outputs
 ```
 
@@ -77,36 +77,51 @@ dart run build_runner build --delete-conflicting-outputs
 
 ## 4. Build Commands
 
-### Step 1: Code Quality Scan (Must Pass with 0 Errors)
+### Option A: Automated One-Click Script
 ```powershell
-cd d:\projects\klampisdepo\mobile
+.\scripts\build-upload-apk.ps1
+```
+*(Supports `-RunCodeGen` if models changed, or `-SkipUpload` for local-only build).*
+
+### Option B: Step-by-Step Manual Build
+
+#### Step 1: Code Quality Scan (Must Pass with 0 Errors)
+```powershell
+cd d:\projects\tokokurameh\mobile
 flutter analyze
 ```
 
-### Step 2: Build Debug APK
+#### Step 2: Build Production Release APK
 ```powershell
-cd d:\projects\klampisdepo\mobile
-$env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
+cd d:\projects\tokokurameh\mobile
+$env:PUB_CACHE="D:\projects\tokokurameh\.pub-cache"
+$buildDate = Get-Date -Format "ddMMyyyy"
+flutter build apk --release --dart-define=BUILD_DATE=$buildDate
+```
+* **Output Location**: `mobile/build/app/outputs/flutter-apk/app-release.apk`
+
+#### Step 3: Upload APK to Production VPS
+```powershell
+scp "mobile/build/app/outputs/flutter-apk/app-release.apk" "kd-vps:/var/www/tokokurameh/app-release.apk"
+ssh kd-vps "ls -lh /var/www/tokokurameh/app-release.apk"
+```
+
+#### Step 4: Build Debug APK (For Local Testing)
+```powershell
+cd d:\projects\tokokurameh\mobile
+$env:PUB_CACHE="D:\projects\tokokurameh\.pub-cache"
 flutter build apk --debug
 ```
 * **Output Location**: `mobile/build/app/outputs/flutter-apk/app-debug.apk`
 
-### Step 3: Build Production Release APK
+#### Step 5: Full Clean Rebuild (If Build State Corrupts)
 ```powershell
-cd d:\projects\klampisdepo\mobile
-$env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
-flutter build apk --release
-```
-* **Output Location**: `mobile/build/app/outputs/flutter-apk/app-release.apk`
-
-### Step 4: Full Clean Rebuild (If Build State Corrupts)
-```powershell
-cd d:\projects\klampisdepo\mobile
+cd d:\projects\tokokurameh\mobile
 flutter clean
-$env:PUB_CACHE="D:\projects\klampisdepo\.pub-cache"
+$env:PUB_CACHE="D:\projects\tokokurameh\.pub-cache"
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
-flutter build apk --debug
+flutter build apk --release
 ```
 
 ---
@@ -115,13 +130,13 @@ flutter build apk --debug
 
 ### Run Live on Connected Android Phone / Emulator:
 ```powershell
-cd d:\projects\klampisdepo\mobile
+cd d:\projects\tokokurameh\mobile
 flutter run
 ```
 
 ### Install APK Directly via ADB:
 ```powershell
-adb install -r d:\projects\klampisdepo\mobile\build\app\outputs\flutter-apk\app-debug.apk
+adb install -r d:\projects\tokokurameh\mobile\build\app\outputs\flutter-apk\app-release.apk
 ```
 
 ---
@@ -131,5 +146,5 @@ adb install -r d:\projects\klampisdepo\mobile\build\app\outputs\flutter-apk\app-
 Before pushing any commits or requesting a deploy:
 - [ ] `flutter analyze` reports 0 errors.
 - [ ] `dart run build_runner build` runs cleanly with 0 conflicts.
-- [ ] `flutter build apk --debug` builds successfully.
+- [ ] `flutter build apk --release` builds successfully.
 - [ ] No hardcoded development secrets or debug tokens committed.

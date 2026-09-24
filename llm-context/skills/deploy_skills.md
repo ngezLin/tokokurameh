@@ -1,6 +1,6 @@
-# Production Build & Deployment Runbook - Klampis Depo
+# Production Build & Deployment Runbook - Tokoku Rameh
 
-This runbook provides the definitive, tested, and reliable instructions for deploying the **Klampis Depo** backend API to the production VPS and compiling the Flutter mobile client application.
+This runbook provides the definitive, tested, and reliable instructions for deploying the **Tokoku Rameh** backend API to the production VPS and compiling the Flutter mobile client application.
 
 ---
 
@@ -13,10 +13,10 @@ This runbook provides the definitive, tested, and reliable instructions for depl
 | **Local SSH Key Path** | `C:\Users\vince\.ssh\id_ed25519` *(Always use this local path! Do NOT use OneDrive paths because OneDrive Files On-Demand causes OpenSSH error: "The cloud file provider is not running")* |
 | **SSH Alias (Optional)** | `kd-vps` (configured in `~/.ssh/config` pointing to `api.klampisdepo.com`) |
 | **Production Domain** | `https://api.klampisdepo.com` |
-| **Deployment Root** | `/var/www/klampisdepo` |
-| **Docker Compose Services** | `kd-backend`, `kd-mysql`, `kd-frontend`, `kd-certbot` |
-| **MySQL Container** | `kd-mysql` (MySQL 8.0, Database: `kd_db`, User: `user1`, Port: 3306) |
-| **Backend Container** | `kd-backend` (Go 1.24, listens on `127.0.0.1:8080`, proxied by frontend Nginx) |
+| **Deployment Root** | `/var/www/tokokurameh` |
+| **Docker Compose Services** | `tokokurameh-backend`, `tokokurameh-mysql`, `tokokurameh-frontend`, `tokokurameh-certbot` |
+| **MySQL Container** | `tokokurameh-mysql` (MySQL 8.0, Database: `kd_db`, User: `user1`, Port: 3306) |
+| **Backend Container** | `tokokurameh-backend` (Go 1.24, listens on `127.0.0.1:8080`, proxied by frontend Nginx) |
 
 ---
 
@@ -25,9 +25,9 @@ This runbook provides the definitive, tested, and reliable instructions for depl
 Always take a database backup before updating the backend:
 
 ```powershell
-ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com 'cd /var/www/klampisdepo && source .env && docker exec kd-mysql mysqldump -u$DB_USER -p$DB_PASS $DB_NAME > /var/www/klampisdepo/backup_pre_deploy.sql && ls -lh /var/www/klampisdepo/backup_pre_deploy.sql'
+ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com 'cd /var/www/tokokurameh && source .env && docker exec tokokurameh-mysql mysqldump -u$DB_USER -p$DB_PASS $DB_NAME > /var/www/tokokurameh/backup_pre_deploy.sql && ls -lh /var/www/tokokurameh/backup_pre_deploy.sql'
 ```
-*(Or if using the `kd-vps` alias: `ssh kd-vps "cd /var/www/klampisdepo && source .env && docker exec kd-mysql mysqldump -u\$DB_USER -p\$DB_PASS \$DB_NAME > /var/www/klampisdepo/backup_pre_deploy.sql"`)*
+*(Or if using the `kd-vps` alias: `ssh kd-vps "cd /var/www/tokokurameh && source .env && docker exec tokokurameh-mysql mysqldump -u\$DB_USER -p\$DB_PASS \$DB_NAME > /var/www/tokokurameh/backup_pre_deploy.sql"`)*
 
 ---
 
@@ -59,8 +59,8 @@ Run the automated deployment script from the project root:
 
 3. **Recreate & Restart Container on VPS**:
    ```powershell
-   scp docker-compose.yml kd-vps:/var/www/klampisdepo/docker-compose.yml
-   ssh kd-vps "cd /var/www/klampisdepo && docker compose up -d --no-deps backend"
+   scp docker-compose.yml kd-vps:/var/www/tokokurameh/docker-compose.yml
+   ssh kd-vps "cd /var/www/tokokurameh && docker compose up -d --no-deps backend"
    ```
 
 4. **Verify Live Health**:
@@ -76,9 +76,9 @@ Run the automated deployment script from the project root:
 If Docker Desktop is not running locally, fall back to packaging source code:
 ```powershell
 tar --exclude=".env" --exclude="tmp" --exclude="*.exe" -czf deploy_api.tar.gz api
-scp deploy_api.tar.gz docker-compose.yml kd-vps:/var/www/klampisdepo/
+scp deploy_api.tar.gz docker-compose.yml kd-vps:/var/www/tokokurameh/
 Remove-Item deploy_api.tar.gz
-ssh kd-vps "cd /var/www/klampisdepo && tar -xzf deploy_api.tar.gz && docker compose up -d --build --no-deps backend"
+ssh kd-vps "cd /var/www/tokokurameh && tar -xzf deploy_api.tar.gz && docker compose up -d --build --no-deps backend"
 ```
 
 ---

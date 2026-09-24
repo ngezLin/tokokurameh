@@ -10,4 +10,5 @@ var (
 	ErrTransactionNotFound   = errors.New("transaction not found")
 	ErrInvalidStatus         = errors.New("invalid transaction status")
 	ErrPaymentNotEnough      = errors.New("payment not enough")
+	ErrItemLimitReached      = errors.New("free tier item limit reached (max 1,000 items). Please upgrade to Pro.")
 )
