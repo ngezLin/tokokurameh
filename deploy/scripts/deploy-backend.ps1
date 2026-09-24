@@ -3,14 +3,14 @@
     Deploys the Tokoku Rameh Go backend to the production VPS using Method B (Local Docker Build).
 .DESCRIPTION
     1. Validates local Docker Desktop and SSH connectivity.
-    2. Runs an automated database safety backup directly on the VPS.
+    2. Runs an automated database safety backup (timestamped) directly on the VPS.
     3. Compiles the production Linux AMD64 Docker image locally.
     4. Compresses and transfers the image to the VPS Docker daemon.
     5. Recreates and restarts the tokokurameh-backend container with zero downtime.
     6. Verifies container health and public ping status.
 .EXAMPLE
-    .\scripts\deploy-backend.ps1
-    .\scripts\deploy-backend.ps1 -SkipBackup
+    .\deploy\scripts\deploy-backend.ps1
+    .\deploy\scripts\deploy-backend.ps1 -SkipBackup
 #>
 
 [CmdletBinding()]
@@ -20,10 +20,11 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$ProjectRoot = Resolve-Path "$PSScriptRoot\.."
-$SshHost = "kd-vps"
-$RemoteDir = "/var/www/tokokurameh"
-$ImageTag = "tokokurameh-api:latest"
+$ProjectRoot  = Resolve-Path "$PSScriptRoot\..\.."
+$DeployDir    = Resolve-Path "$PSScriptRoot\.."
+$SshHost      = "kd-vps"
+$RemoteDir    = "/var/www/tokokurameh"
+$ImageTag     = "tokokurameh-api:latest"
 $TempImageArchive = "$ProjectRoot\backend-image.tar"
 
 Write-Host "==========================================================" -ForegroundColor Cyan
@@ -55,15 +56,16 @@ try {
     exit 1
 }
 
-# --- 2. Database Safety Backup ---
+# --- 2. Database Safety Backup (Timestamped) ---
 if (-not $SkipBackup) {
-    Write-Host "`n[2/6] Performing database safety backup on VPS..." -ForegroundColor Yellow
+    Write-Host "`n[2/6] Performing timestamped database safety backup on VPS..." -ForegroundColor Yellow
     try {
-        $backupCmd = "cd $RemoteDir && source .env && docker exec tokokurameh-mysql mysqldump -u`$DB_USER -p`$DB_PASS `$DB_NAME > $RemoteDir/backup_pre_deploy.sql && ls -lh $RemoteDir/backup_pre_deploy.sql"
+        # Each backup gets a unique timestamp so previous backups are never overwritten
+        $backupCmd = "mkdir -p $RemoteDir/backups && cd $RemoteDir && source .env && docker exec tokokurameh-mysql mysqldump -u`$DB_USER -p`$DB_PASS `$DB_NAME > $RemoteDir/backups/backup_`$(date +%Y%m%d_%H%M%S).sql && ls -lh $RemoteDir/backups/ | tail -3"
         ssh $SshHost $backupCmd
-        Write-Host "  [OK] Database safely backed up to $RemoteDir/backup_pre_deploy.sql" -ForegroundColor Green
+        Write-Host "  [OK] Database backed up to $RemoteDir/backups/ (timestamped)" -ForegroundColor Green
     } catch {
-        Write-Warning "Backup command returned a warning/notice: $_. Proceeding with deployment."
+        Write-Warning "Backup returned a warning/notice: $_. Proceeding with deployment."
     }
 } else {
     Write-Host "`n[2/6] Skipping database backup (-SkipBackup flag set)" -ForegroundColor DarkGray
@@ -73,7 +75,7 @@ if (-not $SkipBackup) {
 Write-Host "`n[3/6] Building Linux AMD64 Docker image locally..." -ForegroundColor Yellow
 Set-Location "$ProjectRoot"
 try {
-    docker buildx build --platform linux/amd64 -t $ImageTag ./api
+    docker buildx build --platform linux/amd64 -t $ImageTag ./app/api
     Write-Host "  [OK] Docker image '$ImageTag' built successfully" -ForegroundColor Green
 } catch {
     Write-Error "Local Docker build failed: $_"
@@ -84,19 +86,19 @@ try {
 Write-Host "`n[4/6] Exporting and transferring Docker image to VPS..." -ForegroundColor Yellow
 try {
     if (Test-Path $TempImageArchive) { Remove-Item $TempImageArchive -Force }
-    
+
     Write-Host "  -> Saving image archive (docker save)..." -ForegroundColor DarkGray
     docker save -o $TempImageArchive $ImageTag
-    
+
     $archiveSizeMb = [math]::Round((Get-Item $TempImageArchive).Length / 1MB, 2)
     Write-Host "  -> Image archive size: $archiveSizeMb MB" -ForegroundColor DarkGray
-    
+
     Write-Host "  -> Uploading to VPS..." -ForegroundColor DarkGray
     scp $TempImageArchive "${SshHost}:/tmp/backend-image.tar"
-    
+
     Write-Host "  -> Loading image into VPS Docker daemon..." -ForegroundColor DarkGray
     ssh $SshHost "docker load -i /tmp/backend-image.tar && rm -f /tmp/backend-image.tar"
-    
+
     Write-Host "  [OK] Docker image successfully loaded into VPS" -ForegroundColor Green
 } finally {
     if (Test-Path $TempImageArchive) {
@@ -107,7 +109,7 @@ try {
 # --- 5. Sync Docker Compose & Restart Backend ---
 Write-Host "`n[5/6] Restarting backend container on VPS..." -ForegroundColor Yellow
 try {
-    scp "$ProjectRoot\docker-compose.yml" "${SshHost}:${RemoteDir}/docker-compose.yml"
+    scp "$DeployDir\docker-compose.yml" "${SshHost}:${RemoteDir}/docker-compose.yml"
     ssh $SshHost "cd $RemoteDir && docker compose up -d --no-deps backend"
     Write-Host "  [OK] Container recreated and started" -ForegroundColor Green
 } catch {

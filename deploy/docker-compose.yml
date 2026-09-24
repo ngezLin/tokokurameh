@@ -11,7 +11,7 @@ services:
       MYSQL_USER: ${DB_USER}
       MYSQL_PASSWORD: ${DB_PASS}
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
@@ -24,7 +24,7 @@ services:
 
   backend:
     build:
-      context: ./api
+      context: ../app/api
       dockerfile: Dockerfile
     image: tokokurameh-api:latest
     container_name: tokokurameh-backend
@@ -55,7 +55,7 @@ services:
 
   frontend:
     build:
-      context: ./web
+      context: ../app/web
       dockerfile: Dockerfile
     container_name: tokokurameh-frontend
     restart: unless-stopped

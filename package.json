@@ -4,9 +4,9 @@
   "description": "Tokoku Rameh Monorepo",
   "scripts": {
     "start": "concurrently \"npm run start:api\" \"npm run start:web\"",
-    "start:api": "cd api && go run main.go",
-    "start:web": "cd web && npm start",
-    "install:all": "npm install && cd web && npm install && cd ../api && go mod tidy"
+    "start:api": "cd app/api && go run main.go",
+    "start:web": "cd app/web && npm start",
+    "install:all": "npm install && cd app/web && npm install && cd ../api && go mod tidy"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",

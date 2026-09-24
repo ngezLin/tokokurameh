@@ -9,9 +9,9 @@ __pycache__/
 # Build outputs
 build/
 dist/
-api/main
-api/main.exe
-api/kd-api*
+app/api/main
+app/api/main.exe
+app/api/kd-api*
 
 # Environment and Secrets
 .env
@@ -46,16 +46,16 @@ uploads/
 .aider*
 
 # Go binaries
-api/tmp/
-api/*.exe
+app/api/tmp/
+app/api/*.exe
 
 # Flutter build outputs
-mobile/web/
-mobile/build/
-mobile/.metadata
+app/mobile/web/
+app/mobile/build/
+app/mobile/.metadata
 
 # Uploads (stored on server, not in git)
-api/uploads/
+app/api/uploads/
 
 # AI / Agent config (local only)
 .agents/

@@ -8,9 +8,9 @@
     4. Uploads app-release.apk to /var/www/tokokurameh/ on the VPS via scp.
     5. Verifies remote file size and permissions.
 .EXAMPLE
-    .\scripts\build-upload-apk.ps1
-    .\scripts\build-upload-apk.ps1 -RunCodeGen
-    .\scripts\build-upload-apk.ps1 -SkipUpload
+    .\deploy\scripts\build-upload-apk.ps1
+    .\deploy\scripts\build-upload-apk.ps1 -RunCodeGen
+    .\deploy\scripts\build-upload-apk.ps1 -SkipUpload
 #>
 
 [CmdletBinding()]
@@ -21,12 +21,12 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$ProjectRoot = Resolve-Path "$PSScriptRoot\.."
-$MobileDir = "$ProjectRoot\mobile"
+$ProjectRoot = Resolve-Path "$PSScriptRoot\..\.."
+$MobileDir   = "$ProjectRoot\app\mobile"
 $PubCacheDir = "$ProjectRoot\.pub-cache"
-$SshHost = "kd-vps"
-$RemotePath = "/var/www/tokokurameh/app-release.apk"
-$ApkPath = "$MobileDir\build\app\outputs\flutter-apk\app-release.apk"
+$SshHost     = "kd-vps"
+$RemotePath  = "/var/www/tokokurameh/app-release.apk"
+$ApkPath     = "$MobileDir\build\app\outputs\flutter-apk\app-release.apk"
 
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host "  Tokoku Rameh - Mobile APK Build & VPS Upload" -ForegroundColor Cyan

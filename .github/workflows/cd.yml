@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - 'api/**'
-      - 'docker-compose.yml'
-      - 'postman/**'
+      - 'app/api/**'
+      - 'deploy/docker-compose.yml'
+      - 'docs/postman/**'
       - '.github/workflows/cd.yml'
-      - 'mobile/**'
+      - 'app/mobile/**'
 
 concurrency:
   group: cd-production
@@ -25,31 +25,31 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: 'api/go.mod'
-          cache-dependency-path: 'api/go.sum'
+          go-version-file: 'app/api/go.mod'
+          cache-dependency-path: 'app/api/go.sum'
 
       - name: Verify Go Modules
-        working-directory: api
+        working-directory: app/api
         run: |
           go mod verify
           go mod download
 
       - name: Run Static Analysis & Tests
-        working-directory: api
+        working-directory: app/api
         run: |
           go vet ./...
           go test -v ./...
           go build -v ./...
 
       - name: Verify Docker Build
-        run: docker build -t kd-backend:test ./api
+        run: docker build -t kd-backend:test ./app/api
 
   mobile-validate:
     name: Validate Mobile Before Deploy
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: mobile
+        working-directory: app/mobile
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -106,30 +106,42 @@ jobs:
           fi
           chmod 644 ~/.ssh/known_hosts
 
-      - name: Sync Files to VPS
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Linux AMD64 Docker Image Locally
         run: |
-          rsync -avz --delete \
-            --exclude '.env' \
-            --exclude 'uploads' \
-            --exclude 'tmp' \
-            api/ ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/tokokurameh/api/
+          docker buildx build \
+            --platform linux/amd64 \
+            --load \
+            -t tokokurameh-api:latest \
+            ./app/api
 
-          scp docker-compose.yml ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/tokokurameh/docker-compose.yml
-
-      - name: Rebuild and Restart Backend
+      - name: Export & Transfer Image to VPS
         run: |
-          ssh -i ~/.ssh/id_ed25519 ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} << 'EOF'
-            set -e
-            cd /var/www/tokokurameh
+          docker save tokokurameh-api:latest | gzip > /tmp/backend-image.tar.gz
 
-            # Backup existing image tag for rollback reference if it exists
-            if docker image inspect tokokurameh-api:latest >/dev/null 2>&1; then
-              docker tag tokokurameh-api:latest tokokurameh-api:previous || true
-            fi
+          scp -i ~/.ssh/id_ed25519 \
+            /tmp/backend-image.tar.gz \
+            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/tmp/backend-image.tar.gz
 
-            # Rebuild and restart only the backend service
-            docker compose up -d --build --no-deps backend
-          EOF
+          ssh -i ~/.ssh/id_ed25519 ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
+            "docker load -i /tmp/backend-image.tar.gz && rm -f /tmp/backend-image.tar.gz"
+
+          rm -f /tmp/backend-image.tar.gz
+
+      - name: Sync docker-compose & Restart Backend
+        run: |
+          # Tag the current image for rollback before swapping
+          ssh -i ~/.ssh/id_ed25519 ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
+            "if docker image inspect tokokurameh-api:latest > /dev/null 2>&1; then docker tag tokokurameh-api:latest tokokurameh-api:previous || true; fi"
+
+          scp -i ~/.ssh/id_ed25519 \
+            deploy/docker-compose.yml \
+            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/tokokurameh/docker-compose.yml
+
+          ssh -i ~/.ssh/id_ed25519 ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
+            "cd /var/www/tokokurameh && docker compose up -d --no-deps backend"
 
       - name: Verify Deployment Health
         run: |
@@ -169,9 +181,9 @@ jobs:
 
       - name: Run Postman Collection End-to-End Tests
         run: |
-          npx -y newman run postman/klampisdepo.postman_collection.json \
+          npx -y newman run docs/postman/klampisdepo.postman_collection.json \
             --env-var "baseUrl=https://api.klampisdepo.com" \
-            --env-var "login_username=${{ secrets.TEST_USERNAME || 'owner' }}" \
-            --env-var "login_password=${{ secrets.TEST_PASSWORD || 'test123' }}" \
+            --env-var "login_username=${{ secrets.TEST_USERNAME }}" \
+            --env-var "login_password=${{ secrets.TEST_PASSWORD }}" \
             --reporters cli \
             --suppress-exit-code

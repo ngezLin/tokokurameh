@@ -21,33 +21,53 @@ This skill defines the definitive procedure for deploying the **Tokoku Rameh** b
   * `frontend` (`tokokurameh-frontend`): Nginx reverse proxy (handles SSL & proxies `/api/` to backend)
   * `certbot` (`tokokurameh-certbot`): SSL certificate renewal
 
----
+## 2. Project Folder Structure
 
-## 2. Pre-Deployment: Automated Database Safety Backup
-
-Always dump the production MySQL database before deploying any backend changes:
-
-```powershell
-ssh kd-vps "cd /var/www/tokokurameh && source .env && docker exec tokokurameh-mysql mysqldump -u`$DB_USER -p`$DB_PASS `$DB_NAME > /var/www/tokokurameh/backup_pre_deploy.sql && ls -lh /var/www/tokokurameh/backup_pre_deploy.sql"
+```
+D:\projects\tokokurameh\
+├── app/
+│   ├── api/        ← Go backend source
+│   ├── web/        ← React web frontend
+│   └── mobile/     ← Flutter mobile app
+├── deploy/
+│   ├── docker-compose.yml
+│   ├── docker-compose.ci.yml
+│   └── scripts/
+│       ├── deploy-backend.ps1
+│       └── build-upload-apk.ps1
+└── docs/
+    ├── llm-context/
+    ├── postman/
+    └── ...
 ```
 
 ---
 
-## 3. Deployment Methods
+## 3. Pre-Deployment: Automated Database Safety Backup
+
+Always dump the production MySQL database before deploying any backend changes. Backups are timestamped and stored in `/var/www/tokokurameh/backups/`:
+
+```powershell
+ssh kd-vps "mkdir -p /var/www/tokokurameh/backups && cd /var/www/tokokurameh && source .env && docker exec tokokurameh-mysql mysqldump -u`$DB_USER -p`$DB_PASS `$DB_NAME > /var/www/tokokurameh/backups/backup_`$(date +%Y%m%d_%H%M%S).sql"
+```
+
+---
+
+## 4. Deployment Methods
 
 ### Method B: Local Docker Build (Recommended)
 Building locally avoids CPU/RAM spikes and OOM killed errors on the VPS.
 
 #### One-Click Automation
 ```powershell
-.\scripts\deploy-backend.ps1
+.\deploy\scripts\deploy-backend.ps1
 ```
 *(Supports `-SkipBackup` if doing rapid non-database updates).*
 
 #### Manual Step-by-Step
 1. **Build Linux AMD64 Docker Image Locally**:
    ```powershell
-   docker buildx build --platform linux/amd64 -t tokokurameh-api:latest ./api
+   docker buildx build --platform linux/amd64 -t tokokurameh-api:latest ./app/api
    ```
 
 2. **Save, Transfer & Load into VPS Docker Daemon**:
@@ -60,7 +80,7 @@ Building locally avoids CPU/RAM spikes and OOM killed errors on the VPS.
 
 3. **Recreate Backend Container with Zero Database Downtime**:
    ```powershell
-   scp docker-compose.yml kd-vps:/var/www/tokokurameh/docker-compose.yml
+   scp deploy\docker-compose.yml kd-vps:/var/www/tokokurameh/docker-compose.yml
    ssh kd-vps "cd /var/www/tokokurameh && docker compose up -d --no-deps backend"
    ```
 
@@ -77,15 +97,15 @@ Building locally avoids CPU/RAM spikes and OOM killed errors on the VPS.
 If Docker Desktop is not running locally:
 
 ```powershell
-tar --exclude=".env" --exclude="tmp" --exclude="*.exe" -czf deploy_api.tar.gz api
-scp deploy_api.tar.gz docker-compose.yml kd-vps:/var/www/tokokurameh/
+tar --exclude=".env" --exclude="tmp" --exclude="*.exe" -czf deploy_api.tar.gz app/api
+scp deploy_api.tar.gz deploy\docker-compose.yml kd-vps:/var/www/tokokurameh/
 Remove-Item deploy_api.tar.gz
 ssh kd-vps "cd /var/www/tokokurameh && tar -xzf deploy_api.tar.gz && docker compose up -d --build --no-deps backend"
 ```
 
 ---
 
-## 4. Diagnostics & Live Logs
+## 5. Diagnostics & Live Logs
 
 ```powershell
 # Tail backend logs

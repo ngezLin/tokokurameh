@@ -4,17 +4,17 @@ on:
   pull_request:
     branches: [main, develop]
     paths:
-      - 'api/**'
-      - 'docker-compose.yml'
+      - 'app/api/**'
+      - 'deploy/docker-compose.yml'
       - '.github/workflows/ci.yml'
-      - 'mobile/**'
+      - 'app/mobile/**'
   push:
     branches: [develop, main]
     paths:
-      - 'api/**'
-      - 'docker-compose.yml'
+      - 'app/api/**'
+      - 'deploy/docker-compose.yml'
       - '.github/workflows/ci.yml'
-      - 'mobile/**'
+      - 'app/mobile/**'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -32,17 +32,17 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: 'api/go.mod'
-          cache-dependency-path: 'api/go.sum'
+          go-version-file: 'app/api/go.mod'
+          cache-dependency-path: 'app/api/go.sum'
 
       - name: Verify Go Modules
-        working-directory: api
+        working-directory: app/api
         run: |
           go mod verify
           go mod download
 
       - name: Check Formatting (gofmt)
-        working-directory: api
+        working-directory: app/api
         run: |
           unformatted=$(gofmt -l .)
           if [ -n "$unformatted" ]; then
@@ -52,27 +52,27 @@ jobs:
           fi
 
       - name: Run Go Vet
-        working-directory: api
+        working-directory: app/api
         run: go vet ./...
 
       - name: Run Go Tests
-        working-directory: api
+        working-directory: app/api
         run: go test -v -race ./...
 
       - name: Compile Check (go build)
-        working-directory: api
+        working-directory: app/api
         run: go build -v ./...
 
       - name: Validate Dockerfile Build
-        run: docker build -t kd-backend:test ./api
+        run: docker build -t kd-backend:test ./app/api
 
   mobile-ci:
     name: Mobile CI (Format, Analyze, Test, Build)
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: mobile
-    
+        working-directory: app/mobile
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -109,7 +109,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mobile-coverage
-          path: mobile/coverage/lcov.info
+          path: app/mobile/coverage/lcov.info
           if-no-files-found: ignore
 
       - name: Build Debug APK
@@ -119,4 +119,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mobile-debug-apk
-          path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          path: app/mobile/build/app/outputs/flutter-apk/app-debug.apk
