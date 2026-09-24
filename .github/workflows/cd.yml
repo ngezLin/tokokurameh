@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - 'app/api/**'
-      - 'deploy/docker-compose.yml'
-      - 'docs/postman/**'
-      - '.github/workflows/cd.yml'
-      - 'app/mobile/**'
+      - "app/api/**"
+      - "deploy/docker-compose.yml"
+      - "docs/postman/**"
+      - ".github/workflows/cd.yml"
+      - "app/mobile/**"
 
 concurrency:
   group: cd-production
@@ -25,8 +25,8 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: 'app/api/go.mod'
-          cache-dependency-path: 'app/api/go.sum'
+          go-version-file: "app/api/go.mod"
+          cache-dependency-path: "app/api/go.sum"
 
       - name: Verify Go Modules
         working-directory: app/api
@@ -57,7 +57,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          channel: "stable"
           cache: true
 
       - name: Install Dependencies
@@ -88,7 +88,7 @@ jobs:
     name: Deploy to Production VPS
     needs: [validate, mobile-validate]
     runs-on: ubuntu-latest
-    environment: production
+    environment: Production
 
     steps:
       - name: Checkout code
