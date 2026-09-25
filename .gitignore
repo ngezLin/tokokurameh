@@ -50,7 +50,6 @@ app/api/tmp/
 app/api/*.exe
 
 # Flutter build outputs
-app/mobile/web/
 app/mobile/build/
 app/mobile/.metadata
 
