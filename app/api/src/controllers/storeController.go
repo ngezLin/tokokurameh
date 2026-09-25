@@ -194,3 +194,37 @@ func DeleteStore(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Store deleted successfully"})
 }
+
+func ApproveStoreSubscription(c *gin.Context) {
+	if common.GetUserRole(c) != "dev" {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Only platform administrators can approve subscription extensions"})
+		return
+	}
+
+	idStr := c.Param("id")
+	id, err := strconv.ParseUint(idStr, 10, 32)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid store ID"})
+		return
+	}
+
+	var input dtos.ApproveSubscriptionInput
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	adminUID := common.GetUserID(c)
+	service := services.NewStoreService()
+	store, err := service.ApproveSubscription(uint(id), input, adminUID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "Langganan toko berhasil disetujui & diperpanjang",
+		"store":   store,
+	})
+}
+

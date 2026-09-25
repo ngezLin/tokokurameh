@@ -30,3 +30,10 @@ type UpdateStoreInput struct {
 type StoreListResponse struct {
 	Data []models.Store `json:"data"`
 }
+
+type ApproveSubscriptionInput struct {
+	Tier           string `json:"tier" binding:"required,oneof=pro max free"`
+	DurationMonths int    `json:"duration_months" binding:"required"`
+	Note           string `json:"note"`
+}
+

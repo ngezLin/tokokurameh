@@ -2,9 +2,15 @@ package services
 
 import (
 	"errors"
+	"fmt"
+	"strings"
+	"time"
+
 	"kd-api/src/config"
 	"kd-api/src/dtos"
 	"kd-api/src/models"
+
+	"gorm.io/gorm"
 )
 
 type StoreService interface {
@@ -13,6 +19,7 @@ type StoreService interface {
 	CreateStore(input dtos.CreateStoreInput) (*models.Store, error)
 	UpdateStore(id uint, input dtos.UpdateStoreInput) (*models.Store, error)
 	DeleteStore(id uint) error
+	ApproveSubscription(id uint, input dtos.ApproveSubscriptionInput, adminUID *uint) (*models.Store, error)
 }
 
 type storeService struct{}
@@ -127,3 +134,56 @@ func (s *storeService) DeleteStore(id uint) error {
 
 	return config.DB.Delete(&store).Error
 }
+
+func (s *storeService) ApproveSubscription(id uint, input dtos.ApproveSubscriptionInput, adminUID *uint) (*models.Store, error) {
+	var store models.Store
+	if err := config.DB.First(&store, id).Error; err != nil {
+		return nil, errors.New("store not found")
+	}
+
+	now := time.Now()
+	var newExpiresAt time.Time
+	if store.SubscriptionExpiresAt != nil && store.SubscriptionExpiresAt.After(now) {
+		newExpiresAt = store.SubscriptionExpiresAt.AddDate(0, input.DurationMonths, 0)
+	} else {
+		newExpiresAt = now.AddDate(0, input.DurationMonths, 0)
+	}
+
+	maxItems := 100
+	if input.Tier == "pro" {
+		maxItems = 10000
+	} else if input.Tier == "max" {
+		maxItems = 50000
+	}
+
+	store.Tier = input.Tier
+	store.SubscriptionStatus = "active"
+	store.SubscriptionExpiresAt = &newExpiresAt
+	store.MaxItems = maxItems
+
+	note := fmt.Sprintf("Perpanjangan paket %s (%d bulan) disetujui admin", strings.ToUpper(input.Tier), input.DurationMonths)
+	if input.Note != "" {
+		note = fmt.Sprintf("%s. Catatan: %s", note, input.Note)
+	}
+	store.BillingNote = &note
+
+	err := config.DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Save(&store).Error; err != nil {
+			return err
+		}
+		logEntry := models.SubscriptionLog{
+			StoreID:     store.ID,
+			Tier:        input.Tier,
+			Action:      "manual_approved",
+			Notes:       note,
+			AdminUserID: adminUID,
+		}
+		return tx.Create(&logEntry).Error
+	})
+
+	if err != nil {
+		return nil, err
+	}
+	return &store, nil
+}
+

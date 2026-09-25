@@ -1,10 +1,14 @@
 package controllers
 
 import (
+	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 
+	"kd-api/src/config"
 	"kd-api/src/dtos"
+	"kd-api/src/models"
 	"kd-api/src/services"
 	"kd-api/src/utils/common"
 
@@ -61,6 +65,29 @@ func CreateUser(c *gin.Context) {
 		}
 		// Force store assignment to the caller's store
 		input.StoreID = &assignedStoreID
+
+		// Enforce staff quota based on tier (Free: 2, Pro: 5, Max: unlimited)
+		var store models.Store
+		if err := config.DB.Select("id", "tier").First(&store, assignedStoreID).Error; err == nil {
+			var maxUsers int64 = 2
+			if store.Tier == "pro" {
+				maxUsers = 5
+			} else if store.Tier == "max" {
+				maxUsers = 1000
+			}
+			var currentUserCount int64
+			config.DB.Model(&models.User{}).Where("store_id = ?", assignedStoreID).Count(&currentUserCount)
+			if currentUserCount >= maxUsers {
+				c.JSON(http.StatusForbidden, gin.H{
+					"error":         fmt.Sprintf("Batas pengguna untuk paket %s telah tercapai (%d pengguna). Upgrade ke paket lebih tinggi untuk menambah staff.", strings.ToUpper(store.Tier), maxUsers),
+					"code":          "USER_LIMIT_REACHED",
+					"current_tier":  store.Tier,
+					"max_users":     maxUsers,
+					"current_users": currentUserCount,
+				})
+				return
+			}
+		}
 	}
 
 	service := services.NewUserService()

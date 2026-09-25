@@ -579,6 +579,15 @@ class OwnerHubScreen extends ConsumerWidget {
                       onTap: () => context.push('/stores'),
                     ),
                     _ErpAppTile(
+                      label: 'Langganan',
+                      icon: Icons.workspace_premium_rounded,
+                      gradientColors: const [
+                        Color(0xFFF59E0B),
+                        Color(0xFFD97706),
+                      ],
+                      onTap: () => context.push('/subscription'),
+                    ),
+                    _ErpAppTile(
                       label: 'Settings',
                       icon: Icons.settings_rounded,
                       gradientColors: const [

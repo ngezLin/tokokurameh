@@ -103,6 +103,176 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
     }
   }
 
+  Future<void> _showApproveSubscriptionDialog(StoreModel store) async {
+    String selectedTier = store.tier == 'free' ? 'pro' : store.tier;
+    int selectedDuration = 1;
+    final noteCtrl = TextEditingController(text: 'Manual bank transfer confirmed');
+    bool isSubmitting = false;
+
+    await showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            title: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF00AA5B).withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.verified_rounded,
+                    color: Color(0xFF00AA5B),
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Approval Langganan',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        store.name,
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Pilih Tier:',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      ChoiceChip(
+                        label: const Text('PRO'),
+                        selected: selectedTier == 'pro',
+                        onSelected: (val) {
+                          if (val) setDialogState(() => selectedTier = 'pro');
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                      ChoiceChip(
+                        label: const Text('MAX'),
+                        selected: selectedTier == 'max',
+                        onSelected: (val) {
+                          if (val) setDialogState(() => selectedTier = 'max');
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Durasi Perpanjangan:',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                  const SizedBox(height: 6),
+                  DropdownButtonFormField<int>(
+                    value: selectedDuration,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: 1, child: Text('1 Bulan')),
+                      DropdownMenuItem(value: 3, child: Text('3 Bulan')),
+                      DropdownMenuItem(value: 6, child: Text('6 Bulan')),
+                      DropdownMenuItem(value: 12, child: Text('1 Tahun (12 Bulan)')),
+                    ],
+                    onChanged: (val) {
+                      if (val != null) setDialogState(() => selectedDuration = val);
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Catatan / Referensi Bukti:',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: noteCtrl,
+                    decoration: InputDecoration(
+                      hintText: 'e.g. Bukti transfer BCA a.n Budi',
+                      isDense: true,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: isSubmitting ? null : () => Navigator.pop(ctx),
+                child: const Text('Batal'),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF00AA5B),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                onPressed: isSubmitting
+                    ? null
+                    : () async {
+                        setDialogState(() => isSubmitting = true);
+                        try {
+                          await ref.read(storeRepositoryProvider).approveSubscription(
+                                storeId: store.id,
+                                tier: selectedTier,
+                                durationMonths: selectedDuration,
+                                note: noteCtrl.text.trim(),
+                              );
+                          if (ctx.mounted) Navigator.pop(ctx);
+                          if (mounted) {
+                            showTopSnackBar(
+                              context,
+                              'Berhasil memperpanjang langganan ${store.name} (${selectedTier.toUpperCase()})!',
+                              backgroundColor: const Color(0xFF00AA5B),
+                            );
+                          }
+                        } catch (e) {
+                          setDialogState(() => isSubmitting = false);
+                          if (mounted) {
+                            showTopSnackBar(
+                              context,
+                              'Gagal approve langganan: $e',
+                              backgroundColor: Colors.red[700],
+                            );
+                          }
+                        }
+                      },
+                child: isSubmitting
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      )
+                    : const Text('Approve & Perpanjang'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final storesAsync = ref.watch(storesProvider);
@@ -541,6 +711,8 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                             }
                                           } else if (val == 'edit') {
                                             _showStoreDialog(store: store);
+                                          } else if (val == 'approve') {
+                                            _showApproveSubscriptionDialog(store);
                                           } else if (val == 'delete') {
                                             _confirmDelete(store);
                                           }
@@ -582,6 +754,28 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                               ],
                                             ),
                                           ),
+                                          if (auth.role == 'dev')
+                                            const PopupMenuItem(
+                                              value: 'approve',
+                                              child: Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons.verified_outlined,
+                                                    size: 18,
+                                                    color: Color(0xFF00AA5B),
+                                                  ),
+                                                  SizedBox(width: 8),
+                                                  Text(
+                                                    'Perpanjang / Approve Pro',
+                                                    style: TextStyle(
+                                                      color: Color(0xFF00AA5B),
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
                                           if (!isPrimary && auth.role == 'dev')
                                             const PopupMenuItem(
                                               value: 'delete',

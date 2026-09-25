@@ -267,6 +267,19 @@ class AkunScreen extends ConsumerWidget {
             const SizedBox(height: 24),
           ],
 
+          // ─── Subscription Section ───────────────
+          const _SectionHeader(title: 'Langganan & Lisensi'),
+          const SizedBox(height: 8),
+          _SettingsTile(
+            icon: Icons.workspace_premium_outlined,
+            title: 'Paket & Langganan Toko',
+            subtitle: 'Lihat kuota item, masa aktif & upgrade ke Pro',
+            onTap: () {
+              context.push('/subscription');
+            },
+          ),
+          const SizedBox(height: 24),
+
           // ─── App Section ────────────────────────
           const _SectionHeader(title: 'App'),
           const SizedBox(height: 8),

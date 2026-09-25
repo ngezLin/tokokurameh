@@ -82,7 +82,7 @@ func ResolveStoreID(c *gin.Context) uint {
 	if sid := GetStoreID(c); sid != nil && *sid > 0 {
 		return *sid
 	}
-	return 1
+	return 0
 }
 
 func ToJSONString(v interface{}) *string {

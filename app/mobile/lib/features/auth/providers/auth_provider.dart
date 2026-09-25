@@ -109,6 +109,69 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  Future<bool> registerTenant({
+    required String storeName,
+    required String username,
+    required String password,
+    String? ownerName,
+    String? phone,
+    String? address,
+    String? categoryType,
+  }) async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final dio = ref.read(dioProvider);
+      final response = await dio.post(
+        '/register',
+        data: {
+          'store_name': storeName,
+          'username': username,
+          'password': password,
+          if (ownerName != null && ownerName.isNotEmpty) 'owner_name': ownerName,
+          if (phone != null && phone.isNotEmpty) 'phone': phone,
+          if (address != null && address.isNotEmpty) 'address': address,
+          if (categoryType != null && categoryType.isNotEmpty)
+            'category_type': categoryType,
+        },
+      );
+
+      final token = response.data['token'];
+      final role = response.data['role'];
+      final payload = JwtDecoder.decode(token);
+      final userId = (payload['user_id'] as num?)?.toInt();
+      final storeId =
+          (payload['store_id'] as num?)?.toInt() ??
+          (response.data['store_id'] as num?)?.toInt();
+
+      await _storage.write(key: 'token', value: token);
+
+      state = AuthState(
+        token: token,
+        role: role,
+        username: username,
+        userId: userId,
+        storeId: storeId,
+        mode: AuthMode.online,
+        isLoading: false,
+      );
+      ref.read(cashSessionProvider.notifier).checkActiveSession();
+      return true;
+    } catch (e) {
+      String errorMessage = 'Pendaftaran toko gagal. Silakan coba lagi.';
+      if (e is DioException) {
+        if (e.response != null && e.response?.data is Map) {
+          final serverError =
+              e.response?.data['error'] ?? e.response?.data['message'];
+          if (serverError != null) {
+            errorMessage = serverError.toString();
+          }
+        }
+      }
+      state = state.copyWith(isLoading: false, error: errorMessage);
+      return false;
+    }
+  }
+
   Future<void> switchActiveStore(int newStoreId) async {
     if (state.role != 'dev') return;
     if (state.storeId == newStoreId) return;

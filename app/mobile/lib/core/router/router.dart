@@ -18,6 +18,8 @@ import '../../features/attendance/ui/attendance_history_screen.dart';
 import '../../features/cash_session/ui/cash_drawer_screen.dart';
 import '../../features/inventory_logs/ui/audit_logs_screen.dart';
 import '../../features/store/ui/stores_screen.dart';
+import '../../features/auth/ui/register_screen.dart';
+import '../../features/store/ui/subscription_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authNotifier = ValueNotifier<AuthState>(ref.read(authProvider));
@@ -34,15 +36,23 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (authState.isLoading) return null;
 
       final isLoggedIn = authState.token != null;
-      final isLoggingIn = state.matchedLocation == '/login';
+      final isAuthRoute = state.matchedLocation == '/login' ||
+          state.matchedLocation == '/register';
 
-      if (!isLoggedIn && !isLoggingIn) return '/login';
+      if (!isLoggedIn && !isAuthRoute) return '/login';
 
       if (isLoggedIn) {
         final isDev = authState.role == 'dev';
         final isOwner = authState.role == 'owner';
         if (isDev) {
-          final devRoutes = ['/health', '/users', '/akun', '/logs', '/stores'];
+          final devRoutes = [
+            '/health',
+            '/users',
+            '/akun',
+            '/logs',
+            '/stores',
+            '/subscription',
+          ];
           if (!devRoutes.contains(state.matchedLocation)) {
             return '/akun';
           }
@@ -64,7 +74,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           if (state.matchedLocation == '/owner' && !isOwner) {
             return '/';
           }
-          if (isLoggingIn) {
+          if (isAuthRoute) {
             return isOwner ? '/owner' : '/';
           }
         }
@@ -74,6 +84,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterScreen(),
+      ),
       ShellRoute(
         builder: (context, state, child) => MainLayout(child: child),
         routes: [
@@ -176,6 +190,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             pageBuilder: (context, state) => NoTransitionPage(
               key: state.pageKey,
               child: const StoresScreen(),
+            ),
+          ),
+          GoRoute(
+            path: '/subscription',
+            pageBuilder: (context, state) => NoTransitionPage(
+              key: state.pageKey,
+              child: const SubscriptionScreen(),
             ),
           ),
         ],

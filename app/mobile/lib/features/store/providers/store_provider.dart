@@ -127,6 +127,31 @@ class StoreRepository {
     ref.invalidate(storesProvider);
     ref.invalidate(currentStoreProvider);
   }
+
+  Future<StoreModel> approveSubscription({
+    required int storeId,
+    required String tier,
+    required int durationMonths,
+    String? note,
+  }) async {
+    final dio = ref.read(dioProvider);
+    final response = await dio.post(
+      '/stores/$storeId/approve-subscription',
+      data: {
+        'tier': tier,
+        'duration_months': durationMonths,
+        if (note != null && note.isNotEmpty) 'note': note,
+      },
+    );
+    ref.invalidate(storesProvider);
+    ref.invalidate(currentStoreProvider);
+    final data = response.data;
+    final map =
+        data is Map<String, dynamic> && data['data'] is Map<String, dynamic>
+        ? data['data'] as Map<String, dynamic>
+        : data as Map<String, dynamic>;
+    return StoreModel.fromJson(map);
+  }
 }
 
 final storeRepositoryProvider = Provider<StoreRepository>((ref) {
