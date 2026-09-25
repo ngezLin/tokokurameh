@@ -93,6 +93,12 @@ func SeedDemoData(db *gorm.DB) {
 			StoreID:  &store1.ID,
 		},
 		{
+			Username: "dev",
+			Password: passStr,
+			Role:     "dev",
+			StoreID:  &store1.ID,
+		},
+		{
 			Username: "admin",
 			Password: passStr,
 			Role:     "admin",
