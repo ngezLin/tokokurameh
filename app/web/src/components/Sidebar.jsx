@@ -16,7 +16,7 @@ export default function Sidebar({ onToggleCollapse }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
-  // 🟢 Toggle collapse & kirim status ke parent (Layout)
+  // Toggle collapse state and emit to parent Layout
   const handleCollapse = () => {
     const nextState = !isCollapsed;
     setIsCollapsed(nextState);

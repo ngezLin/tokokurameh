@@ -29,19 +29,24 @@ export default function ProductList({ items }) {
 
       <div className="flex justify-center mb-8">
         <input
-          type="text"
-          placeholder="Cari produk bangunan..."
+          type="search"
+          placeholder="Cari semen, cat, besi, pasir..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full max-w-md px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all font-medium text-sm shadow-sm"
-          aria-label="Cari produk"
+          className="w-full max-w-md px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all font-medium text-sm shadow-sm"
+          aria-label="Cari produk bangunan"
         />
       </div>
 
       {filteredItems.length === 0 ? (
-        <p className="text-center text-gray-500 py-16 italic text-base">
-          Produk tidak tersedia saat ini.
-        </p>
+        <div className="text-center py-12 px-4 bg-gray-50 rounded-xl border border-gray-100 max-w-md mx-auto">
+          <p className="text-gray-700 font-semibold text-base mb-1">
+            Produk tidak ditemukan
+          </p>
+          <p className="text-gray-500 text-xs leading-relaxed">
+            Tidak ada barang yang cocok dengan kata kunci &quot;{search}&quot;. Coba cari produk lain atau hubungi kami lewat WhatsApp.
+          </p>
+        </div>
       ) : (
         <motion.div
           variants={container}

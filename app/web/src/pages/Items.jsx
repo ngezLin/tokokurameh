@@ -127,11 +127,11 @@ export default function Items() {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
 
-      toast.success("✅ Export successful!");
+      toast.success("Export successful.");
     } catch (err) {
       setError("Failed to export products");
       console.error(err);
-      toast.error("❌ Export failed. Please try again.");
+      toast.error("Export failed. Please try again.");
     } finally {
       setExporting(false);
     }
@@ -196,21 +196,19 @@ export default function Items() {
       let totalSuccess = 0;
       for (let i = 0; i < chunks.length; i++) {
         const batch = chunks[i];
-        console.log(`⏳ Upload batch ${i + 1} (${batch.length} items)`);
 
         try {
           await importItems(batch);
           totalSuccess += batch.length;
-          console.log(`✅ Batch ${i + 1} succeeded`);
         } catch (err) {
           console.error(
-            `❌ Failed to upload batch ${i + 1}:`,
+            `Failed to upload batch ${i + 1}:`,
             err.response?.data || err.message,
           );
         }
       }
 
-      toast.success(`✅ Import completed! Total items imported: ${totalSuccess}`);
+      toast.success(`Import completed. Total items imported: ${totalSuccess}`);
       setSearchQuery("");
       setCurrentPage(1);
       fetchItems(1, "");

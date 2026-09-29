@@ -52,8 +52,10 @@ export default function Hero() {
               className="mt-10 flex flex-col sm:flex-row items-center gap-4"
             >
               <a
-                href="https://wa.me/6281234567890"
-                className="w-full sm:w-auto flex items-center justify-center gap-3 rounded-lg bg-red-600 px-7 py-3 text-base font-bold text-white shadow-sm hover:bg-red-700 transition-all"
+                href="https://wa.me/6285100549376"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto flex items-center justify-center gap-3 rounded-lg bg-red-600 px-7 py-3 text-base font-bold text-white shadow-sm hover:bg-red-700 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 min-h-[44px]"
               >
                 <MessageCircle className="w-5 h-5" />
                 Pesan Lewat WhatsApp

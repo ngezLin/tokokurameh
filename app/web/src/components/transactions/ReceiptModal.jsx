@@ -4,6 +4,7 @@ import jsPDF from "jspdf";
 import { useBluetoothPrinter } from "../../context/BluetoothPrinterContext";
 import toast from "react-hot-toast";
 import StatusBadge from "../common/StatusBadge";
+import { Printer, Download } from "lucide-react";
 
 // StatusBadge is now imported from shared components
 
@@ -205,14 +206,16 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
                 : "bg-gray-100 text-gray-400 cursor-not-allowed"
             }`}
           >
-            🖨️ Print Receipt
+            <Printer className="w-4 h-4" />
+            Print Receipt
           </button>
 
           <button
             onClick={handleDownloadPDF}
-            className="bg-white hover:bg-gray-50 text-gray-700 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all border border-gray-300 shadow-sm"
+            className="bg-white hover:bg-gray-50 text-gray-700 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all border border-gray-300 shadow-sm flex items-center justify-center gap-2"
           >
-            💾 Download PDF
+            <Download className="w-4 h-4" />
+            Download PDF
           </button>
         </div>
       </div>

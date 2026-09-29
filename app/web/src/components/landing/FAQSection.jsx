@@ -47,8 +47,10 @@ export default function FAQSection() {
               className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm"
             >
               <button
+                type="button"
                 onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                className="w-full flex items-center justify-between p-6 text-left hover:bg-gray-50 transition-colors"
+                aria-expanded={openIndex === index}
+                className="w-full flex items-center justify-between p-6 text-left hover:bg-gray-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-inset"
               >
                 <span className="font-bold text-gray-900 text-lg">
                   {faq.question}

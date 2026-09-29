@@ -23,20 +23,24 @@ export default function CTASection() {
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <motion.a
-            href="https://wa.me/6281234567890"
+            href="https://wa.me/6285100549376"
+            target="_blank"
+            rel="noopener noreferrer"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="flex items-center gap-2.5 bg-white text-red-600 hover:bg-gray-50 px-7 py-3 rounded-lg font-bold text-base shadow-sm transition-all w-full sm:w-auto justify-center"
+            className="flex items-center gap-2.5 bg-white text-red-600 hover:bg-gray-50 px-7 py-3 rounded-lg font-bold text-base shadow-sm transition-all w-full sm:w-auto justify-center min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-red-600"
           >
             <MessageCircle className="w-5 h-5" />
             Chat via WhatsApp
           </motion.a>
           
           <motion.a
-            href="https://www.tokopedia.com"
+            href="https://www.tokopedia.com/klampisdepo"
+            target="_blank"
+            rel="noopener noreferrer"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="flex items-center gap-2.5 bg-red-700 border border-red-500 text-white px-7 py-3 rounded-lg font-bold text-base hover:bg-red-800 transition-all w-full sm:w-auto justify-center"
+            className="flex items-center gap-2.5 bg-red-700 border border-red-500 text-white px-7 py-3 rounded-lg font-bold text-base hover:bg-red-800 transition-all w-full sm:w-auto justify-center min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-red-600"
           >
             <ShoppingBag className="w-5 h-5" />
             Beli di Tokopedia

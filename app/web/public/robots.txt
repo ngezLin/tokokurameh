@@ -1,3 +1,9 @@
-# https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /dashboard
+Disallow: /items
+Disallow: /logs
+Disallow: /history
+Disallow: /login
+
+Sitemap: https://klampisdepo.com/sitemap.xml

@@ -231,8 +231,8 @@ export function BluetoothPrinterProvider({ children }) {
     }
 
     r += line() + "\n";
-    r += center("Thank You") + "\n";
-    r += center("🙏") + "\n\n\n";
+    r += center("Terima Kasih") + "\n";
+    r += center("UD. Klampis Depo - Tokoku Rameh") + "\n\n\n";
 
     return r;
   };
