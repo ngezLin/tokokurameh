@@ -60,13 +60,13 @@ export default function Hero() {
                 <MessageCircle className="w-5 h-5" />
                 Pesan Lewat WhatsApp
               </a>
-              <Link
-                to="/3d-store"
+              <a
+                href="#about"
                 className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-6 py-3 text-base font-bold text-white shadow-md hover:bg-slate-800 transition-all hover:scale-105"
               >
                 <Sparkles className="w-5 h-5 text-yellow-400" />
-                Jelajahi Toko 3D
-              </Link>
+                Lihat Kasir 3D
+              </a>
               <Link
                 to="/login"
                 className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-7 py-3 text-base font-semibold text-gray-700 shadow-sm hover:bg-gray-50 hover:border-red-400 hover:text-red-600 transition-all"
