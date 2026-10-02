@@ -4,7 +4,6 @@ import {
   History,
   FileText,
   Crown,
-  Sparkles,
 } from "lucide-react";
 
 export const navigationItems = [
@@ -12,12 +11,6 @@ export const navigationItems = [
     label: "Dashboard",
     path: "/dashboard",
     icon: <LayoutDashboard />,
-    roles: ["owner", "admin"],
-  },
-  {
-    label: "Toko 3D",
-    path: "/3d-store",
-    icon: <Sparkles className="text-yellow-500" />,
     roles: ["owner", "admin"],
   },
   {
