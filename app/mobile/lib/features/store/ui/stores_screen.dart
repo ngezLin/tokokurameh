@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../providers/store_provider.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -104,15 +105,16 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
   }
 
   Future<void> _showApproveSubscriptionDialog(StoreModel store) async {
-    String selectedTier = store.tier == 'free' ? 'pro' : store.tier;
-    int selectedDuration = 1;
-    final noteCtrl = TextEditingController(text: 'Manual bank transfer confirmed');
+    String selectedTier = (store.tier == 'pro') ? 'pro' : 'free';
+    int selectedDuration = 12; // 1 = 1 month, 12 = 1 year, 0 = lifetime
     bool isSubmitting = false;
 
     await showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) {
+          final isPro = selectedTier == 'pro';
+
           return AlertDialog(
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             title: Row(
@@ -124,7 +126,7 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(
-                    Icons.verified_rounded,
+                    Icons.workspace_premium_rounded,
                     color: Color(0xFF00AA5B),
                     size: 24,
                   ),
@@ -135,7 +137,7 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Approval Langganan',
+                        'Ubah Paket Toko',
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       Text(
@@ -153,67 +155,90 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Pilih Tier:',
+                    'Pilih Paket:',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Row(
                     children: [
-                      ChoiceChip(
-                        label: const Text('PRO'),
-                        selected: selectedTier == 'pro',
-                        onSelected: (val) {
-                          if (val) setDialogState(() => selectedTier = 'pro');
-                        },
+                      Expanded(
+                        child: ChoiceChip(
+                          avatar: Icon(
+                            Icons.storefront_outlined,
+                            size: 16,
+                            color: !isPro ? const Color(0xFF475569) : Colors.grey,
+                          ),
+                          label: const Center(child: Text('FREE (100 item)')),
+                          selected: !isPro,
+                          selectedColor: const Color(0xFFF1F5F9),
+                          labelStyle: TextStyle(
+                            color: !isPro ? const Color(0xFF1E293B) : Colors.grey[600],
+                            fontWeight: !isPro ? FontWeight.bold : FontWeight.normal,
+                            fontSize: 12,
+                          ),
+                          onSelected: (val) {
+                            if (val) setDialogState(() => selectedTier = 'free');
+                          },
+                        ),
                       ),
                       const SizedBox(width: 8),
-                      ChoiceChip(
-                        label: const Text('MAX'),
-                        selected: selectedTier == 'max',
-                        onSelected: (val) {
-                          if (val) setDialogState(() => selectedTier = 'max');
-                        },
+                      Expanded(
+                        child: ChoiceChip(
+                          avatar: Icon(
+                            Icons.stars_rounded,
+                            size: 16,
+                            color: isPro ? const Color(0xFF00AA5B) : Colors.grey,
+                          ),
+                          label: const Center(child: Text('PRO (10k item)')),
+                          selected: isPro,
+                          selectedColor: const Color(0xFF00AA5B).withOpacity(0.15),
+                          labelStyle: TextStyle(
+                            color: isPro ? const Color(0xFF00AA5B) : Colors.grey[600],
+                            fontWeight: isPro ? FontWeight.bold : FontWeight.normal,
+                            fontSize: 12,
+                          ),
+                          onSelected: (val) {
+                            if (val) setDialogState(() => selectedTier = 'pro');
+                          },
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'Durasi Perpanjangan:',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                  ),
-                  const SizedBox(height: 6),
-                  DropdownButtonFormField<int>(
-                    value: selectedDuration,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  if (isPro) ...[
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Masa Aktif Pro:',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     ),
-                    items: const [
-                      DropdownMenuItem(value: 1, child: Text('1 Bulan')),
-                      DropdownMenuItem(value: 3, child: Text('3 Bulan')),
-                      DropdownMenuItem(value: 6, child: Text('6 Bulan')),
-                      DropdownMenuItem(value: 12, child: Text('1 Tahun (12 Bulan)')),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) setDialogState(() => selectedDuration = val);
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'Catatan / Referensi Bukti:',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                  ),
-                  const SizedBox(height: 6),
-                  TextField(
-                    controller: noteCtrl,
-                    decoration: InputDecoration(
-                      hintText: 'e.g. Bukti transfer BCA a.n Budi',
-                      isDense: true,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        ChoiceChip(
+                          label: const Text('1 Bulan'),
+                          selected: selectedDuration == 1,
+                          onSelected: (val) {
+                            if (val) setDialogState(() => selectedDuration = 1);
+                          },
+                        ),
+                        ChoiceChip(
+                          label: const Text('1 Tahun'),
+                          selected: selectedDuration == 12,
+                          onSelected: (val) {
+                            if (val) setDialogState(() => selectedDuration = 12);
+                          },
+                        ),
+                        ChoiceChip(
+                          label: const Text('Lifetime'),
+                          selected: selectedDuration == 0,
+                          onSelected: (val) {
+                            if (val) setDialogState(() => selectedDuration = 0);
+                          },
+                        ),
+                      ],
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -233,17 +258,40 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                     : () async {
                         setDialogState(() => isSubmitting = true);
                         try {
-                          await ref.read(storeRepositoryProvider).approveSubscription(
-                                storeId: store.id,
-                                tier: selectedTier,
-                                durationMonths: selectedDuration,
-                                note: noteCtrl.text.trim(),
+                          final repo = ref.read(storeRepositoryProvider);
+                          if (selectedTier == 'free') {
+                            await repo.updateStore(
+                              id: store.id,
+                              name: store.name,
+                              tier: 'free',
+                              maxItems: 100,
+                              subscriptionStatus: 'active',
+                              clearSubscriptionExpiresAt: true,
+                            );
+                          } else {
+                            if (selectedDuration == 0) {
+                              await repo.updateStore(
+                                id: store.id,
+                                name: store.name,
+                                tier: 'pro',
+                                maxItems: 10000,
+                                subscriptionStatus: 'active',
+                                clearSubscriptionExpiresAt: true,
                               );
+                            } else {
+                              await repo.approveSubscription(
+                                storeId: store.id,
+                                tier: 'pro',
+                                durationMonths: selectedDuration,
+                                note: 'Dev quick tier change',
+                              );
+                            }
+                          }
                           if (ctx.mounted) Navigator.pop(ctx);
                           if (mounted) {
                             showTopSnackBar(
                               context,
-                              'Berhasil memperpanjang langganan ${store.name} (${selectedTier.toUpperCase()})!',
+                              'Berhasil mengubah paket ${store.name} ke ${selectedTier.toUpperCase()}!',
                               backgroundColor: const Color(0xFF00AA5B),
                             );
                           }
@@ -252,7 +300,7 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                           if (mounted) {
                             showTopSnackBar(
                               context,
-                              'Gagal approve langganan: $e',
+                              'Gagal mengubah paket: $e',
                               backgroundColor: Colors.red[700],
                             );
                           }
@@ -264,7 +312,7 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
-                    : const Text('Approve & Perpanjang'),
+                    : const Text('Simpan'),
               ),
             ],
           );
@@ -281,6 +329,17 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back',
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              context.go('/akun');
+            }
+          },
+        ),
         title: const Text(
           'Store Management',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
@@ -308,8 +367,11 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
               onPressed: () => _showStoreDialog(),
             )
           : null,
-      body: Column(
-        children: [
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 900),
+          child: Column(
+            children: [
           // Search Bar
           Container(
             color: Colors.white,
@@ -390,9 +452,9 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                     separatorBuilder: (_, __) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final store = filtered[index];
-                      final isCurrentStore = auth.storeId == store.id;
+                      final isCurrentStore = auth.role != 'dev' && auth.storeId == store.id;
                       final isPrimary = store.id == 1;
-                      final canSwitchStore = auth.role == 'dev';
+                      final canSwitchStore = auth.role != 'dev';
 
                       return Material(
                         color: Colors.transparent,
@@ -514,99 +576,62 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                               crossAxisAlignment:
                                                   WrapCrossAlignment.center,
                                               children: [
-                                                Container(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 7,
-                                                        vertical: 2,
-                                                      ),
-                                                  decoration: BoxDecoration(
-                                                    color: store.tier == 'max'
-                                                        ? const Color(
-                                                            0xFF7C3AED,
-                                                          ).withOpacity(0.12)
-                                                        : store.tier == 'pro'
-                                                        ? const Color(
-                                                            0xFFF59E0B,
-                                                          ).withOpacity(0.15)
-                                                        : const Color(
-                                                            0xFF64748B,
-                                                          ).withOpacity(0.12),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          5,
-                                                        ),
-                                                    border: Border.all(
-                                                      color: store.tier == 'max'
-                                                          ? const Color(
-                                                              0xFF7C3AED,
-                                                            ).withOpacity(0.4)
-                                                          : store.tier == 'pro'
-                                                          ? const Color(
-                                                              0xFFF59E0B,
-                                                            ).withOpacity(0.4)
-                                                          : const Color(
-                                                              0xFF64748B,
-                                                            ).withOpacity(0.25),
-                                                      width: 0.8,
+                                                InkWell(
+                                                  onTap: auth.role == 'dev'
+                                                      ? () => _showApproveSubscriptionDialog(store)
+                                                      : null,
+                                                  borderRadius: BorderRadius.circular(5),
+                                                  child: Container(
+                                                    padding: const EdgeInsets.symmetric(
+                                                      horizontal: 7,
+                                                      vertical: 2,
                                                     ),
-                                                  ),
-                                                  child: Row(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    children: [
-                                                      if (store.tier == 'max')
-                                                        const Icon(
-                                                          Icons
-                                                              .workspace_premium,
-                                                          size: 12,
-                                                          color: Color(
-                                                            0xFF7C3AED,
-                                                          ),
-                                                        )
-                                                      else if (store.tier ==
-                                                          'pro')
-                                                        const Icon(
-                                                          Icons.stars_rounded,
-                                                          size: 12,
-                                                          color: Color(
-                                                            0xFFD97706,
-                                                          ),
-                                                        )
-                                                      else
-                                                        const Icon(
-                                                          Icons
-                                                              .inventory_2_outlined,
-                                                          size: 12,
-                                                          color: Color(
-                                                            0xFF64748B,
-                                                          ),
-                                                        ),
-                                                      const SizedBox(width: 3),
-                                                      Text(
-                                                        store.tierDisplayName,
-                                                        style: TextStyle(
-                                                          fontSize: 10.5,
-                                                          fontWeight:
-                                                              FontWeight.w800,
-                                                          color:
-                                                              store.tier ==
-                                                                  'max'
-                                                              ? const Color(
-                                                                  0xFF6D28D9,
-                                                                )
-                                                              : store.tier ==
-                                                                    'pro'
-                                                              ? const Color(
-                                                                  0xFFB45309,
-                                                                )
-                                                              : const Color(
-                                                                  0xFF475569,
-                                                                ),
-                                                          letterSpacing: 0.4,
-                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color: store.tier == 'pro'
+                                                          ? const Color(0xFF00AA5B).withOpacity(0.12)
+                                                          : const Color(0xFF64748B).withOpacity(0.12),
+                                                      borderRadius: BorderRadius.circular(5),
+                                                      border: Border.all(
+                                                        color: store.tier == 'pro'
+                                                            ? const Color(0xFF00AA5B).withOpacity(0.4)
+                                                            : const Color(0xFF64748B).withOpacity(0.25),
+                                                        width: 0.8,
                                                       ),
-                                                    ],
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisSize: MainAxisSize.min,
+                                                      children: [
+                                                        Icon(
+                                                          store.tier == 'pro'
+                                                              ? Icons.stars_rounded
+                                                              : Icons.inventory_2_outlined,
+                                                          size: 12,
+                                                          color: store.tier == 'pro'
+                                                              ? const Color(0xFF00AA5B)
+                                                              : const Color(0xFF64748B),
+                                                        ),
+                                                        const SizedBox(width: 3),
+                                                        Text(
+                                                          store.tier == 'pro' ? 'PRO' : 'FREE',
+                                                          style: TextStyle(
+                                                            fontSize: 10.5,
+                                                            fontWeight: FontWeight.w800,
+                                                            color: store.tier == 'pro'
+                                                                ? const Color(0xFF00AA5B)
+                                                                : const Color(0xFF475569),
+                                                            letterSpacing: 0.4,
+                                                          ),
+                                                        ),
+                                                        if (auth.role == 'dev') ...[
+                                                          const SizedBox(width: 4),
+                                                          const Icon(
+                                                            Icons.edit_outlined,
+                                                            size: 10,
+                                                            color: Color(0xFF64748B),
+                                                          ),
+                                                        ],
+                                                      ],
+                                                    ),
                                                   ),
                                                 ),
                                                 if (store.isSubscriptionExpired)
@@ -760,13 +785,13 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                               child: Row(
                                                 children: [
                                                   Icon(
-                                                    Icons.verified_outlined,
+                                                    Icons.workspace_premium_outlined,
                                                     size: 18,
                                                     color: Color(0xFF00AA5B),
                                                   ),
                                                   SizedBox(width: 8),
                                                   Text(
-                                                    'Perpanjang / Approve Pro',
+                                                    'Ubah Paket (Free / Pro)',
                                                     style: TextStyle(
                                                       color: Color(0xFF00AA5B),
                                                       fontWeight:
@@ -992,7 +1017,9 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
           ),
         ],
       ),
-    );
+    ),
+  ),
+);
   }
 }
 
@@ -1009,7 +1036,6 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
   late TextEditingController _nameCtrl;
   late TextEditingController _addressCtrl;
   late TextEditingController _phoneCtrl;
-  late bool _isCashSessionEnabled;
   bool _isSaving = false;
 
   // Subscription state for dev role
@@ -1027,7 +1053,6 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
     _nameCtrl = TextEditingController(text: widget.store?.name ?? '');
     _addressCtrl = TextEditingController(text: widget.store?.address ?? '');
     _phoneCtrl = TextEditingController(text: widget.store?.phone ?? '');
-    _isCashSessionEnabled = widget.store?.isCashSessionEnabled ?? true;
 
     _tier = widget.store?.tier ?? 'free';
     _subscriptionStatus = widget.store?.subscriptionStatus ?? 'active';
@@ -1127,13 +1152,6 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
 
-    final name = _nameCtrl.text.trim();
-    final address = _addressCtrl.text.trim().isEmpty
-        ? null
-        : _addressCtrl.text.trim();
-    final phone = _phoneCtrl.text.trim().isEmpty
-        ? null
-        : _phoneCtrl.text.trim();
     final maxItems = int.tryParse(_maxItemsCtrl.text.trim());
     final billingNote = _billingNoteCtrl.text.trim().isEmpty
         ? null
@@ -1145,12 +1163,22 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
       final isDev = auth.role == 'dev';
 
       if (widget.store != null) {
+        // Dev role cannot edit store profile (name, address, phone), only the owner can
+        final name = isDev ? widget.store!.name : _nameCtrl.text.trim();
+        final address = isDev
+            ? widget.store!.address
+            : (_addressCtrl.text.trim().isEmpty ? null : _addressCtrl.text.trim());
+        final phone = isDev
+            ? widget.store!.phone
+            : (_phoneCtrl.text.trim().isEmpty ? null : _phoneCtrl.text.trim());
+        final isCashSession = widget.store!.isCashSessionEnabled;
+
         await repo.updateStore(
           id: widget.store!.id,
           name: name,
           address: address,
           phone: phone,
-          isCashSessionEnabled: _isCashSessionEnabled,
+          isCashSessionEnabled: isCashSession,
           tier: isDev ? _tier : null,
           subscriptionStatus: isDev ? _subscriptionStatus : null,
           subscriptionExpiresAt: isDev ? _subscriptionExpiresAt : null,
@@ -1162,8 +1190,8 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
           billingNote: isDev ? billingNote : null,
         );
 
-        // Also update local printer receipt profile if this is the active store or user's store
-        if (auth.storeId == widget.store!.id || auth.role != 'dev') {
+        // Also update local printer receipt profile if this is the active store and caller is owner
+        if (!isDev && auth.storeId == widget.store!.id) {
           final printer = ref.read(printerServiceProvider);
           printer.storeName = name;
           printer.storeAddress = address;
@@ -1186,11 +1214,19 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
           return;
         }
 
+        final name = _nameCtrl.text.trim();
+        final address = _addressCtrl.text.trim().isEmpty
+            ? null
+            : _addressCtrl.text.trim();
+        final phone = _phoneCtrl.text.trim().isEmpty
+            ? null
+            : _phoneCtrl.text.trim();
+
         final newStore = await repo.createStore(
           name: name,
           address: address,
           phone: phone,
-          isCashSessionEnabled: _isCashSessionEnabled,
+          isCashSessionEnabled: true,
           tier: _tier,
           maxItems: maxItems,
         );
@@ -1345,6 +1381,17 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back',
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              context.go('/stores');
+            }
+          },
+        ),
         title: Text(
           isEditing ? 'Store Information' : 'Add New Branch Store',
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
@@ -1354,9 +1401,12 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
         elevation: 0,
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
             // Store details form card
             Container(
               padding: const EdgeInsets.all(16),
@@ -1379,11 +1429,44 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
+                    if (isDev && isEditing) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        child: const Row(
+                          children: [
+                            Icon(Icons.lock_outline, size: 16, color: Color(0xFF64748B)),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Profil toko (nama, alamat, no. telepon) hanya dapat diedit oleh owner toko.',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF475569),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     TextFormField(
                       controller: _nameCtrl,
+                      enabled: !(isDev && isEditing),
                       decoration: InputDecoration(
                         labelText: 'Store Name *',
                         hintText: 'e.g. Tokoku Rameh - Branch 2',
+                        filled: isDev && isEditing,
+                        fillColor: isDev && isEditing ? const Color(0xFFF1F5F9) : null,
                         prefixIcon: const Icon(
                           Icons.storefront_rounded,
                           size: 20,
@@ -1393,6 +1476,7 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                         ),
                       ),
                       validator: (val) {
+                        if (isDev && isEditing) return null;
                         if (val == null || val.trim().isEmpty) {
                           return 'Store name is required';
                         }
@@ -1402,10 +1486,13 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _addressCtrl,
+                      enabled: !(isDev && isEditing),
                       maxLines: 2,
                       decoration: InputDecoration(
                         labelText: 'Address',
                         hintText: 'e.g. Jl. Raya Darmo No. 45, Surabaya',
+                        filled: isDev && isEditing,
+                        fillColor: isDev && isEditing ? const Color(0xFFF1F5F9) : null,
                         prefixIcon: const Icon(
                           Icons.location_on_outlined,
                           size: 20,
@@ -1418,40 +1505,18 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _phoneCtrl,
+                      enabled: !(isDev && isEditing),
                       keyboardType: TextInputType.phone,
                       decoration: InputDecoration(
                         labelText: 'Phone Number',
                         hintText: 'e.g. 081234567890',
+                        filled: isDev && isEditing,
+                        fillColor: isDev && isEditing ? const Color(0xFFF1F5F9) : null,
                         prefixIcon: const Icon(Icons.phone_outlined, size: 20),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    const Divider(height: 1),
-                    const SizedBox(height: 6),
-                    SwitchListTile.adaptive(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text(
-                        'Cash Drawer / Sesi Kas Kasir',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF1E293B),
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Wajibkan kasir membuka dan menutup sesi kas per shift',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: Color(0xFF64748B),
-                        ),
-                      ),
-                      value: _isCashSessionEnabled,
-                      activeColor: const Color(0xFF00AA5B),
-                      onChanged: (val) =>
-                          setState(() => _isCashSessionEnabled = val),
                     ),
                   ],
                 ),
@@ -1459,6 +1524,7 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
             ),
 
             // Dev SaaS Subscription Console
+            // Dev SaaS Subscription Console (Simplified)
             if (isDev) ...[
               const SizedBox(height: 16),
               Container(
@@ -1467,11 +1533,11 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: const Color(0xFF8B5CF6).withOpacity(0.3),
+                    color: const Color(0xFF00AA5B).withOpacity(0.3),
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF8B5CF6).withOpacity(0.04),
+                      color: const Color(0xFF00AA5B).withOpacity(0.04),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -1485,12 +1551,12 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF8B5CF6).withOpacity(0.12),
+                            color: const Color(0xFF00AA5B).withOpacity(0.12),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: const Icon(
-                            Icons.admin_panel_settings_rounded,
-                            color: Color(0xFF8B5CF6),
+                            Icons.workspace_premium_rounded,
+                            color: Color(0xFF00AA5B),
                             size: 22,
                           ),
                         ),
@@ -1500,7 +1566,7 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'SaaS Subscription & Billing',
+                                'Paket Toko (Dev)',
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
@@ -1508,7 +1574,7 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                                 ),
                               ),
                               Text(
-                                'Dev Console • Kelola paket & masa aktif toko',
+                                'Ubah paket Free atau Pro untuk toko ini',
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   color: Color(0xFF64748B),
@@ -1523,16 +1589,7 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                     const Divider(height: 1),
                     const SizedBox(height: 14),
 
-                    // Tier selection
-                    const Text(
-                      'Paket Layanan (Tier)',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF334155),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
+                    // Tier Selection: Free vs Pro
                     Row(
                       children: [
                         _buildTierOption(
@@ -1542,297 +1599,111 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                           Colors.grey[700]!,
                           const Color(0xFFF1F5F9),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 10),
                         _buildTierOption(
                           'pro',
                           'PRO',
                           'Max 10k Item',
-                          const Color(0xFFD97706),
-                          const Color(0xFFFEF3C7),
-                        ),
-                        const SizedBox(width: 8),
-                        _buildTierOption(
-                          'max',
-                          'MAX',
-                          'Max 10k Item',
-                          const Color(0xFF7C3AED),
-                          const Color(0xFFEDE9FE),
+                          const Color(0xFF00AA5B),
+                          const Color(0xFF00AA5B).withOpacity(0.12),
                         ),
                       ],
                     ),
 
-                    const SizedBox(height: 16),
-
-                    // Subscription Status
-                    const Text(
-                      'Status Langganan',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF334155),
+                    if (_tier == 'pro') ...[
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Masa Aktif Pro:',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF334155),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    DropdownButtonFormField<String>(
-                      value: _subscriptionStatus,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
+                      const SizedBox(height: 6),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 10,
                         ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      items: const [
-                        DropdownMenuItem(
-                          value: 'active',
-                          child: Text('Active (Aktif)'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'trial',
-                          child: Text('Trial (Masa Percobaan)'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'expired',
-                          child: Text('Expired (Berakhir / Suspended)'),
-                        ),
-                      ],
-                      onChanged: (val) {
-                        if (val != null) {
-                          setState(() => _subscriptionStatus = val);
-                        }
-                      },
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Expiry Date & Quick Extension Buttons
-                    const Text(
-                      'Masa Aktif Langganan (Expires At)',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF334155),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _subscriptionExpiresAt == null
-                            ? const Color(0xFFF0FDF4)
-                            : (_subscriptionExpiresAt!.isBefore(DateTime.now())
-                                  ? const Color(0xFFFEF2F2)
-                                  : const Color(0xFFF8FAFC)),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
+                        decoration: BoxDecoration(
                           color: _subscriptionExpiresAt == null
-                              ? const Color(0xFF86EFAC)
-                              : (_subscriptionExpiresAt!.isBefore(
-                                      DateTime.now(),
-                                    )
-                                    ? const Color(0xFFFECACA)
-                                    : const Color(0xFFCBD5E1)),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            _subscriptionExpiresAt == null
-                                ? Icons.all_inclusive_rounded
-                                : (_subscriptionExpiresAt!.isBefore(
-                                        DateTime.now(),
-                                      )
-                                      ? Icons.error_outline_rounded
-                                      : Icons.calendar_today_rounded),
-                            size: 18,
+                              ? const Color(0xFFF0FDF4)
+                              : (_subscriptionExpiresAt!.isBefore(DateTime.now())
+                                    ? const Color(0xFFFEF2F2)
+                                    : const Color(0xFFF8FAFC)),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
                             color: _subscriptionExpiresAt == null
-                                ? const Color(0xFF16A34A)
-                                : (_subscriptionExpiresAt!.isBefore(
-                                        DateTime.now(),
-                                      )
-                                      ? Colors.red
-                                      : const Color(0xFF3B82F6)),
+                                ? const Color(0xFF86EFAC)
+                                : (_subscriptionExpiresAt!.isBefore(DateTime.now())
+                                      ? const Color(0xFFFECACA)
+                                      : const Color(0xFFCBD5E1)),
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
                               _subscriptionExpiresAt == null
-                                  ? 'Lifetime (Tanpa batas waktu berakhir)'
-                                  : '${DateFormat('dd MMMM yyyy, HH:mm').format(_subscriptionExpiresAt!.toLocal())}'
-                                        '${_subscriptionExpiresAt!.isBefore(DateTime.now()) ? ' (Expired)' : ' (${_subscriptionExpiresAt!.difference(DateTime.now()).inDays + 1} hari lagi)'}',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
-                                color: _subscriptionExpiresAt == null
-                                    ? const Color(0xFF16A34A)
-                                    : (_subscriptionExpiresAt!.isBefore(
-                                            DateTime.now(),
-                                          )
-                                          ? Colors.red[800]
-                                          : const Color(0xFF1E293B)),
+                                  ? Icons.all_inclusive_rounded
+                                  : (_subscriptionExpiresAt!.isBefore(DateTime.now())
+                                        ? Icons.error_outline_rounded
+                                        : Icons.calendar_today_rounded),
+                              size: 18,
+                              color: _subscriptionExpiresAt == null
+                                  ? const Color(0xFF16A34A)
+                                  : (_subscriptionExpiresAt!.isBefore(DateTime.now())
+                                        ? Colors.red
+                                        : const Color(0xFF00AA5B)),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _subscriptionExpiresAt == null
+                                    ? 'Lifetime (Tanpa batas waktu)'
+                                    : DateFormat('dd MMMM yyyy').format(_subscriptionExpiresAt!.toLocal()) +
+                                          (_subscriptionExpiresAt!.isBefore(DateTime.now()) ? ' (Expired)' : ' (' + (_subscriptionExpiresAt!.difference(DateTime.now()).inDays + 1).toString() + ' hari lagi)'),
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: _subscriptionExpiresAt == null
+                                      ? const Color(0xFF16A34A)
+                                      : (_subscriptionExpiresAt!.isBefore(DateTime.now())
+                                            ? Colors.red[800]
+                                            : const Color(0xFF1E293B)),
+                                ),
                               ),
                             ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          _buildExtensionButton(
+                            '+1 Bulan',
+                            () => _extendSubscription(1),
+                          ),
+                          _buildExtensionButton(
+                            '+1 Tahun',
+                            () => _extendSubscription(12),
+                          ),
+                          _buildExtensionButton(
+                            'Set Lifetime',
+                            _setLifetime,
+                            isSpecial: true,
+                          ),
+                          _buildExtensionButton(
+                            'Pilih Tanggal',
+                            _pickExpiryDate,
+                            icon: Icons.edit_calendar_rounded,
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Quick Perpanjang Waktu:',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: Color(0xFF64748B),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        _buildExtensionButton(
-                          '+1 Bulan',
-                          () => _extendSubscription(1),
-                        ),
-                        _buildExtensionButton(
-                          '+3 Bulan',
-                          () => _extendSubscription(3),
-                        ),
-                        _buildExtensionButton(
-                          '+6 Bulan',
-                          () => _extendSubscription(6),
-                        ),
-                        _buildExtensionButton(
-                          '+1 Tahun',
-                          () => _extendSubscription(12),
-                        ),
-                        _buildExtensionButton(
-                          'Set Lifetime',
-                          _setLifetime,
-                          isSpecial: true,
-                        ),
-                        _buildExtensionButton(
-                          'Pilih Tanggal',
-                          _pickExpiryDate,
-                          icon: Icons.edit_calendar_rounded,
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Max items cap
-                    TextFormField(
-                      controller: _maxItemsCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        labelText: 'Maksimal Item Produk (Item Limit)',
-                        hintText: 'e.g. 100 (Free) atau 10000 (Pro/Max)',
-                        suffixText: 'item',
-                        prefixIcon: const Icon(
-                          Icons.inventory_2_outlined,
-                          size: 20,
-                        ),
-                        helperText:
-                            'Batas kapasitas katalog produk di database toko ini',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      validator: (val) {
-                        if (val == null || val.trim().isEmpty) {
-                          return 'Item limit is required';
-                        }
-                        final n = int.tryParse(val.trim());
-                        if (n == null || n <= 0) {
-                          return 'Masukkan angka valid > 0';
-                        }
-                        return null;
-                      },
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // Billing cycle dropdown
-                    DropdownButtonFormField<String?>(
-                      value: _billingCycle,
-                      decoration: InputDecoration(
-                        labelText: 'Siklus Tagihan',
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 10,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      items: const [
-                        DropdownMenuItem(
-                          value: null,
-                          child: Text(
-                            'Belum Diatur',
-                            style: TextStyle(fontSize: 12),
-                          ),
-                        ),
-                        DropdownMenuItem(
-                          value: 'monthly',
-                          child: Text(
-                            'Bulanan (Monthly)',
-                            style: TextStyle(fontSize: 12),
-                          ),
-                        ),
-                        DropdownMenuItem(
-                          value: 'annual',
-                          child: Text(
-                            'Tahunan (Annual)',
-                            style: TextStyle(fontSize: 12),
-                          ),
-                        ),
-                        DropdownMenuItem(
-                          value: 'lifetime',
-                          child: Text(
-                            'Sekali Bayar (Lifetime)',
-                            style: TextStyle(fontSize: 12),
-                          ),
-                        ),
-                        DropdownMenuItem(
-                          value: 'custom',
-                          child: Text(
-                            'Khusus / Custom',
-                            style: TextStyle(fontSize: 12),
-                          ),
-                        ),
-                      ],
-                      onChanged: (val) => setState(() => _billingCycle = val),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    // Billing note
-                    TextFormField(
-                      controller: _billingNoteCtrl,
-                      maxLines: 2,
-                      decoration: InputDecoration(
-                        labelText: 'Catatan Billing / Bukti Transfer',
-                        hintText:
-                            'e.g. Transfer BCA Rp 150rb tgl 17/09/2026 ref #TRX-8823',
-                        prefixIcon: const Icon(
-                          Icons.receipt_long_outlined,
-                          size: 20,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -1872,6 +1743,8 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
           ],
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }

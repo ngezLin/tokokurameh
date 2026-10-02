@@ -193,6 +193,18 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
               <br />
               Please visit us again!
             </p>
+            {/* Free tier branding watermark */}
+            {(!transaction?.store?.tier || transaction?.store?.tier === 'free') && (
+              <p className="text-[9px] text-gray-300 mt-2 italic tracking-wide">
+                Made by TokokuRameh • tokokurameh.com
+              </p>
+            )}
+            {/* Pro/Max tier custom footer */}
+            {(transaction?.store?.tier === 'pro' || transaction?.store?.tier === 'max') && transaction?.store?.receipt_footer && (
+              <p className="text-[10px] text-gray-500 mt-2">
+                {transaction.store.receipt_footer}
+              </p>
+            )}
           </div>
         </div>
 

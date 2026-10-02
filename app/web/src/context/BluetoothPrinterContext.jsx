@@ -232,7 +232,19 @@ export function BluetoothPrinterProvider({ children }) {
 
     r += line() + "\n";
     r += center("Terima Kasih") + "\n";
-    r += center("UD. Klampis Depo - Tokoku Rameh") + "\n\n\n";
+
+    // Tier-aware receipt footer
+    const tier = transaction?.store?.tier || 'free';
+    if (tier === 'free' || !tier) {
+      r += center("Made by TokokuRameh") + "\n";
+      r += center("tokokurameh.com") + "\n";
+    } else if (transaction?.store?.receipt_footer) {
+      r += center(transaction.store.receipt_footer) + "\n";
+    } else {
+      r += center(storeName) + "\n";
+    }
+
+    r += "\n\n\n";
 
     return r;
   };

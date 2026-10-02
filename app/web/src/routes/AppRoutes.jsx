@@ -10,6 +10,8 @@ import Items from "../pages/Items";
 import History from "../pages/History";
 import Logs from "../pages/Logs";
 import LandingPage from "../pages/LandingPage";
+import Subscription from "../pages/Subscription";
+import Store3DPage from "../pages/Store3DPage";
 
 // Auth & Errors
 import Login from "../pages/Login";
@@ -31,6 +33,15 @@ export default function AppRoutes() {
             </PageTransition>
           }
         />
+        <Route
+          path="/3d-store"
+          element={
+            <PageTransition>
+              <Store3DPage />
+            </PageTransition>
+          }
+        />
+        <Route path="/toko-3d" element={<Navigate to="/3d-store" replace />} />
         <Route
           path="/login"
           element={
@@ -99,6 +110,20 @@ export default function AppRoutes() {
               <Layout>
                 <PageTransition>
                   <History />
+                </PageTransition>
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* 5. Subscription */}
+        <Route
+          path="/subscription"
+          element={
+            <ProtectedRoute roles={["owner"]}>
+              <Layout>
+                <PageTransition>
+                  <Subscription />
                 </PageTransition>
               </Layout>
             </ProtectedRoute>

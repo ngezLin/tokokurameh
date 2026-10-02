@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../providers/users_provider.dart';
 import '../../store/providers/store_provider.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -42,6 +43,17 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back',
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              context.go('/akun');
+            }
+          },
+        ),
         title: const Text('Staff & User Management'),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,

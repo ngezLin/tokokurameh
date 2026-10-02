@@ -5,13 +5,16 @@
 class AppInfo {
   AppInfo._();
 
-  static const String version = '1.0.0';
+  static const String version = String.fromEnvironment(
+    'APP_VERSION',
+    defaultValue: '1.1.0',
+  );
 
-  /// Injected by: flutter build apk --dart-define=BUILD_DATE=10092026
+  /// Injected by: flutter build apk --dart-define=BUILD_DATE=30092026
   /// Falls back to the hardcoded value if not provided.
   static const String _buildDate = String.fromEnvironment(
     'BUILD_DATE',
-    defaultValue: '10092026',
+    defaultValue: '30092026',
   );
 
   /// Formatted as dd/MM/yyyy

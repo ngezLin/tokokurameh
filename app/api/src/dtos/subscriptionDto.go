@@ -33,6 +33,8 @@ type StoreSubscriptionStatusResponse struct {
 	MaxItems              int                `json:"max_items"`
 	CurrentUserCount      int64              `json:"current_user_count"`
 	MaxUsers              int                `json:"max_users"`
+	CanCustomizeReceipt   bool               `json:"can_customize_receipt"`
+	HistoryLimitDays      int                `json:"history_limit_days"`
 	Plans                 []SubscriptionPlan `json:"plans"`
 	BankAccounts          []BankAccountInfo  `json:"bank_accounts"`
 	AdminWhatsApp         string             `json:"admin_whatsapp"`

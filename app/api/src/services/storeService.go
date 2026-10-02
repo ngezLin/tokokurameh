@@ -115,6 +115,12 @@ func (s *storeService) UpdateStore(id uint, input dtos.UpdateStoreInput) (*model
 	if input.BillingNote != nil {
 		store.BillingNote = input.BillingNote
 	}
+	if input.ReceiptFooter != nil {
+		store.ReceiptFooter = input.ReceiptFooter
+	}
+	if input.ReceiptLogoURL != nil {
+		store.ReceiptLogoURL = input.ReceiptLogoURL
+	}
 
 	if err := config.DB.Save(&store).Error; err != nil {
 		return nil, err

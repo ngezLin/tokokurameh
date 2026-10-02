@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/subscription_model.dart';
@@ -32,13 +33,10 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
   }
 
   int _calculateAmount() {
-    final basePrice = _selectedTier == 'max' ? 249000 : 99000;
-    if (_selectedDuration == 6) {
-      return (basePrice * 6 * 90) ~/ 100;
-    } else if (_selectedDuration == 12) {
-      return basePrice * 10;
+    if (_selectedDuration == 12) {
+      return 1800000;
     }
-    return basePrice;
+    return 200000;
   }
 
   Future<void> _openWhatsApp({
@@ -82,6 +80,17 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back',
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              context.go('/akun');
+            }
+          },
+        ),
         title: const Text('Paket & Langganan Toko'),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black87,
@@ -125,15 +134,17 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
                     _buildDurationSelector(),
                     const SizedBox(height: 16),
 
-                    // Plan Cards (Pro vs Max)
+                    // Plan Card (Pro)
                     _buildPlanCard(
                       tier: 'pro',
                       name: 'Tokoku Rameh Pro',
-                      badge: 'Paling Populer',
-                      monthlyPrice: 99000,
+                      badge: 'Rekomendasi',
+                      monthlyPrice: 200000,
                       features: const [
                         'Hingga 10.000 item produk',
-                        'Maksimal 5 akun kasir/staff',
+                        'Hingga 10 akun staf & kasir',
+                        'Kustomisasi watermark/footer struk',
+                        'Riwayat transaksi tanpa batas',
                         'Audit kartu stok & inventory log',
                         'Purchase Order (PO) & tagihan supplier',
                         'Absensi staf & rekap kehadiran',
@@ -142,19 +153,8 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
                     ),
                     const SizedBox(height: 14),
 
-                    _buildPlanCard(
-                      tier: 'max',
-                      name: 'Tokoku Rameh Max',
-                      badge: 'Skala Besar',
-                      monthlyPrice: 249000,
-                      features: const [
-                        'Item produk & stok tanpa batas',
-                        'Akun kasir & staf tanpa batas',
-                        'Multi-cabang terpusat (Segera)',
-                        'Dukungan prioritas 24/7',
-                        'Semua fitur Pro tanpa batasan',
-                      ],
-                    ),
+                    // Max Plan (On Progress)
+                    _buildMaxComingSoonCard(),
                     const SizedBox(height: 24),
 
                     // --- Bank Accounts & Payment Guide Card ---
@@ -570,20 +570,12 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
             tag: null,
           ),
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _buildDurationChip(
-            months: 6,
-            label: '6 Bulan',
-            tag: 'Hemat 10%',
-          ),
-        ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         Expanded(
           child: _buildDurationChip(
             months: 12,
             label: '1 Tahun',
-            tag: 'Gratis 2 Bln',
+            tag: 'Hemat Rp 600rb',
           ),
         ),
       ],
@@ -724,7 +716,7 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
                   ),
                 ),
                 Text(
-                  ' / ${_selectedDuration == 12 ? "tahun" : "$_selectedDuration bln"}',
+                  ' / ${_selectedDuration == 12 ? "tahun" : "bulan"}',
                   style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
                 ),
               ],
@@ -758,12 +750,61 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
     );
   }
 
+  Widget _buildMaxComingSoonCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Tokoku Rameh Max',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF64748B),
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.purple.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.purple.shade200),
+                ),
+                child: Text(
+                  'Segera Hadir',
+                  style: TextStyle(
+                    color: Colors.purple.shade700,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Sedang dalam tahap pengembangan untuk multi-cabang terpusat dan kapasitas tanpa batas.',
+            style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
   int _calculatePlanAmount(int basePrice) {
-    if (_selectedDuration == 6) {
-      return (basePrice * 6 * 90) ~/ 100;
-    } else if (_selectedDuration == 12) {
-      return basePrice * 10;
+    if (_selectedDuration == 12) {
+      return 1800000;
     }
-    return basePrice;
+    return 200000;
   }
 }

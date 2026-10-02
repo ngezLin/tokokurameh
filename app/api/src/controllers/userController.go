@@ -69,9 +69,9 @@ func CreateUser(c *gin.Context) {
 		// Enforce staff quota based on tier (Free: 2, Pro: 5, Max: unlimited)
 		var store models.Store
 		if err := config.DB.Select("id", "tier").First(&store, assignedStoreID).Error; err == nil {
-			var maxUsers int64 = 2
+			var maxUsers int64 = 3
 			if store.Tier == "pro" {
-				maxUsers = 5
+				maxUsers = 10
 			} else if store.Tier == "max" {
 				maxUsers = 1000
 			}

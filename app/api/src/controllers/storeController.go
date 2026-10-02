@@ -33,6 +33,17 @@ func UpdateCurrentStore(c *gin.Context) {
 		return
 	}
 
+	// Receipt customization: only Pro/Max tiers can set custom receipt branding
+	if input.ReceiptFooter != nil || input.ReceiptLogoURL != nil {
+		var store models.Store
+		if err := config.DB.Select("tier").First(&store, storeID).Error; err == nil {
+			if store.Tier == "" || store.Tier == "free" {
+				input.ReceiptFooter = nil
+				input.ReceiptLogoURL = nil
+			}
+		}
+	}
+
 	service := services.NewStoreService()
 	store, err := service.UpdateStore(storeID, input)
 	if err != nil {
@@ -148,19 +159,38 @@ func UpdateStore(c *gin.Context) {
 		input.MaxItems = nil
 		input.BillingCycle = nil
 		input.BillingNote = nil
-	} else if input.Tier != nil {
-		adminUID := common.GetUserID(c)
-		note := "Manual tier update by developer"
-		if input.BillingNote != nil && *input.BillingNote != "" {
-			note = *input.BillingNote
+
+		// Receipt customization: only Pro/Max tiers can set custom receipt branding
+		if input.ReceiptFooter != nil || input.ReceiptLogoURL != nil {
+			var store models.Store
+			if err := config.DB.Select("tier").First(&store, uint(id)).Error; err == nil {
+				if store.Tier == "" || store.Tier == "free" {
+					input.ReceiptFooter = nil
+					input.ReceiptLogoURL = nil
+				}
+			}
 		}
-		config.DB.Create(&models.SubscriptionLog{
-			StoreID:     uint(id),
-			Tier:        *input.Tier,
-			Action:      "manual_update",
-			Notes:       note,
-			AdminUserID: adminUID,
-		})
+	} else {
+		// Store profile (name, address, phone, cash drawer session) cannot be edited by dev role, only by the owner
+		input.Name = nil
+		input.Address = nil
+		input.Phone = nil
+		input.IsCashSessionEnabled = nil
+
+		if input.Tier != nil {
+			adminUID := common.GetUserID(c)
+			note := "Manual tier update by developer"
+			if input.BillingNote != nil && *input.BillingNote != "" {
+				note = *input.BillingNote
+			}
+			config.DB.Create(&models.SubscriptionLog{
+				StoreID:     uint(id),
+				Tier:        *input.Tier,
+				Action:      "manual_update",
+				Notes:       note,
+				AdminUserID: adminUID,
+			})
+		}
 	}
 
 	service := services.NewStoreService()

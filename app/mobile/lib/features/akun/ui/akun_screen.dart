@@ -19,9 +19,10 @@ class AkunScreen extends ConsumerWidget {
     final auth = ref.watch(authProvider);
     final storeAsync = ref.watch(currentStoreProvider);
     final currentStore = storeAsync.valueOrNull;
-    final storeDisplayName =
-        currentStore?.name ??
-        (auth.storeId != null ? 'Store #${auth.storeId}' : 'All Stores');
+    final storeDisplayName = auth.role == 'dev'
+        ? 'All Stores (Global)'
+        : (currentStore?.name ??
+            (auth.storeId != null ? 'Store #${auth.storeId}' : 'All Stores'));
 
     if (auth.role == 'dev') {
       return _buildDevLayout(context, ref, auth, storeDisplayName);

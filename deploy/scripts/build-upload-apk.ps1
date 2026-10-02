@@ -80,8 +80,14 @@ if ($RunCodeGen) {
 
 # --- 4. Build Release APK ---
 Write-Host "`n[4/5] Building production release APK..." -ForegroundColor Yellow
+$pubspecContent = Get-Content "$MobileDir\pubspec.yaml" -Raw
+$appVersion = "1.1.0"
+if ($pubspecContent -match 'version:\s*([0-9]+\.[0-9]+\.[0-9]+)') {
+    $appVersion = $Matches[1]
+}
 $buildDate = Get-Date -Format "ddMMyyyy"
-flutter build apk --release --dart-define=BUILD_DATE=$buildDate
+Write-Host "  -> Version: v$appVersion | Build Date: $buildDate" -ForegroundColor Cyan
+flutter build apk --release --dart-define=APP_VERSION=$appVersion --dart-define=BUILD_DATE=$buildDate
 
 if (-not (Test-Path $ApkPath)) {
     Write-Error "APK file was not created at expected location: $ApkPath"
@@ -93,7 +99,7 @@ Write-Host "  [OK] APK compiled successfully: $ApkPath ($apkSizeMb MB)" -Foregro
 
 # --- 5. Upload to VPS ---
 if (-not $SkipUpload) {
-    Write-Host "`n[5/5] Uploading APK to VPS ($SshHost:$RemotePath)..." -ForegroundColor Yellow
+    Write-Host "`n[5/5] Uploading APK to VPS ($($SshHost):$RemotePath)..." -ForegroundColor Yellow
     scp $ApkPath "${SshHost}:${RemotePath}"
     
     Write-Host "  -> Verifying remote file on VPS..." -ForegroundColor DarkGray

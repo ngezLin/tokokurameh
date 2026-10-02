@@ -46,9 +46,9 @@ func (s *subscriptionService) GetSubscriptionStatus(storeID uint) (*dtos.StoreSu
 		daysRemaining = 9999
 	}
 
-	maxUsers := 2
+	maxUsers := 3
 	if store.Tier == "pro" {
-		maxUsers = 5
+		maxUsers = 10
 	} else if store.Tier == "max" {
 		maxUsers = 100
 	}
@@ -61,10 +61,10 @@ func (s *subscriptionService) GetSubscriptionStatus(storeID uint) (*dtos.StoreSu
 			SixMonthPrice: 0,
 			AnnualPrice:   0,
 			MaxItems:      100,
-			MaxUsers:      2,
+			MaxUsers:      3,
 			Features: []string{
 				"Maksimal 100 item produk",
-				"Maksimal 2 akun kasir/staff",
+				"Maksimal 3 akun kasir/staff",
 				"Kasir POS & sesi kas dasar",
 				"Cetak struk thermal bluetooth",
 			},
@@ -72,34 +72,19 @@ func (s *subscriptionService) GetSubscriptionStatus(storeID uint) (*dtos.StoreSu
 		{
 			Tier:          "pro",
 			Name:          "Tokoku Rameh Pro",
-			MonthlyPrice:  99000,
-			SixMonthPrice: 540000,
-			AnnualPrice:   990000,
+			MonthlyPrice:  200000,
+			SixMonthPrice: 0,
+			AnnualPrice:   1800000,
 			MaxItems:      10000,
-			MaxUsers:      5,
+			MaxUsers:      10,
 			Features: []string{
 				"Hingga 10.000 item produk",
-				"Hingga 5 akun staf & kasir",
+				"Hingga 10 akun staf & kasir",
 				"Riwayat & audit kartu stok",
 				"Purchase Order (PO) & tagihan supplier",
 				"Absensi staf & rekap kehadiran",
 				"Ekspor data CSV & laporan lengkap",
-			},
-		},
-		{
-			Tier:          "max",
-			Name:          "Tokoku Rameh Max",
-			MonthlyPrice:  249000,
-			SixMonthPrice: 1350000,
-			AnnualPrice:   2490000,
-			MaxItems:      50000,
-			MaxUsers:      100,
-			Features: []string{
-				"Item produk & stok tanpa batas",
-				"Akun staf & kasir tanpa batas",
-				"Multi-cabang toko terintegrasi",
-				"Dukungan prioritas 24/7",
-				"Semua fitur Pro tanpa batas",
+				"Kustomisasi footer struk",
 			},
 		},
 	}
@@ -122,6 +107,11 @@ func (s *subscriptionService) GetSubscriptionStatus(storeID uint) (*dtos.StoreSu
 		},
 	}
 
+	historyLimit := 14
+	if store.Tier == "pro" || store.Tier == "max" {
+		historyLimit = 0 // 0 = unlimited
+	}
+
 	return &dtos.StoreSubscriptionStatusResponse{
 		StoreID:               store.ID,
 		StoreName:             store.Name,
@@ -134,6 +124,8 @@ func (s *subscriptionService) GetSubscriptionStatus(storeID uint) (*dtos.StoreSu
 		MaxItems:              store.MaxItems,
 		CurrentUserCount:      userCount,
 		MaxUsers:              maxUsers,
+		CanCustomizeReceipt:   store.Tier == "pro" || store.Tier == "max",
+		HistoryLimitDays:      historyLimit,
 		Plans:                 plans,
 		BankAccounts:          bankAccounts,
 		AdminWhatsApp:         adminWA,

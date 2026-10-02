@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Hero from "../components/landing/Hero";
+import ThreeStoreSection from "../components/store3d/ThreeStoreSection";
 import Features from "../components/landing/Features";
 import ProductList from "../components/landing/ProductList";
 import TrustSection from "../components/landing/TrustSection";
@@ -30,6 +31,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white scroll-smooth">
       <Hero />
+      <ThreeStoreSection />
       <TrustSection />
       <Features />
       {publicProducts.length > 0 && <ProductList items={publicProducts} />}

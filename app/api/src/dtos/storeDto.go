@@ -25,6 +25,8 @@ type UpdateStoreInput struct {
 	MaxItems              *int       `json:"max_items"`
 	BillingCycle          *string    `json:"billing_cycle"`
 	BillingNote           *string    `json:"billing_note"`
+	ReceiptFooter  *string `json:"receipt_footer"`
+	ReceiptLogoURL *string `json:"receipt_logo_url"`
 }
 
 type StoreListResponse struct {
