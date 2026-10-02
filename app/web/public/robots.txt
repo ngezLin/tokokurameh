@@ -7,3 +7,4 @@ Disallow: /history
 Disallow: /login
 
 Sitemap: https://klampisdepo.com/sitemap.xml
+Sitemap: https://klampisdepo.com/sitemap.txt
