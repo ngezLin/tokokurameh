@@ -32,15 +32,6 @@ export default function MapSection() {
       <div className="absolute inset-0 bg-white/95"></div>
       <div className="relative max-w-6xl mx-auto px-6">
         <div className="text-center mb-10">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold text-red-700 bg-red-50 border border-red-100 mb-3"
-          >
-            <MapPin className="w-3.5 h-3.5 text-red-600" />
-            Lokasi Toko Fisik Surabaya
-          </motion.div>
 
           <motion.h2
             className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight mb-4"
