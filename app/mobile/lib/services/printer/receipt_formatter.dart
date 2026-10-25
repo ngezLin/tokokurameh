@@ -86,6 +86,36 @@ class ReceiptFormatter {
     return double.tryParse(value.toString()) ?? 0.0;
   }
 
+  /// Parses date from dynamic value (String ISO, num epoch, or DateTime) and ensures local timezone
+  static DateTime parseDateTime(dynamic raw) {
+    if (raw == null) return DateTime.now();
+    if (raw is DateTime) return raw.toLocal();
+    if (raw is num) {
+      return DateTime.fromMillisecondsSinceEpoch(raw.toInt() * 1000).toLocal();
+    }
+    final str = raw.toString().trim();
+    if (str.isEmpty) return DateTime.now();
+    final parsedInt = int.tryParse(str);
+    if (parsedInt != null) {
+      return DateTime.fromMillisecondsSinceEpoch(parsedInt * 1000).toLocal();
+    }
+    try {
+      if (!str.contains('Z') &&
+          !str.contains('+') &&
+          !RegExp(r'-\d{2}:\d{2}$').hasMatch(str)) {
+        final formatted = '${str.replaceAll(' ', 'T')}Z';
+        return DateTime.parse(formatted).toLocal();
+      }
+      return DateTime.parse(str).toLocal();
+    } catch (_) {
+      try {
+        return DateTime.parse(str).toLocal();
+      } catch (_) {
+        return DateTime.now();
+      }
+    }
+  }
+
   static String _getItemName(Map<String, dynamic> item) {
     if (item['item_name'] != null) {
       return item['item_name'].toString();
@@ -135,7 +165,7 @@ class ReceiptFormatter {
       buffer.writeln(_center(storePhone, width));
     }
     buffer.writeln(_divider('=', width));
-    buffer.writeln(_dateFormat.format(date));
+    buffer.writeln(_dateFormat.format(date.toLocal()));
     buffer.writeln('Transaction No: #$transactionId');
     if (cashierName != null) buffer.writeln('Cashier: $cashierName');
     buffer.writeln(_divider('-', width));

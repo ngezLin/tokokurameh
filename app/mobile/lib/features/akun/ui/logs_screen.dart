@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../core/network/dio_client.dart';
 
 final logsProvider = FutureProvider.family.autoDispose<String, String>((
@@ -48,6 +49,24 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
     super.dispose();
   }
 
+  /// Returns a colour based on common log severity keywords.
+  Color _logLineColor(String line) {
+    final l = line.toLowerCase();
+    if (l.contains('error') || l.contains('[error]') || l.contains('fatal')) {
+      return Colors.red[300]!;
+    }
+    if (l.contains('warn') || l.contains('[warn]') || l.contains('warning')) {
+      return Colors.amber[300]!;
+    }
+    if (l.contains('info') || l.contains('[info]')) {
+      return const Color(0xFF93C5FD); // blue-300
+    }
+    if (l.contains('debug') || l.contains('[debug]')) {
+      return Colors.green[300]!;
+    }
+    return const Color(0xFFE2E8F0); // default off-white
+  }
+
   @override
   Widget build(BuildContext context) {
     final logsAsync = ref.watch(logsProvider(_selectedLogType));
@@ -76,15 +95,30 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
             tooltip: 'Refresh Logs',
           ),
           logsAsync.when(
-            data: (logs) => IconButton(
-              icon: const Icon(Icons.copy_rounded),
-              onPressed: () {
-                Clipboard.setData(ClipboardData(text: logs));
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Logs copied to clipboard!')),
-                );
-              },
-              tooltip: 'Copy All Logs',
+            data: (logs) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.copy_rounded),
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: logs));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Logs copied to clipboard!')),
+                    );
+                  },
+                  tooltip: 'Copy All Logs',
+                ),
+                IconButton(
+                  icon: const Icon(Icons.share_rounded),
+                  onPressed: () {
+                    Share.share(
+                      logs,
+                      subject: '$_selectedLogType server logs',
+                    );
+                  },
+                  tooltip: 'Share Logs',
+                ),
+              ],
             ),
             loading: () => const SizedBox.shrink(),
             error: (_, __) => const SizedBox.shrink(),
@@ -197,8 +231,8 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
           Expanded(
             child: logsAsync.when(
               data: (logs) {
-                // Filter logs based on search query
                 List<String> logLines = logs.split('\n');
+                final totalLines = logLines.length;
                 if (_searchQuery.isNotEmpty) {
                   logLines = logLines
                       .where(
@@ -215,7 +249,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                   );
                 }
 
-                // Scroll to bottom once logs are loaded
+                // Scroll to bottom on initial load
                 if (_searchQuery.isEmpty) {
                   _scrollToBottom();
                 }
@@ -229,26 +263,53 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                         horizontal: 12,
                         vertical: 4,
                       ),
-                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: const Color(0xFF0F172A), // Dark slate
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: SingleChildScrollView(
-                        controller: _scrollController,
-                        scrollDirection: Axis.vertical,
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: SelectableText(
-                            logLines.join('\n'),
-                            style: const TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 12,
-                              color: Color(0xFFE2E8F0), // Off white
-                              height: 1.4,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // ─── Line count bar ──────
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                            child: Text(
+                              _searchQuery.isNotEmpty
+                                  ? 'Showing ${logLines.length} of $totalLines lines  •  filter: "$_searchQuery"'
+                                  : '$totalLines lines',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFF64748B),
+                                fontFamily: 'monospace',
+                              ),
                             ),
                           ),
-                        ),
+                          const Divider(color: Color(0xFF1E293B), height: 1),
+                          // ─── Colour-coded log lines ──
+                          Expanded(
+                            child: SingleChildScrollView(
+                              controller: _scrollController,
+                              padding: const EdgeInsets.all(12),
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: logLines.map((line) {
+                                    return Text(
+                                      line,
+                                      style: TextStyle(
+                                        fontFamily: 'monospace',
+                                        fontSize: 12,
+                                        color: _logLineColor(line),
+                                        height: 1.4,
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     Positioned(

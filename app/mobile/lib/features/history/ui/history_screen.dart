@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/notification_helper.dart';
 import '../../../services/printer/printer_service.dart';
+import '../../../services/printer/receipt_formatter.dart';
 import 'dart:ui' as ui;
 import 'dart:typed_data';
 import 'dart:io';
@@ -1129,30 +1130,5 @@ class TransactionDetailScreen extends ConsumerWidget {
 }
 
 DateTime _parseDateTime(dynamic raw) {
-  if (raw == null) return DateTime.now();
-  if (raw is DateTime) return raw;
-  if (raw is num) {
-    return DateTime.fromMillisecondsSinceEpoch(raw.toInt() * 1000).toLocal();
-  }
-  final str = raw.toString().trim();
-  if (str.isEmpty) return DateTime.now();
-  final parsedInt = int.tryParse(str);
-  if (parsedInt != null) {
-    return DateTime.fromMillisecondsSinceEpoch(parsedInt * 1000).toLocal();
-  }
-  try {
-    if (!str.contains('Z') &&
-        !str.contains('+') &&
-        !RegExp(r'-\d{2}:\d{2}$').hasMatch(str)) {
-      final formatted = '${str.replaceAll(' ', 'T')}Z';
-      return DateTime.parse(formatted).toLocal();
-    }
-    return DateTime.parse(str).toLocal();
-  } catch (_) {
-    try {
-      return DateTime.parse(str).toLocal();
-    } catch (_) {
-      return DateTime.now();
-    }
-  }
+  return ReceiptFormatter.parseDateTime(raw);
 }

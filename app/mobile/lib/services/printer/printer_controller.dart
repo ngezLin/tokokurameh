@@ -133,9 +133,7 @@ class PrinterController extends StateNotifier<PrinterStatus> {
     final receiptData = ReceiptFormatter.formatReceipt(
       storeName: storeName,
       transactionId: (transaction['id'] as num?)?.toInt() ?? 0,
-      date:
-          DateTime.tryParse(transaction['created_at']?.toString() ?? '') ??
-          DateTime.now(),
+      date: ReceiptFormatter.parseDateTime(transaction['created_at']),
       items:
           (transaction['items'] as List?)
               ?.map((e) => Map<String, dynamic>.from(e))

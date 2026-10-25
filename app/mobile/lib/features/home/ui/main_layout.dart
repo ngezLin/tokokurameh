@@ -69,6 +69,16 @@ class MainLayout extends ConsumerWidget {
         ),
       );
       paths.add('/akun');
+    } else if (role == 'dev') {
+      // Dev persona — single console tab keeps nav bar present and functional
+      destinations.add(
+        const NavigationDestination(
+          icon: Icon(Icons.terminal_outlined),
+          selectedIcon: Icon(Icons.terminal),
+          label: 'Dev Console',
+        ),
+      );
+      paths.add('/akun');
     } else {
       // Cashier and Admin personas
       final showItemTab = role == 'admin' || role == 'cashier';

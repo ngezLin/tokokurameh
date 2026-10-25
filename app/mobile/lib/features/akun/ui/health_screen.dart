@@ -2,12 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/network/dio_client.dart';
+import '../../../core/app_info.dart';
+import 'package:intl/intl.dart';
+
+final healthLastRefreshedProvider = StateProvider.autoDispose<DateTime?>((ref) => null);
 
 final healthProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
   ref,
 ) async {
   final dio = ref.read(dioProvider);
   final response = await dio.get('/health/');
+  ref.read(healthLastRefreshedProvider.notifier).state = DateTime.now();
   return response.data as Map<String, dynamic>;
 });
 
@@ -225,6 +230,7 @@ class HealthScreen extends ConsumerWidget {
     Map<String, dynamic> data,
   ) {
     final status = data['status'] as String? ?? 'unknown';
+    final lastRefreshed = ref.watch(healthLastRefreshedProvider);
 
     final dbData = data['database'] as Map<String, dynamic>?;
     final dbStatus = dbData?['status'] as String? ?? 'unknown';
@@ -283,6 +289,16 @@ class HealthScreen extends ConsumerWidget {
                   fontSize: 14,
                 ),
               ),
+              if (lastRefreshed != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  'Last checked: ${DateFormat('HH:mm:ss').format(lastRefreshed)}',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -326,6 +342,58 @@ class HealthScreen extends ConsumerWidget {
           title: 'Go API Memory Usage',
           value: memStr,
           valueColor: Colors.blue,
+        ),
+
+        const SizedBox(height: 12),
+
+        // Server Info Card
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE5E7EB)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Row(
+                children: [
+                  Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF6B7280)),
+                  SizedBox(width: 8),
+                  Text(
+                    'Environment',
+                    style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF374151)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  const Text('API Base URL', style: TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                  const Spacer(),
+                  Flexible(
+                    child: Text(
+                      apiBaseUrl,
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+                      textAlign: TextAlign.end,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  const Text('App Version', style: TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                  const Spacer(),
+                  Text(
+                    AppInfo.fullVersionString,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
 
         const SizedBox(height: 24),

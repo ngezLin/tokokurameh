@@ -114,6 +114,7 @@ class UsersNotifier extends StateNotifier<UsersState> {
       await fetchUsers();
       return true;
     } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
   }
@@ -139,6 +140,7 @@ class UsersNotifier extends StateNotifier<UsersState> {
       await fetchUsers();
       return true;
     } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
   }
@@ -150,6 +152,7 @@ class UsersNotifier extends StateNotifier<UsersState> {
       await fetchUsers();
       return true;
     } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
   }

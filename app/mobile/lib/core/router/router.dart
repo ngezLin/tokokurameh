@@ -21,6 +21,16 @@ import '../../features/store/ui/stores_screen.dart';
 import '../../features/auth/ui/register_screen.dart';
 import '../../features/store/ui/subscription_screen.dart';
 
+/// Routes accessible exclusively by the dev role.
+/// Keep this list in sync with the ShellRoute children below.
+const _kDevRoutes = [
+  '/health',
+  '/users',
+  '/akun',
+  '/logs',
+  '/stores',
+];
+
 final routerProvider = Provider<GoRouter>((ref) {
   final authNotifier = ValueNotifier<AuthState>(ref.read(authProvider));
 
@@ -45,15 +55,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         final isDev = authState.role == 'dev';
         final isOwner = authState.role == 'owner';
         if (isDev) {
-          final devRoutes = [
-            '/health',
-            '/users',
-            '/akun',
-            '/logs',
-            '/stores',
-            '/subscription',
-          ];
-          if (!devRoutes.contains(state.matchedLocation)) {
+          if (!_kDevRoutes.contains(state.matchedLocation)) {
             return '/akun';
           }
         } else {

@@ -508,19 +508,10 @@ class AkunScreen extends ConsumerWidget {
           // ─── Dev Tools Card List ────────────────
           _buildDevActionCard(
             context: context,
-            icon: Icons.people_outline_rounded,
-            color: const Color(0xFF3B82F6), // Blue
-            title: 'Staff & User Management',
-            subtitle: 'Create, edit, or delete staff & assign stores',
-            onTap: () => context.push('/users'),
-          ),
-          const SizedBox(height: 16),
-          _buildDevActionCard(
-            context: context,
             icon: Icons.store_rounded,
             color: const Color(0xFF8B5CF6), // Purple
             title: 'Store Management',
-            subtitle: 'Create, update, or remove branch stores',
+            subtitle: 'Manage branches, tiers, & employee staff',
             onTap: () => context.push('/stores'),
           ),
           const SizedBox(height: 16),
@@ -536,10 +527,40 @@ class AkunScreen extends ConsumerWidget {
           _buildDevActionCard(
             context: context,
             icon: Icons.receipt_long_rounded,
-            color: const Color(0xFF8B5CF6), // Purple
+            color: const Color(0xFF3B82F6), // Blue
             title: 'Server Logs',
             subtitle: 'View live backend API & database logs',
             onTap: () => context.push('/logs'),
+          ),
+          const SizedBox(height: 24),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE5E7EB)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.info_outline, size: 20, color: Color(0xFF6B7280)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'TokokuRameh POS',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF1F2937)),
+                      ),
+                      Text(
+                        AppInfo.fullVersionString,
+                        style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
 
           const SizedBox(height: 48),
@@ -678,6 +699,8 @@ class AkunScreen extends ConsumerWidget {
         return const Color(0xFF0284C7); // blue
       case 'cashier':
         return const Color(0xFF00AA5B); // green
+      case 'dev':
+        return Colors.blueAccent;
       default:
         return Colors.grey;
     }

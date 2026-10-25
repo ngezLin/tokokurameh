@@ -161,15 +161,7 @@ class PrinterService extends ChangeNotifier {
   }
 
   DateTime _parseDateTime(dynamic raw) {
-    if (raw == null) return DateTime.now();
-    if (raw is DateTime) return raw;
-    final str = raw.toString().trim();
-    if (str.isEmpty) return DateTime.now();
-    try {
-      return DateTime.parse(str).toLocal();
-    } catch (_) {
-      return DateTime.now();
-    }
+    return ReceiptFormatter.parseDateTime(raw);
   }
 
   List<Map<String, dynamic>> _parseItems(dynamic rawItems) {

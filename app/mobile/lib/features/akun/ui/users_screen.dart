@@ -204,7 +204,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                                 isSameStore &&
                                 user.role != 'dev');
 
-                        return _UserCard(
+                        return UserCard(
                           user: user,
                           roleColor: _roleColor(user.role),
                           isCurrentAccount: isCurrentAccount,
@@ -289,7 +289,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
   }) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => _UserFormPage(
+        builder: (_) => UserFormPage(
           user: user,
           callerRole: callerRole,
           callerStoreId: callerStoreId,
@@ -356,7 +356,22 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
   }
 }
 
-class _UserCard extends StatelessWidget {
+class UserCard extends StatelessWidget {
+  static Color getRoleColor(String role) {
+    switch (role.toLowerCase()) {
+      case 'owner':
+        return Colors.purple[700]!;
+      case 'admin':
+        return Colors.blue[700]!;
+      case 'cashier':
+        return const Color(0xFF00AA5B);
+      case 'dev':
+        return Colors.redAccent[700]!;
+      default:
+        return Colors.grey[700]!;
+    }
+  }
+
   final UserModel user;
   final Color roleColor;
   final bool isCurrentAccount;
@@ -364,7 +379,7 @@ class _UserCard extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
-  const _UserCard({
+  const UserCard({
     required this.user,
     required this.roleColor,
     required this.isCurrentAccount,
@@ -560,22 +575,22 @@ class _UserCard extends StatelessWidget {
   }
 }
 
-class _UserFormPage extends ConsumerStatefulWidget {
+class UserFormPage extends ConsumerStatefulWidget {
   final UserModel? user;
   final String callerRole;
   final int? callerStoreId;
 
-  const _UserFormPage({
+  const UserFormPage({
     this.user,
     required this.callerRole,
     this.callerStoreId,
   });
 
   @override
-  ConsumerState<_UserFormPage> createState() => _UserFormPageState();
+  ConsumerState<UserFormPage> createState() => _UserFormPageState();
 }
 
-class _UserFormPageState extends ConsumerState<_UserFormPage> {
+class _UserFormPageState extends ConsumerState<UserFormPage> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _usernameCtrl;
   late TextEditingController _passwordCtrl;
@@ -583,8 +598,7 @@ class _UserFormPageState extends ConsumerState<_UserFormPage> {
   int? _selectedStoreId;
   bool _isLoading = false;
 
-  bool get _isStoreLocked =>
-      widget.callerRole != 'dev' && widget.callerStoreId != null;
+  bool get _isStoreLocked => widget.callerStoreId != null;
 
   @override
   void initState() {

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../providers/store_provider.dart';
+import '../../akun/providers/users_provider.dart';
+import '../../akun/ui/users_screen.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../item/providers/item_provider.dart';
 import '../../../core/theme/notification_helper.dart';
@@ -1064,6 +1066,9 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
     _billingNoteCtrl = TextEditingController(
       text: widget.store?.billingNote ?? '',
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(usersProvider.notifier).fetchUsers();
+    });
   }
 
   @override
@@ -1709,6 +1714,11 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
               ),
             ],
 
+            // ─── Employee Management Section (Dev & Store Context) ──────
+            if (isEditing) ...[
+              const SizedBox(height: 16),
+              _buildStoreEmployeesCard(widget.store!),
+            ],
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
@@ -1746,5 +1756,307 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
     ),
   ),
 );
+  }
+
+  Widget _buildStoreEmployeesCard(StoreModel store) {
+    final usersState = ref.watch(usersProvider);
+    final auth = ref.watch(authProvider);
+    final storeUsers =
+        usersState.users.where((u) => u.storeId == store.id).toList();
+    final heading = Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFF3B82F6).withOpacity(0.12),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: const Icon(
+            Icons.people_alt_rounded,
+            color: Color(0xFF3B82F6),
+            size: 22,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Karyawan & Staff Toko',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF0F172A),
+                ),
+              ),
+              Text(
+                '${storeUsers.length} staff terdaftar di cabang ini',
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  color: Color(0xFF64748B),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    final addStaffButton = ElevatedButton.icon(
+      onPressed: () => _openStaffForm(storeId: store.id),
+      icon: const Icon(Icons.add, size: 16),
+      label: const Text('Tambah Staff'),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xFF00AA5B),
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+      ),
+    );
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 420) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    heading,
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: addStaffButton,
+                      ),
+                    ),
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  Expanded(child: heading),
+                  const SizedBox(width: 10),
+                  addStaffButton,
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 14),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+
+          // Content
+          if (usersState.isLoading && storeUsers.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Color(0xFF00AA5B),
+                ),
+              ),
+            )
+          else if (storeUsers.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Column(
+                children: [
+                  Icon(Icons.person_off_outlined, size: 36, color: Colors.grey[400]),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Belum ada karyawan untuk toko ini.',
+                    style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Tambahkan kasir, admin, atau owner toko ini.',
+                    style: TextStyle(fontSize: 11.5, color: Colors.grey[500]),
+                  ),
+                ],
+              ),
+            )
+          else
+            Column(
+              children: storeUsers.asMap().entries.map((entry) {
+                final index = entry.key;
+                final user = entry.value;
+                final roleColor = UserCard.getRoleColor(user.role);
+                final isCurrent = auth.userId == user.id || auth.username == user.username;
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (index > 0) const Divider(height: 16, color: Color(0xFFF1F5F9)),
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 18,
+                          backgroundColor: roleColor.withOpacity(0.12),
+                          child: Text(
+                            (user.username.isNotEmpty ? user.username[0] : 'U').toUpperCase(),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: roleColor,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      user.username,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF1E293B),
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  if (isCurrent) ...[
+                                    const SizedBox(width: 6),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey[200],
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                      child: const Text(
+                                        'You',
+                                        style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Colors.black54),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 3),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                decoration: BoxDecoration(
+                                  color: roleColor.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  user.role.toUpperCase(),
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    color: roleColor,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.edit_outlined, size: 18, color: Colors.blue),
+                          tooltip: 'Edit Staff',
+                          onPressed: () => _openStaffForm(storeId: store.id, user: user),
+                        ),
+                        IconButton(
+                          icon: Icon(
+                            Icons.delete_outline,
+                            size: 18,
+                            color: isCurrent ? Colors.grey : Colors.red,
+                          ),
+                          tooltip: 'Delete Staff',
+                          onPressed: isCurrent ? null : () => _deleteStaff(user),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              }).toList(),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _openStaffForm({required int storeId, UserModel? user}) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => UserFormPage(
+          user: user,
+          callerRole: 'dev',
+          callerStoreId: storeId,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _deleteStaff(UserModel user) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus Akun Staff?'),
+        content: Text(
+          'Yakin ingin menghapus staff "${user.username}"? Akun ini tidak akan dapat login lagi.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      final success = await ref.read(usersProvider.notifier).deleteUser(user.id);
+      if (mounted) {
+        if (success) {
+          showTopSnackBar(
+            context,
+            'Staff "${user.username}" berhasil dihapus',
+            backgroundColor: const Color(0xFF00AA5B),
+          );
+        } else {
+          showTopSnackBar(
+            context,
+            'Gagal menghapus staff',
+            backgroundColor: Colors.red[700],
+          );
+        }
+      }
+    }
   }
 }

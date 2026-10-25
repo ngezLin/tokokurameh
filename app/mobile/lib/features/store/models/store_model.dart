@@ -11,8 +11,8 @@ class StoreModel {
   final String? billingCycle;
   final String? billingNote;
 
-  bool get isPro => tier == 'pro' || tier == 'max';
-  bool get isMax => tier == 'max';
+  bool get isPro => (tier == 'pro' || tier == 'max') && !isSubscriptionExpired;
+  bool get isMax => tier == 'max' && !isSubscriptionExpired;
   bool get isFree => !isPro;
 
   bool get isSubscriptionExpired {
