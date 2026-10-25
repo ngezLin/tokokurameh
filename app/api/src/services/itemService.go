@@ -12,6 +12,7 @@ import (
 	"kd-api/src/utils/pagination"
 	"kd-api/src/utils/response"
 	"strings"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -165,15 +166,22 @@ func (s *itemService) CreateItem(storeID uint, input dtos.CreateItemInput, userI
 		return nil, ErrItemAlreadyExists
 	}
 
-	// Enforce item limit based on tier (Free: 1,000, Pro/Max: 10,000)
+	// Enforce item limit based on effective tier (checks expiration)
 	var store models.Store
 	if storeID > 0 {
-		if err := config.DB.Select("tier", "max_items").First(&store, storeID).Error; err == nil {
+		if err := config.DB.Select("tier", "max_items", "subscription_status", "subscription_expires_at").First(&store, storeID).Error; err == nil {
+			effectiveTier := store.Tier
+			if store.SubscriptionStatus == "expired" {
+				effectiveTier = "free"
+			} else if store.SubscriptionExpiresAt != nil && time.Now().After(*store.SubscriptionExpiresAt) {
+				effectiveTier = "free"
+			}
+
 			var limit int64 = 100
-			if store.Tier == "pro" || store.Tier == "max" {
+			if effectiveTier == "pro" || effectiveTier == "max" {
 				limit = 10000
 			}
-			if store.MaxItems > 0 {
+			if effectiveTier != "free" && store.MaxItems > 0 {
 				limit = int64(store.MaxItems)
 			}
 			var currentItemCount int64
@@ -366,15 +374,22 @@ func (s *itemService) BulkCreateItems(storeID uint, inputs dtos.BulkCreateItemIn
 		}
 	}
 
-	// Enforce item limit based on tier (Free: 1,000, Pro/Max: 10,000)
+	// Enforce item limit based on effective tier (checks expiration)
 	var store models.Store
 	if storeID > 0 {
-		if err := config.DB.Select("tier", "max_items").First(&store, storeID).Error; err == nil {
+		if err := config.DB.Select("tier", "max_items", "subscription_status", "subscription_expires_at").First(&store, storeID).Error; err == nil {
+			effectiveTier := store.Tier
+			if store.SubscriptionStatus == "expired" {
+				effectiveTier = "free"
+			} else if store.SubscriptionExpiresAt != nil && time.Now().After(*store.SubscriptionExpiresAt) {
+				effectiveTier = "free"
+			}
+
 			var limit int64 = 100
-			if store.Tier == "pro" || store.Tier == "max" {
+			if effectiveTier == "pro" || effectiveTier == "max" {
 				limit = 10000
 			}
-			if store.MaxItems > 0 {
+			if effectiveTier != "free" && store.MaxItems > 0 {
 				limit = int64(store.MaxItems)
 			}
 			var currentItemCount int64
