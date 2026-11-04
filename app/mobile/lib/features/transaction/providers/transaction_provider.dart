@@ -74,6 +74,7 @@ class TransactionState {
 
 class TransactionNotifier extends StateNotifier<TransactionState> {
   final Ref ref;
+  Future<CheckoutResult>? _checkoutInFlight;
 
   TransactionNotifier(this.ref) : super(TransactionState());
 
@@ -145,8 +146,29 @@ class TransactionNotifier extends StateNotifier<TransactionState> {
   }
 
   /// Process online checkout directly to the backend API.
-  Future<CheckoutResult> checkout() async {
+  /// Concurrent calls share one request and one idempotency key.
+  Future<CheckoutResult> checkout() {
+    final inFlight = _checkoutInFlight;
+    if (inFlight != null) return inFlight;
+
+    final checkout = _performCheckout();
+    _checkoutInFlight = checkout;
+    checkout.whenComplete(() {
+      if (identical(_checkoutInFlight, checkout)) {
+        _checkoutInFlight = null;
+      }
+    });
+    return checkout;
+  }
+
+  Future<CheckoutResult> _performCheckout() async {
+    String? key = state.idempotencyKey;
+    if (key == null) {
+      key = _generateIdempotencyKey();
+      state = state.copyWith(idempotencyKey: key);
+    }
     state = state.copyWith(isSubmitting: true);
+
     try {
       final dio = ref.read(dioProvider);
       final input = CreateTransactionInput(
@@ -169,12 +191,6 @@ class TransactionNotifier extends StateNotifier<TransactionState> {
             )
             .toList(),
       );
-
-      String? key = state.idempotencyKey;
-      if (key == null) {
-        key = _generateIdempotencyKey();
-        state = state.copyWith(idempotencyKey: key);
-      }
 
       final response = await dio.post(
         '/transactions/',

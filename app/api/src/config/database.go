@@ -94,7 +94,11 @@ func ConnectDatabase() {
 	}
 
 	// Always backfill unscoped records to the default store (safe to re-run)
-	db.Exec("UPDATE users SET store_id = ? WHERE store_id IS NULL OR store_id = 0", defaultStore.ID)
+	// Internal developer accounts are platform-level and must never be attached
+	// to a customer store — otherwise they show up in that store's staff list.
+	// Detach any previously backfilled dev accounts first.
+	db.Exec("UPDATE users SET store_id = NULL WHERE role = 'dev'")
+	db.Exec("UPDATE users SET store_id = ? WHERE (store_id IS NULL OR store_id = 0) AND role <> 'dev'", defaultStore.ID)
 	db.Exec("UPDATE items SET store_id = ? WHERE store_id = 0 OR store_id IS NULL", defaultStore.ID)
 	db.Exec("UPDATE categories SET store_id = ? WHERE store_id = 0 OR store_id IS NULL", defaultStore.ID)
 	db.Exec("UPDATE transactions SET store_id = ? WHERE store_id = 0 OR store_id IS NULL", defaultStore.ID)

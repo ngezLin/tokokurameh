@@ -1761,8 +1761,15 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
   Widget _buildStoreEmployeesCard(StoreModel store) {
     final usersState = ref.watch(usersProvider);
     final auth = ref.watch(authProvider);
-    final storeUsers =
-        usersState.users.where((u) => u.storeId == store.id).toList();
+    final isOwnerStore = auth.role == 'owner' && auth.storeId == store.id;
+    final canManageStoreStaff = auth.role == 'dev' || isOwnerStore;
+    final storeUsers = usersState.users
+        .where(
+          (u) =>
+              u.storeId == store.id &&
+              (auth.role == 'dev' || (isOwnerStore && u.role != 'dev')),
+        )
+        .toList();
     final heading = Row(
       children: [
         Container(
@@ -1842,13 +1849,14 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     heading,
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: addStaffButton,
+                    if (canManageStoreStaff)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: addStaffButton,
+                        ),
                       ),
-                    ),
                   ],
                 );
               }
@@ -1856,8 +1864,10 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
               return Row(
                 children: [
                   Expanded(child: heading),
-                  const SizedBox(width: 10),
-                  addStaffButton,
+                  if (canManageStoreStaff) ...[
+                    const SizedBox(width: 10),
+                    addStaffButton,
+                  ],
                 ],
               );
             },
@@ -1909,6 +1919,11 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                 final user = entry.value;
                 final roleColor = UserCard.getRoleColor(user.role);
                 final isCurrent = auth.userId == user.id || auth.username == user.username;
+                final canManage =
+                    auth.role == 'dev' ||
+                    (isOwnerStore &&
+                        user.storeId == store.id &&
+                        user.role != 'dev');
 
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1981,20 +1996,22 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                             ],
                           ),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.edit_outlined, size: 18, color: Colors.blue),
-                          tooltip: 'Edit Staff',
-                          onPressed: () => _openStaffForm(storeId: store.id, user: user),
-                        ),
-                        IconButton(
-                          icon: Icon(
-                            Icons.delete_outline,
-                            size: 18,
-                            color: isCurrent ? Colors.grey : Colors.red,
+                        if (canManage) ...[
+                          IconButton(
+                            icon: const Icon(Icons.edit_outlined, size: 18, color: Colors.blue),
+                            tooltip: 'Edit Staff',
+                            onPressed: () => _openStaffForm(storeId: store.id, user: user),
                           ),
-                          tooltip: 'Delete Staff',
-                          onPressed: isCurrent ? null : () => _deleteStaff(user),
-                        ),
+                          IconButton(
+                            icon: Icon(
+                              Icons.delete_outline,
+                              size: 18,
+                              color: isCurrent ? Colors.grey : Colors.red,
+                            ),
+                            tooltip: 'Delete Staff',
+                            onPressed: isCurrent ? null : () => _deleteStaff(user),
+                          ),
+                        ],
                       ],
                     ),
                   ],
@@ -2011,7 +2028,7 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
       MaterialPageRoute(
         builder: (_) => UserFormPage(
           user: user,
-          callerRole: 'dev',
+          callerRole: ref.read(authProvider).role ?? 'owner',
           callerStoreId: storeId,
         ),
       ),

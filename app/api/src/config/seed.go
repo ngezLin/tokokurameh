@@ -93,10 +93,12 @@ func SeedDemoData(db *gorm.DB) {
 			StoreID:  &store1.ID,
 		},
 		{
+			// Developer account is platform-level: no store assignment, so it
+			// never appears in any customer store's staff list.
 			Username: "dev",
 			Password: passStr,
 			Role:     "dev",
-			StoreID:  &store1.ID,
+			StoreID:  nil,
 		},
 		{
 			Username: "admin",
@@ -122,7 +124,7 @@ func SeedDemoData(db *gorm.DB) {
 		var existing models.User
 		if err := db.Where("username = ?", u.Username).First(&existing).Error; err != nil {
 			db.Create(&u)
-			fmt.Printf("👤 Seeded demo user: %s (role: %s, store: %d)\n", u.Username, u.Role, *u.StoreID)
+			fmt.Printf("👤 Seeded demo user: %s (role: %s)\n", u.Username, u.Role)
 		}
 	}
 

@@ -25,11 +25,11 @@ class SafeRetryInterceptor extends Interceptor {
       return handler.next(err);
     }
 
-    if (!_shouldRetry(err) || !_isIdempotent(options)) {
+    if (!_shouldRetry(err) || !_canRetry(options)) {
       return handler.next(err);
     }
 
-    final attempt = options.extra['retry_count'] ?? 0;
+    final attempt = options.extra['retry_count'] as int? ?? 0;
     if (attempt >= maxRetries) {
       return handler.next(err);
     }
@@ -55,6 +55,8 @@ class SafeRetryInterceptor extends Interceptor {
     }
 
     try {
+      // Reuse the original RequestOptions so headers (including the
+      // idempotency key), body, query parameters, and cancellation survive.
       final response = await dio.fetch(options);
       return handler.resolve(response);
     } on DioException catch (e) {
@@ -86,30 +88,29 @@ class SafeRetryInterceptor extends Interceptor {
     return false;
   }
 
-  bool _isIdempotent(RequestOptions options) {
+  bool _canRetry(RequestOptions options) {
     final method = options.method.toUpperCase();
-    if (['GET', 'HEAD', 'OPTIONS', 'DELETE'].contains(method)) {
+    if (const {'GET', 'HEAD', 'OPTIONS'}.contains(method)) {
       return true;
     }
 
-    if (['POST', 'PUT', 'PATCH'].contains(method)) {
+    if (const {'POST', 'PUT', 'PATCH', 'DELETE'}.contains(method)) {
       final idempotencyKey =
           options.headers['X-Idempotency-Key'] ??
           options.headers['x-idempotency-key'];
-      if (idempotencyKey != null && idempotencyKey.toString().isNotEmpty) {
-        return true;
-      }
+      return idempotencyKey != null &&
+          idempotencyKey.toString().trim().isNotEmpty;
     }
 
     return false;
   }
 
   Duration _getDelay(int attempt) {
-    final jitter = Random().nextInt(
-      baseDelay.inMilliseconds > 0 ? baseDelay.inMilliseconds : 1000,
-    );
-    final exponentialDelay =
-        baseDelay.inMilliseconds * pow(2, attempt) + jitter;
+    final baseMilliseconds = baseDelay.inMilliseconds;
+    final jitter = baseMilliseconds > 0
+        ? Random().nextInt(baseMilliseconds)
+        : 0;
+    final exponentialDelay = baseMilliseconds * pow(2, attempt) + jitter;
     final totalMillis = min(
       exponentialDelay.toInt(),
       const Duration(seconds: 30).inMilliseconds,

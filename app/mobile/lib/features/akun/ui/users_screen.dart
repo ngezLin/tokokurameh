@@ -29,7 +29,15 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
     final state = ref.watch(usersProvider);
     final auth = ref.watch(authProvider);
 
-    final filteredUsers = state.users.where((user) {
+    final visibleUsers = state.users.where((user) {
+      if (auth.role == 'dev') return true;
+      return auth.role == 'owner' &&
+          auth.storeId != null &&
+          user.storeId == auth.storeId &&
+          user.role != 'dev';
+    }).toList();
+
+    final filteredUsers = visibleUsers.where((user) {
       final matchesSearch =
           _searchQuery.isEmpty ||
           user.username.toLowerCase().contains(_searchQuery.toLowerCase()) ||
@@ -172,7 +180,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          state.users.isEmpty
+                          visibleUsers.isEmpty
                               ? 'No staff accounts found.'
                               : 'No staff matching filter.',
                           style: TextStyle(
@@ -196,7 +204,7 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                             auth.username == user.username;
                         final isDev = auth.role == 'dev';
                         final isSameStore =
-                            auth.storeId == null ||
+                            auth.storeId != null &&
                             auth.storeId == user.storeId;
                         final canManage =
                             isDev ||
@@ -230,20 +238,26 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showUserForm(
-          context,
-          ref,
-          callerRole: auth.role ?? 'owner',
-          callerStoreId: auth.storeId,
-        ),
-        backgroundColor: const Color(0xFF00AA5B),
-        icon: const Icon(Icons.person_add_outlined, color: Colors.white),
-        label: const Text(
-          'Add Staff',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-      ),
+      floatingActionButton:
+          auth.role == 'dev' || (auth.role == 'owner' && auth.storeId != null)
+          ? FloatingActionButton.extended(
+              onPressed: () => _showUserForm(
+                context,
+                ref,
+                callerRole: auth.role ?? 'owner',
+                callerStoreId: auth.storeId,
+              ),
+              backgroundColor: const Color(0xFF00AA5B),
+              icon: const Icon(Icons.person_add_outlined, color: Colors.white),
+              label: const Text(
+                'Add Staff',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            )
+          : null,
     );
   }
 
@@ -599,6 +613,8 @@ class _UserFormPageState extends ConsumerState<UserFormPage> {
   bool _isLoading = false;
 
   bool get _isStoreLocked => widget.callerStoreId != null;
+  bool get _canManageDeveloperAccount =>
+      widget.callerRole == 'dev' || widget.user?.role != 'dev';
 
   @override
   void initState() {
@@ -702,6 +718,26 @@ class _UserFormPageState extends ConsumerState<UserFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_canManageDeveloperAccount) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Edit Staff Member'),
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black,
+          elevation: 0,
+        ),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Only developer accounts can modify developer accounts.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
     final storesAsync = ref.watch(storesProvider);
 
     return Scaffold(

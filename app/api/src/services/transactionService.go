@@ -58,6 +58,10 @@ func (s *transactionService) CreateTransaction(storeID uint, input dtos.CreateTr
 				return errors.New("only draft transactions can be updated")
 			}
 
+			if input.Status == "completed" {
+				transaction.CreatedAt = time.Now()
+			}
+
 			// Ensure storeID is preserved from the original transaction if not set
 			if transaction.StoreID > 0 {
 				storeID = transaction.StoreID
@@ -269,6 +273,8 @@ func (s *transactionService) UpdateTransactionStatus(storeID uint, id string, in
 		}
 
 		if oldStatus == "draft" && transaction.Status == "completed" {
+			transaction.CreatedAt = time.Now()
+
 			var err error
 			_, err = deductStockForTransaction(tx, storeID, transaction.Items, transaction.ID, userID, "Sold in transaction (Draft to Completed)")
 			if err != nil {
