@@ -127,7 +127,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
           'store_name': storeName,
           'username': username,
           'password': password,
-          if (ownerName != null && ownerName.isNotEmpty) 'owner_name': ownerName,
+          if (ownerName != null && ownerName.isNotEmpty)
+            'owner_name': ownerName,
           if (phone != null && phone.isNotEmpty) 'phone': phone,
           if (address != null && address.isNotEmpty) 'address': address,
           if (categoryType != null && categoryType.isNotEmpty)

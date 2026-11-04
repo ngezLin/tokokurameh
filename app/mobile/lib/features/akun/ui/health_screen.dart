@@ -5,7 +5,9 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/app_info.dart';
 import 'package:intl/intl.dart';
 
-final healthLastRefreshedProvider = StateProvider.autoDispose<DateTime?>((ref) => null);
+final healthLastRefreshedProvider = StateProvider.autoDispose<DateTime?>(
+  (ref) => null,
+);
 
 final healthProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
   ref,
@@ -359,23 +361,37 @@ class HealthScreen extends ConsumerWidget {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFF6B7280)),
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 18,
+                    color: Color(0xFF6B7280),
+                  ),
                   SizedBox(width: 8),
                   Text(
                     'Environment',
-                    style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF374151)),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF374151),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
               Row(
                 children: [
-                  const Text('API Base URL', style: TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                  const Text(
+                    'API Base URL',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                  ),
                   const Spacer(),
                   Flexible(
                     child: Text(
                       apiBaseUrl,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF1F2937),
+                      ),
                       textAlign: TextAlign.end,
                     ),
                   ),
@@ -384,11 +400,18 @@ class HealthScreen extends ConsumerWidget {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  const Text('App Version', style: TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                  const Text(
+                    'App Version',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                  ),
                   const Spacer(),
                   Text(
                     AppInfo.fullVersionString,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1F2937),
+                    ),
                   ),
                 ],
               ),

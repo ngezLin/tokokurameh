@@ -22,7 +22,7 @@ class AkunScreen extends ConsumerWidget {
     final storeDisplayName = auth.role == 'dev'
         ? 'All Stores (Global)'
         : (currentStore?.name ??
-            (auth.storeId != null ? 'Store #${auth.storeId}' : 'All Stores'));
+              (auth.storeId != null ? 'Store #${auth.storeId}' : 'All Stores'));
 
     if (auth.role == 'dev') {
       return _buildDevLayout(context, ref, auth, storeDisplayName);
@@ -542,7 +542,11 @@ class AkunScreen extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline, size: 20, color: Color(0xFF6B7280)),
+                const Icon(
+                  Icons.info_outline,
+                  size: 20,
+                  color: Color(0xFF6B7280),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -550,11 +554,18 @@ class AkunScreen extends ConsumerWidget {
                     children: [
                       const Text(
                         'TokokuRameh POS',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF1F2937)),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1F2937),
+                        ),
                       ),
                       Text(
                         AppInfo.fullVersionString,
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6B7280),
+                        ),
                       ),
                     ],
                   ),

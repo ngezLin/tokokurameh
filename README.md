@@ -34,34 +34,38 @@ This repository contains the Go API backend, React frontend, and mobile Flutter 
 | Branch / Environment | Purpose                             | CI/CD Behavior                                                                          |
 | :------------------- | :---------------------------------- | :-------------------------------------------------------------------------------------- |
 | **Local Machine**    | Daily development and fast feedback | Run locally with local `.env` and Docker MySQL.                                         |
-| **`develop`**        | Shared integration branch           | Triggers backend CI checks (`ci.yml`) on push & PR. Does **not** deploy.                |
-| **`main`**           | Production release branch           | Accepts changes only via passing PR and CI checks; production deploy is run locally.     |
+| **`develop`**        | Shared integration branch           | Runs backend and mobile CI on push & PR. Does **not** deploy.                            |
+| **`main`**           | Production release branch           | Accepts changes only via passing PR and CI checks; production deploy is run locally.    |
 | **Production VPS**   | Live backend & web stack            | Runs the API under systemd and MySQL in Docker with persistent data.                      |
 
 ---
 
 ## ⚙️ GitHub Actions CI
 
-### 1. CI Workflow (`.github/workflows/ci.yml`)
+### GitHub Actions Workflows
 
-Runs on all pull requests targeting `develop` or `main`, and pushes to `develop`/`main`:
+Two workflows run on pushes and pull requests targeting `develop` or `main`. Each validates its own component:
 
-1. Sets up Go version matching `app/api/go.mod` (with dependency caching from `app/api/go.sum`).
-2. Verifies Go modules (`go mod verify`).
-3. Verifies code formatting (`gofmt -l`).
-4. Runs static analysis (`go vet ./...`).
-5. Executes automated tests with race detection (`go test -v -race ./...`).
-6. Cross-compiles the production Linux AMD64 API binary.
+- **Backend** (`.github/workflows/backend-ci.yml`): verifies Go modules and formatting, runs `go vet` and race-enabled tests, and builds the Linux AMD64 API binary.
+- **Mobile** (`.github/workflows/mobile-ci.yml`): verifies generated code and formatting, runs Flutter analysis and tests, then builds a debug APK. The APK is available as a downloadable workflow artifact.
+
+Neither workflow deploys to the VPS or requires production SSH credentials.
 
 ## 🚀 Production Deployment
 
-GitHub Actions validates backend and mobile changes but does not deploy. After merging tested changes, run the local Windows deployment script from the repository root:
+GitHub Actions validates and builds but does not deploy. After merging tested changes, run the relevant local Windows script from the repository root:
 
 ```powershell
 .\deploy\scripts\deploy-backend.ps1
 ```
 
-It builds a Linux AMD64 Go binary locally, backs up the MySQL database in Docker, uploads the binary over SSH, restarts the `tokokurameh-api` systemd service, and verifies `/ping` over HTTPS. MySQL remains in Docker; the API listens only on `127.0.0.1:8080` behind Nginx.
+This builds the Linux AMD64 Go binary locally, backs up the MySQL database in Docker, uploads the binary over SSH, restarts the `tokokurameh-api` systemd service, and verifies `/ping` over HTTPS. MySQL remains in Docker; the API listens only on `127.0.0.1:8080` behind Nginx.
+
+To build and upload the Android release APK, run:
+
+```powershell
+.\deploy\scripts\build-upload-apk.ps1
+```
 
 ---
 
@@ -70,6 +74,7 @@ It builds a Linux AMD64 Go binary locally, backs up the MySQL database in Docker
 1. **Require pull request before merging**: Enabled (no direct pushes to `main`).
 2. **Require status checks to pass before merging**:
    - Enable `Backend CI (Lint, Test, Build)` as a required check.
+   - Enable `Mobile CI (Format, Analyze, Test, Build)` as a required check.
 3. **Require branches to be up to date before merging**: Enabled.
 4. **Do not allow force pushes / Do not allow deletions**: Enabled.
 

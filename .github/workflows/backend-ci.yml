@@ -1,0 +1,58 @@
+name: Backend CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [develop, main]
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-ci:
+    name: Backend CI (Lint, Test, Build)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: app/api/go.mod
+          cache-dependency-path: app/api/go.sum
+
+      - name: Verify Go Modules
+        working-directory: app/api
+        run: |
+          go mod download
+          go mod verify
+
+      - name: Check Formatting
+        working-directory: app/api
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "The following files are not formatted properly:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Run Go Vet
+        working-directory: app/api
+        run: go vet ./...
+
+      - name: Run Go Tests
+        working-directory: app/api
+        run: go test -race ./...
+
+      - name: Build Production Linux Binary
+        working-directory: app/api
+        env:
+          GOOS: linux
+          GOARCH: amd64
+          CGO_ENABLED: 0
+        run: go build -o /tmp/tokokurameh-api .

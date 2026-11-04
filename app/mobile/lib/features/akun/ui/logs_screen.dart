@@ -103,7 +103,9 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: logs));
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Logs copied to clipboard!')),
+                      const SnackBar(
+                        content: Text('Logs copied to clipboard!'),
+                      ),
                     );
                   },
                   tooltip: 'Copy All Logs',
@@ -111,10 +113,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                 IconButton(
                   icon: const Icon(Icons.share_rounded),
                   onPressed: () {
-                    Share.share(
-                      logs,
-                      subject: '$_selectedLogType server logs',
-                    );
+                    Share.share(logs, subject: '$_selectedLogType server logs');
                   },
                   tooltip: 'Share Logs',
                 ),

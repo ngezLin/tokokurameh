@@ -45,10 +45,13 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     required int storeId,
   }) async {
     final amountFormatted = _currencyFormat.format(_calculateAmount());
-    final durationText = _selectedDuration == 12 ? '1 Tahun' : '$_selectedDuration Bulan';
+    final durationText = _selectedDuration == 12
+        ? '1 Tahun'
+        : '$_selectedDuration Bulan';
     final tierText = _selectedTier.toUpperCase();
 
-    final message = '''Halo Admin Tokoku Rameh,
+    final message =
+        '''Halo Admin Tokoku Rameh,
 Saya ingin konfirmasi pembayaran langganan aplikasi:
 
 Nama Toko: $storeName (ID: #$storeId)
@@ -57,7 +60,9 @@ Total Transfer: $amountFormatted
 
 Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Terima kasih!''';
 
-    final uri = Uri.parse('https://wa.me/$adminWA?text=${Uri.encodeComponent(message)}');
+    final uri = Uri.parse(
+      'https://wa.me/$adminWA?text=${Uri.encodeComponent(message)}',
+    );
 
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -65,7 +70,9 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Tidak dapat membuka WhatsApp. Silakan hubungi: +$adminWA'),
+            content: Text(
+              'Tidak dapat membuka WhatsApp. Silakan hubungi: +$adminWA',
+            ),
           ),
         );
       }
@@ -175,7 +182,10 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
                           );
                         }
                       },
-                      icon: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white),
+                      icon: const Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        color: Colors.white,
+                      ),
                       label: Text(
                         'Konfirmasi via WhatsApp (${_currencyFormat.format(_calculateAmount())})',
                         style: const TextStyle(
@@ -184,7 +194,9 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF25D366), // WhatsApp Green
+                        backgroundColor: const Color(
+                          0xFF25D366,
+                        ), // WhatsApp Green
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
@@ -202,18 +214,20 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
   }
 
   Widget _buildPaymentInstructionCard(SubscriptionStatusResponse? status) {
-    final bankAccounts = status?.bankAccounts ?? [
-      const BankAccountInfo(
-        bankName: 'BCA',
-        accountNumber: '1234567890',
-        accountHolder: 'PT Tokoku Rameh Indonesia',
-      ),
-      const BankAccountInfo(
-        bankName: 'Mandiri',
-        accountNumber: '9876543210123',
-        accountHolder: 'PT Tokoku Rameh Indonesia',
-      ),
-    ];
+    final bankAccounts =
+        status?.bankAccounts ??
+        [
+          const BankAccountInfo(
+            bankName: 'BCA',
+            accountNumber: '1234567890',
+            accountHolder: 'PT Tokoku Rameh Indonesia',
+          ),
+          const BankAccountInfo(
+            bankName: 'Mandiri',
+            accountNumber: '9876543210123',
+            accountHolder: 'PT Tokoku Rameh Indonesia',
+          ),
+        ];
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -281,10 +295,7 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
             children: [
               const Text(
                 'Total Nominal Transfer:',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF475569),
-                ),
+                style: TextStyle(fontSize: 13, color: Color(0xFF475569)),
               ),
               Text(
                 _currencyFormat.format(_calculateAmount()),
@@ -383,13 +394,19 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.copy_rounded, size: 18, color: Color(0xFF00AA5B)),
+            icon: const Icon(
+              Icons.copy_rounded,
+              size: 18,
+              color: Color(0xFF00AA5B),
+            ),
             tooltip: 'Salin Nomor Rekening',
             onPressed: () {
               Clipboard.setData(ClipboardData(text: bank.accountNumber));
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Nomor rekening ${bank.bankName} berhasil disalin!'),
+                  content: Text(
+                    'Nomor rekening ${bank.bankName} berhasil disalin!',
+                  ),
                   duration: const Duration(seconds: 2),
                 ),
               );
@@ -447,8 +464,10 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
           Row(
             children: [
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: badgeColor.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(20),
@@ -486,10 +505,7 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
           const SizedBox(height: 12),
           Text(
             status.storeName,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
           Text(
@@ -504,8 +520,10 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Kapasitas Item Produk',
-                  style: TextStyle(fontSize: 13)),
+              const Text(
+                'Kapasitas Item Produk',
+                style: TextStyle(fontSize: 13),
+              ),
               Text(
                 '${status.currentItemCount} / ${status.maxItems}',
                 style: const TextStyle(
@@ -533,7 +551,10 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Akun Pengguna & Staf', style: TextStyle(fontSize: 13)),
+              const Text(
+                'Akun Pengguna & Staf',
+                style: TextStyle(fontSize: 13),
+              ),
               Text(
                 '${status.currentUserCount} / ${status.maxUsers}',
                 style: const TextStyle(
@@ -564,11 +585,7 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
     return Row(
       children: [
         Expanded(
-          child: _buildDurationChip(
-            months: 1,
-            label: '1 Bulan',
-            tag: null,
-          ),
+          child: _buildDurationChip(months: 1, label: '1 Bulan', tag: null),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -598,9 +615,7 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
               : Colors.white,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isSelected
-                ? const Color(0xFF00AA5B)
-                : Colors.grey.shade300,
+            color: isSelected ? const Color(0xFF00AA5B) : Colors.grey.shade300,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -617,8 +632,7 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
             if (tag != null) ...[
               const SizedBox(height: 2),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: Colors.orange.shade100,
                   borderRadius: BorderRadius.circular(4),
@@ -685,8 +699,10 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
                   ),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF00AA5B).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(12),
@@ -735,10 +751,7 @@ Berikut bukti transfer pembayaran terlampir. Mohon diproses dan diaktifkan. Teri
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
-                        f,
-                        style: const TextStyle(fontSize: 13),
-                      ),
+                      child: Text(f, style: const TextStyle(fontSize: 13)),
                     ),
                   ],
                 ),

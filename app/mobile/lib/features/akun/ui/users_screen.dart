@@ -594,11 +594,7 @@ class UserFormPage extends ConsumerStatefulWidget {
   final String callerRole;
   final int? callerStoreId;
 
-  const UserFormPage({
-    this.user,
-    required this.callerRole,
-    this.callerStoreId,
-  });
+  const UserFormPage({this.user, required this.callerRole, this.callerStoreId});
 
   @override
   ConsumerState<UserFormPage> createState() => _UserFormPageState();

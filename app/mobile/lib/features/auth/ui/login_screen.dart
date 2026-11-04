@@ -129,7 +129,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 20),
               OutlinedButton.icon(
                 onPressed: () => context.push('/register'),
-                icon: const Icon(Icons.storefront_outlined, color: Color(0xFF00AA5B)),
+                icon: const Icon(
+                  Icons.storefront_outlined,
+                  color: Color(0xFF00AA5B),
+                ),
                 label: const Text(
                   'Daftar Toko Baru (Free Trial 14 Hari)',
                   style: TextStyle(

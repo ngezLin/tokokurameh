@@ -8,11 +8,7 @@ class SubscriptionState {
   final String? error;
   final SubscriptionStatusResponse? status;
 
-  const SubscriptionState({
-    this.isLoading = false,
-    this.error,
-    this.status,
-  });
+  const SubscriptionState({this.isLoading = false, this.error, this.status});
 
   SubscriptionState copyWith({
     bool? isLoading,
@@ -56,5 +52,5 @@ class SubscriptionNotifier extends StateNotifier<SubscriptionState> {
 
 final subscriptionProvider =
     StateNotifierProvider<SubscriptionNotifier, SubscriptionState>((ref) {
-  return SubscriptionNotifier(ref);
-});
+      return SubscriptionNotifier(ref);
+    });

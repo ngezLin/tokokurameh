@@ -48,7 +48,8 @@ class SubscriptionPlan {
       annualPrice: (json['annual_price'] as num?)?.toInt() ?? 0,
       maxItems: (json['max_items'] as num?)?.toInt() ?? 100,
       maxUsers: (json['max_users'] as num?)?.toInt() ?? 3,
-      features: (json['features'] as List<dynamic>?)
+      features:
+          (json['features'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           [],
@@ -110,11 +111,13 @@ class SubscriptionStatusResponse {
       maxItems: (json['max_items'] as num?)?.toInt() ?? 100,
       currentUserCount: (json['current_user_count'] as num?)?.toInt() ?? 1,
       maxUsers: (json['max_users'] as num?)?.toInt() ?? 3,
-      plans: (json['plans'] as List<dynamic>?)
+      plans:
+          (json['plans'] as List<dynamic>?)
               ?.map((e) => SubscriptionPlan.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
-      bankAccounts: (json['bank_accounts'] as List<dynamic>?)
+      bankAccounts:
+          (json['bank_accounts'] as List<dynamic>?)
               ?.map((e) => BankAccountInfo.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],

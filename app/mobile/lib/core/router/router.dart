@@ -23,13 +23,7 @@ import '../../features/store/ui/subscription_screen.dart';
 
 /// Routes accessible exclusively by the dev role.
 /// Keep this list in sync with the ShellRoute children below.
-const _kDevRoutes = [
-  '/health',
-  '/users',
-  '/akun',
-  '/logs',
-  '/stores',
-];
+const _kDevRoutes = ['/health', '/users', '/akun', '/logs', '/stores'];
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authNotifier = ValueNotifier<AuthState>(ref.read(authProvider));
@@ -46,7 +40,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (authState.isLoading) return null;
 
       final isLoggedIn = authState.token != null;
-      final isAuthRoute = state.matchedLocation == '/login' ||
+      final isAuthRoute =
+          state.matchedLocation == '/login' ||
           state.matchedLocation == '/register';
 
       if (!isLoggedIn && !isAuthRoute) return '/login';
