@@ -1,8 +1,8 @@
 package dtos
 
 import (
-	"tokokurameh-api/src/models"
 	"time"
+	"tokokurameh-api/src/models"
 )
 
 type CreateStoreInput struct {
@@ -25,8 +25,8 @@ type UpdateStoreInput struct {
 	MaxItems              *int       `json:"max_items"`
 	BillingCycle          *string    `json:"billing_cycle"`
 	BillingNote           *string    `json:"billing_note"`
-	ReceiptFooter  *string `json:"receipt_footer"`
-	ReceiptLogoURL *string `json:"receipt_logo_url"`
+	ReceiptFooter         *string    `json:"receipt_footer"`
+	ReceiptLogoURL        *string    `json:"receipt_logo_url"`
 }
 
 type StoreListResponse struct {
@@ -38,4 +38,3 @@ type ApproveSubscriptionInput struct {
 	DurationMonths int    `json:"duration_months" binding:"required"`
 	Note           string `json:"note"`
 }
-

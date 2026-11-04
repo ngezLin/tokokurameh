@@ -1,8 +1,8 @@
 package dtos
 
 import (
-	"tokokurameh-api/src/models"
 	"time"
+	"tokokurameh-api/src/models"
 )
 
 type CreateAttendanceInput struct {

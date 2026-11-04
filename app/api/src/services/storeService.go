@@ -192,4 +192,3 @@ func (s *storeService) ApproveSubscription(id uint, input dtos.ApproveSubscripti
 	}
 	return &store, nil
 }
-

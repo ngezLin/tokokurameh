@@ -52,6 +52,7 @@ app/api/*.exe
 # Flutter build outputs
 app/mobile/build/
 app/mobile/.metadata
+app/mobile/android/.kotlin/
 
 # Uploads (stored on server, not in git)
 app/api/uploads/

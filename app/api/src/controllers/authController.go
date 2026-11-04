@@ -1,9 +1,9 @@
 package controllers
 
 import (
+	"net/http"
 	"tokokurameh-api/src/dtos"
 	"tokokurameh-api/src/services"
-	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
@@ -45,4 +45,3 @@ func Register(c *gin.Context) {
 
 	c.JSON(http.StatusCreated, response)
 }
-

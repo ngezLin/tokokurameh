@@ -43,4 +43,3 @@ func (l *InventoryLog) AfterFind(tx *gorm.DB) (err error) {
 	}
 	return nil
 }
-

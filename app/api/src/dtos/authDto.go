@@ -21,4 +21,3 @@ type RegisterTenantInput struct {
 	Address      *string `json:"address,omitempty"`
 	CategoryType string  `json:"category_type,omitempty"`
 }
-

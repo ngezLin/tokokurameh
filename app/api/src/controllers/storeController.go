@@ -257,4 +257,3 @@ func ApproveStoreSubscription(c *gin.Context) {
 		"store":   store,
 	})
 }
-
