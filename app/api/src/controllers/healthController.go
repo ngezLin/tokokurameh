@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"kd-api/src/config"
-	"kd-api/src/utils"
+	"tokokurameh-api/src/config"
+	"tokokurameh-api/src/utils"
 
 	"github.com/gin-gonic/gin"
 )
@@ -96,7 +96,7 @@ func GetHealthStatus(c *gin.Context) {
 			"percentage": diskPct,
 		},
 		"services": gin.H{
-			"api":   getServiceStatus("kd-api"),
+			"api":   getServiceStatus("tokokurameh-api"),
 			"mysql": getServiceStatus("mysql"),
 			"nginx": getServiceStatus("nginx"),
 		},
@@ -140,7 +140,7 @@ func getServiceStatus(service string) string {
 	}
 
 	// Containerized/docker fallback logic
-	if service == "kd-api" || service == "api" {
+	if service == "tokokurameh-api" || service == "api" {
 		return "active" // The API is serving this request, so it is active
 	}
 
@@ -255,7 +255,7 @@ func GetSystemLogs(c *gin.Context) {
 
 	// API logs
 	if _, lookErr := exec.LookPath("journalctl"); lookErr == nil {
-		out, err := exec.Command("journalctl", "-u", "kd-api", "-n", "200", "--no-pager").CombinedOutput()
+		out, err := exec.Command("journalctl", "-u", "tokokurameh-api", "-n", "200", "--no-pager").CombinedOutput()
 		if err == nil && len(out) > 0 {
 			c.JSON(http.StatusOK, gin.H{"logs": string(out)})
 			return

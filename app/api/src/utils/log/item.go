@@ -2,8 +2,8 @@ package log
 
 import (
 	"fmt"
-	"kd-api/src/models"
-	"kd-api/src/utils/common"
+	"tokokurameh-api/src/models"
+	"tokokurameh-api/src/utils/common"
 
 	"gorm.io/gorm"
 )

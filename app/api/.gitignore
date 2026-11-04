@@ -1,6 +1,6 @@
 .env
 nginx_conf.txt
 nginx.conf
-kd-api-new
+tokokurameh-api-new
 uploads
 .vercel

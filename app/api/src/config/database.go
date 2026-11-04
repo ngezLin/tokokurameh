@@ -6,7 +6,7 @@ import (
 	"os"
 	"time"
 
-	"kd-api/src/models"
+	"tokokurameh-api/src/models"
 
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"

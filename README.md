@@ -6,7 +6,8 @@ This repository contains the Go API backend, React frontend, and mobile Flutter 
 
 ## 🛠️ Tech Stack & Prerequisites
 
-- **Backend**: Go (v1.24+), Gin, GORM, MySQL 8.0, Docker & Docker Compose
+- **Backend**: Go (v1.24+), Gin, GORM, MySQL 8.0
+- **Production Database**: MySQL 8.0 in Docker; Go API deployed as a Linux binary managed by systemd
 - **Web Frontend**: React, Vite, Tailwind CSS, Nginx
 - **Mobile POS**: Flutter (v3.x), Riverpod (released manually)
 
@@ -19,7 +20,7 @@ This repository contains the Go API backend, React frontend, and mobile Flutter 
    npm run install:all
    ```
 2. **Setup environment variables:**
-   - Create a `.env` file in the `api` directory based on `api/.env.example`.
+   - Create an `app/api/.env` file based on `app/api/.env.example`.
 
 3. **Run the local full-stack stack:**
    ```bash
@@ -34,49 +35,33 @@ This repository contains the Go API backend, React frontend, and mobile Flutter 
 | :------------------- | :---------------------------------- | :-------------------------------------------------------------------------------------- |
 | **Local Machine**    | Daily development and fast feedback | Run locally with local `.env` and Docker MySQL.                                         |
 | **`develop`**        | Shared integration branch           | Triggers backend CI checks (`ci.yml`) on push & PR. Does **not** deploy.                |
-| **`main`**           | Production release branch           | Accepts changes only via passing PR. Automatically deploys backend to VPS via `cd.yml`. |
-| **Production VPS**   | Live backend & web stack            | Runs Docker Compose with production secrets and persistent volumes.                     |
+| **`main`**           | Production release branch           | Accepts changes only via passing PR and CI checks; production deploy is run locally.     |
+| **Production VPS**   | Live backend & web stack            | Runs the API under systemd and MySQL in Docker with persistent data.                      |
 
 ---
 
-## ⚙️ GitHub Actions CI/CD Architecture
+## ⚙️ GitHub Actions CI
 
 ### 1. CI Workflow (`.github/workflows/ci.yml`)
 
 Runs on all pull requests targeting `develop` or `main`, and pushes to `develop`/`main`:
 
-1. Sets up Go version matching `api/go.mod` (with dependency caching from `api/go.sum`).
+1. Sets up Go version matching `app/api/go.mod` (with dependency caching from `app/api/go.sum`).
 2. Verifies Go modules (`go mod verify`).
 3. Verifies code formatting (`gofmt -l`).
 4. Runs static analysis (`go vet ./...`).
 5. Executes automated tests with race detection (`go test -v -race ./...`).
-6. Verifies backend build compilation (`go build -v ./...`).
-7. Tests Docker image build (`docker build ./api`).
+6. Cross-compiles the production Linux AMD64 API binary.
 
-### 2. CD Workflow (`.github/workflows/cd.yml`)
+## 🚀 Production Deployment
 
-Runs on push to `main` (after pull request approval and passing CI):
+GitHub Actions validates backend and mobile changes but does not deploy. After merging tested changes, run the local Windows deployment script from the repository root:
 
-1. Re-validates backend build and Docker build.
-2. Authenticates to VPS securely using `VPS_SSH_KEY` and host fingerprint verification via `VPS_KNOWN_HOSTS`.
-3. Synchronizes API source code and `docker-compose.yml` via `rsync -avz --delete` (preserving VPS `.env` and upload directories).
-4. Rebuilds and restarts only the backend service (`docker compose up -d --build --no-deps backend`).
-5. Polls Docker container health check (`kd-backend` status `healthy`).
-6. Verifies HTTP connectivity on `/ping`.
-7. Dumps container logs on failure.
+```powershell
+.\deploy\scripts\deploy-backend.ps1
+```
 
----
-
-## 🔐 Required GitHub Secrets
-
-Configure these secrets in GitHub (`Settings` -> `Secrets and variables` -> `Actions` under the `production` environment):
-
-| Secret Name       | Description                         | Example                                   |
-| :---------------- | :---------------------------------- | :---------------------------------------- |
-| `VPS_HOST`        | Production VPS IP or hostname       | `202.10.40.209`                           |
-| `VPS_USER`        | Deployment SSH user                 | `root`                                    |
-| `VPS_SSH_KEY`     | Private SSH Key (ED25519 or RSA)    | `-----BEGIN OPENSSH PRIVATE KEY----- ...` |
-| `VPS_KNOWN_HOSTS` | VPS SSH Host Key fingerprint string | Generated via `ssh-keyscan -H <VPS_HOST>` |
+It builds a Linux AMD64 Go binary locally, backs up the MySQL database in Docker, uploads the binary over SSH, restarts the `tokokurameh-api` systemd service, and verifies `/ping` over HTTPS. MySQL remains in Docker; the API listens only on `127.0.0.1:8080` behind Nginx.
 
 ---
 
@@ -102,13 +87,12 @@ ssh -i <your-ssh-key> <user>@<vps-ip>
 cd /var/www/tokokurameh
 
 # 3. View failure logs
-docker compose logs --tail=100 backend
+sudo journalctl -u tokokurameh-api -n 100 --no-pager
 
-# 4. Rollback to previous image tag (if available)
-docker tag tokokurameh-api:previous tokokurameh-api:latest
-docker compose up -d --no-deps backend
+# 4. Restore the previous binary
+sudo cp -p bin/tokokurameh-api.previous bin/tokokurameh-api
+sudo systemctl restart tokokurameh-api
 
 # 5. Verify health
-docker inspect --format='{{json .State.Health.Status}}' kd-backend
 curl -i http://localhost:8080/ping
 ```

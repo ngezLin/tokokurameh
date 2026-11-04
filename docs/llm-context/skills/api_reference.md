@@ -1,6 +1,6 @@
 # API Architecture & Endpoint Reference - Klampis Depo
 
-This document is the authoritative reference for the **Klampis Depo** Go backend API (`kd-api`). It covers architecture, role-based access control, multi-store resolution, database schemas, and all available HTTP endpoints.
+This document is the authoritative reference for the **Tokoku Rameh** Go backend API (`tokokurameh-api`). It covers architecture, role-based access control, multi-store resolution, database schemas, and all available HTTP endpoints.
 
 ---
 

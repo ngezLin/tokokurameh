@@ -1,6 +1,6 @@
 package response
 
-import "kd-api/src/models"
+import "tokokurameh-api/src/models"
 
 // Response khusus untuk role cashier (field dibatasi)
 type ItemResponseCashier struct {

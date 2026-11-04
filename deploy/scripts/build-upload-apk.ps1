@@ -24,7 +24,7 @@ $ErrorActionPreference = "Stop"
 $ProjectRoot = Resolve-Path "$PSScriptRoot\..\.."
 $MobileDir   = "$ProjectRoot\app\mobile"
 $PubCacheDir = "$ProjectRoot\.pub-cache"
-$SshHost     = "kd-vps"
+$SshHost     = "root@202.10.40.209"
 $RemotePath  = "/var/www/tokokurameh/app-release.apk"
 $ApkPath     = "$MobileDir\build\app\outputs\flutter-apk\app-release.apk"
 

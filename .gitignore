@@ -11,7 +11,7 @@ build/
 dist/
 app/api/main
 app/api/main.exe
-app/api/kd-api*
+app/api/tokokurameh-api*
 
 # Environment and Secrets
 .env

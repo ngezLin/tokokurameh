@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"kd-api/src/models"
+	"tokokurameh-api/src/models"
 
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"

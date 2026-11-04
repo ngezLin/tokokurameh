@@ -102,8 +102,8 @@ flutter build apk --release --dart-define=BUILD_DATE=$buildDate
 
 #### Step 3: Upload APK to Production VPS
 ```powershell
-scp "mobile/build/app/outputs/flutter-apk/app-release.apk" "kd-vps:/var/www/tokokurameh/app-release.apk"
-ssh kd-vps "ls -lh /var/www/tokokurameh/app-release.apk"
+scp "mobile/build/app/outputs/flutter-apk/app-release.apk" "root@202.10.40.209:/var/www/tokokurameh/app-release.apk"
+ssh root@202.10.40.209 "ls -lh /var/www/tokokurameh/app-release.apk"
 ```
 
 #### Step 4: Build Debug APK (For Local Testing)

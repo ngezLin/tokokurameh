@@ -1,10 +1,10 @@
 package services
 
 import (
-	"kd-api/src/config"
-	"kd-api/src/dtos"
-	"kd-api/src/models"
-	"kd-api/src/utils/pagination"
+	"tokokurameh-api/src/config"
+	"tokokurameh-api/src/dtos"
+	"tokokurameh-api/src/models"
+	"tokokurameh-api/src/utils/pagination"
 	"strings"
 )
 

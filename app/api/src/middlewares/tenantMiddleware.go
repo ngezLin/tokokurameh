@@ -3,7 +3,7 @@ package middlewares
 import (
 	"net/http"
 
-	"kd-api/src/utils/common"
+	"tokokurameh-api/src/utils/common"
 
 	"github.com/gin-gonic/gin"
 )

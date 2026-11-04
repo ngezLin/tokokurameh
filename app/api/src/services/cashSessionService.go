@@ -2,9 +2,9 @@ package services
 
 import (
 	"errors"
-	"kd-api/src/config"
-	"kd-api/src/dtos"
-	"kd-api/src/models"
+	"tokokurameh-api/src/config"
+	"tokokurameh-api/src/dtos"
+	"tokokurameh-api/src/models"
 	"time"
 
 	"gorm.io/gorm"

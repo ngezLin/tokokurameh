@@ -3,8 +3,8 @@ package routes
 import (
 	"time"
 
-	"kd-api/src/controllers"
-	"kd-api/src/middlewares"
+	"tokokurameh-api/src/controllers"
+	"tokokurameh-api/src/middlewares"
 
 	"github.com/gin-gonic/gin"
 )

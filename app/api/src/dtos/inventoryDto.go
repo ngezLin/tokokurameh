@@ -1,7 +1,7 @@
 package dtos
 
 import (
-	"kd-api/src/models"
+	"tokokurameh-api/src/models"
 )
 
 type InventoryFilter struct {

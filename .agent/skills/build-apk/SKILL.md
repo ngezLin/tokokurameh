@@ -14,7 +14,7 @@ This skill defines the complete runbook for building the **Tokoku Rameh** Flutte
 * **Flutter SDK**: 3.47.0+ (Dart 3.13+)
 * **Java JDK**: Microsoft OpenJDK 17 (`C:\Program Files\Microsoft\jdk-17.0.20.8-hotspot`)
 * **Project Root**: `d:\projects\tokokurameh\mobile`
-* **Target VPS**: `kd-vps` (or `root@api.klampisdepo.com`)
+* **Target VPS**: `root@202.10.40.209`
 * **Target VPS Destination**: `/var/www/tokokurameh/app-release.apk`
 
 ---
@@ -67,12 +67,12 @@ flutter build apk --release --dart-define=BUILD_DATE=$buildDate
 
 #### Step 5: Upload APK to Production VPS
 ```powershell
-scp "d:\projects\tokokurameh\mobile\build\app\outputs\flutter-apk\app-release.apk" "kd-vps:/var/www/tokokurameh/app-release.apk"
+scp "d:\projects\tokokurameh\mobile\build\app\outputs\flutter-apk\app-release.apk" "root@202.10.40.209:/var/www/tokokurameh/app-release.apk"
 ```
 
 #### Step 6: Verify Remote File
 ```powershell
-ssh kd-vps "ls -lh /var/www/tokokurameh/app-release.apk"
+ssh root@202.10.40.209 "ls -lh /var/www/tokokurameh/app-release.apk"
 ```
 
 ---

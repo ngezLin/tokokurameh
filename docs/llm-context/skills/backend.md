@@ -1,6 +1,6 @@
 # Backend Development Skills & Best Practices (Go / Gin / GORM)
 
-This guide documents the core skills, architectural conventions, coding patterns, and development practices for the **Klampis Depo** Go backend API (`kd-api`). Refer to this guide to eliminate trial-and-error, maintain codebase consistency, and prevent regressions.
+This guide documents the core skills, architectural conventions, coding patterns, and development practices for the **Tokoku Rameh** Go backend API (`tokokurameh-api`). Refer to this guide to eliminate trial-and-error, maintain codebase consistency, and prevent regressions.
 
 ---
 
@@ -78,9 +78,9 @@ config.DB.Raw("SELECT * FROM items WHERE name = ?", userInput).Scan(&item)
 
 ### Pagination (Mandatory for Lists)
 Pagination is **mandatory** on all list, search, or history endpoints to protect application memory and avoid database performance degradation.
-*   **Rule**: Do not rewrite pagination structures or logic. Use the existing pagination helper in `kd-api/src/utils/pagination/pagination.go`.
+*   **Rule**: Do not rewrite pagination structures or logic. Use the existing pagination helper in `tokokurameh-api/src/utils/pagination/pagination.go`.
 ```go
-import "kd-api/src/utils/pagination"
+import "tokokurameh-api/src/utils/pagination"
 
 // In Service:
 p := pagination.New(filter.Page, filter.PageSize) // Safe defaults (1-100 range) and offsets

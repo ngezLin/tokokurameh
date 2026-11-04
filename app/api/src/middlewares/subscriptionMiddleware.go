@@ -4,9 +4,9 @@ import (
 	"net/http"
 	"time"
 
-	"kd-api/src/config"
-	"kd-api/src/models"
-	"kd-api/src/utils/common"
+	"tokokurameh-api/src/config"
+	"tokokurameh-api/src/models"
+	"tokokurameh-api/src/utils/common"
 
 	"github.com/gin-gonic/gin"
 )

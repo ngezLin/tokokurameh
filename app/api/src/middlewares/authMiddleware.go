@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"kd-api/src/utils"
+	"tokokurameh-api/src/utils"
 
 	"github.com/gin-gonic/gin"
 )

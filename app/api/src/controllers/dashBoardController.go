@@ -1,8 +1,8 @@
 package controllers
 
 import (
-	"kd-api/src/services"
-	"kd-api/src/utils/common"
+	"tokokurameh-api/src/services"
+	"tokokurameh-api/src/utils/common"
 	"net/http"
 	"strconv"
 

@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"kd-api/src/routes"
+	"tokokurameh-api/src/routes"
 
 	"github.com/gin-gonic/gin"
 )

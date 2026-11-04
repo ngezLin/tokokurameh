@@ -1,6 +1,6 @@
 package dtos
 
-import "kd-api/src/models"
+import "tokokurameh-api/src/models"
 
 type CategoryListResponse struct {
 	Data []models.Category `json:"data"`

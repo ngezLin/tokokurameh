@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"kd-api/src/config"
-	"kd-api/src/models"
+	"tokokurameh-api/src/config"
+	"tokokurameh-api/src/models"
 
 	"github.com/gin-gonic/gin"
 )

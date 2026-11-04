@@ -10,7 +10,7 @@ Refer to these guides directly to eliminate guesswork and trial-and-error:
 
 | Document | Purpose | Key Contents |
 | :--- | :--- | :--- |
-| [**`deploy_skills.md`**](skills/deploy_skills.md) | **Production Deployment Runbook** | Hostname (`api.klampisdepo.com`), local SSH key (`C:\Users\vince\.ssh\id_ed25519`), zero-downtime archive deployment, DB backup, container restarts, and health checks. |
+| [**`deploy_skills.md`**](skills/deploy_skills.md) | **Production Deployment Runbook** | Binary deployment over SSH, systemd API service, Docker MySQL backup, rollback, and health checks. |
 | [**`api_reference.md`**](skills/api_reference.md) | **API & Architecture Reference** | Complete endpoint catalog, RBAC rules (`dev` > `owner` > `admin` > `cashier`), multi-store resolution, cashier shift setting, query parameters, and security policies. |
 | [**`backend.md`**](skills/backend.md) | **Go / Gin / GORM Development** | Model-Service-Controller conventions, GORM concurrency row-locks, SQL injection prevention, safe type assertions, pagination, and transaction safety. |
 | [**`build_mobile.md`**](skills/build_mobile.md) | **Mobile Build & Release Runbook** | Step-by-step release APK build, Gradle dependency management, JCenter workarounds, build definitions, and verification commands. |
@@ -20,33 +20,12 @@ Refer to these guides directly to eliminate guesswork and trial-and-error:
 
 ## Quick Reference Commands
 
-### 1. Fast Production VPS Deploy (Method B)
-From `D:\projects\klampisdepo`:
-
-**One-Click Script:**
+### 1. Production VPS API Deployment
+From the repository root:
 ```powershell
-.\scripts\deploy-backend.ps1
+.\deploy\scripts\deploy-backend.ps1
 ```
-
-**Or Manual Steps:**
-```powershell
-# 1. Take DB Backup
-ssh kd-vps "cd /var/www/klampisdepo && source .env && docker exec kd-mysql mysqldump -u\$DB_USER -p\$DB_PASS \$DB_NAME > /var/www/klampisdepo/backup_pre_deploy.sql"
-
-# 2. Build Linux AMD64 image locally
-docker buildx build --platform linux/amd64 -t tokokurameh-api:latest ./api
-
-# 3. Stream image to VPS Docker daemon
-docker save -o backend-image.tar tokokurameh-api:latest
-scp backend-image.tar kd-vps:/tmp/backend-image.tar
-ssh kd-vps "docker load -i /tmp/backend-image.tar && rm -f /tmp/backend-image.tar"
-Remove-Item backend-image.tar -ErrorAction SilentlyContinue
-
-# 4. Restart container & verify
-scp docker-compose.yml kd-vps:/var/www/klampisdepo/docker-compose.yml
-ssh kd-vps "cd /var/www/klampisdepo && docker compose up -d --no-deps backend"
-curl.exe -s https://api.klampisdepo.com/ping
-```
+The script builds the Linux AMD64 binary locally, backs up MySQL, transfers the API, restarts its systemd service, and verifies the public health endpoint.
 
 ### 2. Fast Mobile Release APK Build
 From `D:\projects\klampisdepo\mobile`:
@@ -58,9 +37,7 @@ flutter build apk --release --dart-define=BUILD_DATE=13092026
 
 ### 3. Production Database Inspection
 ```powershell
-# Inspect stores & cashier shift settings
-ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com "docker exec kd-mysql mysql -uuser1 -pKd171816!X kd_db -e 'SELECT id, name, is_cash_session_enabled FROM stores;'"
-
-# Inspect staff accounts and store assignment
-ssh -i "C:\Users\vince\.ssh\id_ed25519" -o StrictHostKeyChecking=no root@api.klampisdepo.com "docker exec kd-mysql mysql -uuser1 -pKd171816!X kd_db -e 'SELECT id, username, role, store_id FROM users;'"
+ssh root@202.10.40.209
+docker exec -it tokokurameh-mysql sh -c 'mysql -u"$MYSQL_USER" -p "$MYSQL_DATABASE"'
 ```
+Enter the database password at the prompt, then run queries such as `SELECT id, name, is_cash_session_enabled FROM stores;`.

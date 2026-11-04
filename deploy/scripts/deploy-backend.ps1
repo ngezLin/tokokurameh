@@ -1,13 +1,9 @@
 <#
 .SYNOPSIS
-    Deploys the Tokoku Rameh Go backend to the production VPS using Method B (Local Docker Build).
+    Builds the Tokoku Rameh Go API locally and deploys the Linux binary over SSH.
 .DESCRIPTION
-    1. Validates local Docker Desktop and SSH connectivity.
-    2. Runs an automated database safety backup (timestamped) directly on the VPS.
-    3. Compiles the production Linux AMD64 Docker image locally.
-    4. Compresses and transfers the image to the VPS Docker daemon.
-    5. Recreates and restarts the tokokurameh-backend container with zero downtime.
-    6. Verifies container health and public ping status.
+    Builds a Linux AMD64 executable, backs up the Docker-hosted MySQL database,
+    transfers the executable and systemd unit, restarts the API, and verifies health.
 .EXAMPLE
     .\deploy\scripts\deploy-backend.ps1
     .\deploy\scripts\deploy-backend.ps1 -SkipBackup
@@ -20,121 +16,190 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$ProjectRoot  = Resolve-Path "$PSScriptRoot\..\.."
-$DeployDir    = Resolve-Path "$PSScriptRoot\.."
-$SshHost      = "kd-vps"
-$RemoteDir    = "/var/www/tokokurameh"
-$ImageTag     = "tokokurameh-api:latest"
-$TempImageArchive = "$ProjectRoot\backend-image.tar"
+$ProjectRoot = Resolve-Path "$PSScriptRoot\..\.."
+$SshHost = "root@202.10.40.209"
+$BinaryPath = "$ProjectRoot\tokokurameh-api-linux-amd64"
+$ServiceFile = "$PSScriptRoot\..\tokokurameh-api.service"
+$ComposeFile = "$PSScriptRoot\..\docker-compose.prod.yml"
 
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "  Tokoku Rameh - Production Backend Deployment (Method B)" -ForegroundColor Cyan
+Write-Host "  Tokoku Rameh - Production API Binary Deployment" -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
-# --- 1. Pre-Flight Checks ---
 Write-Host "`n[1/6] Running pre-flight checks..." -ForegroundColor Yellow
-
-# Check Docker running locally
-try {
-    $null = docker info 2>&1
-    Write-Host "  [OK] Local Docker Engine is running" -ForegroundColor Green
-} catch {
-    Write-Error "Local Docker is not running. Please start Docker Desktop and try again."
-    exit 1
+if (-not (Get-Command go -ErrorAction SilentlyContinue)) {
+    throw "Go is required to build the API binary."
+}
+if (-not (Get-Command ssh -ErrorAction SilentlyContinue) -or
+    -not (Get-Command scp -ErrorAction SilentlyContinue)) {
+    throw "OpenSSH client commands 'ssh' and 'scp' are required."
 }
 
-# Check SSH connectivity
+$sshCheck = ssh $SshHost "echo connected" 2>&1
+if ($LASTEXITCODE -ne 0 -or $sshCheck -notmatch "connected") {
+    throw "Failed to connect to $SshHost via SSH: $sshCheck"
+}
+Write-Host "  [OK] SSH connectivity to $SshHost verified" -ForegroundColor Green
+
+Write-Host "`n[2/6] Building Linux AMD64 API binary locally..." -ForegroundColor Yellow
+$previousGoos = $env:GOOS
+$previousGoarch = $env:GOARCH
+$previousCgo = $env:CGO_ENABLED
 try {
-    $sshCheck = ssh $SshHost "echo connected" 2>&1
-    if ($sshCheck -match "connected") {
-        Write-Host "  [OK] SSH connectivity to $SshHost verified" -ForegroundColor Green
-    } else {
-        throw $sshCheck
+    $env:GOOS = "linux"
+    $env:GOARCH = "amd64"
+    $env:CGO_ENABLED = "0"
+    Push-Location "$ProjectRoot\app\api"
+    go build -trimpath -ldflags="-s -w" -o $BinaryPath .
+    if ($LASTEXITCODE -ne 0) {
+        throw "Go build failed."
     }
+    Write-Host "  [OK] Linux API binary built" -ForegroundColor Green
 } catch {
-    Write-Error "Failed to connect to $SshHost via SSH: $_"
-    exit 1
-}
-
-# --- 2. Database Safety Backup (Timestamped) ---
-if (-not $SkipBackup) {
-    Write-Host "`n[2/6] Performing timestamped database safety backup on VPS..." -ForegroundColor Yellow
-    try {
-        # Each backup gets a unique timestamp so previous backups are never overwritten
-        $backupCmd = "mkdir -p $RemoteDir/backups && cd $RemoteDir && source .env && docker exec tokokurameh-mysql mysqldump -u`$DB_USER -p`$DB_PASS `$DB_NAME > $RemoteDir/backups/backup_`$(date +%Y%m%d_%H%M%S).sql && ls -lh $RemoteDir/backups/ | tail -3"
-        ssh $SshHost $backupCmd
-        Write-Host "  [OK] Database backed up to $RemoteDir/backups/ (timestamped)" -ForegroundColor Green
-    } catch {
-        Write-Warning "Backup returned a warning/notice: $_. Proceeding with deployment."
+    if (Test-Path $BinaryPath) {
+        Remove-Item $BinaryPath -Force
     }
-} else {
-    Write-Host "`n[2/6] Skipping database backup (-SkipBackup flag set)" -ForegroundColor DarkGray
-}
-
-# --- 3. Local Docker Build ---
-Write-Host "`n[3/6] Building Linux AMD64 Docker image locally..." -ForegroundColor Yellow
-Set-Location "$ProjectRoot"
-try {
-    docker buildx build --platform linux/amd64 -t $ImageTag ./app/api
-    Write-Host "  [OK] Docker image '$ImageTag' built successfully" -ForegroundColor Green
-} catch {
-    Write-Error "Local Docker build failed: $_"
-    exit 1
-}
-
-# --- 4. Package & Transfer Image to VPS ---
-Write-Host "`n[4/6] Exporting and transferring Docker image to VPS..." -ForegroundColor Yellow
-try {
-    if (Test-Path $TempImageArchive) { Remove-Item $TempImageArchive -Force }
-
-    Write-Host "  -> Saving image archive (docker save)..." -ForegroundColor DarkGray
-    docker save -o $TempImageArchive $ImageTag
-
-    $archiveSizeMb = [math]::Round((Get-Item $TempImageArchive).Length / 1MB, 2)
-    Write-Host "  -> Image archive size: $archiveSizeMb MB" -ForegroundColor DarkGray
-
-    Write-Host "  -> Uploading to VPS..." -ForegroundColor DarkGray
-    scp $TempImageArchive "${SshHost}:/tmp/backend-image.tar"
-
-    Write-Host "  -> Loading image into VPS Docker daemon..." -ForegroundColor DarkGray
-    ssh $SshHost "docker load -i /tmp/backend-image.tar && rm -f /tmp/backend-image.tar"
-
-    Write-Host "  [OK] Docker image successfully loaded into VPS" -ForegroundColor Green
+    throw
 } finally {
-    if (Test-Path $TempImageArchive) {
-        Remove-Item $TempImageArchive -Force -ErrorAction SilentlyContinue
+    Pop-Location
+    $env:GOOS = $previousGoos
+    $env:GOARCH = $previousGoarch
+    $env:CGO_ENABLED = $previousCgo
+}
+
+if (-not $SkipBackup) {
+    Write-Host "`n[3/6] Creating a timestamped backup of the Docker MySQL database..." -ForegroundColor Yellow
+    $backupCommand = 'set -eu; cd /var/www/tokokurameh; backup=backups/backup_$(date +%Y%m%d_%H%M%S).sql; temporary=${backup}.partial; mkdir -p backups; trap ''rm -f $temporary'' EXIT; docker exec tokokurameh-mysql sh -c ''MYSQL_PWD="$MYSQL_PASSWORD" mysqldump --single-transaction --no-tablespaces -u"$MYSQL_USER" "$MYSQL_DATABASE"'' > $temporary; test -s $temporary; grep -q Dump $temporary; mv $temporary $backup; trap - EXIT; ls -lh $backup'
+    ssh $SshHost $backupCommand
+    if ($LASTEXITCODE -ne 0) {
+        if (Test-Path $BinaryPath) {
+            Remove-Item $BinaryPath -Force
+        }
+        throw "Database backup failed; deployment stopped. Use -SkipBackup only after arranging a backup."
+    }
+    Write-Host "  [OK] Database backup created" -ForegroundColor Green
+} else {
+    Write-Host "`n[3/6] Skipping database backup (-SkipBackup flag set)" -ForegroundColor DarkGray
+}
+
+Write-Host "`n[4/6] Transferring API binary and systemd unit..." -ForegroundColor Yellow
+try {
+    scp $BinaryPath "${SshHost}:/tmp/tokokurameh-api.new"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to transfer the API binary."
+    }
+    scp $ServiceFile "${SshHost}:/tmp/tokokurameh-api.service"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to transfer the systemd service unit."
+    }
+    scp $ComposeFile "${SshHost}:/tmp/tokokurameh-compose.yml"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to transfer the MySQL-only Compose file."
+    }
+} finally {
+    if (Test-Path $BinaryPath) {
+        Remove-Item $BinaryPath -Force
     }
 }
 
-# --- 5. Sync Docker Compose & Restart Backend ---
-Write-Host "`n[5/6] Restarting backend container on VPS..." -ForegroundColor Yellow
-try {
-    scp "$DeployDir\docker-compose.prod.yml" "${SshHost}:${RemoteDir}/docker-compose.yml"
-    ssh $SshHost "cd $RemoteDir && docker compose up -d --no-deps backend"
-    Write-Host "  [OK] Container recreated and started" -ForegroundColor Green
-} catch {
-    Write-Error "Failed to restart backend container on VPS: $_"
-    exit 1
+Write-Host "`n[5/6] Installing the API binary and restarting systemd service..." -ForegroundColor Yellow
+$installCommand = @'
+set -eu
+APP_DIR=/var/www/tokokurameh
+SERVICE=tokokurameh-api
+OLD_CONTAINER_RUNNING=false
+OLD_CONTAINER_EXISTS=false
+OLD_CONTAINER_RESTART_POLICY=
+ROLLBACK_ENABLED=false
+test -s /tmp/tokokurameh-api.new
+test -r "$APP_DIR/.env"
+install -o root -g root -m 644 /tmp/tokokurameh-compose.yml "$APP_DIR/docker-compose.yml"
+if ! id tokokurameh >/dev/null 2>&1; then
+    useradd --system --home-dir "$APP_DIR" --shell /usr/sbin/nologin tokokurameh
+fi
+install -d -o root -g root -m 755 "$APP_DIR/bin"
+install -d -o tokokurameh -g tokokurameh -m 755 "$APP_DIR/uploads"
+install -o root -g root -m 644 /tmp/tokokurameh-api.service /etc/systemd/system/tokokurameh-api.service
+install -o root -g root -m 755 /tmp/tokokurameh-api.new "$APP_DIR/bin/tokokurameh-api.new"
+if [ -f "$APP_DIR/bin/tokokurameh-api" ]; then
+    cp -p "$APP_DIR/bin/tokokurameh-api" "$APP_DIR/bin/tokokurameh-api.previous"
+fi
+rollback() {
+    result=$?
+    if [ "$result" -ne 0 ] && [ "$ROLLBACK_ENABLED" = true ]; then
+        systemctl stop "$SERVICE" >/dev/null 2>&1 || true
+        if [ -f "$APP_DIR/bin/tokokurameh-api.previous" ]; then
+            cp -p "$APP_DIR/bin/tokokurameh-api.previous" "$APP_DIR/bin/tokokurameh-api"
+            systemctl restart "$SERVICE" >/dev/null 2>&1 || true
+        elif [ "$OLD_CONTAINER_RUNNING" = true ]; then
+            if [ -n "$OLD_CONTAINER_RESTART_POLICY" ]; then
+                docker update --restart="$OLD_CONTAINER_RESTART_POLICY" tokokurameh-backend >/dev/null 2>&1 || true
+            fi
+            docker start tokokurameh-backend >/dev/null 2>&1 || true
+        fi
+    fi
+    rm -rf /tmp/tokokurameh-uploads
+    rm -f /tmp/tokokurameh-api.new /tmp/tokokurameh-api.service /tmp/tokokurameh-compose.yml
 }
+trap rollback EXIT
+if docker inspect tokokurameh-backend >/dev/null 2>&1; then
+    OLD_CONTAINER_EXISTS=true
+    OLD_CONTAINER_RESTART_POLICY=$(docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' tokokurameh-backend)
+    docker update --restart=no tokokurameh-backend
+    if [ "$(docker inspect -f '{{.State.Running}}' tokokurameh-backend)" = "true" ]; then
+        OLD_CONTAINER_RUNNING=true
+        ROLLBACK_ENABLED=true
+        docker stop tokokurameh-backend
+    fi
+    mkdir -p /tmp/tokokurameh-uploads
+    docker cp tokokurameh-backend:/app/uploads/. /tmp/tokokurameh-uploads/
+    cp -an /tmp/tokokurameh-uploads/. "$APP_DIR/uploads/"
+fi
+chown -R tokokurameh:tokokurameh "$APP_DIR/uploads"
+ROLLBACK_ENABLED=true
+mv -f "$APP_DIR/bin/tokokurameh-api.new" "$APP_DIR/bin/tokokurameh-api"
+systemctl daemon-reload
+systemctl enable "$SERVICE"
+HEALTHY=false
+if systemctl restart "$SERVICE"; then
+    for attempt in $(seq 1 15); do
+        if curl --fail --silent http://127.0.0.1:8080/ping; then
+            HEALTHY=true
+            break
+        fi
+        sleep 2
+    done
+fi
+if [ "$HEALTHY" = true ]; then
+    if [ "$OLD_CONTAINER_EXISTS" = true ]; then
+        docker rm tokokurameh-backend
+    fi
+    trap - EXIT
+    rm -rf /tmp/tokokurameh-uploads
+    rm -f /tmp/tokokurameh-api.new /tmp/tokokurameh-api.service /tmp/tokokurameh-compose.yml
+    exit 0
+fi
+echo "API restart or local health check failed." >&2
+journalctl -u "$SERVICE" -n 80 --no-pager >&2
+exit 1
+'@
+$installCommand = $installCommand.Replace("`r`n", "`n")
+ssh $SshHost $installCommand
+if ($LASTEXITCODE -ne 0) {
+    throw "Remote install or health check failed. See the systemd journal output above."
+}
+Write-Host "  [OK] API service restarted and /ping is healthy" -ForegroundColor Green
 
-# --- 6. Verification ---
-Write-Host "`n[6/6] Verifying deployment health..." -ForegroundColor Yellow
-Start-Sleep -Seconds 3
-
-# Check container status
-ssh $SshHost "cd $RemoteDir && docker compose ps"
-
-# Verify HTTP ping
+Write-Host "`n[6/6] Verifying public HTTPS endpoint..." -ForegroundColor Yellow
 try {
     $ping = Invoke-RestMethod -Uri "https://api.klampisdepo.com/ping" -Method Get -TimeoutSec 10
-    if ($ping.status -eq "ok") {
-        Write-Host "`n==========================================================" -ForegroundColor Green
-        Write-Host "  SUCCESS: Backend deployed and verified healthy!" -ForegroundColor Green
-        Write-Host "  Live Endpoint: https://api.klampisdepo.com/ping -> status: ok" -ForegroundColor Green
-        Write-Host "==========================================================" -ForegroundColor Green
-    } else {
-        Write-Warning "Ping returned unexpected response: $ping"
+    if ($ping.status -ne "ok") {
+        throw "Public ping returned an unexpected response: $ping"
     }
+    Write-Host "`n==========================================================" -ForegroundColor Green
+    Write-Host "  SUCCESS: API binary deployed and verified healthy!" -ForegroundColor Green
+    Write-Host "  Live Endpoint: https://api.klampisdepo.com/ping -> status: ok" -ForegroundColor Green
+    Write-Host "==========================================================" -ForegroundColor Green
 } catch {
-    Write-Warning "Ping endpoint check returned: $_"
+    throw "Public HTTPS health check failed: $_"
 }

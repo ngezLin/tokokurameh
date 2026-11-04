@@ -1,9 +1,9 @@
 package controllers
 
 import (
-	"kd-api/src/dtos"
-	"kd-api/src/services"
-	"kd-api/src/utils/common"
+	"tokokurameh-api/src/dtos"
+	"tokokurameh-api/src/services"
+	"tokokurameh-api/src/utils/common"
 	"net/http"
 
 	"github.com/gin-gonic/gin"

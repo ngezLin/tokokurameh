@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"kd-api/src/config"
-	"kd-api/src/models"
-	"kd-api/src/routes"
-	"kd-api/src/utils"
+	"tokokurameh-api/src/config"
+	"tokokurameh-api/src/models"
+	"tokokurameh-api/src/routes"
+	"tokokurameh-api/src/utils"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/driver/mysql"

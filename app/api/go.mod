@@ -1,4 +1,4 @@
-module kd-api
+module tokokurameh-api
 
 go 1.24.3
 

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -14,10 +15,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 
-	"kd-api/src/config"
-	"kd-api/src/middlewares"
-	"kd-api/src/routes"
-	"kd-api/src/utils"
+	"tokokurameh-api/src/config"
+	"tokokurameh-api/src/middlewares"
+	"tokokurameh-api/src/routes"
+	"tokokurameh-api/src/utils"
 )
 
 func main() {
@@ -69,9 +70,13 @@ func main() {
 	if port == "" {
 		port = "8080"
 	}
+	host := os.Getenv("HOST")
+	if host == "" {
+		host = "0.0.0.0"
+	}
 
 	srv := &http.Server{
-		Addr:    ":" + port,
+		Addr:    net.JoinHostPort(host, port),
 		Handler: r,
 	}
 

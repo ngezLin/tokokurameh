@@ -7,11 +7,11 @@ import (
 	"strconv"
 	"strings"
 
-	"kd-api/src/config"
-	"kd-api/src/dtos"
-	"kd-api/src/models"
-	"kd-api/src/services"
-	"kd-api/src/utils/common"
+	"tokokurameh-api/src/config"
+	"tokokurameh-api/src/dtos"
+	"tokokurameh-api/src/models"
+	"tokokurameh-api/src/services"
+	"tokokurameh-api/src/utils/common"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"

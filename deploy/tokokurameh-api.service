@@ -1,0 +1,22 @@
+[Unit]
+Description=TokokuRameh Go API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tokokurameh
+Group=tokokurameh
+WorkingDirectory=/var/www/tokokurameh
+EnvironmentFile=/var/www/tokokurameh/.env
+ExecStart=/usr/bin/env DB_HOST=127.0.0.1 DB_PORT=3306 PORT=8080 HOST=127.0.0.1 TZ=Asia/Jakarta /var/www/tokokurameh/bin/tokokurameh-api
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/www/tokokurameh/uploads
+
+[Install]
+WantedBy=multi-user.target
