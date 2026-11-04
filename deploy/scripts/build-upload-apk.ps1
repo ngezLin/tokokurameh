@@ -5,8 +5,9 @@
     1. Sets up the unified D: drive pub cache to prevent Gradle cross-drive errors.
     2. Runs Flutter code generation (Freezed & Drift) if needed.
     3. Compiles the production release APK.
-    4. Uploads app-release.apk to /var/www/tokokurameh/ on the VPS via scp.
-    5. Verifies remote file size and permissions.
+    4. Stops Gradle daemons after the build to release Java memory.
+    5. Uploads app-release.apk to /var/www/tokokurameh/ on the VPS via scp.
+    6. Verifies remote file size and permissions.
 .EXAMPLE
     .\deploy\scripts\build-upload-apk.ps1
     .\deploy\scripts\build-upload-apk.ps1 -RunCodeGen
@@ -87,7 +88,24 @@ if ($pubspecContent -match 'version:\s*([0-9]+\.[0-9]+\.[0-9]+)') {
 }
 $buildDate = Get-Date -Format "ddMMyyyy"
 Write-Host "  -> Version: v$appVersion | Build Date: $buildDate" -ForegroundColor Cyan
-flutter build apk --release --dart-define=APP_VERSION=$appVersion --dart-define=BUILD_DATE=$buildDate
+try {
+    flutter build apk --release --dart-define=APP_VERSION=$appVersion --dart-define=BUILD_DATE=$buildDate
+    if ($LASTEXITCODE -ne 0) {
+        throw "Flutter APK build failed with exit code $LASTEXITCODE."
+    }
+} finally {
+    Write-Host "`nStopping Gradle daemons to release Java memory..." -ForegroundColor Yellow
+    Push-Location "$MobileDir\android"
+    try {
+        & .\gradlew.bat --stop
+        if ($LASTEXITCODE -ne 0) {
+            throw "Gradle daemon shutdown failed with exit code $LASTEXITCODE."
+        }
+        Write-Host "  [OK] Gradle daemons stopped" -ForegroundColor Green
+    } finally {
+        Pop-Location
+    }
+}
 
 if (-not (Test-Path $ApkPath)) {
     Write-Error "APK file was not created at expected location: $ApkPath"
