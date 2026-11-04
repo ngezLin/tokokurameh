@@ -1,148 +1,169 @@
-import { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { navigationItems } from "../config/navigation";
-import { logout } from "../services/authService";
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
-  Menu,
-  LogOut,
-  UserCircle,
   ChevronLeft,
   LayoutDashboard,
+  LogOut,
+  X,
 } from "lucide-react";
+import { navigationItems } from "../config/navigation";
+import { logout } from "../services/authService";
 
-export default function Sidebar({ onToggleCollapse }) {
-  const navigate = useNavigate();
-  const role = localStorage.getItem("role") || "user";
-  const [isOpen, setIsOpen] = useState(false);
-  const [isCollapsed, setIsCollapsed] = useState(false);
+export default function Sidebar({
+  collapsed,
+  mobileOpen,
+  onClose,
+  onToggleCollapse,
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [role, setRole] = useState(null);
 
-  // Toggle collapse state and emit to parent Layout
-  const handleCollapse = () => {
-    const nextState = !isCollapsed;
-    setIsCollapsed(nextState);
-    if (onToggleCollapse) onToggleCollapse(nextState);
-  };
+  useEffect(() => {
+    setRole(localStorage.getItem("role") || "user");
+  }, []);
 
   const handleLogout = () => {
     logout();
-    navigate("/login");
+    router.replace("/login");
   };
-
-  const linkClass = ({ isActive }) =>
-    `flex items-center gap-3 px-4 py-2.5 rounded-lg transition-colors group relative ${
-      isActive
-        ? "bg-red-50 text-red-600 font-bold border-l-4 border-red-600 rounded-l-none"
-        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-    }`;
 
   return (
     <>
-      {/* Toggle button visible on mobile */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        aria-label="Open navigation menu"
-        className="md:hidden fixed top-4 left-4 z-50 bg-white text-gray-800 p-2.5 rounded-lg border border-gray-200 shadow-md hover:bg-gray-50 transition-all active:scale-95"
-      >
-        <Menu className="w-5 h-5" />
-      </button>
-
-      {/* Overlay (mobile) */}
-      {isOpen && (
-        <div
-          onClick={() => setIsOpen(false)}
-          className="fixed inset-0 bg-black/40 z-40 md:hidden"
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation"
+          onClick={onClose}
+          className="fixed inset-0 z-40 bg-gray-950/40 md:hidden"
         />
       )}
 
-      {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-screen z-50 bg-white border-r border-gray-200 flex flex-col transition-all duration-300 shadow-sm
-          ${isCollapsed ? "w-20" : "w-64"}
-          ${isOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0
-        `}
+        aria-label="Main navigation"
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-200 md:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        } ${collapsed ? "md:w-20" : "md:w-64"}`}
       >
-        <button
-          onClick={() =>
-            window.innerWidth >= 768 ? handleCollapse() : setIsOpen(false)
-          }
-          className="flex items-center justify-center py-6 border-b border-gray-100 group transition-all"
-        >
-          {isCollapsed ? (
-            <div className="w-10 h-10 rounded-lg bg-red-600 flex items-center justify-center shadow-sm">
-              <LayoutDashboard className="w-5 h-5 text-white" />
-            </div>
-          ) : (
-            <div className="flex items-center gap-3 px-6 w-full">
-              <div className="w-10 h-10 rounded-lg bg-red-600 flex items-center justify-center shadow-sm flex-shrink-0">
-                <LayoutDashboard className="w-5 h-5 text-white" />
-              </div>
-              <div className="flex flex-col items-start overflow-hidden">
-                <span className="font-black text-gray-900 text-lg tracking-tight whitespace-nowrap">
-                  TOKOKU RAMEH
-                </span>
-                <span className="text-[10px] font-bold text-red-600 uppercase tracking-[0.2em] leading-none">
-                  Warehouse
-                </span>
-              </div>
-              <ChevronLeft className="ml-auto w-4 h-4 text-gray-400 group-hover:text-gray-600 hidden md:block transition-colors" />
-            </div>
-          )}
-        </button>
+        <div className="flex h-[76px] items-center justify-between border-b border-gray-100 px-5">
+          <Link
+            href="/dashboard"
+            className="flex min-w-0 items-center gap-3"
+            onClick={onClose}
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-red-600 text-white shadow-sm">
+              <LayoutDashboard aria-hidden="true" className="size-5" />
+            </span>
+            <span className={`min-w-0 ${collapsed ? "md:hidden" : ""}`}>
+              <span className="block truncate text-sm font-extrabold tracking-tight text-gray-900">
+                TOKOKU RAMEH
+              </span>
+              <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-500">
+                Klampis Depo
+              </span>
+            </span>
+          </Link>
 
-        {/* Navigation Links */}
-        <div className="flex-1 overflow-y-auto py-4 px-3 flex flex-col justify-between scrollbar-hide">
-          <div>
-            <nav className="space-y-1">
-              {navigationItems.map((item) => {
-                if (item.roles && !item.roles.includes(role)) return null;
-                return (
-                  <NavLink key={item.path} to={item.path} className={linkClass}>
-                    {({ isActive }) => (
-                      <>
-                        <div className={`transition-transform duration-150 ${isActive ? "text-red-600" : "text-gray-500 group-hover:text-gray-800"}`}>
-                          {item.icon}
-                        </div>
-                        {!isCollapsed && (
-                          <span className="text-sm tracking-wide">{item.label}</span>
-                        )}
-                      </>
-                    )}
-                  </NavLink>
-                );
-              })}
-            </nav>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 md:hidden"
+            aria-label="Close menu"
+          >
+            <X className="size-5" />
+          </button>
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className="hidden rounded-lg p-2 text-gray-500 hover:bg-gray-100 md:inline-flex"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            <ChevronLeft
+              className={`size-4 transition-transform ${
+                collapsed ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-3 py-5">
+          <p
+            className={`mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-gray-400 ${
+              collapsed ? "md:hidden" : ""
+            }`}
+          >
+            Menu
+          </p>
+          <nav className="space-y-1">
+            {navigationItems.map((item) => {
+              if (item.roles && !item.roles.includes(role)) return null;
+
+              const isActive =
+                pathname === item.path || pathname.startsWith(`${item.path}/`);
+
+              return (
+                <Link
+                  key={item.path}
+                  href={item.path}
+                  onClick={onClose}
+                  aria-current={isActive ? "page" : undefined}
+                  title={collapsed ? item.label : undefined}
+                  className={`group flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors ${
+                    isActive
+                      ? "bg-red-50 font-semibold text-red-700"
+                      : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                  } ${collapsed ? "md:justify-center md:px-0" : ""}`}
+                >
+                  <span
+                    className={`flex size-5 shrink-0 items-center justify-center ${
+                      isActive
+                        ? "text-red-600"
+                        : "text-gray-500 group-hover:text-gray-700"
+                    }`}
+                  >
+                    {item.icon}
+                  </span>
+                  <span className={collapsed ? "md:hidden" : ""}>
+                    {item.label}
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="border-t border-gray-100 p-3">
+          <div
+            className={`mb-2 flex items-center gap-3 rounded-lg bg-gray-50 px-3 py-2.5 ${
+              collapsed ? "md:justify-center md:px-0" : ""
+            }`}
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-red-100 text-xs font-bold uppercase text-red-700">
+              {role?.slice(0, 1) || "U"}
+            </span>
+            <span className={`min-w-0 ${collapsed ? "md:hidden" : ""}`}>
+              <span className="block truncate text-xs font-semibold capitalize text-gray-900">
+                {role || "User"}
+              </span>
+              <span className="block text-[10px] text-gray-500">
+                {role === "owner" ? "Administrator" : "Warehouse Staff"}
+              </span>
+            </span>
           </div>
-
-          {/* Bottom User Info + Logout */}
-          <div className="space-y-3 px-2 pt-4 border-t border-gray-100">
-            {role && (
-              <div
-                className={`flex items-center gap-3 p-2.5 bg-gray-50 border border-gray-200 rounded-lg transition-all ${isCollapsed ? "justify-center px-0 bg-transparent border-transparent" : ""}`}
-              >
-                <div className="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0 border border-red-100">
-                  <UserCircle className="w-5 h-5" />
-                </div>
-                {!isCollapsed && (
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-[10px] font-bold text-red-600 uppercase tracking-wider leading-none mb-0.5">
-                      {role === "owner" ? "Administrator" : "Warehouse Staff"}
-                    </span>
-                    <span className="font-bold text-gray-900 truncate text-xs">
-                      {role.charAt(0).toUpperCase() + role.slice(1)}
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
-
-            <button
-              onClick={handleLogout}
-              className={`w-full flex items-center gap-2 font-semibold text-xs text-red-600 bg-red-50 hover:bg-red-600 hover:text-white border border-red-200 rounded-lg transition-colors duration-150 ${isCollapsed ? "p-2 justify-center" : "px-3 py-2.5 justify-center"}`}
-            >
-              <LogOut className="w-4 h-4" />
-              {!isCollapsed && "Sign Out"}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 ${
+              collapsed ? "md:justify-center md:px-0" : ""
+            }`}
+          >
+            <LogOut aria-hidden="true" className="size-4 shrink-0" />
+            <span className={collapsed ? "md:hidden" : ""}>Sign Out</span>
+          </button>
         </div>
       </aside>
     </>

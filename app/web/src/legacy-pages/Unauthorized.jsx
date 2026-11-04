@@ -1,12 +1,15 @@
-import { Link, useNavigate } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { logout } from "../services/authService";
 
 export default function Unauthorized() {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const handleLogout = () => {
     logout();
-    navigate("/login");
+    router.replace("/login");
   };
 
   return (
@@ -14,7 +17,7 @@ export default function Unauthorized() {
       <h1 className="text-3xl font-bold mb-4">Unauthorized</h1>
       <p className="mb-4">You do not have access to this page.</p>
       <div className="flex gap-3">
-        <Link to="/login" className="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg font-semibold text-sm transition-colors shadow-sm">
+        <Link href="/login" className="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg font-semibold text-sm transition-colors shadow-sm">
           Go to Login
         </Link>
         <button

@@ -1,19 +1,29 @@
+"use client";
+
 import { useState } from "react";
+import AdminHeader from "./AdminHeader";
 import Sidebar from "./Sidebar";
 
 export default function Layout({ children }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-[#f5f5f7] text-gray-800 transition-all duration-300">
-      <Sidebar onToggleCollapse={setCollapsed} />
-      <main
-        className={`flex-1 p-4 md:p-6 overflow-y-auto w-full transition-all duration-300
-    ${collapsed ? "md:ml-20" : "md:ml-64"}
-  `}
+    <div className="min-h-screen bg-gray-50 text-gray-800">
+      <Sidebar
+        collapsed={collapsed}
+        mobileOpen={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        onToggleCollapse={() => setCollapsed((value) => !value)}
+      />
+      <div
+        className={`min-h-screen transition-[padding] duration-200 ${
+          collapsed ? "md:pl-20" : "md:pl-64"
+        }`}
       >
-        {children}
-      </main>
+        <AdminHeader onMenuClick={() => setMobileOpen(true)} />
+        <main className="w-full">{children}</main>
+      </div>
     </div>
   );
 }

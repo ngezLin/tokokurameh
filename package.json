@@ -5,7 +5,7 @@
   "scripts": {
     "start": "concurrently \"npm run start:api\" \"npm run start:web\"",
     "start:api": "cd app/api && go run main.go",
-    "start:web": "cd app/web && npm start",
+    "start:web": "cd app/web && npm run dev",
     "install:all": "npm install && cd app/web && npm install && cd ../api && go mod tidy"
   },
   "devDependencies": {

@@ -25,3 +25,9 @@
 - **Font**: Inter / Sans-serif sistematis yang mudah dibaca pada berbagai ukuran layar.
 - **Tone**: Jujur, bersahabat, tanpa buzzwords (tanpa "revolutionary", "seamless AI-powered", dsb.), tanpa karakter em-dash (`—`), tanpa angka/metrik fiktif.
 - **Kontak & Data**: Menggunakan nomor resmi WhatsApp (+62 851-0054-9376), alamat fisik di Surabaya, jam operasional 08:00 - 17:00 WIB.
+
+## 5. Admin Dashboard
+- **Layout**: Adaptasi struktur template Next.js yang diberikan: navigasi samping yang dapat diciutkan, header ringkas, dan area kerja yang lapang.
+- **Identitas**: Pertahankan palet Klampis Depo. Warna merah menandai navigasi dan aksi utama; hijau tetap khusus untuk status sukses.
+- **Konten**: Pertahankan alur, istilah, data, dan kontrol kasir/staf yang sudah ada. Utamakan tabel, formulir, ringkasan, dan grafik yang mudah dipindai.
+- **Responsif**: Sidebar menjadi menu geser di layar kecil; semua aksi utama tetap dapat dijangkau dengan keyboard dan sentuhan.

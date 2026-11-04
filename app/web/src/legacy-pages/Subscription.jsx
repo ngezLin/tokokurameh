@@ -3,6 +3,8 @@ import { getSubscriptionStatus } from '../services/storeService';
 import toast from 'react-hot-toast';
 import { Crown, Check, AlertCircle, Calendar } from 'lucide-react';
 
+const subscriptionWhatsApp = '6285336047865';
+
 export default function Subscription() {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
@@ -135,8 +137,6 @@ export default function Subscription() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <PlanCard 
           name="Free" 
-          price="Rp 0" 
-          period="selamanya"
           features={['Maksimal 100 Item', 'Maksimal 2 Kasir', 'Struk standar dengan watermark', 'Riwayat transaksi 14 hari']}
           currentTier={store.tier}
           targetTier="free"
@@ -144,9 +144,6 @@ export default function Subscription() {
         <div className="space-y-4">
           <PlanCard 
             name="Pro" 
-            price="Rp 200.000" 
-            period="per bulan"
-            altPrice="Rp 1.800.000 / per tahun (hemat Rp 600rb)"
             features={['Maksimal 10.000 Item', 'Maksimal 5 Kasir', 'Custom footer di struk', 'Riwayat transaksi tanpa batas', 'Laporan & Ekspor CSV', 'Purchase Order & Absensi']}
             currentTier={store.tier}
             targetTier="pro"
@@ -158,21 +155,16 @@ export default function Subscription() {
       <div className="bg-red-50 border border-red-100 p-6 rounded-xl text-center space-y-4">
         <h3 className="font-semibold text-red-900 text-lg">Tertarik untuk Upgrade?</h3>
         <p className="text-red-700 text-sm max-w-md mx-auto">
-          Pembayaran dilakukan via transfer bank. Hubungi admin melalui WhatsApp untuk aktivasi paket Pro.
+          Hubungi kami melalui WhatsApp untuk informasi langganan.
         </p>
-        <div className="bg-white inline-block p-4 rounded-lg border border-red-200 text-left">
-          <p className="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-1">Rekening Pembayaran</p>
-          <p className="font-bold text-gray-900">BCA 1234567890</p>
-          <p className="text-sm text-gray-600">a.n. Tokoku Rameh</p>
-        </div>
         <div>
           <a
-            href="https://wa.me/6285100549376?text=Halo,%20saya%20ingin%20upgrade%20langganan%20Toko%20saya%20ke%20Pro"
+            href={`https://wa.me/${subscriptionWhatsApp}?text=Halo,%20saya%20ingin%20bertanya%20tentang%20langganan%20Tokoku%20Rameh`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block bg-red-600 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-red-700 transition-colors shadow-sm"
           >
-            Hubungi Admin via WhatsApp
+            WhatsApp 0853-3604-7865
           </a>
         </div>
       </div>
@@ -180,7 +172,7 @@ export default function Subscription() {
   );
 }
 
-function PlanCard({ name, price, period, altPrice, features, currentTier, targetTier, highlight }) {
+function PlanCard({ name, features, currentTier, targetTier, highlight }) {
   const isCurrent = (currentTier || 'free') === targetTier;
 
   return (
@@ -192,13 +184,6 @@ function PlanCard({ name, price, period, altPrice, features, currentTier, target
       )}
       <div className="mb-4">
         <h3 className="text-lg font-bold text-gray-900">{name}</h3>
-        <div className="mt-2 flex items-baseline gap-1">
-          <span className="text-2xl font-extrabold text-gray-900">{price}</span>
-          <span className="text-sm text-gray-500">/{period}</span>
-        </div>
-        {altPrice && (
-          <p className="text-xs text-green-600 font-medium mt-1.5">{altPrice}</p>
-        )}
       </div>
       <ul className="space-y-3 mb-8 flex-1">
         {features.map((f, i) => (

@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+"use client";
+
+import Link from "next/link";
 import { motion } from "framer-motion";
 
 export default function NotFound() {
@@ -17,7 +19,7 @@ export default function NotFound() {
           The page you are looking for does not exist.
         </p>
         <Link
-          to="/"
+          href="/"
           className="mt-6 inline-block bg-red-600 text-white px-6 py-2.5 rounded-lg shadow-sm hover:bg-red-700 transition font-semibold text-sm"
         >
           Go Back Home

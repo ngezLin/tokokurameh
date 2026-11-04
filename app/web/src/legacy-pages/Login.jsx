@@ -1,5 +1,7 @@
+"use client";
+
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import { login } from "../services/authService";
 import { toast } from "react-hot-toast";
 import { Lock, User, ArrowRight, Loader2, Eye, EyeOff } from "lucide-react";
@@ -10,7 +12,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -27,7 +29,7 @@ export default function Login() {
       }
 
       toast.success(`Welcome back, ${user.username || "User"}!`);
-      navigate("/dashboard");
+      router.push("/dashboard");
     } catch (err) {
       toast.error(
         err.response?.data?.error ||

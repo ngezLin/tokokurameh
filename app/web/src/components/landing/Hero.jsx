@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { MessageCircle, LogIn } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 
 export default function Hero() {
   return (
@@ -54,7 +54,7 @@ export default function Hero() {
                 Pesan Lewat WhatsApp
               </a>
               <Link
-                to="/login"
+                href="/login"
                 className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-7 py-3 text-base font-semibold text-gray-700 shadow-sm hover:bg-gray-50 hover:border-red-400 hover:text-red-600 transition-all"
               >
                 <LogIn className="w-5 h-5" />
