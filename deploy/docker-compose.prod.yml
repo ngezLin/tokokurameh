@@ -1,10 +1,14 @@
 name: klampisdepo
 
+# PRODUCTION: MySQL is installed natively on the VPS (systemd service).
+# This file is no longer deployed to production.
+# It is kept only as a reference / for local development use.
+
 services:
   db:
     image: mysql:8.0
-    container_name: tokokurameh-mysql
-    restart: always
+    container_name: tokokurameh-mysql-dev
+    restart: unless-stopped
     environment:
       TZ: Asia/Jakarta
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
@@ -20,12 +24,6 @@ services:
       timeout: 10s
       retries: 5
       start_period: 30s
-    networks:
-      - tokokurameh-network
 
 volumes:
   db_data:
-
-networks:
-  tokokurameh-network:
-    driver: bridge
