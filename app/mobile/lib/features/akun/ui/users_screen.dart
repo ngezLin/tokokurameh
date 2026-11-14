@@ -393,7 +393,7 @@ class UserCard extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
-  const UserCard({
+  const UserCard({super.key, 
     required this.user,
     required this.roleColor,
     required this.isCurrentAccount,
@@ -594,7 +594,7 @@ class UserFormPage extends ConsumerStatefulWidget {
   final String callerRole;
   final int? callerStoreId;
 
-  const UserFormPage({this.user, required this.callerRole, this.callerStoreId});
+  const UserFormPage({super.key, this.user, required this.callerRole, this.callerStoreId});
 
   @override
   ConsumerState<UserFormPage> createState() => _UserFormPageState();
@@ -763,10 +763,12 @@ class _UserFormPageState extends ConsumerState<UserFormPage> {
               TextFormField(
                 controller: _usernameCtrl,
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty)
+                  if (v == null || v.trim().isEmpty) {
                     return 'Username is required';
-                  if (v.trim().length < 3)
+                  }
+                  if (v.trim().length < 3) {
                     return 'Must be at least 3 characters';
+                  }
                   return null;
                 },
                 decoration: InputDecoration(
@@ -806,7 +808,7 @@ class _UserFormPageState extends ConsumerState<UserFormPage> {
 
               // Role Dropdown
               DropdownButtonFormField<String>(
-                value: _selectedRole,
+                initialValue: _selectedRole,
                 items: _allowedRoles
                     .map(
                       (r) => DropdownMenuItem(
@@ -957,7 +959,7 @@ class _UserFormPageState extends ConsumerState<UserFormPage> {
                     ];
 
                     return DropdownButtonFormField<int?>(
-                      value: effectiveStoreId,
+                      initialValue: effectiveStoreId,
                       items: items,
                       onChanged: (v) {
                         setState(() => _selectedStoreId = v);

@@ -49,9 +49,9 @@ Map<String, dynamic> _normalizeKeys(dynamic rawData) {
     String newKey = k;
     final String lowerKey = k.toLowerCase();
 
-    if (lowerKey == 'id')
+    if (lowerKey == 'id') {
       newKey = 'id';
-    else if (lowerKey == 'userid' || lowerKey == 'user_id')
+    } else if (lowerKey == 'userid' || lowerKey == 'user_id')
       newKey = 'user_id';
     else if (lowerKey == 'openingcash' || lowerKey == 'opening_cash')
       newKey = 'opening_cash';

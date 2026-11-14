@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/notification_helper.dart';
 import '../../../services/printer/printer_service.dart';
-import '../../../services/printer/receipt_formatter.dart';
 import 'dart:ui' as ui;
 import 'dart:typed_data';
 import 'dart:io';

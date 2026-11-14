@@ -22,7 +22,7 @@ class InventoryCsvExporter {
       final repository = ref.read(itemRepositoryProvider);
       final csvData = await repository.exportInventoryCsv();
 
-      final Directory? dir =
+      final Directory dir =
           await getExternalStorageDirectory() ??
           await getApplicationDocumentsDirectory();
       if (dir == null) {

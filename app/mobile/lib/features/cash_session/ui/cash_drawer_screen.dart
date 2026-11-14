@@ -160,7 +160,7 @@ class CashDrawerScreen extends ConsumerWidget {
                     const SizedBox(width: 10),
                     Switch(
                       value: isCashSessionEnabled,
-                      activeColor: const Color(0xFF00AA5B),
+                      activeThumbColor: const Color(0xFF00AA5B),
                       onChanged: (val) {
                         ref
                             .read(cashSessionProvider.notifier)
@@ -186,7 +186,7 @@ class CashDrawerScreen extends ConsumerWidget {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
+                    color: Colors.black.withValues(alpha: 0.04),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -207,7 +207,7 @@ class CashDrawerScreen extends ConsumerWidget {
                                   (activeSession != null
                                           ? const Color(0xFF10B981)
                                           : const Color(0xFF64748B))
-                                      .withOpacity(0.12),
+                                      .withValues(alpha: 0.12),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(

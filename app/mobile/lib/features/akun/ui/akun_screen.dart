@@ -172,7 +172,7 @@ class AkunScreen extends ConsumerWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: _roleColor(auth.role).withOpacity(0.1),
+                          color: _roleColor(auth.role).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -1236,7 +1236,7 @@ DateTime _parseDateTime(dynamic raw) {
     if (!str.contains('Z') &&
         !str.contains('+') &&
         !RegExp(r'-\d{2}:\d{2}$').hasMatch(str)) {
-      final formatted = str.replaceAll(' ', 'T') + 'Z';
+      final formatted = '${str.replaceAll(' ', 'T')}Z';
       return DateTime.parse(formatted).toLocal();
     }
     return DateTime.parse(str).toLocal();
@@ -1327,7 +1327,7 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                 color: const Color(0xFFE5F7EE),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: const Color(0xFF00AA5B).withOpacity(0.3),
+                  color: const Color(0xFF00AA5B).withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
@@ -1424,8 +1424,9 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                     separatorBuilder: (_, __) => const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final dev = _devices[index];
-                      if (dev.address == 'manual')
+                      if (dev.address == 'manual') {
                         return const SizedBox.shrink();
+                      }
 
                       final isCurrent =
                           printer.connectedPrinter?.address == dev.address;
@@ -1435,12 +1436,15 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                           printer.kitchenPrinter?.address == dev.address;
 
                       IconData typeIcon = Icons.print;
-                      if (dev.type == PrinterConnectionType.bluetooth)
+                      if (dev.type == PrinterConnectionType.bluetooth) {
                         typeIcon = Icons.bluetooth;
-                      if (dev.type == PrinterConnectionType.network)
+                      }
+                      if (dev.type == PrinterConnectionType.network) {
                         typeIcon = Icons.wifi;
-                      if (dev.type == PrinterConnectionType.usb)
+                      }
+                      if (dev.type == PrinterConnectionType.usb) {
                         typeIcon = Icons.usb;
+                      }
 
                       return ListTile(
                         contentPadding: EdgeInsets.zero,
@@ -1538,7 +1542,7 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                                         size: 16,
                                         color: Colors.blue,
                                       ),
-                                      const SizedBox(width: 8),
+                                      SizedBox(width: 8),
                                       Text('Jadikan Printer Struk'),
                                     ],
                                   ),
@@ -1552,7 +1556,7 @@ class _PrinterSettingsSheetState extends ConsumerState<_PrinterSettingsSheet> {
                                         size: 16,
                                         color: Colors.orange,
                                       ),
-                                      const SizedBox(width: 8),
+                                      SizedBox(width: 8),
                                       Text('Jadikan Printer Dapur'),
                                     ],
                                   ),
@@ -1729,7 +1733,7 @@ class _ReceiptFormatSettingsSheetState
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<int>(
-                  value: _paperWidth,
+                  initialValue: _paperWidth,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
                     contentPadding: EdgeInsets.symmetric(

@@ -378,8 +378,9 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                       keyboardType: TextInputType.number,
                       validator: (v) {
                         if (v == null || v.isEmpty) return 'Required';
-                        if (double.tryParse(v) == null)
+                        if (double.tryParse(v) == null) {
                           return 'Must be a number';
+                        }
                         return null;
                       },
                     ),
@@ -395,8 +396,9 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                       keyboardType: TextInputType.number,
                       validator: (v) {
                         if (v == null || v.isEmpty) return 'Required';
-                        if (double.tryParse(v) == null)
+                        if (double.tryParse(v) == null) {
                           return 'Must be a number';
+                        }
                         return null;
                       },
                     ),
@@ -897,7 +899,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
       if (!str.contains('Z') &&
           !str.contains('+') &&
           !RegExp(r'-\d{2}:\d{2}$').hasMatch(str)) {
-        final formatted = str.replaceAll(' ', 'T') + 'Z';
+        final formatted = '${str.replaceAll(' ', 'T')}Z';
         return DateTime.parse(formatted).toLocal();
       }
       return DateTime.parse(str).toLocal();
