@@ -29,10 +29,7 @@ class KiteBadge extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: KiteRadius.pill,
-      ),
+      decoration: BoxDecoration(color: bg, borderRadius: KiteRadius.pill),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
