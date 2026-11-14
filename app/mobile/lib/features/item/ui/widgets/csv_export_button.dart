@@ -25,16 +25,6 @@ class InventoryCsvExporter {
       final Directory dir =
           await getExternalStorageDirectory() ??
           await getApplicationDocumentsDirectory();
-      if (dir == null) {
-        if (context.mounted) {
-          showTopSnackBar(
-            context,
-            'Failed to access device storage.',
-            backgroundColor: Colors.red[700],
-          );
-        }
-        return;
-      }
 
       final String timestamp = DateFormat(
         'yyyyMMdd_HHmmss',
