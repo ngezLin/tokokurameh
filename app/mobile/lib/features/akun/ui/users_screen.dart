@@ -393,7 +393,8 @@ class UserCard extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
-  const UserCard({super.key, 
+  const UserCard({
+    super.key,
     required this.user,
     required this.roleColor,
     required this.isCurrentAccount,
@@ -594,7 +595,12 @@ class UserFormPage extends ConsumerStatefulWidget {
   final String callerRole;
   final int? callerStoreId;
 
-  const UserFormPage({super.key, this.user, required this.callerRole, this.callerStoreId});
+  const UserFormPage({
+    super.key,
+    this.user,
+    required this.callerRole,
+    this.callerStoreId,
+  });
 
   @override
   ConsumerState<UserFormPage> createState() => _UserFormPageState();
