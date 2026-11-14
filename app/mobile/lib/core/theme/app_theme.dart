@@ -16,6 +16,18 @@ class AppTheme {
     0xFFF3F4F5,
   ); // Tokopedia Light Grey Body Background
 
+  // Kite UI compatibility colors used by shared semantic components.
+  static const successBg = Color(0xFFE8F5E9);
+  static const success = Color(0xFF1E8E3E);
+  static const warningBg = Color(0xFFFFF4E5);
+  static const warning = Color(0xFFB26A00);
+  static const dangerBg = Color(0xFFFDECEC);
+  static const danger = Color(0xFFD93025);
+  static const infoBg = Color(0xFFEAF3FF);
+  static const info = Color(0xFF1A73E8);
+  static const cardBackground = Colors.white;
+  static const primaryLight = Color(0xFFE6FFF3);
+
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,

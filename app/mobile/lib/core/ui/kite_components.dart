@@ -4,6 +4,19 @@ import '../theme/app_theme.dart';
 /// Semantic tone matching Kite UI
 enum KiteTone { neutral, success, warning, danger, info }
 
+class KiteRadius {
+  static const BorderRadius pill = BorderRadius.all(Radius.circular(999));
+  static const BorderRadius allSm = BorderRadius.all(Radius.circular(8));
+  static const BorderRadius allLg = BorderRadius.all(Radius.circular(16));
+}
+
+class KiteSpace {
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+}
+
 /// Kite-style Pill Badge for status indicators
 class KiteBadge extends StatelessWidget {
   const KiteBadge(
