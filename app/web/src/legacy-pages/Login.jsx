@@ -4,7 +4,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { login } from "../services/authService";
 import { toast } from "react-hot-toast";
-import { Lock, User, ArrowRight, Loader2, Eye, EyeOff } from "lucide-react";
+import {
+  Lock,
+  User,
+  ArrowRight,
+  Loader2,
+  Eye,
+  EyeOff,
+  Store,
+} from "lucide-react";
 import Input from "../components/common/Input";
 
 export default function Login() {
@@ -23,7 +31,9 @@ export default function Login() {
       // Block non-authorized logins (cashier, etc.)
       if (user.role !== "admin" && user.role !== "owner" && user.role !== "dev") {
         localStorage.clear();
-        toast.error("Access denied. Only Admin and Owner can sign in to the web dashboard.");
+        toast.error(
+          "Access denied. Only Admin and Owner can sign in to the web dashboard.",
+        );
         setLoading(false);
         return;
       }
@@ -41,22 +51,37 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-[#f5f5f7] p-4 font-['Inter']">
-      <div className="w-full max-w-md bg-white border border-gray-200 rounded-xl shadow-sm p-8 sm:p-10">
-        <div className="mb-8 text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 bg-red-600 rounded-xl shadow-sm mb-4">
-            <Lock className="w-7 h-7 text-white" />
+    <div className="admin-app relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#f1f3f7] p-4">
+      {/* Soft brand glow background */}
+      <div className="pointer-events-none absolute -top-32 -right-24 h-80 w-80 rounded-full bg-red-500/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-red-500/10 blur-3xl" />
+
+      <div className="relative w-full max-w-md">
+        {/* Brand */}
+        <div className="mb-6 flex flex-col items-center text-center">
+          <div className="mb-4 inline-flex size-14 items-center justify-center rounded-2xl bg-red-600 text-white shadow-lg shadow-red-600/25">
+            <Store className="size-7" />
           </div>
-          <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight mb-1">
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
             Tokoku Rameh
           </h1>
-          <p className="text-gray-500 text-xs font-medium">
-            Store & Inventory Management Portal
+          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+            UD. Klampis Depo · Surabaya
           </p>
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-5">
-          <div className="space-y-4">
+        {/* Card */}
+        <div className="rounded-2xl border border-[#e8ecf2] bg-white p-7 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_30px_60px_-30px_rgba(15,23,42,0.28)] sm:p-8">
+          <div className="mb-6">
+            <h2 className="text-lg font-bold tracking-tight text-slate-900">
+              Masuk ke Panel
+            </h2>
+            <p className="mt-0.5 text-sm text-slate-500">
+              Portal manajemen toko & inventori
+            </p>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-4">
             <Input
               label="Username"
               icon={User}
@@ -84,7 +109,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute top-8 right-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
+                className="absolute right-3 top-[38px] flex items-center text-slate-400 transition-colors hover:text-slate-600"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (
@@ -94,25 +119,25 @@ export default function Login() {
                 )}
               </button>
             </div>
-          </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed mt-2"
-          >
-            {loading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <>
-                <span>Sign In</span>
-                <ArrowRight className="w-4 h-4" />
-              </>
-            )}
-          </button>
-        </form>
+            <button
+              type="submit"
+              disabled={loading}
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-red-600/25 transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <>
+                  <span>Sign In</span>
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
+            </button>
+          </form>
+        </div>
 
-        <p className="mt-8 text-center text-xs text-gray-400">
+        <p className="mt-8 text-center text-xs text-slate-400">
           Tokoku Rameh &bull; POS & Inventory System
         </p>
       </div>

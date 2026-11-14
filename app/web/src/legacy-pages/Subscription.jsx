@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getSubscriptionStatus } from '../services/storeService';
 import toast from 'react-hot-toast';
-import { Crown, Check, AlertCircle, Calendar } from 'lucide-react';
+import { Crown, Check, AlertCircle, Calendar, Sparkles } from 'lucide-react';
 
 const subscriptionWhatsApp = '6285336047865';
 
@@ -27,8 +27,8 @@ export default function Subscription() {
 
   if (loading) {
     return (
-      <div className="p-6 flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600"></div>
+      <div className="flex h-64 items-center justify-center p-6">
+        <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-red-600 border-t-transparent"></div>
       </div>
     );
   }
@@ -50,100 +50,105 @@ export default function Subscription() {
 
   const getTierColor = (tier) => {
     switch (tier) {
-      case 'pro': return 'bg-blue-100 text-blue-700 border-blue-200';
-      case 'max': return 'bg-purple-100 text-purple-700 border-purple-200';
-      default: return 'bg-gray-100 text-gray-700 border-gray-200';
+      case 'pro': return 'bg-blue-50 text-blue-700 border-blue-200';
+      case 'max': return 'bg-purple-50 text-purple-700 border-purple-200';
+      default: return 'bg-slate-100 text-slate-700 border-slate-200';
     }
   };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6 lg:p-8">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Subscription</h1>
-          <p className="text-gray-500 text-sm mt-1">Kelola paket langganan dan limit toko Anda</p>
+          <div className="mb-1 flex items-center gap-3">
+            <div className="flex size-11 items-center justify-center rounded-xl bg-red-50 text-red-600 ring-1 ring-red-100">
+              <Crown className="h-5 w-5" />
+            </div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Subscription</h1>
+          </div>
+          <p className="text-sm text-slate-500">Kelola paket langganan dan limit toko Anda</p>
         </div>
-        <span className={`px-4 py-1.5 rounded-full text-sm font-semibold border uppercase tracking-wide flex items-center gap-2 ${getTierColor(store.tier)}`}>
-          {isProOrMax && <Crown className="w-4 h-4" />}
+        <span className={`inline-flex items-center gap-2 self-start rounded-full border px-4 py-1.5 text-sm font-bold uppercase tracking-wide sm:self-auto ${getTierColor(store.tier)}`}>
+          {isProOrMax && <Crown className="h-4 w-4" />}
           {store.tier || 'Free'} Plan
         </span>
       </div>
 
       {isProOrMax && store.subscription_end && (
-        <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4">
-          <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600 shrink-0">
-            <Calendar className="w-5 h-5" />
+        <div className="flex items-center gap-4 rounded-2xl border border-[#e8ecf2] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_16px_34px_-24px_rgba(15,23,42,0.18)]">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
+            <Calendar className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="font-semibold text-gray-900">Masa Aktif Langganan</h3>
-            <p className="text-sm text-gray-600 mt-0.5">
+            <h3 className="font-bold text-slate-900">Masa Aktif Langganan</h3>
+            <p className="mt-0.5 text-sm text-slate-600">
               Berlaku hingga {new Date(store.subscription_end).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
             </p>
           </div>
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-          <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-red-500"></span>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="rounded-2xl border border-[#e8ecf2] bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_16px_34px_-24px_rgba(15,23,42,0.18)]">
+          <h3 className="mb-4 flex items-center gap-2 font-bold text-slate-900">
+            <span className="h-2 w-2 rounded-full bg-red-500"></span>
             Penggunaan Item
           </h3>
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600">{usage.items} dari {limits.max_items} item</span>
-              <span className="font-medium text-gray-900">{Math.round(itemsPercent)}%</span>
+              <span className="text-slate-600">{usage.items} dari {limits.max_items} item</span>
+              <span className="font-bold text-slate-900 tabular-nums">{Math.round(itemsPercent)}%</span>
             </div>
-            <div className="h-2.5 bg-gray-100 rounded-full overflow-hidden">
-              <div 
-                className={`h-full rounded-full transition-all ${itemsPercent > 90 ? 'bg-red-500' : 'bg-green-500'}`}
+            <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+              <div
+                className={`h-full rounded-full transition-all ${itemsPercent > 90 ? 'bg-red-500' : 'bg-emerald-500'}`}
                 style={{ width: `${itemsPercent}%` }}
               ></div>
             </div>
             {itemsPercent > 90 && (
-              <p className="text-xs text-red-500 mt-2 flex items-center gap-1">
-                <AlertCircle className="w-3 h-3" /> Hampir mencapai batas limit item
+              <p className="mt-2 flex items-center gap-1 text-xs font-medium text-red-600">
+                <AlertCircle className="h-3 w-3" /> Hampir mencapai batas limit item
               </p>
             )}
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-          <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+        <div className="rounded-2xl border border-[#e8ecf2] bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_16px_34px_-24px_rgba(15,23,42,0.18)]">
+          <h3 className="mb-4 flex items-center gap-2 font-bold text-slate-900">
+            <span className="h-2 w-2 rounded-full bg-blue-500"></span>
             Penggunaan Kasir (User)
           </h3>
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600">{usage.users} dari {limits.max_users} user</span>
-              <span className="font-medium text-gray-900">{Math.round(usersPercent)}%</span>
+              <span className="text-slate-600">{usage.users} dari {limits.max_users} user</span>
+              <span className="font-bold text-slate-900 tabular-nums">{Math.round(usersPercent)}%</span>
             </div>
-            <div className="h-2.5 bg-gray-100 rounded-full overflow-hidden">
-              <div 
+            <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+              <div
                 className={`h-full rounded-full transition-all ${usersPercent > 90 ? 'bg-red-500' : 'bg-blue-500'}`}
                 style={{ width: `${usersPercent}%` }}
               ></div>
             </div>
             {usersPercent > 90 && (
-              <p className="text-xs text-red-500 mt-2 flex items-center gap-1">
-                <AlertCircle className="w-3 h-3" /> Hampir mencapai batas limit user
+              <p className="mt-2 flex items-center gap-1 text-xs font-medium text-red-600">
+                <AlertCircle className="h-3 w-3" /> Hampir mencapai batas limit user
               </p>
             )}
           </div>
         </div>
       </div>
 
-      <h2 className="text-xl font-bold text-gray-900 pt-4">Pilihan Paket</h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <PlanCard 
-          name="Free" 
+      <h2 className="pt-2 text-xl font-extrabold tracking-tight text-slate-900">Pilihan Paket</h2>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <PlanCard
+          name="Free"
           features={['Maksimal 100 Item', 'Maksimal 2 Kasir', 'Struk standar dengan watermark', 'Riwayat transaksi 14 hari']}
           currentTier={store.tier}
           targetTier="free"
         />
         <div className="space-y-4">
-          <PlanCard 
-            name="Pro" 
+          <PlanCard
+            name="Pro"
             features={['Maksimal 10.000 Item', 'Maksimal 5 Kasir', 'Custom footer di struk', 'Riwayat transaksi tanpa batas', 'Laporan & Ekspor CSV', 'Purchase Order & Absensi']}
             currentTier={store.tier}
             targetTier="pro"
@@ -152,9 +157,12 @@ export default function Subscription() {
         </div>
       </div>
 
-      <div className="bg-red-50 border border-red-100 p-6 rounded-xl text-center space-y-4">
-        <h3 className="font-semibold text-red-900 text-lg">Tertarik untuk Upgrade?</h3>
-        <p className="text-red-700 text-sm max-w-md mx-auto">
+      <div className="space-y-4 rounded-2xl border border-red-100 bg-red-50 p-6 text-center">
+        <div className="mx-auto flex size-11 items-center justify-center rounded-xl bg-red-600 text-white shadow-md shadow-red-600/25">
+          <Sparkles className="h-5 w-5" />
+        </div>
+        <h3 className="text-lg font-bold text-red-900">Tertarik untuk Upgrade?</h3>
+        <p className="mx-auto max-w-md text-sm text-red-700">
           Hubungi kami melalui WhatsApp untuk informasi langganan.
         </p>
         <div>
@@ -162,7 +170,7 @@ export default function Subscription() {
             href={`https://wa.me/${subscriptionWhatsApp}?text=Halo,%20saya%20ingin%20bertanya%20tentang%20langganan%20Tokoku%20Rameh`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block bg-red-600 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-red-700 transition-colors shadow-sm"
+            className="inline-block rounded-xl bg-red-600 px-6 py-2.5 font-semibold text-white shadow-sm shadow-red-600/25 transition-colors hover:bg-red-700"
           >
             WhatsApp 0853-3604-7865
           </a>
@@ -176,24 +184,24 @@ function PlanCard({ name, features, currentTier, targetTier, highlight }) {
   const isCurrent = (currentTier || 'free') === targetTier;
 
   return (
-    <div className={`bg-white rounded-xl border p-6 flex flex-col ${highlight ? 'border-red-300 shadow-md relative' : 'border-gray-200'}`}>
+    <div className={`relative flex flex-col rounded-2xl border bg-white p-6 ${highlight ? 'border-red-300 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_24px_44px_-26px_rgba(230,0,18,0.35)]' : 'border-[#e8ecf2] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_16px_34px_-24px_rgba(15,23,42,0.18)]'}`}>
       {highlight && (
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-red-500 text-white text-[10px] font-bold uppercase tracking-wider py-1 px-3 rounded-full">
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-red-600 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
           Rekomendasi
         </span>
       )}
       <div className="mb-4">
-        <h3 className="text-lg font-bold text-gray-900">{name}</h3>
+        <h3 className="text-lg font-bold text-slate-900">{name}</h3>
       </div>
-      <ul className="space-y-3 mb-8 flex-1">
+      <ul className="mb-8 flex-1 space-y-3">
         {features.map((f, i) => (
-          <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
-            <Check className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+          <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
+            <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
             <span>{f}</span>
           </li>
         ))}
       </ul>
-      <div className={`py-2 text-center rounded-lg text-sm font-semibold border ${isCurrent ? 'bg-gray-100 text-gray-500 border-gray-200' : highlight ? 'bg-red-50 text-red-600 border-red-200' : 'bg-gray-50 text-gray-600 border-gray-200'}`}>
+      <div className={`rounded-xl border py-2 text-center text-sm font-semibold ${isCurrent ? 'border-slate-200 bg-slate-100 text-slate-500' : highlight ? 'border-red-200 bg-red-50 text-red-600' : 'border-slate-200 bg-slate-50 text-slate-600'}`}>
         {isCurrent ? 'Paket Saat Ini' : 'Tersedia'}
       </div>
     </div>

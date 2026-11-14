@@ -61,41 +61,41 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="p-4 sm:p-6 lg:p-10 space-y-10 min-h-screen">
+      <div className="mx-auto min-h-screen max-w-7xl space-y-8 p-4 sm:p-6 lg:p-8">
         <div className="flex flex-col gap-2">
           <Skeleton
             variant="text"
             width={240}
             height={48}
-            sx={{ bgcolor: "rgba(255,255,255,0.03)", borderRadius: "8px" }}
+            sx={{ bgcolor: "rgba(148,163,184,0.18)", borderRadius: "10px" }}
           />
           <Skeleton
             variant="text"
             width={340}
             height={24}
-            sx={{ bgcolor: "rgba(255,255,255,0.03)", borderRadius: "4px" }}
+            sx={{ bgcolor: "rgba(148,163,184,0.12)", borderRadius: "6px" }}
           />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[...Array(6)].map((_, i) => (
             <Skeleton
               key={i}
               variant="rounded"
-              height={140}
-              sx={{ bgcolor: "rgba(255,255,255,0.03)", borderRadius: "24px" }}
+              height={120}
+              sx={{ bgcolor: "rgba(148,163,184,0.14)", borderRadius: "16px" }}
             />
           ))}
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Skeleton
             variant="rounded"
-            height={440}
-            sx={{ bgcolor: "rgba(255,255,255,0.03)", borderRadius: "24px" }}
+            height={420}
+            sx={{ bgcolor: "rgba(148,163,184,0.14)", borderRadius: "16px" }}
           />
           <Skeleton
             variant="rounded"
-            height={440}
-            sx={{ bgcolor: "rgba(255,255,255,0.03)", borderRadius: "24px" }}
+            height={420}
+            sx={{ bgcolor: "rgba(148,163,184,0.14)", borderRadius: "16px" }}
           />
         </div>
       </div>
@@ -111,33 +111,44 @@ export default function Dashboard() {
     { name: "Cost", value: monthlyCost },
   ];
 
+  const tooltipStyle = {
+    borderRadius: "12px",
+    border: "1px solid #e8ecf2",
+    backgroundColor: "#ffffff",
+    color: "#0f172a",
+    boxShadow: "0 10px 30px -12px rgba(15,23,42,0.25)",
+    fontSize: "12px",
+    fontWeight: 600,
+    padding: "8px 12px",
+  };
+
   return (
-    <div className="p-4 sm:p-6 lg:p-8 min-h-screen max-w-7xl mx-auto overflow-hidden">
-      <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div className="mx-auto min-h-screen max-w-7xl overflow-hidden p-4 sm:p-6 lg:p-8">
+      <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-red-50 border border-red-100 text-red-600">
-              <LayoutDashboard className="w-6 h-6" />
+          <div className="mb-1 flex items-center gap-3">
+            <div className="flex size-11 items-center justify-center rounded-xl bg-red-50 text-red-600 ring-1 ring-red-100">
+              <LayoutDashboard className="h-5 w-5" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               Dashboard
             </h1>
           </div>
-          <p className="text-gray-500 text-xs sm:text-sm font-medium">
+          <p className="text-xs font-medium text-slate-500 sm:text-sm">
             Overview of sales performance and store inventory for Tokoku Rameh.
           </p>
         </div>
-        
+
         <div className="flex items-center gap-2">
-          <div className="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-700 shadow-sm flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <div className="flex items-center gap-2 rounded-xl border border-[#e8ecf2] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm">
+            <span className="size-2 animate-pulse rounded-full bg-emerald-500" />
             Live Data
           </div>
         </div>
       </div>
 
       {/* SUMMARY CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-8">
+      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
         <StatCard
           label="Today's Revenue"
           value={formatCurrency(data.today_omzet)}
@@ -177,12 +188,12 @@ export default function Dashboard() {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card
           title="Top Selling Products"
           subtitle="Top 5 items by sales quantity"
         >
-          <div className="h-72 w-full mt-4">
+          <div className="mt-4 h-72 w-full">
             {data.top_selling_items?.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
@@ -195,30 +206,21 @@ export default function Dashboard() {
                     dataKey="name"
                     type="category"
                     width={110}
-                    stroke="#6b7280"
+                    stroke="#94a3b8"
                     fontSize={12}
                     fontWeight={500}
                     tickLine={false}
                     axisLine={false}
                   />
                   <Tooltip
-                    cursor={{ fill: "rgba(0, 0, 0, 0.04)" }}
-                    contentStyle={{
-                      borderRadius: "8px",
-                      border: "1px solid #e5e7eb",
-                      backgroundColor: "#ffffff",
-                      color: "#111827",
-                      boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
-                      fontSize: "12px",
-                      fontWeight: 600,
-                      padding: "8px 12px",
-                    }}
+                    cursor={{ fill: "rgba(15, 23, 42, 0.04)" }}
+                    contentStyle={tooltipStyle}
                     formatter={(value) => [value, "Sold"]}
                   />
                   <Bar
                     dataKey="quantity"
                     name="Quantity"
-                    radius={[0, 4, 4, 0]}
+                    radius={[0, 6, 6, 0]}
                     barSize={18}
                   >
                     {data.top_selling_items.map((entry, index) => (
@@ -231,21 +233,23 @@ export default function Dashboard() {
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="flex flex-col items-center justify-center h-full text-gray-400 space-y-2">
-                <div className="p-3 rounded-full bg-gray-100">
-                  <Package className="w-8 h-8 text-gray-400" />
+              <div className="flex h-full flex-col items-center justify-center space-y-2 text-slate-400">
+                <div className="rounded-2xl bg-slate-100 p-3">
+                  <Package className="h-8 w-8 text-slate-400" />
                 </div>
-                <p className="text-xs font-medium">No sales data recorded yet</p>
+                <p className="text-xs font-medium">
+                  No sales data recorded yet
+                </p>
               </div>
             )}
           </div>
         </Card>
 
-        <Card 
-          title="Sales Performance" 
-          subtitle="Profit vs Cost (This Month)" 
+        <Card
+          title="Sales Performance"
+          subtitle="Profit vs Cost (This Month)"
         >
-          <div className="h-72 w-full mt-4">
+          <div className="mt-4 h-72 w-full">
             {data.monthly_omzet > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -261,31 +265,22 @@ export default function Dashboard() {
                     strokeWidth={2}
                   >
                     {pieData.map((entry, index) => (
-                      <Cell 
-                        key={`cell-${index}`} 
-                        fill={PIE_COLORS[index % PIE_COLORS.length]} 
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={PIE_COLORS[index % PIE_COLORS.length]}
                       />
                     ))}
                   </Pie>
                   <Tooltip
-                    contentStyle={{
-                      borderRadius: "8px",
-                      border: "1px solid #e5e7eb",
-                      backgroundColor: "#ffffff",
-                      color: "#111827",
-                      boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
-                      fontSize: "12px",
-                      fontWeight: 600,
-                      padding: "8px 12px",
-                    }}
+                    contentStyle={tooltipStyle}
                     formatter={(value) => [formatCurrency(value), ""]}
                   />
-                  <Legend 
-                    verticalAlign="bottom" 
+                  <Legend
+                    verticalAlign="bottom"
                     align="center"
                     iconType="circle"
                     formatter={(value) => (
-                      <span className="text-gray-700 font-semibold text-xs tracking-wider ml-1">
+                      <span className="ml-1 text-xs font-semibold tracking-wider text-slate-700">
                         {value}
                       </span>
                     )}
@@ -293,16 +288,17 @@ export default function Dashboard() {
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center bg-gray-50 rounded-lg border border-dashed border-gray-200">
-                <div className="text-center p-4">
-                  <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-2">
-                    <TrendingUp className="w-6 h-6 text-gray-400" />
+              <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-[#e2e7ef] bg-slate-50">
+                <div className="p-4 text-center">
+                  <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100">
+                    <TrendingUp className="h-6 w-6 text-slate-400" />
                   </div>
-                  <p className="text-gray-700 text-xs font-bold">
+                  <p className="text-xs font-bold text-slate-700">
                     Awaiting Data for Chart
                   </p>
-                  <p className="text-gray-500 text-[11px] mt-0.5">
-                    Chart data will appear automatically once transactions are made.
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Chart data will appear automatically once transactions are
+                    made.
                   </p>
                 </div>
               </div>

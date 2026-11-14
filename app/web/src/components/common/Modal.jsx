@@ -18,29 +18,31 @@ export default function Modal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="absolute inset-0 bg-black/40"
+            className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]"
             onClick={onClose}
           />
 
           {/* Content */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.98, y: 8 }}
+            initial={{ opacity: 0, scale: 0.97, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: 8 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
-            className={`relative ${maxWidth} w-full bg-white border border-gray-200 rounded-xl shadow-xl max-h-[90vh] overflow-y-auto`}
+            exit={{ opacity: 0, scale: 0.97, y: 10 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className={`relative ${maxWidth} w-full overflow-hidden rounded-2xl border border-[#e8ecf2] bg-white shadow-2xl max-h-[90vh] overflow-y-auto`}
           >
             {/* Header */}
             {(title || onClose) && (
-              <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-white">
+              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#eef1f6] bg-white/95 px-5 py-4 backdrop-blur">
                 {title && (
-                  <h2 className="text-base font-bold text-gray-900">{title}</h2>
+                  <h2 className="text-base font-bold tracking-tight text-slate-900">
+                    {title}
+                  </h2>
                 )}
                 {onClose && (
                   <button
                     onClick={onClose}
                     aria-label="Tutup modal"
-                    className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                    className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -49,7 +51,7 @@ export default function Modal({
             )}
 
             {/* Body */}
-            <div className="p-5 text-gray-800">{children}</div>
+            <div className="p-5 text-slate-800">{children}</div>
           </motion.div>
         </div>
       )}

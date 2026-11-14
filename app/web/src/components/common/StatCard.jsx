@@ -1,5 +1,22 @@
 import React from "react";
-import Card from "./Card";
+
+// Color "tone" drives the icon chip styling. Map legacy colorClass values
+// (text-red-600, text-emerald-600, text-amber-600, text-blue-600) to tones so
+// existing call-sites keep working without changes.
+const toneByClass = (colorClass = "") => {
+  if (colorClass.includes("emerald") || colorClass.includes("green"))
+    return "emerald";
+  if (colorClass.includes("amber")) return "amber";
+  if (colorClass.includes("blue")) return "blue";
+  return "red";
+};
+
+const toneStyles = {
+  red: "bg-red-50 text-red-600 ring-red-100",
+  emerald: "bg-emerald-50 text-emerald-600 ring-emerald-100",
+  amber: "bg-amber-50 text-amber-600 ring-amber-100",
+  blue: "bg-blue-50 text-blue-600 ring-blue-100",
+};
 
 export default function StatCard({
   label,
@@ -10,19 +27,25 @@ export default function StatCard({
   className = "",
   delay = 0,
 }) {
+  const tone = toneByClass(colorClass);
+
   return (
-    <Card className={`group ${className}`} delay={delay}>
-      <div className="flex items-start justify-between">
-        <div className="space-y-1">
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+    <div
+      className={`group rounded-2xl border border-[#e8ecf2] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_16px_34px_-24px_rgba(15,23,42,0.18)] transition-shadow hover:shadow-[0_1px_2px_rgba(15,23,42,0.04),0_22px_40px_-24px_rgba(15,23,42,0.24)] ${className}`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1.5">
+          <p className="truncate text-[11px] font-semibold uppercase tracking-[0.09em] text-slate-500">
             {label}
           </p>
-          <h2 className="text-2xl font-extrabold text-gray-900 tabular-nums tracking-tight">
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">
             {value}
           </h2>
           {trend && (
             <div
-              className={`text-xs font-bold flex items-center gap-1 mt-1 ${trend.positive ? "text-emerald-600" : "text-red-600"}`}
+              className={`mt-1 flex items-center gap-1 text-xs font-bold ${
+                trend.positive ? "text-emerald-600" : "text-red-600"
+              }`}
             >
               <span>{trend.positive ? "↑" : "↓"}</span>
               <span>{trend.value}</span>
@@ -30,11 +53,11 @@ export default function StatCard({
           )}
         </div>
         <div
-          className={`p-3 rounded-lg bg-red-50 border border-red-100 transition-colors ${colorClass}`}
+          className={`flex size-11 shrink-0 items-center justify-center rounded-xl ring-1 ${toneStyles[tone]}`}
         >
-          {Icon && <Icon className="w-5 h-5 stroke-[2.5px]" />}
+          {Icon && <Icon className="size-5 stroke-[2.25]" />}
         </div>
       </div>
-    </Card>
+    </div>
   );
 }

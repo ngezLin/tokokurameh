@@ -6,33 +6,36 @@ export default function Card({
   subtitle,
   footer,
   className = "",
+  bodyClassName = "p-5 sm:p-6",
   headerAction,
   delay = 0,
 }) {
   return (
     <div
-      className={`bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden ${className}`}
+      className={`overflow-hidden rounded-2xl border border-[#e8ecf2] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_16px_34px_-22px_rgba(15,23,42,0.18)] ${className}`}
     >
       {(title || subtitle || headerAction) && (
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-white">
-          <div>
+        <div className="flex items-center justify-between gap-3 border-b border-[#eef1f6] px-5 py-4 sm:px-6">
+          <div className="min-w-0">
             {title && (
-              <h3 className="text-base font-bold text-gray-900">
+              <h3 className="text-[15px] font-bold tracking-tight text-slate-900">
                 {title}
               </h3>
             )}
             {subtitle && (
-              <p className="text-xs text-gray-500 mt-0.5 font-medium">{subtitle}</p>
+              <p className="mt-0.5 text-xs font-medium text-slate-500">
+                {subtitle}
+              </p>
             )}
           </div>
-          {headerAction && <div>{headerAction}</div>}
+          {headerAction && <div className="shrink-0">{headerAction}</div>}
         </div>
       )}
 
-      <div className="p-5">{children}</div>
+      <div className={bodyClassName}>{children}</div>
 
       {footer && (
-        <div className="px-5 py-3 bg-gray-50 border-t border-gray-100 text-gray-600 text-xs font-medium">
+        <div className="border-t border-[#eef1f6] bg-slate-50/70 px-5 py-3 text-xs font-medium text-slate-500 sm:px-6">
           {footer}
         </div>
       )}

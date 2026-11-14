@@ -144,46 +144,46 @@ export default function ItemForm({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/40"
+            className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]"
           />
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.98, y: 10 }}
+            initial={{ opacity: 0, scale: 0.97, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: 10 }}
-            className="relative w-full max-w-lg bg-white border border-gray-200 rounded-xl shadow-2xl overflow-hidden"
+            exit={{ opacity: 0, scale: 0.97, y: 10 }}
+            className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-[#e8ecf2] bg-white shadow-2xl"
           >
             {/* Header */}
-            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white">
+            <div className="flex items-center justify-between border-b border-[#eef1f6] bg-white px-6 py-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-red-50 text-red-600 border border-red-100 rounded-lg">
+                <div className="rounded-xl bg-red-50 p-2 text-red-600 ring-1 ring-red-100">
                   {initialData ? (
-                    <Box className="w-5 h-5" />
+                    <Box className="h-5 w-5" />
                   ) : (
-                    <Package className="w-5 h-5" />
+                    <Package className="h-5 w-5" />
                   )}
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-gray-900 leading-tight">
+                  <h2 className="text-lg font-bold leading-tight tracking-tight text-slate-900">
                     {initialData ? "Edit Product" : "Add New Product"}
                   </h2>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-slate-500">
                     Fill in catalog details and stock quantity
                   </p>
                 </div>
               </div>
               <button
                 onClick={onClose}
-                className="p-1.5 hover:bg-gray-100 text-gray-400 hover:text-gray-600 rounded-lg transition-colors"
+                className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
                 aria-label="Close modal"
               >
-                <X className="w-5 h-5" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
             <form
               onSubmit={handleSubmit}
-              className="px-6 py-5 space-y-4 max-h-[80vh] overflow-y-auto"
+              className="max-h-[80vh] space-y-4 overflow-y-auto px-6 py-5"
             >
               <div className="grid grid-cols-1 gap-4">
                 {/* Basic Info */}
@@ -199,8 +199,9 @@ export default function ItemForm({
                 />
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-                    <Info className="w-3.5 h-3.5 text-gray-400" /> Description (Optional)
+                  <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+                    <Info className="h-3.5 w-3.5 text-slate-400" /> Description
+                    (Optional)
                   </label>
                   <textarea
                     name="description"
@@ -208,29 +209,29 @@ export default function ItemForm({
                     onChange={handleChange}
                     rows={2}
                     placeholder="Size details, specifications, or shelf location..."
-                    className="block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-colors text-sm resize-none"
+                    className="block w-full resize-none rounded-xl border border-[#d8dee8] bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 transition-all focus:border-red-500 focus:outline-none focus:ring-4 focus:ring-red-500/10"
                   />
                 </div>
 
                 {/* Stock Management */}
-                <div className="flex items-center gap-4 bg-gray-50 p-3.5 rounded-lg border border-gray-200">
+                <div className="flex items-center gap-4 rounded-xl border border-[#e8ecf2] bg-slate-50 p-3.5">
                   <div className="flex-1 space-y-0.5">
-                    <label className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-                      <Box className="w-4 h-4 text-red-600" /> Track Stock
+                    <label className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                      <Box className="h-4 w-4 text-red-600" /> Track Stock
                     </label>
-                    <p className="text-[11px] text-gray-500">
+                    <p className="text-[11px] text-slate-500">
                       Enable if this product has physical stock count to track
                     </p>
                   </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
+                  <label className="relative inline-flex cursor-pointer items-center">
                     <input
                       type="checkbox"
                       name="is_stock_managed"
                       checked={form.is_stock_managed}
                       onChange={handleChange}
-                      className="sr-only peer"
+                      className="peer sr-only"
                     />
-                    <div className="w-10 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-red-600"></div>
+                    <div className="peer h-5 w-10 rounded-full bg-gray-300 after:absolute after:start-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-red-600 peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none"></div>
                   </label>
                 </div>
 
@@ -275,14 +276,14 @@ export default function ItemForm({
 
                 {/* Image Section */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-gray-700">
+                  <label className="block text-xs font-semibold text-slate-600">
                     Product Photo (Optional)
                   </label>
                   <div className="flex flex-col gap-3">
                     {/* Image Preview / Dropzone */}
-                    <div className="relative overflow-hidden bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg hover:border-red-400 transition-colors min-h-[120px] flex items-center justify-center p-4">
+                    <div className="relative flex min-h-[120px] items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-[#d8dee8] bg-slate-50 p-4 transition-colors hover:border-red-400">
                       {form.image_url ? (
-                        <div className="flex items-center gap-4 w-full">
+                        <div className="flex w-full items-center gap-4">
                           <img
                             src={
                               String(form.image_url).startsWith("http")
@@ -290,10 +291,10 @@ export default function ItemForm({
                                 : `${BASE_URL}${form.image_url}`
                             }
                             alt="Preview"
-                            className="w-16 h-16 object-cover rounded-lg border border-gray-200"
+                            className="h-16 w-16 rounded-lg border border-[#e2e7ef] object-cover"
                           />
                           <div className="flex-1 text-left">
-                            <p className="text-xs font-bold text-gray-900">
+                            <p className="text-xs font-bold text-slate-900">
                               Uploaded Photo
                             </p>
                             <button
@@ -301,7 +302,7 @@ export default function ItemForm({
                               onClick={() =>
                                 setForm((p) => ({ ...p, image_url: "" }))
                               }
-                              className="text-xs text-red-600 font-semibold hover:underline mt-1 block"
+                              className="mt-1 block text-xs font-semibold text-red-600 hover:underline"
                             >
                               Remove Photo
                             </button>
@@ -309,11 +310,11 @@ export default function ItemForm({
                         </div>
                       ) : (
                         <div className="flex flex-col items-center text-center">
-                          <Camera className="w-6 h-6 text-gray-400 mb-1" />
-                          <p className="text-xs font-medium text-gray-600">
+                          <Camera className="mb-1 h-6 w-6 text-slate-400" />
+                          <p className="text-xs font-medium text-slate-600">
                             Click to upload photo from device
                           </p>
-                          <p className="text-[10px] text-gray-400 mt-0.5">
+                          <p className="mt-0.5 text-[10px] text-slate-400">
                             JPG, PNG, WEBP formats (Max 2MB)
                           </p>
                         </div>
@@ -326,14 +327,14 @@ export default function ItemForm({
                           ref={fileInputRef}
                           onChange={handleImageChange}
                           disabled={isUploading}
-                          className="absolute inset-0 opacity-0 cursor-pointer"
+                          className="absolute inset-0 cursor-pointer opacity-0"
                         />
                       )}
 
                       {isUploading && (
-                        <div className="absolute inset-0 bg-white/80 flex items-center justify-center gap-2">
-                          <Loader2 className="w-5 h-5 text-red-600 animate-spin" />
-                          <span className="text-xs font-semibold text-gray-800">
+                        <div className="absolute inset-0 flex items-center justify-center gap-2 bg-white/80">
+                          <Loader2 className="h-5 w-5 animate-spin text-red-600" />
+                          <span className="text-xs font-semibold text-slate-800">
                             Uploading photo...
                           </span>
                         </div>
@@ -353,26 +354,26 @@ export default function ItemForm({
               </div>
 
               {/* Action Buttons */}
-              <div className="flex gap-2.5 pt-3 border-t border-gray-100">
+              <div className="flex gap-2.5 border-t border-[#eef1f6] pt-3">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 py-2 px-4 rounded-lg bg-white border border-gray-300 text-gray-700 font-semibold text-xs hover:bg-gray-50 transition-colors"
+                  className="flex-1 rounded-xl border border-[#dfe4ec] bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!!nameError || isUploading}
-                  className="flex-[2] py-2 px-4 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 transition-colors flex items-center justify-center gap-1.5"
+                  className="flex flex-[2] items-center justify-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white shadow-sm shadow-red-600/20 transition-colors hover:bg-red-700 disabled:opacity-50"
                 >
                   {initialData ? (
                     <>
-                      <Box className="w-4 h-4" /> Save Changes
+                      <Box className="h-4 w-4" /> Save Changes
                     </>
                   ) : (
                     <>
-                      <CheckCircle2 className="w-4 h-4" /> Add Product
+                      <CheckCircle2 className="h-4 w-4" /> Add Product
                     </>
                   )}
                 </button>

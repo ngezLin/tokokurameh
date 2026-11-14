@@ -42,29 +42,33 @@ export default function Pagination({
     return pages;
   };
 
+  const navBtn = (disabled) =>
+    `rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+      disabled
+        ? "cursor-not-allowed border-[#e8ecf2] bg-slate-50 text-slate-400"
+        : "border-[#dfe4ec] bg-white text-slate-700 hover:bg-slate-50"
+    }`;
+
   return (
-    <div className="flex flex-col sm:flex-row justify-between items-center mt-4 gap-4">
-      <div className="text-xs text-gray-500">
+    <div className="mt-4 flex flex-col items-center justify-between gap-4 sm:flex-row">
+      <div className="text-xs text-slate-500">
         Menampilkan{" "}
-        <span className="text-gray-900 font-semibold">
+        <span className="font-semibold text-slate-900">
           {currentItemsCount > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}
         </span>{" "}
         -{" "}
-        <span className="text-gray-900 font-semibold">
+        <span className="font-semibold text-slate-900">
           {Math.min(currentPage * itemsPerPage, totalItems)}
         </span>{" "}
-        dari <span className="text-gray-900 font-semibold">{totalItems}</span> item
+        dari <span className="font-semibold text-slate-900">{totalItems}</span>{" "}
+        item
       </div>
 
       <div className="flex items-center gap-1.5">
         <button
           onClick={onPrevious}
           disabled={currentPage === 1}
-          className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
-            currentPage === 1
-              ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
-              : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
-          }`}
+          className={navBtn(currentPage === 1)}
         >
           Previous
         </button>
@@ -74,7 +78,7 @@ export default function Pagination({
             page === "..." ? (
               <span
                 key={`ellipsis-${index}`}
-                className="px-2 py-1 text-xs text-gray-400"
+                className="px-2 py-1 text-xs text-slate-400"
               >
                 ...
               </span>
@@ -82,10 +86,10 @@ export default function Pagination({
               <button
                 key={page}
                 onClick={() => onPageChange(page)}
-                className={`min-w-[32px] px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+                className={`min-w-[34px] rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                   currentPage === page
-                    ? "bg-red-600 border-red-600 text-white shadow-sm"
-                    : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
+                    ? "border-red-600 bg-red-600 text-white shadow-sm shadow-red-600/20"
+                    : "border-[#dfe4ec] bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
                 {page}
@@ -97,11 +101,7 @@ export default function Pagination({
         <button
           onClick={onNext}
           disabled={currentPage >= totalPages}
-          className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
-            currentPage >= totalPages
-              ? "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
-              : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
-          }`}
+          className={navBtn(currentPage >= totalPages)}
         >
           Next
         </button>

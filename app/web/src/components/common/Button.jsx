@@ -3,25 +3,25 @@ import { Loader2 } from "lucide-react";
 
 const variants = {
   primary:
-    "bg-red-600 hover:bg-red-700 text-white shadow-sm focus-visible:ring-red-500",
+    "bg-red-600 hover:bg-red-700 text-white shadow-sm shadow-red-600/20 focus-visible:ring-red-500",
   success:
-    "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm focus-visible:ring-emerald-500",
+    "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20 focus-visible:ring-emerald-500",
   danger:
-    "bg-red-600 hover:bg-red-700 text-white shadow-sm focus-visible:ring-red-500",
+    "bg-red-600 hover:bg-red-700 text-white shadow-sm shadow-red-600/20 focus-visible:ring-red-500",
   warning:
     "bg-amber-500 hover:bg-amber-600 text-white shadow-sm focus-visible:ring-amber-500",
   ghost:
-    "bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 shadow-sm focus-visible:ring-gray-400",
+    "bg-white hover:bg-slate-50 text-slate-700 border border-[#dfe4ec] shadow-sm focus-visible:ring-slate-400",
   outline:
     "bg-white hover:bg-red-50 text-red-600 border border-red-200 shadow-sm focus-visible:ring-red-500",
   purple:
-    "bg-red-600 hover:bg-red-700 text-white shadow-sm focus-visible:ring-red-500",
+    "bg-red-600 hover:bg-red-700 text-white shadow-sm shadow-red-600/20 focus-visible:ring-red-500",
 };
 
 const sizes = {
   sm: "px-3 py-1.5 text-xs rounded-lg",
-  md: "px-4 py-2 text-sm rounded-lg",
-  lg: "px-5 py-2.5 text-sm rounded-lg",
+  md: "px-4 py-2 text-sm rounded-xl",
+  lg: "px-5 py-2.5 text-sm rounded-xl",
 };
 
 export default function Button({

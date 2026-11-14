@@ -15,7 +15,7 @@ import Pagination from "../components/common/Pagination";
 import ConfirmDialog from "../components/common/ConfirmDialog";
 import Button from "../components/common/Button";
 import toast from "react-hot-toast";
-import { Plus, FileUp, FileDown, Search } from "lucide-react";
+import { Plus, FileUp, FileDown, Search, Package } from "lucide-react";
 
 export default function Items() {
   const [items, setItems] = useState([]);
@@ -220,17 +220,22 @@ export default function Items() {
   };
 
   return (
-    <div className="p-4 sm:p-6 bg-[#f5f5f7] min-h-screen text-gray-800">
+    <div className="mx-auto min-h-screen max-w-7xl p-4 text-slate-800 sm:p-6 lg:p-8">
       <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-          Products & Inventory
-        </h1>
-        <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
+        <div className="mb-1 flex items-center gap-3">
+          <div className="flex size-11 items-center justify-center rounded-xl bg-red-50 text-red-600 ring-1 ring-red-100">
+            <Package className="h-5 w-5" />
+          </div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            Products &amp; Inventory
+          </h1>
+        </div>
+        <p className="text-xs text-slate-500 sm:text-sm">
           Manage product catalog, selling prices, and warehouse stock.
         </p>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-2 mb-4">
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row">
         <Button
           variant="primary"
           icon={Plus}
@@ -261,29 +266,31 @@ export default function Items() {
 
       <div className="mb-4">
         <div className="relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="w-4 h-4 text-gray-400" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
+            <Search className="h-4 w-4 text-slate-400" />
           </div>
           <input
             type="text"
             placeholder="Search products by name..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="bg-white border border-gray-300 rounded-lg w-full pl-9 pr-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-colors shadow-sm"
+            className="w-full rounded-xl border border-[#d8dee8] bg-white py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder-slate-400 shadow-sm outline-none transition-all focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
           />
         </div>
-        <p className="text-xs text-gray-500 mt-1 font-medium">Total: {totalItems} registered products</p>
+        <p className="mt-1.5 text-xs font-medium text-slate-500">
+          Total: {totalItems} registered products
+        </p>
       </div>
 
-      {error && <p className="text-red-600 text-sm mb-2">{error}</p>}
+      {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
 
       {loading ? (
-        <div className="flex justify-center items-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600"></div>
+        <div className="flex items-center justify-center py-12">
+          <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-red-600"></div>
         </div>
       ) : items.length === 0 ? (
-        <div className="text-center py-12 bg-white border border-gray-200 rounded-lg shadow-sm">
-          <p className="text-gray-400 text-sm">
+        <div className="rounded-2xl border border-[#e8ecf2] bg-white py-12 text-center shadow-sm">
+          <p className="text-sm text-slate-400">
             {searchQuery
               ? "No products matched your search"
               : "No products found"}

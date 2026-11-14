@@ -70,11 +70,11 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
   });
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50 p-4">
-      <div className="bg-white border border-gray-200 p-6 rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]">
+      <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#e8ecf2] bg-white p-6 shadow-2xl">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+          className="absolute right-4 top-4 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
         >
           <svg
             className="w-5 h-5"
@@ -208,14 +208,14 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 mt-6">
+        <div className="mt-6 grid grid-cols-2 gap-3">
           <button
             onClick={handlePrintReceipt}
             disabled={!device}
-            className={`px-4 py-2.5 rounded-lg flex items-center justify-center gap-2 text-sm font-semibold transition-all ${
+            className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
               device
-                ? "bg-red-600 text-white hover:bg-red-700 shadow-sm"
-                : "bg-gray-100 text-gray-400 cursor-not-allowed"
+                ? "bg-red-600 text-white shadow-sm shadow-red-600/25 hover:bg-red-700"
+                : "cursor-not-allowed bg-slate-100 text-slate-400"
             }`}
           >
             <Printer className="w-4 h-4" />
@@ -224,7 +224,7 @@ export default function ReceiptModal({ isOpen, onClose, transaction }) {
 
           <button
             onClick={handleDownloadPDF}
-            className="bg-white hover:bg-gray-50 text-gray-700 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all border border-gray-300 shadow-sm flex items-center justify-center gap-2"
+            className="flex items-center justify-center gap-2 rounded-xl border border-[#dfe4ec] bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:bg-slate-50"
           >
             <Download className="w-4 h-4" />
             Download PDF

@@ -9,7 +9,7 @@ export default function Layout({ children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-800">
+    <div className="admin-app min-h-screen bg-[#f1f3f7] text-slate-800">
       <Sidebar
         collapsed={collapsed}
         mobileOpen={mobileOpen}

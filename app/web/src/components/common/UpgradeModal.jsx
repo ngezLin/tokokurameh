@@ -1,52 +1,54 @@
-import React from 'react';
-import { Crown, Lock, X } from 'lucide-react';
+import React from "react";
+import { Crown, Lock, X } from "lucide-react";
 
 export default function UpgradeModal({ isOpen, onClose, feature, currentTier }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden relative animate-in fade-in zoom-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+      <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-[#e8ecf2] bg-white shadow-2xl">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+          className="absolute right-4 top-4 text-slate-400 transition-colors hover:text-slate-600"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="p-6">
-          <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4 text-red-600 mx-auto">
+          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-red-50 text-red-600 ring-1 ring-red-100">
             <Lock className="w-6 h-6" />
           </div>
-          
-          <h2 className="text-xl font-bold text-center text-gray-900 mb-2">
+
+          <h2 className="mb-2 text-center text-xl font-bold tracking-tight text-slate-900">
             Upgrade ke Tokoku Rameh Pro
           </h2>
-          
-          <p className="text-gray-500 text-center mb-6 text-sm">
-            {feature ? `Fitur ${feature} hanya tersedia untuk plan Pro & Max.` : 'Anda telah mencapai batas penggunaan pada plan saat ini.'}
+
+          <p className="mb-6 text-center text-sm text-slate-500">
+            {feature
+              ? `Fitur ${feature} hanya tersedia untuk plan Pro & Max.`
+              : "Anda telah mencapai batas penggunaan pada plan saat ini."}
           </p>
 
-          <div className="bg-gray-50 rounded-lg p-4 mb-6 border border-gray-100">
-            <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2 text-sm">
-              <Crown className="w-4 h-4 text-yellow-500" />
+          <div className="mb-6 rounded-xl border border-[#eef1f6] bg-slate-50 p-4">
+            <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <Crown className="h-4 w-4 text-yellow-500" />
               Keuntungan Pro:
             </h3>
-            <ul className="space-y-2 text-sm text-gray-600">
+            <ul className="space-y-2 text-sm text-slate-600">
               <li className="flex items-start gap-2">
-                <span className="text-red-500 mt-0.5">•</span>
+                <span className="mt-0.5 text-red-500">•</span>
                 Kapasitas item & user lebih besar
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-red-500 mt-0.5">•</span>
+                <span className="mt-0.5 text-red-500">•</span>
                 Kustomisasi teks footer pada struk
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-red-500 mt-0.5">•</span>
+                <span className="mt-0.5 text-red-500">•</span>
                 Akses fitur laporan & analitik lengkap
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-red-500 mt-0.5">•</span>
+                <span className="mt-0.5 text-red-500">•</span>
                 Prioritas dukungan (Support)
               </li>
             </ul>
@@ -55,7 +57,7 @@ export default function UpgradeModal({ isOpen, onClose, feature, currentTier }) 
           <div className="flex gap-3">
             <button
               onClick={onClose}
-              className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex-1 rounded-xl border border-[#dfe4ec] bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
             >
               Tutup
             </button>
@@ -63,7 +65,7 @@ export default function UpgradeModal({ isOpen, onClose, feature, currentTier }) 
               href="https://wa.me/6285100549376?text=Halo,%20saya%20tertarik%20upgrade%20ke%20Tokoku%20Rameh%20Pro"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors text-center"
+              className="flex-1 rounded-xl bg-red-600 px-4 py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-red-700"
             >
               Hubungi Admin
             </a>

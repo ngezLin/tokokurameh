@@ -105,7 +105,7 @@ const SearchableSelect = ({
       ref={wrapperRef}
     >
       {label && (
-        <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 ml-1">
+        <label className="mb-2 ml-1 block text-xs font-bold uppercase tracking-widest text-slate-500">
           {label}
         </label>
       )}
@@ -113,23 +113,27 @@ const SearchableSelect = ({
       {/* Trigger Button */}
       <div
         className={`
-          w-full bg-white border rounded-lg px-3 py-2 flex items-center justify-between cursor-pointer transition-colors
-          ${disabled ? "opacity-50 cursor-not-allowed bg-gray-100" : "hover:border-gray-400"}
-          ${isOpen ? "border-red-500 ring-2 ring-red-500/20" : "border-gray-300"}
+          flex w-full cursor-pointer items-center justify-between rounded-xl border bg-white px-3.5 py-2.5 transition-colors
+          ${disabled ? "cursor-not-allowed bg-slate-100 opacity-60" : "hover:border-slate-400"}
+          ${isOpen ? "border-red-500 ring-4 ring-red-500/10" : "border-[#d8dee8]"}
         `}
         onClick={() => !disabled && setIsOpen(!isOpen)}
       >
         <span
-          className={`block truncate text-sm font-medium ${!selectedOption && !selectedLabel ? "text-gray-400" : "text-gray-900"}`}
+          className={`block truncate text-sm font-medium ${
+            !selectedOption && !selectedLabel
+              ? "text-slate-400"
+              : "text-slate-900"
+          }`}
         >
           {displayLabel}
         </span>
 
-        <div className="flex items-center gap-1.5 ml-2">
+        <div className="ml-2 flex items-center gap-1.5">
           {value && !disabled && (
             <button
               onClick={handleClear}
-              className="p-1 hover:bg-gray-100 rounded-full text-gray-400 hover:text-red-600 transition-colors"
+              className="rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-red-600"
               title="Clear selection"
             >
               <X size={14} strokeWidth={2.5} />
@@ -137,27 +141,29 @@ const SearchableSelect = ({
           )}
           <ChevronDown
             size={16}
-            className={`text-gray-400 transition-transform duration-200 ${isOpen ? "rotate-180 text-red-600" : ""}`}
+            className={`text-slate-400 transition-transform duration-200 ${
+              isOpen ? "rotate-180 text-red-600" : ""
+            }`}
           />
         </div>
       </div>
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute z-50 mt-1 w-full bg-white shadow-xl max-h-72 rounded-lg border border-gray-200 overflow-hidden animate-in fade-in duration-150">
+        <div className="absolute z-50 mt-1.5 w-full overflow-hidden rounded-xl border border-[#e8ecf2] bg-white shadow-xl">
           {/* Search Input Container */}
-          <div className="p-2 border-b border-gray-100 sticky top-0 bg-white z-10">
-            <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <div className="sticky top-0 z-10 border-b border-[#eef1f6] bg-white p-2">
+            <div className="group relative">
+              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
                 <Search
                   size={14}
-                  className="text-gray-400 group-focus-within:text-red-500 transition-colors"
+                  className="text-slate-400 transition-colors group-focus-within:text-red-500"
                 />
               </div>
               <input
                 ref={inputRef}
                 type="text"
-                className="block w-full pl-8 pr-3 py-1.5 bg-gray-50 border border-gray-200 rounded-md text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500/20 transition-colors"
+                className="block w-full rounded-lg border border-[#e2e7ef] bg-slate-50 py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder-slate-400 transition-colors focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/15"
                 placeholder="Search items..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -167,9 +173,9 @@ const SearchableSelect = ({
           </div>
 
           {/* Options List */}
-          <div className="max-h-56 overflow-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
+          <div className="max-h-56 overflow-auto">
             {displayOptions.length === 0 ? (
-              <div className="py-6 px-4 text-gray-400 text-center italic text-xs">
+              <div className="px-4 py-6 text-center text-xs italic text-slate-400">
                 No results for "{searchTerm}"
               </div>
             ) : (
@@ -177,10 +183,10 @@ const SearchableSelect = ({
                 {displayOptions.map((option) => (
                   <div
                     key={option.id}
-                    className={`cursor-pointer select-none relative py-2 pl-3 pr-9 text-xs transition-colors ${
+                    className={`relative cursor-pointer select-none py-2 pl-3 pr-9 text-xs transition-colors ${
                       value === option.id
-                        ? "bg-red-50 text-red-600 font-bold"
-                        : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+                        ? "bg-red-50 font-bold text-red-600"
+                        : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
                     }`}
                     onClick={() => handleSelect(option)}
                   >
@@ -194,7 +200,7 @@ const SearchableSelect = ({
                 ))}
                 {onLoadMore && hasMore && (
                   <button
-                    className="w-full py-2.5 px-4 text-center text-red-600 hover:bg-red-50 transition-colors text-xs font-semibold border-t border-gray-100 bg-white"
+                    className="w-full border-t border-[#eef1f6] bg-white px-4 py-2.5 text-center text-xs font-semibold text-red-600 transition-colors hover:bg-red-50"
                     onClick={(e) => {
                       e.stopPropagation();
                       if (!loadingMore) onLoadMore();
@@ -203,7 +209,7 @@ const SearchableSelect = ({
                   >
                     {loadingMore ? (
                       <span className="flex items-center justify-center gap-2">
-                        <div className="w-3 h-3 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
+                        <div className="h-3 w-3 animate-spin rounded-full border-2 border-red-500 border-t-transparent"></div>
                         Loading...
                       </span>
                     ) : (

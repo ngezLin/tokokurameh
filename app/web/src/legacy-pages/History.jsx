@@ -108,33 +108,43 @@ export default function History() {
     setCurrentPage(1);
   };
 
+  const paymentBadgeClass = (paymentMethod) => {
+    if (paymentMethod === "qris")
+      return "bg-purple-50 text-purple-700 border-purple-200";
+    if (paymentMethod === "transfer")
+      return "bg-blue-50 text-blue-700 border-blue-200";
+    if (paymentMethod === "kasbon")
+      return "bg-amber-50 text-amber-800 border-amber-200";
+    return "bg-slate-100 text-slate-700 border-slate-200";
+  };
+
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-red-50 border border-red-100 text-red-600">
-              <HistoryIcon className="w-6 h-6" />
+          <div className="mb-1 flex items-center gap-3">
+            <div className="flex size-11 items-center justify-center rounded-xl bg-red-50 text-red-600 ring-1 ring-red-100">
+              <HistoryIcon className="h-5 w-5" />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
               Transaction History
             </h1>
           </div>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-slate-500">
             Track and manage all your sales transactions.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative group">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Calendar className="w-4 h-4 text-gray-400 group-focus-within:text-red-600 transition-colors" />
+          <div className="group relative">
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+              <Calendar className="h-4 w-4 text-slate-400 transition-colors group-focus-within:text-red-600" />
             </div>
             <input
               type="date"
               value={filterDate}
               onChange={handleDateChange}
-              className="bg-white border border-gray-300 text-gray-800 pl-9 pr-3 py-2 rounded-lg text-sm outline-none focus:ring-1 focus:ring-red-500 focus:border-red-500 transition-all"
+              className="rounded-xl border border-[#d8dee8] bg-white py-2 pl-9 pr-3 text-sm text-slate-800 outline-none transition-all focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
             />
           </div>
           {filterDate && (
@@ -145,7 +155,7 @@ export default function History() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard
           label="This Page Revenue"
           value={formatCurrency(stats.revenue)}
@@ -167,40 +177,28 @@ export default function History() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20 bg-white rounded-lg border border-gray-200">
-          <div className="w-8 h-8 border-3 border-red-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-gray-500 mt-3 text-sm">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-[#e8ecf2] bg-white py-20">
+          <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-red-600 border-t-transparent"></div>
+          <p className="mt-3 text-sm text-slate-500">
             Loading transaction data...
           </p>
         </div>
       ) : (
-        <Card className="p-0 overflow-hidden">
+        <Card bodyClassName="p-0">
           {/* Desktop Table View */}
-          <div className="hidden md:block overflow-x-auto">
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left">
               <thead>
-                <tr className="bg-gray-50 text-gray-600 border-b border-gray-200">
-                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
-                    ID
-                  </th>
-                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
-                    Payment
-                  </th>
-                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
-                    Total
-                  </th>
-                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider">
-                    Time
-                  </th>
-                  <th className="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-right">
-                    Actions
-                  </th>
+                <tr className="border-b border-[#eef1f6] bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th className="px-6 py-3.5">ID</th>
+                  <th className="px-6 py-3.5">Status</th>
+                  <th className="px-6 py-3.5">Payment</th>
+                  <th className="px-6 py-3.5">Total</th>
+                  <th className="px-6 py-3.5">Time</th>
+                  <th className="px-6 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 text-sm text-gray-700">
+              <tbody className="divide-y divide-[#f1f4f9] text-sm text-slate-700">
                 {transactions.map((trx) => {
                   const dateObj =
                     typeof trx.created_at === "number"
@@ -219,53 +217,47 @@ export default function History() {
                   return (
                     <tr
                       key={trx.id}
-                      className="hover:bg-gray-50/80 transition-colors group"
+                      className="group transition-colors hover:bg-slate-50/70"
                     >
-                      <td className="px-6 py-3 font-mono text-xs text-gray-500 group-hover:text-red-600 transition-colors">
+                      <td className="px-6 py-3.5 font-mono text-xs text-slate-500 transition-colors group-hover:text-red-600">
                         #{trx.id}
                       </td>
-                      <td className="px-6 py-3">
+                      <td className="px-6 py-3.5">
                         <StatusBadge status={trx.status} />
                       </td>
-                      <td className="px-6 py-3">
+                      <td className="px-6 py-3.5">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold uppercase border ${
-                            paymentMethod === "qris"
-                              ? "bg-purple-50 text-purple-700 border-purple-200"
-                              : paymentMethod === "transfer"
-                              ? "bg-blue-50 text-blue-700 border-blue-200"
-                              : paymentMethod === "kasbon"
-                              ? "bg-amber-50 text-amber-800 border-amber-200"
-                              : "bg-gray-100 text-gray-700 border-gray-200"
-                          }`}
+                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase ${paymentBadgeClass(
+                            paymentMethod,
+                          )}`}
                         >
                           {paymentMethod}
                         </span>
                       </td>
-                      <td className="px-6 py-3">
-                        <span className="font-bold text-gray-900">
+                      <td className="px-6 py-3.5">
+                        <span className="font-bold text-slate-900">
                           Rp {trx.total?.toLocaleString() || 0}
                         </span>
                       </td>
-                      <td className="px-6 py-3 text-sm text-gray-600">
+                      <td className="px-6 py-3.5 text-sm text-slate-600">
                         {formattedDate}
                       </td>
-                      <td className="px-6 py-3 text-right">
+                      <td className="px-6 py-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             title="Details"
-                            className="p-1.5 bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 rounded-md transition-colors"
+                            className="rounded-lg bg-slate-100 p-1.5 text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600"
                             onClick={() => viewDetails(trx)}
                           >
-                            <Eye className="w-4 h-4" />
+                            <Eye className="h-4 w-4" />
                           </button>
                           {trx.status === "completed" && (
                             <button
                               title="Refund"
-                              className="p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-md transition-colors"
+                              className="rounded-lg bg-red-50 p-1.5 text-red-600 transition-colors hover:bg-red-100"
                               onClick={() => setRefundTarget(trx.id)}
                             >
-                              <Undo2 className="w-4 h-4" />
+                              <Undo2 className="h-4 w-4" />
                             </button>
                           )}
                         </div>
@@ -279,7 +271,7 @@ export default function History() {
 
           {/* Mobile Card View */}
           <div className="md:hidden">
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-[#f1f4f9]">
               {transactions.map((trx) => {
                 const dateObj =
                   typeof trx.created_at === "number"
@@ -298,53 +290,47 @@ export default function History() {
                 return (
                   <div
                     key={trx.id}
-                    className="p-4 hover:bg-gray-50 transition-colors"
+                    className="p-4 transition-colors hover:bg-slate-50"
                   >
-                    <div className="flex justify-between items-start mb-2">
+                    <div className="mb-2 flex items-start justify-between">
                       <div className="flex flex-col gap-1">
-                        <span className="font-mono text-xs text-gray-500">
+                        <span className="font-mono text-xs text-slate-500">
                           #{trx.id}
                         </span>
-                        <div className="flex items-center gap-1.5 flex-wrap">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <StatusBadge status={trx.status} />
                           <span
-                            className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase border ${
-                              paymentMethod === "qris"
-                                ? "bg-purple-50 text-purple-700 border-purple-200"
-                                : paymentMethod === "transfer"
-                                ? "bg-blue-50 text-blue-700 border-blue-200"
-                                : paymentMethod === "kasbon"
-                                ? "bg-amber-50 text-amber-800 border-amber-200"
-                                : "bg-gray-100 text-gray-700 border-gray-200"
-                            }`}
+                            className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${paymentBadgeClass(
+                              paymentMethod,
+                            )}`}
                           >
                             {paymentMethod}
                           </span>
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="font-bold text-gray-900 text-base">
+                        <div className="text-base font-bold text-slate-900">
                           Rp {trx.total?.toLocaleString() || 0}
                         </div>
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-slate-500">
                           {formattedDate}
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 mt-3">
+                    <div className="mt-3 flex items-center gap-2">
                       <button
-                        className="flex-1 py-1.5 px-3 bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-md transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold"
+                        className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200"
                         onClick={() => viewDetails(trx)}
                       >
-                        <Eye className="w-4 h-4" />
+                        <Eye className="h-4 w-4" />
                         Details
                       </button>
                       {trx.status === "completed" && (
                         <button
-                          className="flex-1 py-1.5 px-3 bg-red-50 text-red-600 hover:bg-red-100 rounded-md transition-colors flex items-center justify-center gap-1.5 text-xs font-semibold"
+                          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-100"
                           onClick={() => setRefundTarget(trx.id)}
                         >
-                          <Undo2 className="w-4 h-4" />
+                          <Undo2 className="h-4 w-4" />
                           Refund
                         </button>
                       )}
@@ -357,15 +343,13 @@ export default function History() {
 
           {transactions.length === 0 && (
             <div className="py-16 text-center">
-              <HistoryIcon className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-              <p className="text-gray-500 text-sm">
-                No transactions found
-              </p>
+              <HistoryIcon className="mx-auto mb-3 h-10 w-10 text-slate-300" />
+              <p className="text-sm text-slate-500">No transactions found</p>
             </div>
           )}
 
           {totalPages > 1 && (
-            <div className="px-6 py-3 bg-gray-50 border-t border-gray-200">
+            <div className="border-t border-[#eef1f6] bg-slate-50/60 px-6 py-3">
               <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}
