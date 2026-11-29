@@ -7,8 +7,8 @@
 
 ### Quick Deployment Summary
 * **Production VPS Host**: `api.klampisdepo.com`
-* **SSH User / Key**: `root` via `C:\Users\vince\.ssh\id_ed25519`
+* **SSH User / Key**: `root` via `C:\Users\vince\OneDrive\Documents\ssh\id_ed25519`
 * **Root Directory**: `/var/www/tokokurameh`
 * **API Service**: `tokokurameh-api` (systemd)
-* **Database**: `tokokurameh-mysql` (Docker)
+* **Database**: native MySQL 8.0 (`mysql` systemd service)
 * **Public Domain**: `https://api.klampisdepo.com`

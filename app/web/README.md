@@ -1,6 +1,6 @@
-# Tokoku Rameh Web
+# TokokuRameh POS Web
 
-Next.js App Router frontend for UD. Klampis Depo. The public storefront and existing staff workflows use the same backend API and role permissions as before.
+Next.js App Router staff point-of-sale frontend for UD. Klampis Depo. The public customer landing page is maintained separately in [ngezLin/klampisdepo](https://github.com/ngezLin/klampisdepo).
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Set `NEXT_PUBLIC_API_URL` in `.env.local` when the API is not available at `https://api.klampisdepo.com`. To use the local Docker Compose API proxy, set it to `/api`.
+Open [http://localhost:3000](http://localhost:3000), which redirects staff to the sign-in screen. Set `NEXT_PUBLIC_API_URL` in `.env.local` when the API is not available at `https://api.klampisdepo.com`.
 
 ## Build
 
@@ -19,11 +19,11 @@ Open [http://localhost:3000](http://localhost:3000). Set `NEXT_PUBLIC_API_URL` i
 npm run build
 ```
 
-Next.js exports the static site to `out/`. Docker and Capacitor use this directory. The existing API is consumed from the browser, so authentication tokens remain in local storage and are attached to API requests by the shared Axios client.
+Next.js exports the POS frontend to `out/`. The API is consumed from the browser, with authentication tokens stored in local storage and attached to API requests by the shared Axios client.
 
 ## Routes
 
-- Public storefront: `/`
+- Root: redirects to `/login`
 - Sign-in and access denied: `/login`, `/unauthorized`
 - Staff screens: `/dashboard`, `/items`, `/logs`, `/history`
 - Owner screen: `/subscription`

@@ -1,6 +1,6 @@
 ---
 name: deploy-api
-description: Deploy the Tokoku Rameh Go API to the production VPS by building a Linux binary locally, transferring it over SSH, and restarting its systemd service. MySQL remains in Docker.
+description: Deploy the Tokoku Rameh Go API to the production VPS by building a Linux binary locally, backing up native MySQL, transferring it over SSH, and restarting its systemd service.
 ---
 
 # Deploy API Skill - Tokoku Rameh
@@ -13,9 +13,9 @@ Use this workflow for production API deployments. Do not build or run the API as
 - SSH target: `root@202.10.40.209`
 - Deployment directory: `/var/www/tokokurameh`
 - API service: `tokokurameh-api` (systemd, bound to `127.0.0.1:8080`)
-- Database: `tokokurameh-mysql` (MySQL 8.0 in Docker, persistent volume)
+- Database: native MySQL 8.0 (`mysql` systemd service, bound to `127.0.0.1:3306`)
 
-The production `.env` stays on the VPS. The systemd unit reads database credentials and the JWT secret from it, and sets the API's database host to `127.0.0.1`.
+The production `.env` stays on the VPS as a root-owned mode-`0600` file. The systemd manager reads the database credentials and JWT secret from it; the API runs as the restricted `tokokurameh` system user.
 
 ## Deploy
 
@@ -25,7 +25,7 @@ From the repository root on the trusted Windows development machine:
 .\deploy\scripts\deploy-backend.ps1
 ```
 
-The script cross-compiles `app/api` for Linux AMD64, takes a timestamped MySQL backup, transfers the binary, systemd unit, and MySQL-only Compose file, migrates existing upload files if necessary, restarts the API, and checks both local and public `/ping` endpoints.
+The script cross-compiles `app/api` for Linux AMD64, creates a native MySQL backup and downloads a SHA-256-verified copy to a restricted local `Documents\TokokuRamehBackups` directory, transfers the binary and systemd unit, preserves existing uploads, restarts the API, and checks both local and public `/ping` endpoints.
 
 Skip the automatic database backup only when a separate verified backup exists:
 
@@ -33,7 +33,7 @@ Skip the automatic database backup only when a separate verified backup exists:
 .\deploy\scripts\deploy-backend.ps1 -SkipBackup
 ```
 
-The deployment script does not restart or recreate MySQL. It disables restart-on-boot for the old API container before stopping it, and preserves the previous API binary for rollback.
+The deployment script does not restart MySQL or use Docker. It preserves the previous API binary for rollback.
 
 ## VPS diagnostics and rollback
 

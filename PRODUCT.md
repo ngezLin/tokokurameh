@@ -12,30 +12,29 @@ Store staff and administrators manage inventory and transactions. Customers brow
 
 ## Product Purpose
 
-Tokoku Rameh supports the public storefront and the staff workflows of UD. Klampis Depo, a building-materials store.
+Tokoku Rameh provides the staff web POS, mobile POS, and API for UD. Klampis Depo, a building-materials store. The public Klampis Depo landing page is maintained separately.
 
 ## Operating Context
 
-Staff use authenticated, role-restricted screens for the dashboard, item inventory, stock movement logs, transaction history, and owner subscription management. Customers use the public storefront.
+Staff use authenticated, role-restricted web and mobile POS tools for inventory and transactions. Customers use the public landing page maintained in the separate Klampis Depo repository.
 
 ## Capabilities and Constraints
 
 - Existing backend API endpoints, authentication, and role permissions must remain compatible.
 - Preserve inventory operations and transaction receipts.
-- Existing routes include `/`, `/login`, `/unauthorized`, `/dashboard`, `/items`, `/logs`, `/audit`, `/history`, and `/subscription`. Deprecated `/cash-sessions`, `/po-bills`, and `/attendance` routes redirect to `/dashboard`.
+- Existing web POS routes include `/login`, `/unauthorized`, `/dashboard`, `/items`, `/logs`, `/audit`, `/history`, and `/subscription`. Deprecated `/cash-sessions`, `/po-bills`, and `/attendance` routes redirect to `/dashboard`.
 
 ## Brand Commitments
 
-- Use the UD. Klampis Depo / Tokoku Rameh identity and Indonesian content.
+- The web and mobile POS are for staff and use the Tokoku Rameh identity.
 - Retain the established red brand color and green success/status cues.
-- The store is located at Jl. Klampis Harapan No. G-168, Sukolilo, Surabaya.
 - Keep communication practical, honest, and direct.
 
 ## Evidence on Hand
 
-- Existing route, page, service, and component implementations are in `app/web/src`.
-- Existing API service implementations and their configured endpoints are in `app/web/src/services`.
-- Existing brand and visual guidance is in `app/web/DESIGN.md`.
+- Web POS implementation is in `app/web`.
+- The public Klampis Depo landing page is in https://github.com/ngezLin/klampisdepo.
+- API implementation is in `app/api` and mobile implementation is in `app/mobile`.
 
 ## Product Principles
 

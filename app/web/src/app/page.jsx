@@ -1,7 +1,5 @@
-"use client";
-
-import LandingPage from "../legacy-pages/LandingPage";
+import { redirect } from "next/navigation";
 
 export default function HomePage() {
-  return <LandingPage />;
+  redirect("/login");
 }

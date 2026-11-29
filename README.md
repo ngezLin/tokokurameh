@@ -1,14 +1,14 @@
 # TokokuRameh
 
-This repository contains the Go API backend, React frontend, and mobile Flutter POS for the TokokuRameh application.
+This repository contains the Go API backend, staff web POS, and Flutter mobile POS for TokokuRameh. The public Klampis Depo landing page is maintained separately at [ngezLin/klampisdepo](https://github.com/ngezLin/klampisdepo).
 
 ---
 
 ## 🛠️ Tech Stack & Prerequisites
 
 - **Backend**: Go (v1.24+), Gin, GORM, MySQL 8.0
-- **Production Database**: MySQL 8.0 in Docker; Go API deployed as a Linux binary managed by systemd
-- **Web Frontend**: React, Vite, Tailwind CSS, Nginx
+- **Production Database**: MySQL 8.0 installed natively on the VPS; Go API deployed as a Linux binary managed by systemd
+- **Web POS**: Next.js, React, Tailwind CSS (`app/web`)
 - **Mobile POS**: Flutter (v3.x), Riverpod (released manually)
 
 ---
@@ -22,7 +22,7 @@ This repository contains the Go API backend, React frontend, and mobile Flutter 
 2. **Setup environment variables:**
    - Create an `app/api/.env` file based on `app/api/.env.example`.
 
-3. **Run the local full-stack stack:**
+3. **Run the API and web POS locally:**
    ```bash
    npm start
    ```
@@ -36,7 +36,7 @@ This repository contains the Go API backend, React frontend, and mobile Flutter 
 | **Local Machine**    | Daily development and fast feedback | Run locally with local `.env` and Docker MySQL.                                         |
 | **`develop`**        | Shared integration branch           | Runs backend and mobile CI on push & PR. Does **not** deploy.                            |
 | **`main`**           | Production release branch           | Accepts changes only via passing PR and CI checks; production deploy is run locally.    |
-| **Production VPS**   | Live backend & web stack            | Runs the API under systemd and MySQL in Docker with persistent data.                      |
+| **Production VPS**   | Live API and web POS                | Runs native MySQL and the API under systemd; the web POS is deployed separately.            |
 
 ---
 
@@ -59,7 +59,7 @@ GitHub Actions validates and builds but does not deploy. After merging tested ch
 .\deploy\scripts\deploy-backend.ps1
 ```
 
-This builds the Linux AMD64 Go binary locally, backs up the MySQL database in Docker, uploads the binary over SSH, restarts the `tokokurameh-api` systemd service, and verifies `/ping` over HTTPS. MySQL remains in Docker; the API listens only on `127.0.0.1:8080` behind Nginx.
+This builds the Linux AMD64 Go binary locally, backs up native MySQL and downloads a hash-verified copy to `Documents\TokokuRamehBackups`, uploads the binary over SSH, restarts the `tokokurameh-api` systemd service, and verifies `/ping` over HTTPS. MySQL and the API listen only on localhost behind Nginx.
 
 To build and upload the Android release APK, run:
 
