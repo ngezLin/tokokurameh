@@ -19,7 +19,9 @@ Open [http://localhost:3000](http://localhost:3000), which redirects staff to th
 npm run build
 ```
 
-Next.js exports the POS frontend to `out/`. The API is consumed from the browser, with authentication tokens stored in local storage and attached to API requests by the shared Axios client.
+Vercel uses the standard Next.js build output. The existing Docker/Nginx deployment continues to generate a static export in `out/`. The API is consumed from the browser, with authentication tokens stored in local storage and attached to API requests by the shared Axios client.
+
+For Vercel, set the Root Directory to `app/web`, keep the Next.js framework preset, and leave Output Directory at its default. Do not override it to `out`.
 
 ## Routes
 
