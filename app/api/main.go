@@ -48,7 +48,10 @@ func main() {
 
 	r.Use(cors.New(cors.Config{
 		AllowOriginFunc: func(origin string) bool {
-			if origin == "https://klampisdepo.com" {
+			if origin == "https://klampisdepo.com" ||
+				origin == "https://www.klampisdepo.com" ||
+				origin == "https://tokokurameh.vercel.app" ||
+				strings.HasSuffix(origin, "-vincentiusfranklin-projects.vercel.app") {
 				return true
 			}
 			// Allow all local development and test environments

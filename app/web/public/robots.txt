@@ -1,10 +1,2 @@
 User-agent: *
-Allow: /
-Disallow: /dashboard
-Disallow: /items
-Disallow: /logs
-Disallow: /history
-Disallow: /login
-
-Sitemap: https://klampisdepo.com/sitemap.xml
-Sitemap: https://klampisdepo.com/sitemap.txt
+Disallow: /
