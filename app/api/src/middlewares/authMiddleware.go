@@ -4,9 +4,12 @@ import (
 	"net/http"
 	"strings"
 
+	"tokokurameh-api/src/config"
+	"tokokurameh-api/src/models"
 	"tokokurameh-api/src/utils"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 // AuthMiddleware untuk memeriksa JWT
@@ -32,12 +35,22 @@ func AuthMiddleware() gin.HandlerFunc {
 			c.Abort()
 			return
 		}
+		var user models.User
+		if err := config.DB.Select("id", "role", "store_id").First(&user, claims.UserID).Error; err != nil {
+			status := http.StatusUnauthorized
+			if err != gorm.ErrRecordNotFound {
+				status = http.StatusServiceUnavailable
+			}
+			c.JSON(status, gin.H{"error": "Unable to verify current account access"})
+			c.Abort()
+			return
+		}
 
 		// simpan info user di context
-		c.Set("userID", claims.UserID)
-		c.Set("role", claims.Role)
-		if claims.StoreID != nil {
-			c.Set("storeID", *claims.StoreID)
+		c.Set("userID", user.ID)
+		c.Set("role", user.Role)
+		if user.StoreID != nil {
+			c.Set("storeID", *user.StoreID)
 		}
 
 		c.Next()

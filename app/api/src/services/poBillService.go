@@ -10,6 +10,7 @@ import (
 	"tokokurameh-api/src/utils/pagination"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type POBillService interface {
@@ -29,17 +30,19 @@ func NewPOBillService() POBillService {
 }
 
 func (s *poBillService) processPOBillStockIncrement(tx *gorm.DB, bill *models.POBill) error {
-	if bill.IsReceived {
+	var lockedBill models.POBill
+	if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Preload("Items").First(&lockedBill, bill.ID).Error; err != nil {
+		return err
+	}
+	if lockedBill.IsReceived {
+		*bill = lockedBill
 		return nil
 	}
-
-	if len(bill.Items) == 0 {
-		tx.Where("po_bill_id = ?", bill.ID).Find(&bill.Items)
-	}
+	*bill = lockedBill
 
 	for _, pItem := range bill.Items {
 		var catalogItem models.Item
-		if err := tx.Where("id = ? AND store_id = ?", pItem.ItemID, bill.StoreID).First(&catalogItem).Error; err != nil {
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("id = ? AND store_id = ?", pItem.ItemID, bill.StoreID).First(&catalogItem).Error; err != nil {
 			continue // Item may have been removed from store catalog
 		}
 

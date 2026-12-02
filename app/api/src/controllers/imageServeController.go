@@ -1,16 +1,18 @@
 package controllers
 
 import (
-	"encoding/base64"
 	"net/http"
+	"os"
+	"path/filepath"
 
 	"tokokurameh-api/src/config"
 	"tokokurameh-api/src/models"
+	"tokokurameh-api/src/utils"
 
 	"github.com/gin-gonic/gin"
 )
 
-// ServeImage fetches an image from the database and serves it
+// ServeImage reads image metadata from the database and bytes from local storage.
 func ServeImage(c *gin.Context) {
 	filename := c.Param("filename")
 
@@ -20,9 +22,9 @@ func ServeImage(c *gin.Context) {
 		return
 	}
 
-	decodedBytes, err := base64.StdEncoding.DecodeString(image.Data)
+	decodedBytes, err := os.ReadFile(filepath.Join(utils.ImageUploadDir, filepath.Base(filename)))
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to decode image data"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Image file not found"})
 		return
 	}
 

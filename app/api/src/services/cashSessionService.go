@@ -100,13 +100,15 @@ func (s *cashSessionService) CloseCashSession(storeID uint, input dtos.CloseCash
 				"COALESCE(SUM(`change`), 0) AS total_change",
 		).
 		Where(
-			"payment_type = ? AND status = ? AND created_at BETWEEN ? AND ?",
-			"cash", "completed", session.OpenedAt, time.Now(),
+			"payment_type = ? AND status = ? AND cashier_id = ? AND created_at BETWEEN ? AND ?",
+			"cash", "completed", session.UserID, session.OpenedAt, time.Now(),
 		)
 	if storeID > 0 {
 		txQuery = txQuery.Where("store_id = ?", storeID)
 	}
-	txQuery.Scan(&result)
+	if err := txQuery.Scan(&result).Error; err != nil {
+		return nil, err
+	}
 
 	expected := session.OpeningCash +
 		result.TotalCashIn -

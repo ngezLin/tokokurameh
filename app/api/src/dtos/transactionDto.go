@@ -3,8 +3,8 @@ package dtos
 import "tokokurameh-api/src/models"
 
 type TransactionItemInput struct {
-	ItemID      uint     `json:"item_id"`
-	Quantity    int      `json:"quantity"`
+	ItemID      uint     `json:"item_id" binding:"required,gt=0"`
+	Quantity    int      `json:"quantity" binding:"required,gt=0"`
 	CustomPrice *float64 `json:"customPrice,omitempty"`
 }
 

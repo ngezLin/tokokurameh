@@ -77,6 +77,24 @@ func ConnectDatabase() {
 	if err != nil {
 		log.Fatal("Failed to migrate database: ", err)
 	}
+	if err := migrateLegacyImages(db); err != nil {
+		log.Fatal("Failed to migrate legacy images: ", err)
+	}
+	// Recover cashier attribution where old sale inventory logs identify exactly one user.
+	if err := db.Exec(`
+		UPDATE transactions t
+		JOIN (
+			SELECT CAST(SUBSTRING(reference_id, 4) AS UNSIGNED) AS transaction_id, MIN(user_id) AS cashier_id
+			FROM inventory_logs
+			WHERE type = 'sale' AND user_id IS NOT NULL AND reference_id REGEXP '^TX-[0-9]+$'
+			GROUP BY reference_id
+			HAVING COUNT(DISTINCT user_id) = 1
+		) sales ON sales.transaction_id = t.id
+		SET t.cashier_id = sales.cashier_id
+		WHERE t.cashier_id IS NULL
+	`).Error; err != nil {
+		log.Fatal("Failed to backfill transaction cashier attribution: ", err)
+	}
 
 	// Forcibly update users role ENUM to include 'dev' because GORM AutoMigrate doesn't modify existing ENUMs
 	db.Exec("ALTER TABLE users MODIFY COLUMN role ENUM('admin','cashier','owner','dev') DEFAULT 'cashier';")

@@ -1,20 +1,21 @@
 package controllers
 
 import (
-	"encoding/base64"
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"time"
 
 	"tokokurameh-api/src/config"
 	"tokokurameh-api/src/models"
+	"tokokurameh-api/src/utils"
 
 	"github.com/gin-gonic/gin"
 )
 
 func UploadImage(c *gin.Context) {
-	var finalBase64 string
 	var finalMimeType string
 	var extension string
 
@@ -43,7 +44,6 @@ func UploadImage(c *gin.Context) {
 	}
 
 	finalMimeType = http.DetectContentType(fileBytes)
-	finalBase64 = base64.StdEncoding.EncodeToString(fileBytes)
 
 	// Validate MIME type and set extension
 	if finalMimeType == "image/png" {
@@ -60,15 +60,23 @@ func UploadImage(c *gin.Context) {
 	}
 
 	newFileName := fmt.Sprintf("img_%d%s", time.Now().UnixNano(), extension)
+	if err := os.MkdirAll(utils.ImageUploadDir, 0755); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to prepare image storage"})
+		return
+	}
+	imagePath := filepath.Join(utils.ImageUploadDir, newFileName)
+	if err := os.WriteFile(imagePath, fileBytes, 0644); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save image"})
+		return
+	}
 
-	// Save to Database
 	imageRecord := models.Image{
 		FileName: newFileName,
-		Data:     finalBase64,
 		MimeType: finalMimeType,
 	}
 
 	if err := config.DB.Create(&imageRecord).Error; err != nil {
+		_ = os.Remove(imagePath)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save image to database"})
 		return
 	}
@@ -76,7 +84,7 @@ func UploadImage(c *gin.Context) {
 	// Return new /images/ URL
 	fileURL := fmt.Sprintf("/images/%s", newFileName)
 	c.JSON(http.StatusOK, gin.H{
-		"message": "File uploaded successfully to database",
+		"message": "File uploaded successfully",
 		"url":     fileURL,
 	})
 }

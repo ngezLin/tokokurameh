@@ -88,7 +88,7 @@ func (s *transactionService) CreateTransaction(storeID uint, input dtos.CreateTr
 				return fmt.Errorf("item %d not found", i.ItemID)
 			}
 
-			if i.Quantity == 0 {
+			if i.Quantity <= 0 {
 				return fmt.Errorf("invalid quantity for item %d", i.ItemID)
 			}
 
@@ -123,6 +123,7 @@ func (s *transactionService) CreateTransaction(storeID uint, input dtos.CreateTr
 		if !isUpdate {
 			transaction = models.Transaction{
 				StoreID:         storeID,
+				CashierID:       userID,
 				Status:          input.Status,
 				Total:           finalTotal,
 				Discount:        discount,
@@ -131,6 +132,9 @@ func (s *transactionService) CreateTransaction(storeID uint, input dtos.CreateTr
 				TransactionType: "onsite",
 			}
 		} else {
+			if input.Status == "completed" {
+				transaction.CashierID = userID
+			}
 			if transaction.StoreID == 0 && storeID > 0 {
 				transaction.StoreID = storeID
 			}
@@ -274,6 +278,7 @@ func (s *transactionService) UpdateTransactionStatus(storeID uint, id string, in
 
 		if oldStatus == "draft" && transaction.Status == "completed" {
 			transaction.CreatedAt = time.Now()
+			transaction.CashierID = userID
 
 			var err error
 			_, err = deductStockForTransaction(tx, storeID, transaction.Items, transaction.ID, userID, "Sold in transaction (Draft to Completed)")
@@ -487,7 +492,7 @@ func (s *transactionService) RefundTransaction(storeID uint, id string, userID *
 	var transaction models.Transaction
 
 	err := config.DB.Transaction(func(tx *gorm.DB) error {
-		query := tx.Preload("Items.Item")
+		query := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Preload("Items.Item")
 		if storeID > 0 {
 			query = query.Where("store_id = ?", storeID)
 		}
