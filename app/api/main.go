@@ -18,7 +18,6 @@ import (
 	"tokokurameh-api/src/config"
 	"tokokurameh-api/src/middlewares"
 	"tokokurameh-api/src/routes"
-	"tokokurameh-api/src/utils"
 )
 
 func main() {
@@ -37,12 +36,11 @@ func main() {
 	// Connect DB
 	config.ConnectDatabase()
 
-	// Direct logs to global log buffer (which also outputs to stdout)
-	log.SetOutput(utils.GlobalLogBuffer)
-	gin.DefaultWriter = utils.GlobalLogBuffer
-
 	r := gin.Default()
 	r.MaxMultipartMemory = 8 << 20 // 8 MB max memory for multipart uploads
+	if err := configureTrustedProxies(r); err != nil {
+		log.Fatalf("failed to configure trusted proxies: %v", err)
+	}
 
 	r.Use(middlewares.SecurityMiddleware())
 
@@ -111,4 +109,10 @@ func main() {
 	}
 
 	log.Println("Server exiting")
+}
+
+// configureTrustedProxies restricts forwarded IP header trust to loopback
+// so Gin only honors X-Forwarded-For / X-Real-IP set by the local Nginx reverse proxy.
+func configureTrustedProxies(r *gin.Engine) error {
+	return r.SetTrustedProxies([]string{"127.0.0.1", "::1"})
 }

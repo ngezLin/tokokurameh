@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"strings"
 	"time"
 
 	"tokokurameh-api/src/config"
@@ -14,75 +13,37 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type Base64UploadRequest struct {
-	Image string `json:"image"`
-}
-
 func UploadImage(c *gin.Context) {
-	contentTypeHeader := c.GetHeader("Content-Type")
-
 	var finalBase64 string
 	var finalMimeType string
 	var extension string
 
-	// --- PATH 1: JSON containing Base64 String ---
-	if strings.Contains(contentTypeHeader, "application/json") {
-		var req Base64UploadRequest
-		if err := c.ShouldBindJSON(&req); err != nil || req.Image == "" {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid JSON or missing 'image' field (base64 string)"})
-			return
-		}
-
-		base64Data := req.Image
-		if idx := strings.Index(base64Data, ","); idx != -1 {
-			base64Data = base64Data[idx+1:]
-		}
-
-		decodedBytes, err := base64.StdEncoding.DecodeString(base64Data)
-		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to decode base64 image"})
-			return
-		}
-
-		if len(decodedBytes) > 5<<20 {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "File too large (max 5MB)"})
-			return
-		}
-
-		finalMimeType = http.DetectContentType(decodedBytes)
-		finalBase64 = base64Data
-	} else {
-		// --- PATH 2: Standard multipart/form-data File Upload ---
-		file, err := c.FormFile("image")
-		if err != nil {
-			file, err = c.FormFile("file")
-		}
-		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "No image uploaded. Make sure to send file as 'image' or 'file'"})
-			return
-		}
-
-		if file.Size > 5<<20 {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "File too large (max 5MB)"})
-			return
-		}
-
-		openedFile, err := file.Open()
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to open uploaded file"})
-			return
-		}
-		defer openedFile.Close()
-
-		fileBytes, err := io.ReadAll(openedFile)
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to read file content"})
-			return
-		}
-
-		finalMimeType = http.DetectContentType(fileBytes)
-		finalBase64 = base64.StdEncoding.EncodeToString(fileBytes)
+	file, err := c.FormFile("image")
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "No image uploaded. Send the file using the 'image' field."})
+		return
 	}
+
+	if file.Size > 5<<20 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "File too large (max 5MB)"})
+		return
+	}
+
+	openedFile, err := file.Open()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to open uploaded file"})
+		return
+	}
+	defer openedFile.Close()
+
+	fileBytes, err := io.ReadAll(openedFile)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to read file content"})
+		return
+	}
+
+	finalMimeType = http.DetectContentType(fileBytes)
+	finalBase64 = base64.StdEncoding.EncodeToString(fileBytes)
 
 	// Validate MIME type and set extension
 	if finalMimeType == "image/png" {

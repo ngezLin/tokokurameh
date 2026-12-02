@@ -524,14 +524,6 @@ class AkunScreen extends ConsumerWidget {
             onTap: () => context.push('/health'),
           ),
           const SizedBox(height: 16),
-          _buildDevActionCard(
-            context: context,
-            icon: Icons.receipt_long_rounded,
-            color: const Color(0xFF3B82F6), // Blue
-            title: 'Server Logs',
-            subtitle: 'View live backend API & database logs',
-            onTap: () => context.push('/logs'),
-          ),
           const SizedBox(height: 24),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

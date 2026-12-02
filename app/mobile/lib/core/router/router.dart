@@ -12,18 +12,16 @@ import '../../features/dashboard/ui/dashboard_screen.dart';
 import '../../features/po_bill/ui/po_bills_screen.dart';
 import '../../features/akun/ui/users_screen.dart';
 import '../../features/akun/ui/health_screen.dart';
-import '../../features/akun/ui/logs_screen.dart';
 import '../../features/owner/ui/owner_hub_screen.dart';
 import '../../features/attendance/ui/attendance_history_screen.dart';
 import '../../features/cash_session/ui/cash_drawer_screen.dart';
 import '../../features/inventory_logs/ui/audit_logs_screen.dart';
 import '../../features/store/ui/stores_screen.dart';
-import '../../features/auth/ui/register_screen.dart';
 import '../../features/store/ui/subscription_screen.dart';
 
 /// Routes accessible exclusively by the dev role.
 /// Keep this list in sync with the ShellRoute children below.
-const _kDevRoutes = ['/health', '/users', '/akun', '/logs', '/stores'];
+const _kDevRoutes = ['/health', '/users', '/akun', '/stores'];
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authNotifier = ValueNotifier<AuthState>(ref.read(authProvider));
@@ -40,9 +38,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (authState.isLoading) return null;
 
       final isLoggedIn = authState.token != null;
-      final isAuthRoute =
-          state.matchedLocation == '/login' ||
-          state.matchedLocation == '/register';
+      final isAuthRoute = state.matchedLocation == '/login';
 
       if (!isLoggedIn && !isAuthRoute) return '/login';
 
@@ -56,9 +52,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         } else {
           // Non-dev users shouldn't access developer-only routes
           if (state.matchedLocation == '/health') {
-            return '/';
-          }
-          if (state.matchedLocation == '/logs' && !isOwner) {
             return '/';
           }
           if (state.matchedLocation == '/users' && !isOwner) {
@@ -81,10 +74,6 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
-      GoRoute(
-        path: '/register',
-        builder: (context, state) => const RegisterScreen(),
-      ),
       ShellRoute(
         builder: (context, state, child) => MainLayout(child: child),
         routes: [
@@ -148,11 +137,6 @@ final routerProvider = Provider<GoRouter>((ref) {
               key: state.pageKey,
               child: const HealthScreen(),
             ),
-          ),
-          GoRoute(
-            path: '/logs',
-            pageBuilder: (context, state) =>
-                NoTransitionPage(key: state.pageKey, child: const LogsScreen()),
           ),
           GoRoute(
             path: '/attendance-history',

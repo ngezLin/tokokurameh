@@ -1,7 +1,6 @@
 package routes_test
 
 import (
-	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -41,21 +40,6 @@ func TestPingRoute(t *testing.T) {
 
 	if resp["status"] != "ok" {
 		t.Errorf("Expected status 'ok', got '%s'", resp["status"])
-	}
-}
-
-func TestRegisterValidation(t *testing.T) {
-	router := setupTestRouter()
-
-	// Empty payload should fail validation with 400
-	req, _ := http.NewRequest(http.MethodPost, "/register", bytes.NewBuffer([]byte(`{}`)))
-	req.Header.Set("Content-Type", "application/json")
-
-	w := httptest.NewRecorder()
-	router.ServeHTTP(w, req)
-
-	if w.Code != http.StatusBadRequest {
-		t.Errorf("Expected status %d on empty register, got %d", http.StatusBadRequest, w.Code)
 	}
 }
 

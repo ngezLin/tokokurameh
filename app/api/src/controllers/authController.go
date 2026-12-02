@@ -26,22 +26,3 @@ func Login(c *gin.Context) {
 
 	c.JSON(http.StatusOK, response)
 }
-
-func Register(c *gin.Context) {
-	var input dtos.RegisterTenantInput
-
-	if err := c.ShouldBindJSON(&input); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
-	service := services.NewAuthService()
-	response, err := service.RegisterTenant(input)
-
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
-	c.JSON(http.StatusCreated, response)
-}

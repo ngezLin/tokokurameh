@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"fmt"
 	"net/http"
 	"os"
 	"os/exec"
@@ -11,7 +10,6 @@ import (
 	"time"
 
 	"tokokurameh-api/src/config"
-	"tokokurameh-api/src/utils"
 
 	"github.com/gin-gonic/gin"
 )
@@ -211,58 +209,4 @@ func RestartMySQL(c *gin.Context) {
 		time.Sleep(1 * time.Second)
 		exec.Command("systemctl", "restart", "mysql").Run()
 	}()
-}
-
-func GetSystemLogs(c *gin.Context) {
-	logType := c.DefaultQuery("type", "api")
-
-	if logType == "mysql" {
-		if _, lookErr := exec.LookPath("tail"); lookErr == nil {
-			if _, statErr := os.Stat("/var/log/mysql/error.log"); statErr == nil {
-				out, err := exec.Command("tail", "-n", "200", "/var/log/mysql/error.log").CombinedOutput()
-				if err == nil {
-					c.JSON(http.StatusOK, gin.H{"logs": string(out)})
-					return
-				}
-			}
-		}
-
-		// Fallback for containerized MySQL: query performance_schema error log or return DB diagnostic logs
-		if config.DB != nil {
-			type ErrorLogEntry struct {
-				Logged    string `gorm:"column:LOGGED"`
-				Subsystem string `gorm:"column:SUBSYSTEM"`
-				Data      string `gorm:"column:DATA"`
-			}
-			var dbLogs []ErrorLogEntry
-			err := config.DB.Raw("SELECT LOGGED, SUBSYSTEM, DATA FROM performance_schema.error_log ORDER BY LOGGED DESC LIMIT 50").Scan(&dbLogs).Error
-			if err == nil && len(dbLogs) > 0 {
-				var sb strings.Builder
-				sb.WriteString("--- MySQL Error Log (from performance_schema) ---\n")
-				for _, entry := range dbLogs {
-					sb.WriteString(fmt.Sprintf("[%s] [%s] %s\n", entry.Logged, entry.Subsystem, entry.Data))
-				}
-				c.JSON(http.StatusOK, gin.H{"logs": sb.String()})
-				return
-			}
-		}
-
-		c.JSON(http.StatusOK, gin.H{
-			"logs": "MySQL database is running in a dedicated container. No database errors recorded. (MySQL Status: CONNECTED)",
-		})
-		return
-	}
-
-	// API logs
-	if _, lookErr := exec.LookPath("journalctl"); lookErr == nil {
-		out, err := exec.Command("journalctl", "-u", "tokokurameh-api", "-n", "200", "--no-pager").CombinedOutput()
-		if err == nil && len(out) > 0 {
-			c.JSON(http.StatusOK, gin.H{"logs": string(out)})
-			return
-		}
-	}
-
-	// Fallback to internal application log buffer (for Docker / non-systemd environments)
-	capturedLogs := utils.GlobalLogBuffer.GetLogs()
-	c.JSON(http.StatusOK, gin.H{"logs": capturedLogs})
 }
