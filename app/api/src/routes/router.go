@@ -1,8 +1,6 @@
 package routes
 
 import (
-	"time"
-
 	"tokokurameh-api/src/controllers"
 	"tokokurameh-api/src/middlewares"
 
@@ -10,21 +8,17 @@ import (
 )
 
 func RegisterRoutes(r *gin.Engine) {
-	// Shared debounce window — applied inside authenticated groups (after AuthMiddleware)
-	// so the request fingerprint can include userID + storeID.
-	debounce := middlewares.DebounceMiddleware(1 * time.Second)
 	tenantGuard := middlewares.TenantGuard()
 	protected := func(extra ...gin.HandlerFunc) []gin.HandlerFunc {
 		handlers := []gin.HandlerFunc{
 			middlewares.AuthMiddleware(),
 			tenantGuard,
-			debounce,
 			middlewares.GeneralRateLimiter(),
 		}
 		return append(handlers, extra...)
 	}
 
-	// Public health check — no auth, no debounce (used by CI/CD)
+	// Public health check — no auth (used by CI/CD)
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
@@ -37,7 +31,7 @@ func RegisterRoutes(r *gin.Engine) {
 
 	// Health is intentionally not tenant-scoped; only dev users may access it.
 	health := r.Group("/health")
-	health.Use(middlewares.AuthMiddleware(), debounce, middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("dev"))
+	health.Use(middlewares.AuthMiddleware(), middlewares.GeneralRateLimiter(), middlewares.RoleMiddleware("dev"))
 	{
 		health.GET("/", controllers.GetHealthStatus)
 		health.POST("/restart", controllers.RestartAPI)

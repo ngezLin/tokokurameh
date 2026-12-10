@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"errors"
 	"net/http"
 	"strconv"
 
@@ -21,8 +22,16 @@ func CreateTransaction(c *gin.Context) {
 
 	storeID := common.ResolveStoreID(c)
 	service := services.NewTransactionService()
-	transaction, warnings, err := service.CreateTransaction(storeID, input, common.GetUserID(c), c.ClientIP())
+	transaction, warnings, err := service.CreateTransaction(storeID, input, common.GetUserID(c), c.ClientIP(), c.GetHeader("X-Idempotency-Key"))
 	if err != nil {
+		if errors.Is(err, services.ErrIdempotencyKeyReuse) {
+			c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
+			return
+		}
+		if errors.Is(err, services.ErrInvalidIdempotencyKey) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

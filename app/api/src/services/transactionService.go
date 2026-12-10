@@ -1,8 +1,12 @@
 package services
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"tokokurameh-api/src/config"
@@ -15,7 +19,7 @@ import (
 )
 
 type TransactionService interface {
-	CreateTransaction(storeID uint, input dtos.CreateTransactionInput, userID *uint, clientIP string) (*models.Transaction, []string, error)
+	CreateTransaction(storeID uint, input dtos.CreateTransactionInput, userID *uint, clientIP, idempotencyKey string) (*models.Transaction, []string, error)
 	UpdateTransactionStatus(storeID uint, id string, input dtos.UpdateTransactionInput, userID *uint, clientIP string) (*models.Transaction, error)
 	GetTransactions(storeID uint, filter dtos.TransactionFilter) (*dtos.TransactionListResponse, error)
 	GetTransactionHistory(storeID uint, filter dtos.TransactionFilter) (*dtos.TransactionListResponse, error)
@@ -30,13 +34,28 @@ func NewTransactionService() TransactionService {
 	return &transactionService{}
 }
 
-func (s *transactionService) CreateTransaction(storeID uint, input dtos.CreateTransactionInput, userID *uint, clientIP string) (*models.Transaction, []string, error) {
+func (s *transactionService) CreateTransaction(storeID uint, input dtos.CreateTransactionInput, userID *uint, clientIP, idempotencyKey string) (*models.Transaction, []string, error) {
 	if len(input.Items) == 0 {
 		return nil, nil, errors.New("no items provided")
 	}
 
+	idempotencyKey = strings.TrimSpace(idempotencyKey)
+	if len(idempotencyKey) > 128 {
+		return nil, nil, ErrInvalidIdempotencyKey
+	}
+
 	if input.Status != "draft" && input.Status != "completed" {
 		return nil, nil, errors.New("invalid transaction status")
+	}
+
+	var idempotencyDigest string
+	if idempotencyKey != "" {
+		payload, err := json.Marshal(input)
+		if err != nil {
+			return nil, nil, err
+		}
+		digest := sha256.Sum256(payload)
+		idempotencyDigest = hex.EncodeToString(digest[:])
 	}
 
 	var transaction models.Transaction
@@ -44,14 +63,36 @@ func (s *transactionService) CreateTransaction(storeID uint, input dtos.CreateTr
 	isUpdate := input.ID != nil && *input.ID > 0
 
 	err := config.DB.Transaction(func(tx *gorm.DB) error {
+		if idempotencyKey != "" {
+			var existing models.Transaction
+			err := tx.Where("store_id = ? AND idempotency_key = ?", storeID, idempotencyKey).First(&existing).Error
+			if err == nil {
+				if existing.IdempotencyDigest == nil || *existing.IdempotencyDigest != idempotencyDigest {
+					return ErrIdempotencyKeyReuse
+				}
+				transaction = existing
+				return nil
+			}
+			if !errors.Is(err, gorm.ErrRecordNotFound) {
+				return err
+			}
+		}
+
 		// If updating an existing draft (can update to draft or checkout to completed)
 		if isUpdate {
-			query := tx.Preload("Items")
+			query := tx.Preload("Items").Clauses(clause.Locking{Strength: "UPDATE"})
 			if storeID > 0 {
 				query = query.Where("store_id = ?", storeID)
 			}
 			if err := query.First(&transaction, *input.ID).Error; err != nil {
 				return errors.New("transaction not found")
+			}
+
+			if idempotencyKey != "" && transaction.IdempotencyKey != nil && *transaction.IdempotencyKey == idempotencyKey {
+				if transaction.IdempotencyDigest == nil || *transaction.IdempotencyDigest != idempotencyDigest {
+					return ErrIdempotencyKeyReuse
+				}
+				return nil
 			}
 
 			if transaction.Status != "draft" {
@@ -122,16 +163,22 @@ func (s *transactionService) CreateTransaction(storeID uint, input dtos.CreateTr
 
 		if !isUpdate {
 			transaction = models.Transaction{
-				StoreID:         storeID,
-				CashierID:       userID,
-				Status:          input.Status,
-				Total:           finalTotal,
-				Discount:        discount,
-				Items:           transactionItems,
-				Note:            input.Note,
-				TransactionType: "onsite",
+				StoreID:           storeID,
+				CashierID:         userID,
+				IdempotencyKey:    idempotencyKeyPointer(idempotencyKey),
+				IdempotencyDigest: idempotencyDigestPointer(idempotencyKey, idempotencyDigest),
+				Status:            input.Status,
+				Total:             finalTotal,
+				Discount:          discount,
+				Items:             transactionItems,
+				Note:              input.Note,
+				TransactionType:   "onsite",
 			}
 		} else {
+			if idempotencyKey != "" {
+				transaction.IdempotencyKey = idempotencyKeyPointer(idempotencyKey)
+				transaction.IdempotencyDigest = idempotencyDigestPointer(idempotencyKey, idempotencyDigest)
+			}
 			if input.Status == "completed" {
 				transaction.CashierID = userID
 			}
@@ -217,6 +264,18 @@ func (s *transactionService) CreateTransaction(storeID uint, input dtos.CreateTr
 	})
 
 	if err != nil {
+		if idempotencyKey != "" {
+			var existing models.Transaction
+			if lookupErr := config.DB.Where("store_id = ? AND idempotency_key = ?", storeID, idempotencyKey).First(&existing).Error; lookupErr == nil {
+				if existing.IdempotencyDigest == nil || *existing.IdempotencyDigest != idempotencyDigest {
+					return nil, nil, ErrIdempotencyKeyReuse
+				}
+				if loadErr := config.DB.Preload("Items.Item").First(&existing, existing.ID).Error; loadErr != nil {
+					return nil, nil, loadErr
+				}
+				return &existing, nil, nil
+			}
+		}
 		return nil, nil, err
 	}
 
@@ -225,6 +284,20 @@ func (s *transactionService) CreateTransaction(storeID uint, input dtos.CreateTr
 	}
 
 	return &transaction, warnings, nil
+}
+
+func idempotencyKeyPointer(key string) *string {
+	if key == "" {
+		return nil
+	}
+	return &key
+}
+
+func idempotencyDigestPointer(key, digest string) *string {
+	if key == "" {
+		return nil
+	}
+	return &digest
 }
 
 func (s *transactionService) UpdateTransactionStatus(storeID uint, id string, input dtos.UpdateTransactionInput, userID *uint, clientIP string) (*models.Transaction, error) {

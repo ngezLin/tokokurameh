@@ -267,6 +267,17 @@ paths:
         - Transactions
       security:
         - BearerAuth: []
+      parameters:
+        - in: header
+          name: X-Idempotency-Key
+          required: false
+          description: >
+            Reuse the same key when retrying the same transaction. The API returns
+            the existing transaction for an identical request; reusing the key
+            with a different payload returns 409.
+          schema:
+            type: string
+            maxLength: 128
       requestBody:
         required: true
         content:
@@ -275,7 +286,9 @@ paths:
               $ref: '#/components/schemas/CreateTransactionInput'
       responses:
         '201':
-          description: Transaction created
+          description: Transaction created or replayed
+        '409':
+          description: Idempotency key was already used with a different request
 
   /transactions/history:
     get:
