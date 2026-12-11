@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"strings"
-	"time"
 	"tokokurameh-api/src/config"
 	"tokokurameh-api/src/dtos"
 	"tokokurameh-api/src/models"
@@ -164,32 +163,6 @@ func (s *itemService) CreateItem(storeID uint, input dtos.CreateItemInput, userI
 	}
 	if err := query.First(&existing).Error; err == nil {
 		return nil, ErrItemAlreadyExists
-	}
-
-	// Enforce item limit based on effective tier (checks expiration)
-	var store models.Store
-	if storeID > 0 {
-		if err := config.DB.Select("tier", "max_items", "subscription_status", "subscription_expires_at").First(&store, storeID).Error; err == nil {
-			effectiveTier := store.Tier
-			if store.SubscriptionStatus == "expired" {
-				effectiveTier = "free"
-			} else if store.SubscriptionExpiresAt != nil && time.Now().After(*store.SubscriptionExpiresAt) {
-				effectiveTier = "free"
-			}
-
-			var limit int64 = 100
-			if effectiveTier == "pro" || effectiveTier == "max" {
-				limit = 10000
-			}
-			if effectiveTier != "free" && store.MaxItems > 0 {
-				limit = int64(store.MaxItems)
-			}
-			var currentItemCount int64
-			config.DB.Model(&models.Item{}).Where("store_id = ?", storeID).Count(&currentItemCount)
-			if currentItemCount >= limit {
-				return nil, ErrItemLimitReached
-			}
-		}
 	}
 
 	defaultStockManaged := true
@@ -371,32 +344,6 @@ func (s *itemService) BulkCreateItems(storeID uint, inputs dtos.BulkCreateItemIn
 		}
 		if items[i].ImageURL != nil && *items[i].ImageURL == "" {
 			items[i].ImageURL = nil
-		}
-	}
-
-	// Enforce item limit based on effective tier (checks expiration)
-	var store models.Store
-	if storeID > 0 {
-		if err := config.DB.Select("tier", "max_items", "subscription_status", "subscription_expires_at").First(&store, storeID).Error; err == nil {
-			effectiveTier := store.Tier
-			if store.SubscriptionStatus == "expired" {
-				effectiveTier = "free"
-			} else if store.SubscriptionExpiresAt != nil && time.Now().After(*store.SubscriptionExpiresAt) {
-				effectiveTier = "free"
-			}
-
-			var limit int64 = 100
-			if effectiveTier == "pro" || effectiveTier == "max" {
-				limit = 10000
-			}
-			if effectiveTier != "free" && store.MaxItems > 0 {
-				limit = int64(store.MaxItems)
-			}
-			var currentItemCount int64
-			config.DB.Model(&models.Item{}).Where("store_id = ?", storeID).Count(&currentItemCount)
-			if currentItemCount+int64(len(items)) > limit {
-				return nil, ErrItemLimitReached
-			}
 		}
 	}
 

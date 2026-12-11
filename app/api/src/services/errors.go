@@ -12,5 +12,4 @@ var (
 	ErrPaymentNotEnough      = errors.New("payment not enough")
 	ErrIdempotencyKeyReuse   = errors.New("idempotency key was already used with a different request")
 	ErrInvalidIdempotencyKey = errors.New("idempotency key must be 128 characters or fewer")
-	ErrItemLimitReached      = errors.New("free tier item limit reached (max 1,000 items). Please upgrade to Pro.")
 )

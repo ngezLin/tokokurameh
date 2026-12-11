@@ -70,7 +70,12 @@ func resolveDB(t *testing.T) *gorm.DB {
 	if err := db.Migrator().DropTable(&models.Store{}, &models.User{}); err != nil {
 		t.Fatalf("failed to reset tables: %v", err)
 	}
-	if err := db.AutoMigrate(&models.Store{}, &models.User{}); err != nil {
+	if err := db.AutoMigrate(
+		&models.Store{},
+		&models.User{},
+		&models.Category{},
+		&models.Item{},
+	); err != nil {
 		t.Fatalf("failed to migrate: %v", err)
 	}
 	// Match production role ENUM.
@@ -219,6 +224,68 @@ func TestOwnerStaffListHidesDevAccounts(t *testing.T) {
 }
 
 // --- Store isolation --------------------------------------------------------
+
+func TestStoreActivationGuardsOperationsAndAllowsDevManagement(t *testing.T) {
+	store1, _, dev, owner1, cashier1, _ := seedFixture(t)
+	router := setupUserRouter(t)
+	activationPath := fmt.Sprintf("/stores/%d/activation", store1.ID)
+
+	withToken(owner1.ID, owner1.Username, "owner", owner1.StoreID)
+	rec := doRequest(t, router, http.MethodGet, "/items/", nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("active store should access items, got %d (%s)", rec.Code, rec.Body.String())
+	}
+
+	rec = doRequest(t, router, http.MethodPut, activationPath, map[string]bool{"is_active": false})
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("owner must not deactivate store, got %d (%s)", rec.Code, rec.Body.String())
+	}
+
+	withToken(cashier1.ID, cashier1.Username, "cashier", cashier1.StoreID)
+	rec = doRequest(t, router, http.MethodPut, activationPath, map[string]bool{"is_active": false})
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("cashier must not deactivate store, got %d (%s)", rec.Code, rec.Body.String())
+	}
+
+	withToken(dev.ID, dev.Username, "dev", dev.StoreID)
+	rec = doRequest(t, router, http.MethodPut, activationPath, map[string]bool{"is_active": false})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("dev should deactivate store, got %d (%s)", rec.Code, rec.Body.String())
+	}
+	rec = doRequest(t, router, http.MethodGet, "/stores/", nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("dev should manage stores while one is inactive, got %d (%s)", rec.Code, rec.Body.String())
+	}
+
+	withToken(owner1.ID, owner1.Username, "owner", owner1.StoreID)
+	rec = doRequest(t, router, http.MethodGet, "/items/", nil)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("inactive store should not access items, got %d (%s)", rec.Code, rec.Body.String())
+	}
+	rec = doRequest(t, router, http.MethodPut, "/stores/current", map[string]bool{"is_active": true})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("owner profile update should remain available, got %d (%s)", rec.Code, rec.Body.String())
+	}
+	var inactiveStore models.Store
+	if err := config.DB.First(&inactiveStore, store1.ID).Error; err != nil {
+		t.Fatalf("reload inactive store: %v", err)
+	}
+	if inactiveStore.IsActive {
+		t.Fatal("owner reactivated the store via profile update")
+	}
+
+	withToken(dev.ID, dev.Username, "dev", dev.StoreID)
+	rec = doRequest(t, router, http.MethodPut, activationPath, map[string]bool{"is_active": true})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("dev should reactivate store, got %d (%s)", rec.Code, rec.Body.String())
+	}
+
+	withToken(owner1.ID, owner1.Username, "owner", owner1.StoreID)
+	rec = doRequest(t, router, http.MethodGet, "/items/", nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("reactivated store should access items, got %d (%s)", rec.Code, rec.Body.String())
+	}
+}
 
 func TestOwnerCannotSeeOtherStoreStaff(t *testing.T) {
 	_, _, _, owner1, _, cashier2 := seedFixture(t)
@@ -507,14 +574,10 @@ func TestOwnerCanCreateUpdateAndDeleteOwnStoreStaff(t *testing.T) {
 	}
 }
 
-func TestDevAccountsDoNotConsumeStaffQuota(t *testing.T) {
+func TestDevAccountsDoNotBlockOwnerStaffCreation(t *testing.T) {
 	store1, _, _, owner1, _, _ := seedFixture(t)
-	config.DB.Model(&models.Store{}).Where("id = ?", store1.ID).Update("tier", "free")
 
-	// Free tier allows 3 staff. This store has 2 real staff (owner1 + cashier1)
-	// plus 4 dev rows attached to it: with 2 staff accounted for, a third staff
-	// account must still be creatable (< 3). If dev rows were counted the
-	// request would hit the cap at 6.
+	// Dev rows attached to a store must not interfere with ordinary staff management.
 	for i := 0; i < 4; i++ {
 		sid := store1.ID
 		config.DB.Create(&models.User{
@@ -534,6 +597,6 @@ func TestDevAccountsDoNotConsumeStaffQuota(t *testing.T) {
 		"role":     "cashier",
 	})
 	if rec.Code != http.StatusCreated {
-		t.Fatalf("dev accounts must not consume quota; expected 201, got %d (%s)", rec.Code, rec.Body.String())
+		t.Fatalf("owner should be able to create staff; expected 201, got %d (%s)", rec.Code, rec.Body.String())
 	}
 }

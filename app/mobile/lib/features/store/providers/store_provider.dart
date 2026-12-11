@@ -51,8 +51,6 @@ class StoreRepository {
     String? address,
     String? phone,
     bool isCashSessionEnabled = true,
-    String? tier,
-    int? maxItems,
   }) async {
     final dio = ref.read(dioProvider);
     final response = await dio.post(
@@ -62,8 +60,6 @@ class StoreRepository {
         if (address != null && address.isNotEmpty) 'address': address,
         if (phone != null && phone.isNotEmpty) 'phone': phone,
         'is_cash_session_enabled': isCashSessionEnabled,
-        if (tier != null) 'tier': tier,
-        if (maxItems != null) 'max_items': maxItems,
       },
     );
     ref.invalidate(storesProvider);
@@ -81,13 +77,6 @@ class StoreRepository {
     String? address,
     String? phone,
     bool isCashSessionEnabled = true,
-    String? tier,
-    String? subscriptionStatus,
-    DateTime? subscriptionExpiresAt,
-    int? maxItems,
-    String? billingCycle,
-    String? billingNote,
-    bool clearSubscriptionExpiresAt = false,
   }) async {
     final dio = ref.read(dioProvider);
     final Map<String, dynamic> body = {
@@ -96,19 +85,6 @@ class StoreRepository {
       'phone': phone,
       'is_cash_session_enabled': isCashSessionEnabled,
     };
-    if (tier != null) body['tier'] = tier;
-    if (subscriptionStatus != null)
-      body['subscription_status'] = subscriptionStatus;
-    if (clearSubscriptionExpiresAt) {
-      body['subscription_expires_at'] = null;
-    } else if (subscriptionExpiresAt != null) {
-      body['subscription_expires_at'] = subscriptionExpiresAt
-          .toUtc()
-          .toIso8601String();
-    }
-    if (maxItems != null) body['max_items'] = maxItems;
-    if (billingCycle != null) body['billing_cycle'] = billingCycle;
-    if (billingNote != null) body['billing_note'] = billingNote;
 
     final response = await dio.put('/stores/$id', data: body);
     ref.invalidate(storesProvider);
@@ -121,36 +97,21 @@ class StoreRepository {
     return StoreModel.fromJson(map);
   }
 
+  Future<void> setStoreActive({
+    required int storeId,
+    required bool isActive,
+  }) async {
+    final dio = ref.read(dioProvider);
+    await dio.put('/stores/$storeId/activation', data: {'is_active': isActive});
+    ref.invalidate(storesProvider);
+    ref.invalidate(currentStoreProvider);
+  }
+
   Future<void> deleteStore(int id) async {
     final dio = ref.read(dioProvider);
     await dio.delete('/stores/$id');
     ref.invalidate(storesProvider);
     ref.invalidate(currentStoreProvider);
-  }
-
-  Future<StoreModel> approveSubscription({
-    required int storeId,
-    required String tier,
-    required int durationMonths,
-    String? note,
-  }) async {
-    final dio = ref.read(dioProvider);
-    final response = await dio.post(
-      '/stores/$storeId/approve-subscription',
-      data: {
-        'tier': tier,
-        'duration_months': durationMonths,
-        if (note != null && note.isNotEmpty) 'note': note,
-      },
-    );
-    ref.invalidate(storesProvider);
-    ref.invalidate(currentStoreProvider);
-    final data = response.data;
-    final map =
-        data is Map<String, dynamic> && data['data'] is Map<String, dynamic>
-        ? data['data'] as Map<String, dynamic>
-        : data as Map<String, dynamic>;
-    return StoreModel.fromJson(map);
   }
 }
 

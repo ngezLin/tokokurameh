@@ -2,12 +2,9 @@ package controllers
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 	"strconv"
-	"strings"
 
-	"tokokurameh-api/src/config"
 	"tokokurameh-api/src/dtos"
 	"tokokurameh-api/src/models"
 	"tokokurameh-api/src/services"
@@ -124,30 +121,6 @@ func CreateUser(c *gin.Context) {
 		// Force store assignment to the caller's store
 		input.StoreID = &assignedStoreID
 
-		// Enforce staff quota based on tier (Free: 2, Pro: 5, Max: unlimited)
-		var store models.Store
-		if err := config.DB.Select("id", "tier").First(&store, assignedStoreID).Error; err == nil {
-			var maxUsers int64 = 3
-			if store.Tier == "pro" {
-				maxUsers = 10
-			} else if store.Tier == "max" {
-				maxUsers = 1000
-			}
-			// Count only manageable staff; internal dev accounts must not
-			// consume a customer's quota.
-			service := services.NewUserService()
-			currentUserCount, countErr := service.CountStaff(assignedStoreID)
-			if countErr == nil && currentUserCount >= maxUsers {
-				c.JSON(http.StatusForbidden, gin.H{
-					"error":         fmt.Sprintf("Batas pengguna untuk paket %s telah tercapai (%d pengguna). Upgrade ke paket lebih tinggi untuk menambah staff.", strings.ToUpper(store.Tier), maxUsers),
-					"code":          "USER_LIMIT_REACHED",
-					"current_tier":  store.Tier,
-					"max_users":     maxUsers,
-					"current_users": currentUserCount,
-				})
-				return
-			}
-		}
 	}
 
 	service := services.NewUserService()

@@ -17,7 +17,6 @@ import '../../features/attendance/ui/attendance_history_screen.dart';
 import '../../features/cash_session/ui/cash_drawer_screen.dart';
 import '../../features/inventory_logs/ui/audit_logs_screen.dart';
 import '../../features/store/ui/stores_screen.dart';
-import '../../features/store/ui/subscription_screen.dart';
 
 /// Routes accessible exclusively by the dev role.
 /// Keep this list in sync with the ShellRoute children below.
@@ -171,13 +170,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             pageBuilder: (context, state) => NoTransitionPage(
               key: state.pageKey,
               child: const StoresScreen(),
-            ),
-          ),
-          GoRoute(
-            path: '/subscription',
-            pageBuilder: (context, state) => NoTransitionPage(
-              key: state.pageKey,
-              child: const SubscriptionScreen(),
             ),
           ),
         ],

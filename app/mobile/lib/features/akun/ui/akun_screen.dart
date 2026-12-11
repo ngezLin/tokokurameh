@@ -60,56 +60,6 @@ class AkunScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    if (currentStore?.isPro ?? false)
-                      Positioned(
-                        top: -7,
-                        right: -5,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 5,
-                            vertical: 1.5,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: currentStore?.isMax ?? false
-                                  ? const [Color(0xFF8B5CF6), Color(0xFF6D28D9)]
-                                  : const [
-                                      Color(0xFFF59E0B),
-                                      Color(0xFFD97706),
-                                    ],
-                            ),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: Colors.white, width: 1.5),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Colors.black26,
-                                blurRadius: 4,
-                                offset: Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.workspace_premium_rounded,
-                                size: 9,
-                                color: Colors.white,
-                              ),
-                              const SizedBox(width: 2),
-                              Text(
-                                currentStore?.isMax ?? false ? 'MAX' : 'PRO',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 0.4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
                   ],
                 ),
                 const SizedBox(width: 16),
@@ -267,19 +217,6 @@ class AkunScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
           ],
-
-          // ─── Subscription Section ───────────────
-          const _SectionHeader(title: 'Langganan & Lisensi'),
-          const SizedBox(height: 8),
-          _SettingsTile(
-            icon: Icons.workspace_premium_outlined,
-            title: 'Paket & Langganan Toko',
-            subtitle: 'Lihat kuota item, masa aktif & upgrade ke Pro',
-            onTap: () {
-              context.push('/subscription');
-            },
-          ),
-          const SizedBox(height: 24),
 
           // ─── App Section ────────────────────────
           const _SectionHeader(title: 'App'),
@@ -511,7 +448,7 @@ class AkunScreen extends ConsumerWidget {
             icon: Icons.store_rounded,
             color: const Color(0xFF8B5CF6), // Purple
             title: 'Store Management',
-            subtitle: 'Manage branches, tiers, & employee staff',
+            subtitle: 'Manage stores, activation, & employee staff',
             onTap: () => context.push('/stores'),
           ),
           const SizedBox(height: 16),

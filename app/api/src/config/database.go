@@ -72,10 +72,15 @@ func ConnectDatabase() {
 		&models.POBill{},
 		&models.POBillItem{},
 		&models.Image{},
-		&models.SubscriptionLog{},
 	)
 	if err != nil {
 		log.Fatal("Failed to migrate database: ", err)
+	}
+	if err := migrateStoreActivation(db); err != nil {
+		log.Fatal("Failed to migrate store activation: ", err)
+	}
+	if err := dropObsoleteSubscriptionColumns(db); err != nil {
+		log.Fatal("Failed to remove obsolete subscription columns: ", err)
 	}
 	if err := migrateLegacyImages(db); err != nil {
 		log.Fatal("Failed to migrate legacy images: ", err)
@@ -135,4 +140,32 @@ func ConnectDatabase() {
 
 	DB = db
 	fmt.Println("✅ Database connected & migrated successfully")
+}
+
+func migrateStoreActivation(db *gorm.DB) error {
+	if !db.Migrator().HasColumn("stores", "is_active") {
+		if err := db.Migrator().AddColumn(&models.Store{}, "IsActive"); err != nil {
+			return err
+		}
+	}
+
+	return db.Exec("UPDATE stores SET is_active = TRUE WHERE is_active IS NULL").Error
+}
+
+func dropObsoleteSubscriptionColumns(db *gorm.DB) error {
+	for _, column := range []string{
+		"tier",
+		"subscription_status",
+		"subscription_expires_at",
+		"max_items",
+		"billing_cycle",
+		"billing_note",
+	} {
+		if db.Migrator().HasColumn(&models.Store{}, column) {
+			if err := db.Migrator().DropColumn(&models.Store{}, column); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }

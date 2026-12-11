@@ -6,7 +6,7 @@ This repository contains the Go API backend, staff web POS, and Flutter mobile P
 
 ## 🛠️ Tech Stack & Prerequisites
 
-- **Backend**: Go (v1.24+), Gin, GORM, MySQL 8.0
+- **Backend**: Go 1.26.12, Gin, GORM, MySQL 8.0
 - **Production Database**: MySQL 8.0 installed natively on the VPS; Go API deployed as a Linux binary managed by systemd
 - **Web POS**: Next.js, React, Tailwind CSS (`app/web`)
 - **Mobile POS**: Flutter (v3.x), Riverpod (released manually)
@@ -60,6 +60,8 @@ GitHub Actions validates and builds but does not deploy. After merging tested ch
 ```
 
 This builds the Linux AMD64 Go binary locally, backs up native MySQL and downloads a hash-verified copy to `Documents\TokokuRamehBackups`, uploads the binary over SSH, restarts the `tokokurameh-api` systemd service, and verifies `/ping` over HTTPS. MySQL and the API listen only on localhost behind Nginx.
+
+The manual store activation model and its startup migration are documented in [docs/store-activation-and-migration.md](./docs/store-activation-and-migration.md). Review the migration and rollback notes before deploying the new API binary.
 
 To build and upload the Android release APK, run:
 

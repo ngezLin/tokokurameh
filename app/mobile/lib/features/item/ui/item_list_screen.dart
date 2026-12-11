@@ -8,8 +8,6 @@ import '../../auth/providers/auth_provider.dart';
 import 'widgets/item_card.dart';
 import 'widgets/item_form_dialog.dart';
 import 'widgets/csv_export_button.dart';
-import '../../store/providers/store_provider.dart';
-import '../../store/ui/widgets/upgrade_pro_sheet.dart';
 
 class ItemListScreen extends ConsumerStatefulWidget {
   const ItemListScreen({super.key});
@@ -71,12 +69,7 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
               icon: const Icon(Icons.download_outlined),
               tooltip: 'Export CSV',
               onPressed: () {
-                final store = ref.read(currentStoreProvider).valueOrNull;
-                if (store != null && store.isFree) {
-                  UpgradeProSheet.show(context, featureName: 'Ekspor Data CSV');
-                } else {
-                  InventoryCsvExporter.exportAndShare(context, ref);
-                }
+                InventoryCsvExporter.exportAndShare(context, ref);
               },
             ),
         ],
@@ -116,51 +109,6 @@ class _ItemListScreenState extends ConsumerState<ItemListScreen> {
               },
             ),
           ),
-          if (ref.watch(currentStoreProvider).valueOrNull?.isFree ?? false)
-            Container(
-              margin: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFBFDBFE)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.workspace_premium_outlined,
-                    size: 18,
-                    color: Color(0xFF2563EB),
-                  ),
-                  const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text(
-                      'Paket Free: Maks. 100 produk',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF1E40AF),
-                      ),
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () => UpgradeProSheet.show(
-                      context,
-                      featureName: 'Katalog Produk Tanpa Batas',
-                    ),
-                    child: const Text(
-                      'Upgrade Pro',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2563EB),
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

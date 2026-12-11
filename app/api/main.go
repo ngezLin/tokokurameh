@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"strings"
 	"syscall"
 	"time"
 
@@ -44,26 +43,7 @@ func main() {
 
 	r.Use(middlewares.SecurityMiddleware())
 
-	r.Use(cors.New(cors.Config{
-		AllowOriginFunc: func(origin string) bool {
-			if origin == "https://klampisdepo.com" ||
-				origin == "https://www.klampisdepo.com" ||
-				origin == "https://tokokurameh.vercel.app" ||
-				strings.HasSuffix(origin, "-vincentiusfranklin-projects.vercel.app") {
-				return true
-			}
-			// Allow all local development and test environments
-			if origin == "http://localhost" ||
-				strings.HasPrefix(origin, "http://localhost:") ||
-				strings.HasPrefix(origin, "http://127.0.0.1:") {
-				return true
-			}
-			return false
-		},
-		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
-		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization", "X-Store-ID", "X-Idempotency-Key", "x-idempotency-key", "Accept", "X-Requested-With"},
-		AllowCredentials: true,
-	}))
+	r.Use(corsMiddleware())
 
 	routes.RegisterRoutes(r)
 
@@ -109,6 +89,29 @@ func main() {
 	}
 
 	log.Println("Server exiting")
+}
+
+func isTrustedOrigin(origin string) bool {
+	switch origin {
+	case "https://klampisdepo.com",
+		"https://www.klampisdepo.com",
+		"https://tokokurameh.vercel.app",
+		"http://localhost:3000",
+		"http://localhost:5173",
+		"http://127.0.0.1:3000",
+		"http://127.0.0.1:5173":
+		return true
+	default:
+		return false
+	}
+}
+
+func corsMiddleware() gin.HandlerFunc {
+	return cors.New(cors.Config{
+		AllowOriginFunc: isTrustedOrigin,
+		AllowMethods:    []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
+		AllowHeaders:    []string{"Origin", "Content-Type", "Authorization", "X-Store-ID", "X-Idempotency-Key", "x-idempotency-key", "Accept", "X-Requested-With"},
+	})
 }
 
 // configureTrustedProxies restricts forwarded IP header trust to loopback

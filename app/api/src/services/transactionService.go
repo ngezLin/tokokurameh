@@ -447,27 +447,6 @@ func (s *transactionService) GetTransactionHistory(storeID uint, filter dtos.Tra
 		Where("status IN ?", []string{"completed", "refunded"})
 	if storeID > 0 {
 		db = db.Where("store_id = ?", storeID)
-
-		var store models.Store
-		if err := config.DB.Select("tier").First(&store, storeID).Error; err == nil {
-			if store.Tier == "" || store.Tier == "free" {
-				cutoff := time.Now().AddDate(0, 0, -14)
-				db = db.Where("created_at >= ?", cutoff)
-
-				if filter.StartDate != "" {
-					start, err := time.ParseInLocation("2006-01-02", filter.StartDate, time.Local)
-					if err == nil && start.Before(cutoff) {
-						filter.StartDate = cutoff.Format("2006-01-02")
-					}
-				}
-				if filter.Date != "" {
-					date, err := time.ParseInLocation("2006-01-02", filter.Date, time.Local)
-					if err == nil && date.Before(cutoff) {
-						filter.Date = cutoff.Format("2006-01-02")
-					}
-				}
-			}
-		}
 	}
 
 	if filter.StartDate != "" {

@@ -5,7 +5,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:pos_app/features/transaction/models/transaction_models.dart';
 import 'package:pos_app/features/item/providers/item_provider.dart';
-import 'package:pos_app/features/store/ui/widgets/upgrade_pro_sheet.dart';
 import 'package:pos_app/core/theme/notification_helper.dart';
 import 'package:pos_app/core/ui/item_image.dart';
 
@@ -856,17 +855,6 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
       }
     } catch (e) {
       if (mounted) {
-        if (e is DioException && e.response?.statusCode == 403) {
-          final data = e.response?.data;
-          final code = data is Map ? data['code'] : null;
-          if (code == 'ITEM_LIMIT_REACHED' || code == 'UPGRADE_REQUIRED') {
-            UpgradeProSheet.show(
-              context,
-              featureName: 'Katalog Produk (> 100)',
-            );
-            return;
-          }
-        }
         final errorMsg = e is DioException
             ? (e.response?.data is Map
                   ? (e.response?.data['error'] ?? e.message)

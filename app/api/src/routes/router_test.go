@@ -43,15 +43,15 @@ func TestPingRoute(t *testing.T) {
 	}
 }
 
-func TestTenantGuardRejectionWithoutToken(t *testing.T) {
+func TestOperationalRouteRejectsUnauthenticatedRequest(t *testing.T) {
 	router := setupTestRouter()
 
-	req, _ := http.NewRequest(http.MethodGet, "/subscription/status", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/items/", nil)
 
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
 
 	if w.Code != http.StatusUnauthorized {
-		t.Errorf("Expected status %d for unauthenticated subscription route, got %d", http.StatusUnauthorized, w.Code)
+		t.Errorf("Expected status %d for unauthenticated operational route, got %d", http.StatusUnauthorized, w.Code)
 	}
 }

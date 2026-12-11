@@ -1,11 +1,9 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/notification_helper.dart';
-import '../../store/ui/widgets/upgrade_pro_sheet.dart';
 
 class AuditLogsScreen extends ConsumerStatefulWidget {
   const AuditLogsScreen({super.key});
@@ -82,10 +80,6 @@ class _AuditLogsScreenState extends ConsumerState<AuditLogsScreen> {
     } catch (e) {
       setState(() => _isLoading = false);
       if (mounted) {
-        if (e is DioException && e.response?.statusCode == 403) {
-          UpgradeProSheet.show(context, featureName: 'Audit Log Stok');
-          return;
-        }
         showTopSnackBar(
           context,
           'Failed to load audit logs: $e',

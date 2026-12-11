@@ -9,13 +9,19 @@ import (
 
 func RegisterRoutes(r *gin.Engine) {
 	tenantGuard := middlewares.TenantGuard()
-	protected := func(extra ...gin.HandlerFunc) []gin.HandlerFunc {
+	storeActivationGuard := middlewares.StoreActivationGuard()
+	baseProtected := func(extra ...gin.HandlerFunc) []gin.HandlerFunc {
 		handlers := []gin.HandlerFunc{
 			middlewares.AuthMiddleware(),
 			tenantGuard,
 			middlewares.GeneralRateLimiter(),
 		}
 		return append(handlers, extra...)
+	}
+	protected := func(extra ...gin.HandlerFunc) []gin.HandlerFunc {
+		handlers := []gin.HandlerFunc{storeActivationGuard}
+		handlers = append(handlers, extra...)
+		return baseProtected(handlers...)
 	}
 
 	// Public health check — no auth (used by CI/CD)
@@ -39,14 +45,7 @@ func RegisterRoutes(r *gin.Engine) {
 		health.POST("/restart-mysql", controllers.RestartMySQL)
 	}
 
-	// Authenticated tenant users and dev users can check subscription status.
-	subscription := r.Group("/subscription", protected()...)
-	{
-		subscription.GET("/status", controllers.GetSubscriptionStatus)
-	}
-
-	// Inventory history is limited to owners/admins (and dev users) on Pro or Max stores.
-	inventory := r.Group("/inventory", protected(middlewares.RoleMiddleware("owner", "admin"), middlewares.RequireTier("pro"))...)
+	inventory := r.Group("/inventory", protected(middlewares.RoleMiddleware("owner", "admin"))...)
 	{
 		inventory.GET("/history", controllers.GetInventoryHistory)
 	}
@@ -66,7 +65,7 @@ func RegisterRoutes(r *gin.Engine) {
 	{
 		items.GET("/", controllers.GetItems)
 		items.GET("/search", controllers.SearchItems)
-		items.GET("/export/csv", middlewares.RoleMiddleware("owner", "admin", "cashier"), middlewares.RequireTier("pro"), controllers.ExportItems)
+		items.GET("/export/csv", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.ExportItems)
 		items.POST("/bulk", middlewares.RoleMiddleware("owner", "admin"), controllers.BulkCreateItems)
 		items.POST("/", middlewares.RoleMiddleware("owner", "admin"), controllers.CreateItem)
 		items.GET("/:id", controllers.GetItemByID)
@@ -106,8 +105,7 @@ func RegisterRoutes(r *gin.Engine) {
 		dashboard.GET("/", controllers.GetDashboard)
 	}
 
-	// Attendance requires Pro; route-level roles govern owner/admin/cashier actions, with dev bypass.
-	attendance := r.Group("/attendance", protected(middlewares.RequireTier("pro"))...)
+	attendance := r.Group("/attendance", protected()...)
 	{
 		attendance.GET("/", middlewares.RoleMiddleware("owner"), controllers.GetAttendances)
 		attendance.POST("/", middlewares.RoleMiddleware("owner", "admin", "cashier"), controllers.CreateAttendance)
@@ -126,8 +124,7 @@ func RegisterRoutes(r *gin.Engine) {
 		users.DELETE("/:id", controllers.DeleteUser)
 	}
 
-	// PO bills are limited to owners/admins (and dev users) on Pro or Max stores.
-	poBills := r.Group("/po-bills", protected(middlewares.RoleMiddleware("owner", "admin"), middlewares.RequireTier("pro"))...)
+	poBills := r.Group("/po-bills", protected(middlewares.RoleMiddleware("owner", "admin"))...)
 	{
 		poBills.POST("/", controllers.CreatePOBill)
 		poBills.GET("/", controllers.GetPOBills)
@@ -148,15 +145,15 @@ func RegisterRoutes(r *gin.Engine) {
 	}
 
 	// Authenticated users can access store routes; route-level roles and dev bypass govern management.
-	stores := r.Group("/stores", protected()...)
+	stores := r.Group("/stores", baseProtected()...)
 	{
 		stores.GET("/", controllers.GetStores)
 		stores.GET("/current", controllers.GetCurrentStore)
 		stores.PUT("/current", middlewares.RoleMiddleware("owner", "admin", "dev"), controllers.UpdateCurrentStore)
 		stores.GET("/:id", controllers.GetStoreByID)
-		stores.POST("/:id/approve-subscription", middlewares.RoleMiddleware("dev"), controllers.ApproveStoreSubscription)
 		stores.POST("/", middlewares.RoleMiddleware("dev"), controllers.CreateStore)
 		stores.PUT("/:id", middlewares.RoleMiddleware("owner", "dev"), controllers.UpdateStore)
+		stores.PUT("/:id/activation", middlewares.RoleMiddleware("dev"), controllers.SetStoreActivation)
 		stores.DELETE("/:id", middlewares.RoleMiddleware("dev"), controllers.DeleteStore)
 	}
 }

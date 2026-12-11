@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../providers/store_provider.dart';
 import '../../akun/providers/users_provider.dart';
 import '../../akun/ui/users_screen.dart';
@@ -20,6 +19,7 @@ class StoresScreen extends ConsumerStatefulWidget {
 class _StoresScreenState extends ConsumerState<StoresScreen> {
   final _searchController = TextEditingController();
   String _searchQuery = '';
+  final Set<int> _updatingStoreIds = {};
 
   @override
   void dispose() {
@@ -31,6 +31,38 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (context) => StoreFormScreen(store: store)),
     );
+  }
+
+  Future<void> _setStoreActive(StoreModel store, bool isActive) async {
+    if (ref.read(authProvider).role != 'dev' ||
+        !_updatingStoreIds.add(store.id)) {
+      return;
+    }
+
+    setState(() {});
+    try {
+      await ref
+          .read(storeRepositoryProvider)
+          .setStoreActive(storeId: store.id, isActive: isActive);
+      if (mounted) {
+        showTopSnackBar(
+          context,
+          '${store.name} ${isActive ? 'activated' : 'deactivated'}.',
+          backgroundColor: const Color(0xFF00AA5B),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        showTopSnackBar(
+          context,
+          'Failed to update store activation: $e',
+          backgroundColor: Colors.red[700],
+        );
+      }
+    } finally {
+      _updatingStoreIds.remove(store.id);
+      if (mounted) setState(() {});
+    }
   }
 
   Future<void> _confirmDelete(StoreModel store) async {
@@ -104,252 +136,6 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
         }
       }
     }
-  }
-
-  Future<void> _showApproveSubscriptionDialog(StoreModel store) async {
-    String selectedTier = (store.tier == 'pro') ? 'pro' : 'free';
-    int selectedDuration = 12; // 1 = 1 month, 12 = 1 year, 0 = lifetime
-    bool isSubmitting = false;
-
-    await showDialog(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setDialogState) {
-          final isPro = selectedTier == 'pro';
-
-          return AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            title: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF00AA5B).withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.workspace_premium_rounded,
-                    color: Color(0xFF00AA5B),
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Ubah Paket Toko',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        store.name,
-                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Pilih Paket:',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ChoiceChip(
-                          avatar: Icon(
-                            Icons.storefront_outlined,
-                            size: 16,
-                            color: !isPro
-                                ? const Color(0xFF475569)
-                                : Colors.grey,
-                          ),
-                          label: const Center(child: Text('FREE (100 item)')),
-                          selected: !isPro,
-                          selectedColor: const Color(0xFFF1F5F9),
-                          labelStyle: TextStyle(
-                            color: !isPro
-                                ? const Color(0xFF1E293B)
-                                : Colors.grey[600],
-                            fontWeight: !isPro
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            fontSize: 12,
-                          ),
-                          onSelected: (val) {
-                            if (val)
-                              setDialogState(() => selectedTier = 'free');
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: ChoiceChip(
-                          avatar: Icon(
-                            Icons.stars_rounded,
-                            size: 16,
-                            color: isPro
-                                ? const Color(0xFF00AA5B)
-                                : Colors.grey,
-                          ),
-                          label: const Center(child: Text('PRO (10k item)')),
-                          selected: isPro,
-                          selectedColor: const Color(
-                            0xFF00AA5B,
-                          ).withOpacity(0.15),
-                          labelStyle: TextStyle(
-                            color: isPro
-                                ? const Color(0xFF00AA5B)
-                                : Colors.grey[600],
-                            fontWeight: isPro
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            fontSize: 12,
-                          ),
-                          onSelected: (val) {
-                            if (val) setDialogState(() => selectedTier = 'pro');
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (isPro) ...[
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Masa Aktif Pro:',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        ChoiceChip(
-                          label: const Text('1 Bulan'),
-                          selected: selectedDuration == 1,
-                          onSelected: (val) {
-                            if (val) setDialogState(() => selectedDuration = 1);
-                          },
-                        ),
-                        ChoiceChip(
-                          label: const Text('1 Tahun'),
-                          selected: selectedDuration == 12,
-                          onSelected: (val) {
-                            if (val)
-                              setDialogState(() => selectedDuration = 12);
-                          },
-                        ),
-                        ChoiceChip(
-                          label: const Text('Lifetime'),
-                          selected: selectedDuration == 0,
-                          onSelected: (val) {
-                            if (val) setDialogState(() => selectedDuration = 0);
-                          },
-                        ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: isSubmitting ? null : () => Navigator.pop(ctx),
-                child: const Text('Batal'),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00AA5B),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                onPressed: isSubmitting
-                    ? null
-                    : () async {
-                        setDialogState(() => isSubmitting = true);
-                        try {
-                          final repo = ref.read(storeRepositoryProvider);
-                          if (selectedTier == 'free') {
-                            await repo.updateStore(
-                              id: store.id,
-                              name: store.name,
-                              tier: 'free',
-                              maxItems: 100,
-                              subscriptionStatus: 'active',
-                              clearSubscriptionExpiresAt: true,
-                            );
-                          } else {
-                            if (selectedDuration == 0) {
-                              await repo.updateStore(
-                                id: store.id,
-                                name: store.name,
-                                tier: 'pro',
-                                maxItems: 10000,
-                                subscriptionStatus: 'active',
-                                clearSubscriptionExpiresAt: true,
-                              );
-                            } else {
-                              await repo.approveSubscription(
-                                storeId: store.id,
-                                tier: 'pro',
-                                durationMonths: selectedDuration,
-                                note: 'Dev quick tier change',
-                              );
-                            }
-                          }
-                          if (ctx.mounted) Navigator.pop(ctx);
-                          if (mounted) {
-                            showTopSnackBar(
-                              context,
-                              'Berhasil mengubah paket ${store.name} ke ${selectedTier.toUpperCase()}!',
-                              backgroundColor: const Color(0xFF00AA5B),
-                            );
-                          }
-                        } catch (e) {
-                          setDialogState(() => isSubmitting = false);
-                          if (mounted) {
-                            showTopSnackBar(
-                              context,
-                              'Gagal mengubah paket: $e',
-                              backgroundColor: Colors.red[700],
-                            );
-                          }
-                        }
-                      },
-                child: isSubmitting
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text('Simpan'),
-              ),
-            ],
-          );
-        },
-      ),
-    );
   }
 
   @override
@@ -607,203 +393,63 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                                 ),
                                                 const SizedBox(height: 6),
                                                 Wrap(
-                                                  spacing: 6,
-                                                  runSpacing: 4,
+                                                  spacing: 8,
                                                   crossAxisAlignment:
                                                       WrapCrossAlignment.center,
                                                   children: [
-                                                    InkWell(
-                                                      onTap: auth.role == 'dev'
-                                                          ? () =>
-                                                                _showApproveSubscriptionDialog(
-                                                                  store,
-                                                                )
-                                                          : null,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            5,
+                                                    Container(
+                                                      padding:
+                                                          const EdgeInsets.symmetric(
+                                                            horizontal: 8,
+                                                            vertical: 3,
                                                           ),
-                                                      child: Container(
-                                                        padding:
-                                                            const EdgeInsets.symmetric(
-                                                              horizontal: 7,
-                                                              vertical: 2,
+                                                      decoration: BoxDecoration(
+                                                        color: store.isActive
+                                                            ? const Color(
+                                                                0xFF00AA5B,
+                                                              ).withOpacity(
+                                                                0.12,
+                                                              )
+                                                            : Colors.red
+                                                                  .withOpacity(
+                                                                    0.1,
+                                                                  ),
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              5,
                                                             ),
-                                                        decoration: BoxDecoration(
-                                                          color:
-                                                              store.tier ==
-                                                                  'pro'
+                                                      ),
+                                                      child: Text(
+                                                        store.isActive
+                                                            ? 'ACTIVE'
+                                                            : 'INACTIVE',
+                                                        style: TextStyle(
+                                                          fontSize: 10.5,
+                                                          fontWeight:
+                                                              FontWeight.w800,
+                                                          color: store.isActive
                                                               ? const Color(
                                                                   0xFF00AA5B,
-                                                                ).withOpacity(
-                                                                  0.12,
                                                                 )
-                                                              : const Color(
-                                                                  0xFF64748B,
-                                                                ).withOpacity(
-                                                                  0.12,
-                                                                ),
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                5,
-                                                              ),
-                                                          border: Border.all(
-                                                            color:
-                                                                store.tier ==
-                                                                    'pro'
-                                                                ? const Color(
-                                                                    0xFF00AA5B,
-                                                                  ).withOpacity(
-                                                                    0.4,
-                                                                  )
-                                                                : const Color(
-                                                                    0xFF64748B,
-                                                                  ).withOpacity(
-                                                                    0.25,
+                                                              : Colors.red[700],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    if (auth.role == 'dev')
+                                                      Switch.adaptive(
+                                                        value: store.isActive,
+                                                        onChanged:
+                                                            _updatingStoreIds
+                                                                .contains(
+                                                                  store.id,
+                                                                )
+                                                            ? null
+                                                            : (value) =>
+                                                                  _setStoreActive(
+                                                                    store,
+                                                                    value,
                                                                   ),
-                                                            width: 0.8,
-                                                          ),
-                                                        ),
-                                                        child: Row(
-                                                          mainAxisSize:
-                                                              MainAxisSize.min,
-                                                          children: [
-                                                            Icon(
-                                                              store.tier ==
-                                                                      'pro'
-                                                                  ? Icons
-                                                                        .stars_rounded
-                                                                  : Icons
-                                                                        .inventory_2_outlined,
-                                                              size: 12,
-                                                              color:
-                                                                  store.tier ==
-                                                                      'pro'
-                                                                  ? const Color(
-                                                                      0xFF00AA5B,
-                                                                    )
-                                                                  : const Color(
-                                                                      0xFF64748B,
-                                                                    ),
-                                                            ),
-                                                            const SizedBox(
-                                                              width: 3,
-                                                            ),
-                                                            Text(
-                                                              store.tier ==
-                                                                      'pro'
-                                                                  ? 'PRO'
-                                                                  : 'FREE',
-                                                              style: TextStyle(
-                                                                fontSize: 10.5,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w800,
-                                                                color:
-                                                                    store.tier ==
-                                                                        'pro'
-                                                                    ? const Color(
-                                                                        0xFF00AA5B,
-                                                                      )
-                                                                    : const Color(
-                                                                        0xFF475569,
-                                                                      ),
-                                                                letterSpacing:
-                                                                    0.4,
-                                                              ),
-                                                            ),
-                                                            if (auth.role ==
-                                                                'dev') ...[
-                                                              const SizedBox(
-                                                                width: 4,
-                                                              ),
-                                                              const Icon(
-                                                                Icons
-                                                                    .edit_outlined,
-                                                                size: 10,
-                                                                color: Color(
-                                                                  0xFF64748B,
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ],
-                                                        ),
                                                       ),
-                                                    ),
-                                                    if (store
-                                                        .isSubscriptionExpired)
-                                                      Container(
-                                                        padding:
-                                                            const EdgeInsets.symmetric(
-                                                              horizontal: 6,
-                                                              vertical: 2,
-                                                            ),
-                                                        decoration: BoxDecoration(
-                                                          color: Colors.red
-                                                              .withOpacity(0.1),
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                5,
-                                                              ),
-                                                        ),
-                                                        child: const Row(
-                                                          mainAxisSize:
-                                                              MainAxisSize.min,
-                                                          children: [
-                                                            Icon(
-                                                              Icons
-                                                                  .error_outline,
-                                                              size: 11,
-                                                              color: Colors.red,
-                                                            ),
-                                                            SizedBox(width: 3),
-                                                            Text(
-                                                              'Expired',
-                                                              style: TextStyle(
-                                                                fontSize: 10,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .bold,
-                                                                color:
-                                                                    Colors.red,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      )
-                                                    else if (store
-                                                            .subscriptionExpiresAt !=
-                                                        null)
-                                                      Text(
-                                                        'Exp: ${DateFormat('dd MMM yyyy').format(store.subscriptionExpiresAt!.toLocal())}',
-                                                        style: TextStyle(
-                                                          fontSize: 11,
-                                                          color:
-                                                              Colors.grey[700],
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                        ),
-                                                      )
-                                                    else if (store.tier !=
-                                                        'free')
-                                                      const Text(
-                                                        'Lifetime',
-                                                        style: TextStyle(
-                                                          fontSize: 11,
-                                                          color: Color(
-                                                            0xFF00AA5B,
-                                                          ),
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                        ),
-                                                      ),
-                                                    Text(
-                                                      '• Max ${store.maxItems} items',
-                                                      style: TextStyle(
-                                                        fontSize: 11,
-                                                        color: Colors.grey[600],
-                                                      ),
-                                                    ),
                                                   ],
                                                 ),
                                               ],
@@ -840,17 +486,14 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                                 }
                                               } else if (val == 'edit') {
                                                 _showStoreDialog(store: store);
-                                              } else if (val == 'approve') {
-                                                _showApproveSubscriptionDialog(
-                                                  store,
-                                                );
                                               } else if (val == 'delete') {
                                                 _confirmDelete(store);
                                               }
                                             },
                                             itemBuilder: (context) => [
                                               if (!isCurrentStore &&
-                                                  canSwitchStore)
+                                                  canSwitchStore &&
+                                                  store.isActive)
                                                 const PopupMenuItem(
                                                   value: 'switch',
                                                   child: Row(
@@ -891,33 +534,6 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                                   ],
                                                 ),
                                               ),
-                                              if (auth.role == 'dev')
-                                                const PopupMenuItem(
-                                                  value: 'approve',
-                                                  child: Row(
-                                                    children: [
-                                                      Icon(
-                                                        Icons
-                                                            .workspace_premium_outlined,
-                                                        size: 18,
-                                                        color: Color(
-                                                          0xFF00AA5B,
-                                                        ),
-                                                      ),
-                                                      SizedBox(width: 8),
-                                                      Text(
-                                                        'Ubah Paket (Free / Pro)',
-                                                        style: TextStyle(
-                                                          color: Color(
-                                                            0xFF00AA5B,
-                                                          ),
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
                                               if (!isPrimary &&
                                                   auth.role == 'dev')
                                                 const PopupMenuItem(
@@ -1037,7 +653,8 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                                             ),
                                           ),
                                           if (!isCurrentStore &&
-                                              canSwitchStore) ...[
+                                              canSwitchStore &&
+                                              store.isActive) ...[
                                             const Spacer(),
                                             SizedBox(
                                               height: 30,
@@ -1168,15 +785,6 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
   late TextEditingController _phoneCtrl;
   bool _isSaving = false;
 
-  // Subscription state for dev role
-  late String _tier;
-  late String _subscriptionStatus;
-  DateTime? _subscriptionExpiresAt;
-  bool _clearSubscriptionExpiresAt = false;
-  late TextEditingController _maxItemsCtrl;
-  String? _billingCycle;
-  late TextEditingController _billingNoteCtrl;
-
   @override
   void initState() {
     super.initState();
@@ -1184,16 +792,6 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
     _addressCtrl = TextEditingController(text: widget.store?.address ?? '');
     _phoneCtrl = TextEditingController(text: widget.store?.phone ?? '');
 
-    _tier = widget.store?.tier ?? 'free';
-    _subscriptionStatus = widget.store?.subscriptionStatus ?? 'active';
-    _subscriptionExpiresAt = widget.store?.subscriptionExpiresAt;
-    _maxItemsCtrl = TextEditingController(
-      text: '${widget.store?.maxItems ?? (_tier == 'free' ? 100 : 10000)}',
-    );
-    _billingCycle = widget.store?.billingCycle;
-    _billingNoteCtrl = TextEditingController(
-      text: widget.store?.billingNote ?? '',
-    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(usersProvider.notifier).fetchUsers();
     });
@@ -1204,91 +802,12 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
     _nameCtrl.dispose();
     _addressCtrl.dispose();
     _phoneCtrl.dispose();
-    _maxItemsCtrl.dispose();
-    _billingNoteCtrl.dispose();
     super.dispose();
-  }
-
-  void _onTierChanged(String newTier) {
-    setState(() {
-      _tier = newTier;
-      final currentCap = int.tryParse(_maxItemsCtrl.text.trim()) ?? 0;
-      if (newTier == 'free') {
-        if (currentCap >= 10000 || currentCap == 0) {
-          _maxItemsCtrl.text = '100';
-        }
-      } else {
-        if (currentCap <= 100) {
-          _maxItemsCtrl.text = '10000';
-        }
-      }
-    });
-  }
-
-  void _extendSubscription(int months) {
-    setState(() {
-      final now = DateTime.now();
-      final baseDate =
-          (_subscriptionExpiresAt != null &&
-              _subscriptionExpiresAt!.isAfter(now))
-          ? _subscriptionExpiresAt!
-          : now;
-      _subscriptionExpiresAt = DateTime(
-        baseDate.year,
-        baseDate.month + months,
-        baseDate.day,
-        baseDate.hour,
-        baseDate.minute,
-      );
-      _clearSubscriptionExpiresAt = false;
-      _subscriptionStatus = 'active';
-    });
-  }
-
-  void _setLifetime() {
-    setState(() {
-      _subscriptionExpiresAt = null;
-      _clearSubscriptionExpiresAt = true;
-      _subscriptionStatus = 'active';
-    });
-  }
-
-  Future<void> _pickExpiryDate() async {
-    final now = DateTime.now();
-    final initialDate =
-        (_subscriptionExpiresAt != null && _subscriptionExpiresAt!.isAfter(now))
-        ? _subscriptionExpiresAt!
-        : now.add(const Duration(days: 30));
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initialDate,
-      firstDate: now.subtract(const Duration(days: 365)),
-      lastDate: now.add(const Duration(days: 365 * 10)),
-    );
-    if (picked != null) {
-      setState(() {
-        _subscriptionExpiresAt = DateTime(
-          picked.year,
-          picked.month,
-          picked.day,
-          23,
-          59,
-          59,
-        );
-        _clearSubscriptionExpiresAt = false;
-        _subscriptionStatus = 'active';
-      });
-    }
   }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
-
-    final maxItems = int.tryParse(_maxItemsCtrl.text.trim());
-    final billingNote = _billingNoteCtrl.text.trim().isEmpty
-        ? null
-        : _billingNoteCtrl.text.trim();
 
     try {
       final repo = ref.read(storeRepositoryProvider);
@@ -1314,15 +833,6 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
           address: address,
           phone: phone,
           isCashSessionEnabled: isCashSession,
-          tier: isDev ? _tier : null,
-          subscriptionStatus: isDev ? _subscriptionStatus : null,
-          subscriptionExpiresAt: isDev ? _subscriptionExpiresAt : null,
-          clearSubscriptionExpiresAt: isDev
-              ? _clearSubscriptionExpiresAt
-              : false,
-          maxItems: isDev ? maxItems : null,
-          billingCycle: isDev ? _billingCycle : null,
-          billingNote: isDev ? billingNote : null,
         );
 
         // Also update local printer receipt profile if this is the active store and caller is owner
@@ -1357,32 +867,12 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
             ? null
             : _phoneCtrl.text.trim();
 
-        final newStore = await repo.createStore(
+        await repo.createStore(
           name: name,
           address: address,
           phone: phone,
           isCashSessionEnabled: true,
-          tier: _tier,
-          maxItems: maxItems,
         );
-
-        // If extra subscription options configured on new store, update them
-        if (_subscriptionExpiresAt != null ||
-            _subscriptionStatus != 'active' ||
-            _billingCycle != null ||
-            billingNote != null) {
-          await repo.updateStore(
-            id: newStore.id,
-            name: name,
-            tier: _tier,
-            subscriptionStatus: _subscriptionStatus,
-            subscriptionExpiresAt: _subscriptionExpiresAt,
-            clearSubscriptionExpiresAt: _clearSubscriptionExpiresAt,
-            maxItems: maxItems,
-            billingCycle: _billingCycle,
-            billingNote: billingNote,
-          );
-        }
 
         ref.invalidate(storesProvider);
         ref.invalidate(currentStoreProvider);
@@ -1404,107 +894,6 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
         setState(() => _isSaving = false);
       }
     }
-  }
-
-  Widget _buildTierOption(
-    String value,
-    String label,
-    String caption,
-    Color activeColor,
-    Color activeBg,
-  ) {
-    final isSelected = _tier == value;
-    return Expanded(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => _onTierChanged(value),
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-            decoration: BoxDecoration(
-              color: isSelected ? activeBg : const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: isSelected ? activeColor : const Color(0xFFE2E8F0),
-                width: isSelected ? 1.8 : 1,
-              ),
-            ),
-            child: Column(
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: isSelected ? activeColor : const Color(0xFF475569),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  caption,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: isSelected ? activeColor : const Color(0xFF94A3B8),
-                    fontWeight: isSelected
-                        ? FontWeight.w600
-                        : FontWeight.normal,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildExtensionButton(
-    String label,
-    VoidCallback onTap, {
-    bool isSpecial = false,
-    IconData? icon,
-  }) {
-    return SizedBox(
-      height: 30,
-      child: OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: isSpecial
-              ? const Color(0xFF00AA5B)
-              : (icon != null
-                    ? const Color(0xFF8B5CF6)
-                    : const Color(0xFF334155)),
-          side: BorderSide(
-            color: isSpecial
-                ? const Color(0xFF00AA5B)
-                : (icon != null
-                      ? const Color(0xFF8B5CF6).withOpacity(0.5)
-                      : const Color(0xFFCBD5E1)),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-          visualDensity: VisualDensity.compact,
-        ),
-        onPressed: onTap,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 13),
-              const SizedBox(width: 4),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isSpecial ? FontWeight.bold : FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   @override
@@ -1672,219 +1061,6 @@ class _StoreFormScreenState extends ConsumerState<StoreFormScreen> {
                     ),
                   ),
                 ),
-
-                // Dev SaaS Subscription Console
-                // Dev SaaS Subscription Console (Simplified)
-                if (isDev) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: const Color(0xFF00AA5B).withOpacity(0.3),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF00AA5B).withOpacity(0.04),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: const Color(
-                                  0xFF00AA5B,
-                                ).withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Icon(
-                                Icons.workspace_premium_rounded,
-                                color: Color(0xFF00AA5B),
-                                size: 22,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            const Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Paket Toko (Dev)',
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF0F172A),
-                                    ),
-                                  ),
-                                  Text(
-                                    'Ubah paket Free atau Pro untuk toko ini',
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      color: Color(0xFF64748B),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        const Divider(height: 1),
-                        const SizedBox(height: 14),
-
-                        // Tier Selection: Free vs Pro
-                        Row(
-                          children: [
-                            _buildTierOption(
-                              'free',
-                              'FREE',
-                              'Max 100 Item',
-                              Colors.grey[700]!,
-                              const Color(0xFFF1F5F9),
-                            ),
-                            const SizedBox(width: 10),
-                            _buildTierOption(
-                              'pro',
-                              'PRO',
-                              'Max 10k Item',
-                              const Color(0xFF00AA5B),
-                              const Color(0xFF00AA5B).withOpacity(0.12),
-                            ),
-                          ],
-                        ),
-
-                        if (_tier == 'pro') ...[
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Masa Aktif Pro:',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF334155),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              color: _subscriptionExpiresAt == null
-                                  ? const Color(0xFFF0FDF4)
-                                  : (_subscriptionExpiresAt!.isBefore(
-                                          DateTime.now(),
-                                        )
-                                        ? const Color(0xFFFEF2F2)
-                                        : const Color(0xFFF8FAFC)),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: _subscriptionExpiresAt == null
-                                    ? const Color(0xFF86EFAC)
-                                    : (_subscriptionExpiresAt!.isBefore(
-                                            DateTime.now(),
-                                          )
-                                          ? const Color(0xFFFECACA)
-                                          : const Color(0xFFCBD5E1)),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  _subscriptionExpiresAt == null
-                                      ? Icons.all_inclusive_rounded
-                                      : (_subscriptionExpiresAt!.isBefore(
-                                              DateTime.now(),
-                                            )
-                                            ? Icons.error_outline_rounded
-                                            : Icons.calendar_today_rounded),
-                                  size: 18,
-                                  color: _subscriptionExpiresAt == null
-                                      ? const Color(0xFF16A34A)
-                                      : (_subscriptionExpiresAt!.isBefore(
-                                              DateTime.now(),
-                                            )
-                                            ? Colors.red
-                                            : const Color(0xFF00AA5B)),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    _subscriptionExpiresAt == null
-                                        ? 'Lifetime (Tanpa batas waktu)'
-                                        : DateFormat('dd MMMM yyyy').format(
-                                                _subscriptionExpiresAt!
-                                                    .toLocal(),
-                                              ) +
-                                              (_subscriptionExpiresAt!.isBefore(
-                                                    DateTime.now(),
-                                                  )
-                                                  ? ' (Expired)'
-                                                  : ' (' +
-                                                        (_subscriptionExpiresAt!
-                                                                    .difference(
-                                                                      DateTime.now(),
-                                                                    )
-                                                                    .inDays +
-                                                                1)
-                                                            .toString() +
-                                                        ' hari lagi)'),
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: _subscriptionExpiresAt == null
-                                          ? const Color(0xFF16A34A)
-                                          : (_subscriptionExpiresAt!.isBefore(
-                                                  DateTime.now(),
-                                                )
-                                                ? Colors.red[800]
-                                                : const Color(0xFF1E293B)),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
-                            children: [
-                              _buildExtensionButton(
-                                '+1 Bulan',
-                                () => _extendSubscription(1),
-                              ),
-                              _buildExtensionButton(
-                                '+1 Tahun',
-                                () => _extendSubscription(12),
-                              ),
-                              _buildExtensionButton(
-                                'Set Lifetime',
-                                _setLifetime,
-                                isSpecial: true,
-                              ),
-                              _buildExtensionButton(
-                                'Pilih Tanggal',
-                                _pickExpiryDate,
-                                icon: Icons.edit_calendar_rounded,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
 
                 // ─── Employee Management Section (Dev & Store Context) ──────
                 if (isEditing) ...[
