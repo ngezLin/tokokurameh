@@ -61,7 +61,7 @@ GitHub Actions validates and builds but does not deploy. After merging tested ch
 
 This builds the Linux AMD64 Go binary locally, backs up native MySQL and downloads a hash-verified copy to `Documents\TokokuRamehBackups`, uploads the binary over SSH, restarts the `tokokurameh-api` systemd service, and verifies `/ping` over HTTPS. MySQL and the API listen only on localhost behind Nginx.
 
-The manual store activation model and its startup migration are documented in [docs/store-activation-and-migration.md](./docs/store-activation-and-migration.md). Review the migration and rollback notes before deploying the new API binary.
+Review the API deployment and database migration notes in [docs/api/deployment_guide.md](./docs/api/deployment_guide.md) before deploying.
 
 To build and upload the Android release APK, run:
 

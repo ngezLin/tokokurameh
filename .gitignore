@@ -60,9 +60,6 @@ app/api/uploads/
 # AI / Agent config (local only)
 .agents/
 
-# LLM docs (local only)
-docs/llm/
-
 # Deploy archives
 *.tar
 *.tar.gz

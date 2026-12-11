@@ -21,8 +21,6 @@ npm run build
 
 Vercel uses the standard Next.js build output. The existing Docker/Nginx deployment continues to generate a static export in `out/`. The API is consumed from the browser, with authentication tokens stored in local storage and attached to API requests by the shared Axios client.
 
-For Vercel, set the Root Directory to `app/web`, keep the Next.js framework preset, and leave Output Directory at its default. Do not override it to `out`.
-
 ## Routes
 
 - Root: redirects to `/login`
