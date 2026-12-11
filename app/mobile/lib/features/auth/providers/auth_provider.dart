@@ -116,6 +116,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = state.copyWith(storeId: newStoreId);
     ref.read(cashSessionProvider.notifier).checkActiveSession();
   }
+
   Future<void> logout() async {
     await _storage.delete(key: 'token');
     await _storage.delete(key: 'active_store_id');
